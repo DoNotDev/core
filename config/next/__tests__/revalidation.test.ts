@@ -1,15 +1,20 @@
 // @vitest-environment node
 import ts from 'typescript';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { decodePathParams } from 'next/dist/server/lib/router-utils/decode-path-params.js';
 
 import { readDatabaseWebhook } from '../../../../providers/supabase/src/server/databaseWebhook';
+import { languageUrl } from '../../../utils/src/common/languagePath';
 import { GENERATED_PATHS } from '../../constants.js';
 import { NextRouteHandler } from '../handlers/RouteHandler.js';
 import {
   handleRevalidationWebhook,
+  indexNowKey,
+  indexNowUrls,
+  isIndexNowKeyFile,
   revalidationPaths,
+  INDEXNOW_ENDPOINT,
   REVALIDATE_ROUTE_PATH,
 } from '../revalidation.js';
 
@@ -187,6 +192,146 @@ describe('handleRevalidationWebhook', () => {
   });
 });
 
+describe('IndexNow', () => {
+  const KEY = 'a1b2c3d4-e5f6';
+  const change = (record: Record<string, unknown> | null, oldRecord: Record<string, unknown> | null) => ({
+    schema: 'public',
+    table: 'products',
+    record,
+    oldRecord,
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it('indexNowKey: unset or empty is off, a valid key passes, a malformed one throws naming the variable', () => {
+    expect(indexNowKey(undefined)).toBeNull();
+    expect(indexNowKey('')).toBeNull();
+    expect(indexNowKey(KEY)).toBe(KEY);
+    expect(indexNowKey('x'.repeat(128))).toBe('x'.repeat(128));
+    for (const bad of ['short7c', 'x'.repeat(129), 'has space1', 'under_score', 'clé-accentuée']) {
+      expect(() => indexNowKey(bad)).toThrow(/DNDEV_INDEXNOW_KEY must be 8 to 128 characters, only a-z, A-Z, 0-9 and "-"/);
+    }
+  });
+
+  it('isIndexNowKeyFile: <key>.txt holding exactly its name', () => {
+    expect(isIndexNowKeyFile(`${KEY}.txt`, KEY)).toBe(true);
+    expect(isIndexNowKeyFile(`${KEY}.txt`, `${KEY}\n`)).toBe(false);
+    expect(isIndexNowKeyFile('robots.txt', 'User-agent: *')).toBe(false);
+    expect(isIndexNowKeyFile('notes.txt', 'notes')).toBe(false);
+    expect(isIndexNowKeyFile(`${KEY}.html`, KEY)).toBe(false);
+  });
+
+  it('indexNowUrls: public entity page URLs of the new and old row, every language, no static page or feed', () => {
+    const context = { baseUrl: 'https://shop.example', routing: FR_EN, trailingSlash: false, languageUrl };
+    expect(indexNowUrls(ROUTES, change({ slug: 'new' }, { slug: 'old' }), context)).toEqual([
+      'https://shop.example/en/produits/new',
+      'https://shop.example/en/produits/old',
+      'https://shop.example/produits/new',
+      'https://shop.example/produits/old',
+    ]);
+    // Deleted row: its URL is submitted (IndexNow accepts removed URLs); sitemap encoding; trailingSlash
+    expect(
+      indexNowUrls(ROUTES, change(null, { slug: 'crème a&b' }), { ...context, routing: FR, trailingSlash: true })
+    ).toEqual(['https://shop.example/produits/cr%C3%A8me%20a%26b/']);
+    // A table no entity route uses: nothing to submit
+    expect(indexNowUrls(ROUTES, { ...change({ id: 'c1' }, null), table: 'campaigns' }, context)).toEqual([]);
+  });
+
+  const body = {
+    type: 'UPDATE',
+    table: 'products',
+    schema: 'public',
+    record: { id: 'p1', slug: 'creme' },
+    old_record: { id: 'p1', slug: 'creme' },
+  };
+  const SECRET = 's3cret-s3cret-s3cret-s3cret-s3cret';
+  const post = (key: string | undefined, init: { body?: unknown; appUrl?: string } = {}) =>
+    handleRevalidationWebhook(
+      new Request(`https://shop.example${REVALIDATE_ROUTE_PATH}`, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${SECRET}` },
+        body: JSON.stringify(init.body ?? body),
+      }),
+      {
+        secret: SECRET,
+        routes: ROUTES,
+        routing: FR_EN,
+        readChange: readDatabaseWebhook,
+        revalidatePath: vi.fn(),
+        indexNow: {
+          key,
+          appUrl: 'appUrl' in init ? init.appUrl : 'shop.example/',
+          trailingSlash: false,
+          languageUrl,
+        },
+      }
+    );
+
+  it('submits the URLs after the revalidation (body per the protocol) and reports the answer', async () => {
+    const fetchMock = vi.fn(async () => new Response(null, { status: 202 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const res = await post(KEY);
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    expect(json.revalidated).toContain('/fr/produits/creme');
+    expect(json.indexNow).toEqual({ status: 202, urls: 2 });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe(INDEXNOW_ENDPOINT);
+    expect(init.method).toBe('POST');
+    expect(init.headers).toEqual({ 'Content-Type': 'application/json; charset=utf-8' });
+    expect(JSON.parse(init.body as string)).toEqual({
+      host: 'shop.example',
+      key: KEY,
+      keyLocation: `https://shop.example/${KEY}.txt`,
+      urlList: ['https://shop.example/en/produits/creme', 'https://shop.example/produits/creme'],
+    });
+  });
+
+  it('key unset: no fetch, no indexNow field', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    for (const key of [undefined, '']) {
+      const json = await (await post(key)).json();
+      expect(json.indexNow).toBeUndefined();
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('a table no entity route uses: no fetch', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const json = await (await post(KEY, { body: { ...body, table: 'campaigns' } })).json();
+    expect(json.indexNow).toBeUndefined();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('malformed key or key without app URL: every call throws (500), nothing submitted', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(post('bad key!')).rejects.toThrow(/DNDEV_INDEXNOW_KEY must be/);
+    await expect(post(KEY, { appUrl: undefined })).rejects.toThrow(/NEXT_PUBLIC_APP_URL/);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('an IndexNow refusal or network error is logged and reported, the call still answers 200', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('Key not valid', { status: 403 })));
+    let res = await post(KEY);
+    expect(res.status).toBe(200);
+    expect((await res.json()).indexNow).toEqual({ status: 403, urls: 2, error: 'IndexNow answered 403: Key not valid' });
+
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('fetch failed'); }));
+    res = await post(KEY);
+    expect(res.status).toBe(200);
+    expect((await res.json()).indexNow).toEqual({ error: 'IndexNow request failed: fetch failed', urls: 2 });
+    expect(log).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe('RouteHandler revalidation route', () => {
   const app = (deps: string[], options: Record<string, unknown> = {}) =>
     Object.assign(new NextRouteHandler({ ssr: true, ...options }), {
@@ -227,6 +372,10 @@ describe('RouteHandler revalidation route', () => {
     expect(code).toContain("import { revalidatePath } from 'next/cache';");
     expect(code).toContain("import { readDatabaseWebhook } from '@donotdev/supabase/server';");
     expect(code).toContain('secret: process.env.DNDEV_REVALIDATE_SECRET,');
+    expect(code).toContain("import { languageUrl } from '@donotdev/core/server';");
+    expect(code).toContain('const TRAILING_SLASH = false;');
+    expect(code).toContain('key: process.env.DNDEV_INDEXNOW_KEY,');
+    expect(code).toContain('appUrl: process.env.NEXT_PUBLIC_APP_URL,');
     expect(code).toContain('"collection": "products"');
     expect(code).toContain('"languages":["fr","en"]');
     expect(code).not.toMatch(/SERVICE_ROLE|SECRET_KEY|service_role/i);
@@ -246,5 +395,35 @@ describe('RouteHandler revalidation route', () => {
         written ? [GENERATED_PATHS.next.revalidateRoute] : []
       );
     }
+  });
+
+  describe('IndexNow key file', () => {
+    const previous = process.env.DNDEV_INDEXNOW_KEY;
+    afterEach(() => {
+      if (previous === undefined) delete process.env.DNDEV_INDEXNOW_KEY;
+      else process.env.DNDEV_INDEXNOW_KEY = previous;
+    });
+    const generate = () => {
+      const handler = app(['@donotdev/supabase'], { routingMode: 'app' });
+      const write = vi.fn();
+      Object.assign(handler, { writeGeneratedFile: write });
+      handler.generateRevalidationRoute({ routes });
+      return write.mock.calls.filter(([file]) => file !== GENERATED_PATHS.next.revalidateRoute);
+    };
+
+    it('key set: public/<key>.txt holding exactly the key', () => {
+      process.env.DNDEV_INDEXNOW_KEY = 'a1b2c3d4-e5f6';
+      expect(generate()).toEqual([['public/a1b2c3d4-e5f6.txt', 'a1b2c3d4-e5f6', 'IndexNow key file']]);
+    });
+
+    it('key unset: no key file', () => {
+      delete process.env.DNDEV_INDEXNOW_KEY;
+      expect(generate()).toEqual([]);
+    });
+
+    it('key malformed: the build fails naming the variable', () => {
+      process.env.DNDEV_INDEXNOW_KEY = 'nope';
+      expect(generate).toThrow(/DNDEV_INDEXNOW_KEY must be 8 to 128 characters/);
+    });
   });
 });

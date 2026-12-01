@@ -84,10 +84,7 @@
 .my-theme { --floating-background: var(--popover); }
 ```
 
-**Current page in menus (optional):** the tint of the active link in a sidebar or a dropdown (`[data-active='true']`; the header row and its burger panel underline it). Unset = `--accent` at 50%.
-```css
-.my-theme { --nav-active-background: color-mix(in oklab, var(--accent) 12%, transparent); }
-```
+**Sidebar inset (optional):** `--sidebar-edge-padding` insets the expanded sidebar's zones (default `--gap-sm`). Row height and icon size follow the density (`--touch-target`, `--icon-md`): compact is dense on a mouse screen.
 
 **Footer surface (optional):** `--footer-background` paints the layout footer (slotted and custom). Unset = `--background` (slotted) / transparent (custom). With a bottom Floating control (chat launcher), a footer inside `main` takes its reserve as block-end padding, so the surface reaches the screen's bottom edge.
 

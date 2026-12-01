@@ -1,16 +1,21 @@
 /**
  * @fileoverview Next route handler: Revalidation webhook route
- * @description `src/app/api/dndev/revalidate/route.next.ts`: the Supabase database webhook that invalidates the cached pages a changed record appears on. Methods of {@link NextRouteHandler} (mixed into its prototype by
+ * @description `src/app/api/dndev/revalidate/route.next.ts`: the Supabase database webhook that invalidates the cached pages a changed record appears on (and submits its URLs to IndexNow when `DNDEV_INDEXNOW_KEY` is set), and the IndexNow key file `public/<key>.txt`. Methods of {@link NextRouteHandler} (mixed into its prototype by
  * `../RouteHandler.js`); `this` is the route handler.
  *
- * @version 0.0.1
+ * @version 0.1.0
  * @since 0.3.2
  * @author AMBROISE PARK Consulting
  */
 
 import { GENERATED_PATHS } from '../../../constants.js';
 import { routeParams } from '../../../utils/publicPages.js';
-import { REVALIDATE_SECRET_ENV } from '../../revalidation.js';
+import {
+  INDEXNOW_KEY_ENV,
+  indexNowKey,
+  indexNowKeyFileName,
+  REVALIDATE_SECRET_ENV,
+} from '../../revalidation.js';
 
 export const revalidationRouteMethods = {
   /**
@@ -36,7 +41,9 @@ export const revalidationRouteMethods = {
    * Source of the revalidation route handler (`src/app/api/dndev/revalidate/route.next.ts`,
    * POST): a Supabase database webhook calls it on insert / update / delete, authenticated
    * by `Authorization: Bearer $DNDEV_REVALIDATE_SECRET`; it invalidates the cached pages
-   * the changed record appears on (handleRevalidationWebhook in @donotdev/core/next).
+   * the changed record appears on (handleRevalidationWebhook in @donotdev/core/next), then,
+   * with `$DNDEV_INDEXNOW_KEY` set at request time, submits the record's public entity page
+   * URLs (`NEXT_PUBLIC_APP_URL`, every language, the app's trailingSlash) to IndexNow.
    *
    * @param {Object} routeData - Discovered routes
    * @returns {string}
@@ -57,9 +64,16 @@ export const revalidationRouteMethods = {
 // pages in every language, the static pages, sitemap.xml, llms.txt) are invalidated and
 // re-rendered on their next visit. Secret unset or under 32 characters: every call fails
 // (500), loudly. Watch public content tables only: each call invalidates every static page.
+// IndexNow (search engines told at once: Naver, Bing, Yandex, Seznam, Yep…): set
+// ${INDEXNOW_KEY_ENV} (8-128 characters, a-z A-Z 0-9 -) in the build and server env. The build
+// writes public/<key>.txt (served at /<key>.txt); each call then submits the row's entity
+// page URLs (every language, NEXT_PUBLIC_APP_URL) and adds IndexNow's answer to the JSON
+// (indexNow; a refusal or network error is logged). Unset: off. Malformed: the build and
+// every call fail, loudly.
 
 import { revalidatePath } from 'next/cache';
 
+import { languageUrl } from '@donotdev/core/server';
 import type { LanguageRouting } from '@donotdev/core/server';
 import { handleRevalidationWebhook } from '@donotdev/core/next';
 import type { PublicRoute } from '@donotdev/core/next';
@@ -70,6 +84,9 @@ const LANGUAGE_ROUTING: LanguageRouting = ${JSON.stringify(routing)};
 /** Cached pages: static ones, entity ones with the table that fills their param */
 const ROUTES: PublicRoute[] = ${JSON.stringify(routes, null, 2)};
 
+// next.config trailingSlash: page URLs end with \`/\` when true
+const TRAILING_SLASH = ${JSON.stringify(this.options.trailingSlash)};
+
 export async function POST(request: Request): Promise<Response> {
   return handleRevalidationWebhook(request, {
     secret: process.env.${REVALIDATE_SECRET_ENV},
@@ -77,6 +94,12 @@ export async function POST(request: Request): Promise<Response> {
     routing: LANGUAGE_ROUTING,
     readChange: readDatabaseWebhook,
     revalidatePath,
+    indexNow: {
+      key: process.env.${INDEXNOW_KEY_ENV},
+      appUrl: process.env.NEXT_PUBLIC_APP_URL,
+      trailingSlash: TRAILING_SLASH,
+      languageUrl,
+    },
   });
 }
 `;
@@ -86,9 +109,11 @@ export async function POST(request: Request): Promise<Response> {
    * Write the revalidation route handler (`/api/dndev/revalidate`,
    * {@link generateRevalidationContent}) for an app on @donotdev/supabase (the webhook
    * format it reads). Outside the language tree and under `api`, so the proxy never runs
-   * for it. Removed with the other discovery artifacts when no longer generated.
+   * for it. Removed with the other discovery artifacts when no longer generated. Writes the
+   * IndexNow key file with it ({@link generateIndexNowKeyFile}).
    *
    * @param {Object} routeData - Discovered routes
+   * @throws {Error} When `DNDEV_INDEXNOW_KEY` is set but malformed (the build fails)
    * @since 0.3.2
    */
   generateRevalidationRoute(routeData) {
@@ -99,5 +124,22 @@ export async function POST(request: Request): Promise<Response> {
       this.generateRevalidationContent(routeData),
       'revalidation route'
     );
+    this.generateIndexNowKeyFile();
+  },
+
+  /**
+   * IndexNow key file: with `DNDEV_INDEXNOW_KEY` set, `public/<key>.txt` holding exactly the
+   * key (no newline), served at `/<key>.txt` (the proxy skips paths with a dot), the
+   * `keyLocation` the revalidation route submits. Unset: none. Git-ignored by the consumer
+   * `.gitignore` (`*.txt`); a key file of a previous key is removed after the run
+   * (`removeStaleDiscoveryArtifacts`: not rewritten).
+   *
+   * @throws {Error} When the key is set but malformed (the build fails, naming the variable)
+   * @since 0.3.12
+   */
+  generateIndexNowKeyFile() {
+    const key = indexNowKey(process.env[INDEXNOW_KEY_ENV]);
+    if (!key) return;
+    this.writeGeneratedFile(`public/${indexNowKeyFileName(key)}`, key, 'IndexNow key file');
   },
 };

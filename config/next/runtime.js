@@ -5,7 +5,7 @@
  * server components (`@donotdev/core/next` under the `react-server` condition, see
  * package.json). No build tooling (webpack plugins, babel, fast-glob): a route handler
  * that imports it bundles only this. `next.config` gets index.js (config + this).
- * @version 0.1.0
+ * @version 0.2.0
  * @since 0.2.3
  * @author AMBROISE PARK Consulting
  */
@@ -40,4 +40,9 @@ export {
   revalidationPaths,
   REVALIDATE_ROUTE_PATH,
   REVALIDATE_SECRET_ENV,
+  // IndexNow notification of the revalidation webhook (DNDEV_INDEXNOW_KEY)
+  indexNowKey,
+  indexNowUrls,
+  INDEXNOW_ENDPOINT,
+  INDEXNOW_KEY_ENV,
 } from './revalidation.js';

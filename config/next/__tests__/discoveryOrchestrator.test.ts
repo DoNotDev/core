@@ -168,6 +168,40 @@ describe('runDiscoveries build marker', () => {
     expect(readFileSync(routeConfig, 'utf8')).toBe('route config');
   });
 
+  it('removes IndexNow key files of a previous key, keeps the one written this run and other .txt files', async () => {
+    process.env.DNDEV_BUILD_ID = 'indexnow-build';
+    const publicDir = join(appRoot, 'public');
+    mkdirSync(publicDir, { recursive: true });
+    const oldKey = join(publicDir, 'old-key-1234.txt');
+    const currentKey = join(publicDir, 'new-key-5678.txt');
+    const ownNote = join(publicDir, 'notes.txt');
+    const robots = join(publicDir, 'humans.txt');
+    writeFileSync(oldKey, 'old-key-1234');
+    writeFileSync(ownNote, 'notes');
+    writeFileSync(robots, 'Team: us');
+
+    const pathResolver = PathResolver.getInstance();
+    const routeHandler = {
+      pathResolver,
+      useLanguages: () => {},
+      useI18n: () => {},
+      useFonts: () => {},
+      getEntityResolver: () => entityResolver,
+      generateFiles: async () => {
+        pathResolver.writeSync(currentKey, 'new-key-5678', { overwrite: true });
+        return { routes: [{}] };
+      },
+    };
+
+    await runDiscoveries({ routeHandler, ...languageHandlers }, logger);
+
+    expect(existsSync(oldKey)).toBe(false);
+    expect(readFileSync(currentKey, 'utf8')).toBe('new-key-5678');
+    // `notes` is under 8 characters (not a key); humans.txt does not hold its name
+    expect(existsSync(ownNote)).toBe(true);
+    expect(existsSync(robots)).toBe(true);
+  });
+
   it('stops recording writes when route generation fails', async () => {
     process.env.DNDEV_BUILD_ID = 'failing-build';
     const pathResolver = PathResolver.getInstance();

@@ -9,6 +9,7 @@ import { writeFontPlan } from '../fonts/writeFontPlan.js';
 import { isBuildError } from '../utils/buildError.js';
 import { createEntityResolver } from '../utils/pageEntity.js';
 import { PathResolver } from '../utils/PathResolver.js';
+import { isIndexNowKeyFile } from './revalidation.js';
 
 /** Artifacts to clean at build start */
 const DISCOVERY_ARTIFACTS = [
@@ -86,6 +87,9 @@ function markBuildComplete(appRoot) {
  * not write) are removed. Staleness is decided by the set of paths written
  * during the run, never by comparing file timestamps to a clock: the kernel
  * can stamp a just-written file slightly before a Date.now() taken earlier.
+ * IndexNow key files (`public/<key>.txt` holding its own name, `isIndexNowKeyFile`)
+ * have no fixed name: every one in `public/` not rewritten this run (previous key,
+ * key unset) is removed.
  *
  * @param {string} appRoot - App root directory
  * @param {Object} logger - Logger instance
@@ -109,6 +113,14 @@ export function removeStaleDiscoveryArtifacts(appRoot, logger, writtenPaths) {
 
   for (const artifact of DISCOVERY_ARTIFACTS) {
     removeIfStale(pathResolver.resolveAppPath(artifact), artifact);
+  }
+
+  const publicDir = pathResolver.resolveAppPath('public');
+  for (const file of pathResolver.readdirSync(publicDir)) {
+    if (!file.endsWith('.txt')) continue;
+    const filePath = pathResolver.resolvePath(file, publicDir);
+    const content = pathResolver.readSync(filePath, { format: 'text' });
+    if (isIndexNowKeyFile(file, content)) removeIfStale(filePath, `public/${file}`);
   }
 
   const configDir = pathResolver.resolveAppPath('src/config');

@@ -4,7 +4,7 @@
  * @fileoverview Next.js Configuration Type Definitions
  * @description TypeScript type definitions for Next.js configuration.
  *
- * @version 0.1.0
+ * @version 0.2.0
  * @since 0.0.1
  * @author AMBROISE PARK Consulting
  */
@@ -421,6 +421,38 @@ export interface RecordChange {
   oldRecord: Readonly<Record<string, unknown>> | null;
 }
 
+/**
+ * IndexNow notification of the revalidation webhook (generated route: always passed, the
+ * env read at request time). `key` unset or empty: off.
+ *
+ * @since 0.3.12
+ */
+export interface IndexNowContext {
+  /** `process.env.DNDEV_INDEXNOW_KEY`: 8–128 characters of a-z A-Z 0-9 `-`; unset = off, malformed throws */
+  key: string | undefined;
+  /** `process.env.NEXT_PUBLIC_APP_URL` (normalized by {@link appBaseUrl}); unset while the key is set throws */
+  appUrl: string | undefined;
+  /** The app's next.config `trailingSlash`: submitted URLs end with `/` when true */
+  trailingSlash: boolean;
+  /** `languageUrl` from @donotdev/core/server */
+  languageUrl: typeof languageUrl;
+}
+
+/**
+ * What {@link handleRevalidationWebhook} answers (200): the invalidated paths, and with
+ * IndexNow on and URLs to submit, IndexNow's answer (`status`, 200 / 202 accepted) or the
+ * failure (`error`: a refusal such as 403 / 422 / 429, a network error or timeout).
+ *
+ * @since 0.3.12
+ */
+export interface RevalidationResult {
+  revalidated: string[];
+  indexNow?:
+    | { status: number; urls: number }
+    | { status: number; urls: number; error: string }
+    | { error: string; urls: number };
+}
+
 /** What the generated revalidation route passes to {@link handleRevalidationWebhook}. */
 export interface RevalidationContext {
   /** Shared secret (`process.env.DNDEV_REVALIDATE_SECRET`, 32+ characters); unset or shorter throws */
@@ -433,6 +465,8 @@ export interface RevalidationContext {
   readChange: (body: unknown) => RecordChange;
   /** `revalidatePath` from `next/cache` */
   revalidatePath: (path: string) => void;
+  /** IndexNow notification after the invalidation; absent = off */
+  indexNow?: IndexNowContext;
 }
 
 /** Env variable of the revalidation webhook's shared secret: `DNDEV_REVALIDATE_SECRET`. */
@@ -440,6 +474,45 @@ export const REVALIDATE_SECRET_ENV: 'DNDEV_REVALIDATE_SECRET';
 
 /** URL of the generated revalidation route handler: `/api/dndev/revalidate`. */
 export const REVALIDATE_ROUTE_PATH: '/api/dndev/revalidate';
+
+/**
+ * Env variable of the app's IndexNow key: `DNDEV_INDEXNOW_KEY` (server env, never
+ * `NEXT_PUBLIC_`). Unset: IndexNow off. Set: the build writes `public/<key>.txt` and the
+ * revalidation webhook submits the changed record's entity page URLs.
+ *
+ * @since 0.3.12
+ */
+export const INDEXNOW_KEY_ENV: 'DNDEV_INDEXNOW_KEY';
+
+/** IndexNow bulk submission endpoint: `https://api.indexnow.org/indexnow`. @since 0.3.12 */
+export const INDEXNOW_ENDPOINT: 'https://api.indexnow.org/indexnow';
+
+/**
+ * The app's IndexNow key from `DNDEV_INDEXNOW_KEY`: null when unset or empty (off).
+ *
+ * @throws When set but not 8–128 characters of a-z A-Z 0-9 `-` (the value is not printed)
+ * @since 0.3.12
+ */
+export function indexNowKey(raw: string | undefined): string | null;
+
+/**
+ * Public URLs a record change submits to IndexNow: the entity pages of the new and old row
+ * (route `collection` = the table), every language, in the sitemap's form (param
+ * `encodeURIComponent`'d, `languageUrl`). Removed / hidden records included (IndexNow
+ * accepts removed URLs); no static page, no feed. Sorted, no duplicates.
+ *
+ * @since 0.3.12
+ */
+export function indexNowUrls(
+  routes: readonly PublicRoute[],
+  change: RecordChange,
+  context: {
+    baseUrl: string;
+    routing: LanguageRouting;
+    trailingSlash: boolean;
+    languageUrl: typeof languageUrl;
+  }
+): string[];
 
 /**
  * Cached paths a record change makes stale: the entity pages of the new and old row (every
@@ -460,9 +533,13 @@ export function revalidationPaths(
  * Handle a database webhook call: `Authorization: Bearer <secret>` checked in constant
  * time (401 otherwise), body read by `readChange` (400 when refused or the table is not in
  * the `public` schema), then `revalidatePath` on every {@link revalidationPaths} path;
- * answers `{ revalidated: string[] }`.
+ * answers {@link RevalidationResult}. With an IndexNow key, the record's
+ * {@link indexNowUrls} are then submitted to IndexNow (awaited; key file
+ * `<appUrl>/<key>.txt`) and the answer added as `indexNow`; a refusal or network error is
+ * logged (console.error) and reported there, the call still answers 200. No URL: no
+ * submission.
  *
- * @throws When the secret is unset or shorter than 32 characters (no default secret)
+ * @throws When the secret is unset or shorter than 32 characters (no default secret); when the IndexNow key is malformed, or set without `NEXT_PUBLIC_APP_URL`
  * @since 0.3.2
  */
 export function handleRevalidationWebhook(
