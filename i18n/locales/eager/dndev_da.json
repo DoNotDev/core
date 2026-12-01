@@ -619,7 +619,13 @@
         "displayName": "Visningsnavn",
         "email": "E-mail",
         "emailVerified": "Bekræftet",
-        "emailUnverified": "Ikke bekræftet"
+        "emailUnverified": "Ikke bekræftet",
+        "description": "Det, du logger ind med.",
+        "password": "Adgangskode",
+        "passwordHint": "Et link sendt på e-mail for at ændre den",
+        "changePassword": "Skift",
+        "passwordSent": "Et link til at ændre din adgangskode er sendt til {{email}}.",
+        "passwordFailed": "Linket kunne ikke sendes. Prøv igen om et øjeblik."
       },
       "security": {
         "title": "Sikkerhed",
@@ -638,7 +644,10 @@
         "deleteAccount": "Slet konto",
         "deleteWarning": "Denne handling er permanent og kan ikke fortrydes. Alle dine data slettes."
       },
-      "signOut": "Log ud"
+      "signOut": "Log ud",
+      "edit": "Rediger",
+      "save": "Gem",
+      "saved": "Ændringerne er gemt."
     },
     "login": {
       "title": "Log ind",

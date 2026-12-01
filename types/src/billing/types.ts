@@ -1018,6 +1018,83 @@ export interface ResolvedOrderSession {
    * @since 0.2.3
    */
   customerId?: string;
+  /**
+   * Delivery destination of this order as the app recorded it (authoritative, e.g. the
+   * address frozen on the order). Needs `customerId`, `tax.mode: 'automatic'` and no
+   * `shipping` collection in the back config. Before the session is created the framework
+   * writes it to the Customer's `shipping` (when Checkout collects no shipping address,
+   * Stripe Tax uses the Customer's shipping address as the tax location) and binds it to
+   * the session; `onOrderPaid` then gets `ctx.customerBinding.shipping`.
+   * Needs `StripeSessionProvider.customers` (@donotdev/functions; fails loud without it).
+   * Customer.shipping is shared by every session of that Customer: serialize checkouts
+   * per Customer in the app and hold an order whose binding is `'mismatch'`.
+   * @since 0.2.4
+   */
+  shipping?: OrderDestination;
+  /**
+   * The Customer's tax ID for this order, from the app's authoritative record:
+   * `{ type, value }` = exactly this tax ID, `null` = none. Before the session is created
+   * the framework deletes every other tax ID of the Customer and creates this one when
+   * missing (Stripe Tax reverse-charges from the Customer's tax IDs), then binds it to the
+   * session; `onOrderPaid` then gets `ctx.customerBinding.taxId`. Omit to leave the
+   * Customer's tax IDs untouched. Needs `customerId`, `taxIdCollection: 'disabled'` and
+   * `StripeSessionProvider.customers` (@donotdev/functions; fails loud without it).
+   * @since 0.2.4
+   */
+  taxId?: CustomerTaxIdInput | null;
+}
+
+/**
+ * Delivery destination of an order (`ResolvedOrderSession.shipping`).
+ *
+ * @version 0.2.4
+ * @since 0.2.4
+ * @author AMBROISE PARK Consulting
+ */
+export interface OrderDestination {
+  /** Recipient name (Stripe `shipping.name`) */
+  name: string;
+  address: {
+    line1: string;
+    line2?: string;
+    postalCode: string;
+    city: string;
+    /** State / province, where the country has one (Stripe Tax needs it e.g. in the US) */
+    state?: string;
+    /** Uppercase ISO 3166-1 alpha-2 */
+    country: string;
+  };
+}
+
+/**
+ * A Stripe Customer tax ID to attach (`ResolvedOrderSession.taxId`).
+ *
+ * @version 0.2.4
+ * @since 0.2.4
+ * @author AMBROISE PARK Consulting
+ */
+export interface CustomerTaxIdInput {
+  /** Stripe tax ID type, e.g. `eu_vat` */
+  type: string;
+  /** Tax ID value as Stripe stores it, e.g. `DE123456789` */
+  value: string;
+}
+
+/**
+ * Whether a paid order was issued to what the checkout bound (`ResolvedOrderSession`
+ * `shipping` / `taxId`), read from Stripe at payment: the invoice's frozen
+ * `customer_shipping` / `customer_tax_ids`, or the Customer's when the session has no
+ * invoice. A key is present only when the session bound it.
+ *
+ * @version 0.2.4
+ * @since 0.2.4
+ * @author AMBROISE PARK Consulting
+ */
+export interface OrderCustomerBinding {
+  /** `'mismatch'`: the shipping address Stripe holds differs from the bound destination */
+  shipping?: 'match' | 'mismatch';
+  /** `'mismatch'`: the tax IDs Stripe holds differ from the bound tax ID (or none) */
+  taxId?: 'match' | 'mismatch';
 }
 
 /**
@@ -1123,6 +1200,14 @@ export interface OrderHookContext {
    * `orderId` (or `eventId`) so a replay is a no-op.
    */
   eventId: string;
+  /**
+   * `onOrderPaid` only, when the session was created with `ResolvedOrderSession.shipping`
+   * or `.taxId`: whether Stripe issued the payment to them. On a `'mismatch'` the tax may
+   * have been computed for another destination or identity: hold the order, do not
+   * fulfil it silently.
+   * @since 0.2.4
+   */
+  customerBinding?: OrderCustomerBinding;
 }
 
 /**

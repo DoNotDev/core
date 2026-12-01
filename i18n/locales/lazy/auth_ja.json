@@ -105,6 +105,7 @@
   "confirmPasswordRequired": "パスワードを確認してください",
   "confirmPasswordMismatch": "パスワードが一致しません",
   "passwordRequirements": "パスワード要件",
+  "labelColon": "{{label}}：",
   "passwordRequirements.title": "パスワード要件",
   "passwordRequirement.length": "{{count}}文字以上",
   "passwordRequirement.uppercase": "大文字1文字",
@@ -251,5 +252,29 @@
     "update": "パスワードを更新",
     "placeholder": "新しいパスワードを入力",
     "error": "パスワードを更新できませんでした"
+  },
+  "toast": {
+    "signedIn": "ログインしました。",
+    "accountCreated": "アカウントを作成しました。",
+    "linkedPartner": "{{partner}}アカウントを連携しました。",
+    "signedInGoogle": "Googleでログインしました。",
+    "signInLinkSent": "ログイン用リンクをメールで送信しました。",
+    "passwordResetSent": "パスワード再設定のメールを送信しました。",
+    "passwordUpdated": "パスワードを更新しました。",
+    "verificationSent": "確認メールを送信しました。",
+    "signedOut": "ログアウトしました",
+    "accountDeleted": "アカウントを削除しました",
+    "linkNoEmail": "アカウントのメールアドレスを特定できませんでした",
+    "linkNoExistingType": "既存のアカウントの種類を特定できませんでした",
+    "linkSignInPassword": "{{provider}}アカウントを連携するには、パスワードでログインしてください",
+    "linkCheckEmail": "メールをご確認ください。{{provider}}アカウントを連携するためのログイン用リンクが届きます",
+    "linkRequired": "アカウントの連携が必要です。{{existing}}でログインして{{provider}}アカウントを連携します...",
+    "linkPopup": "既に{{existing}}アカウントをお持ちです。アカウントを連携するためポップアップを開いています...",
+    "popupBlocked": "ポップアップがブロックされました。このサイトのポップアップを許可して再試行するか、別のブラウザをお使いください。",
+    "linkRedirect": "既に{{existing}}アカウントをお持ちです。アカウントを連携するためリダイレクトしています...",
+    "linkManual": "メール/パスワードのアカウントは自動で連携できません。まず元の方法でログインし、プロフィール → アカウント連携 からこのプロバイダを接続してください。",
+    "retryConnection": "接続に問題があります - 再試行しています...",
+    "retryRateLimit": "リクエストが多すぎます - 時間を置いて再試行しています...",
+    "retryTemporary": "一時的な問題が発生しました - 再試行しています..."
   }
 }

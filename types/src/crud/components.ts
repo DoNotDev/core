@@ -122,8 +122,10 @@ export interface EntityListProps extends EntityBrowseBaseProps {
    * parent's), else adds a blank row. Without such a form, or with
    * `editable={false}`: the behaviour above.
    *
-   * `value: null` (parent not created yet): the list only shows "Create the
-   * draft before adding …".
+   * `value: null` (parent not created yet): with a create form open on the
+   * parent collection, the list joins it (its Save writes the record, then the
+   * rows linked to the server's id); otherwise it only shows "Create the draft
+   * before adding …".
    * @example
    * ```tsx
    * <EntityList entity={productEntity} basePath="/produits" parent={{ field: 'brandId', value: brandId }} />
@@ -171,6 +173,13 @@ export interface EntityExtension {
   entity: AnyEntity;
   /** Its reference field pointing at the extended record */
   field: string;
+  /**
+   * The row of the extension when the extended record has several (equality on
+   * fields of the extension entity, e.g. `{ isDefault: true }`): read with this
+   * filter, inserted with these values, never shown nor written by the viewer.
+   * @since 0.3.9
+   */
+  where?: Readonly<Record<string, string | number | boolean>>;
 }
 
 /**
@@ -186,7 +195,8 @@ export interface EntityListParent {
   field: string;
   /**
    * Parent record id, or `null` while the parent is not created yet (create
-   * page): the list then only shows "Create the draft before adding …".
+   * page): the list joins the create form open on the parent collection, else it
+   * only shows "Create the draft before adding …".
    */
   value: string | null;
 }
@@ -330,12 +340,13 @@ export interface EntityFormRendererProps<
   entity: E;
   /**
    * Form submission handler: writes the record. Omit it to use the default
-   * writer: `useEntityForm`'s `handleSubmit()` saves the record (update, or add
-   * on create) with the fields the entity allows, plus the child rows joined to
-   * the form (`useChildRows` / a nested `EntityList`), in one `bulkAcross`.
-   * A handler cannot read the joined rows' writes (no form handle): when joined
-   * rows have edits the submit fails with an explicit error. Omit `onSubmit`
-   * there, or build the page with `useEntityForm` and `form.pendingWrites()`.
+   * writer: `useEntityForm`'s `handleSubmit()` saves the record (update, or
+   * insert on create: the server assigns the id) with the fields the entity
+   * allows, then the child rows joined to the form (`useChildRows` / a nested
+   * `EntityList`), saving as much as it can. A handler cannot write the joined
+   * rows (no form handle): when joined rows have edits the submit fails with an
+   * explicit error. Omit `onSubmit` there, or build the page with
+   * `useEntityForm` and `form.writePending()`.
    *
    * Receives the validated values the form writes ({@link FormValues}: fields
    * editable for the viewer and operation, computed fields, i18n companions, `id`
@@ -421,6 +432,34 @@ export interface EntityFormRendererProps<
    * @default false
    */
   hideVisibilityInfo?: boolean;
+
+  /**
+   * Render only these fields, in this order: one section of the record (e.g. its
+   * billing address), edited in place. The form still holds the entity's other written
+   * fields with their stored values (field conditions read them; a plain edit validates
+   * only the changed fields). A listed field the form never renders (technical,
+   * `editable: 'generated'`) is skipped; a name the entity does not declare throws.
+   * Several forms of one entity on a page each pass their own `formId`.
+   * @since 0.3.10
+   */
+  fields?: readonly string[];
+
+  /**
+   * Called once the save succeeded (`onSubmit` resolved, or the default writer wrote
+   * the record): e.g. close an in-place editor and show its confirmation. Not called
+   * when validation fails or the save rejects (the form shows the error).
+   * @since 0.3.10
+   */
+  onSaved?: () => void;
+
+  /**
+   * Button row stuck to the bottom of the scroll container while the form scrolls.
+   * `false`: the row stays in place under the fields, without the bar background
+   * (a short form inside a card or section).
+   * @default true
+   * @since 0.3.10
+   */
+  stickyActions?: boolean;
 
   /**
    * Explicit form instance key for isolation between records.

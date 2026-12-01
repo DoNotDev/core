@@ -15,9 +15,6 @@ import type { dndevSchema } from './schemas';
 import type {
   BulkOperations,
   BulkResult,
-  BulkAcrossResult,
-  PreparedAtomicBatch,
-  AtomicBulkExecutionPlan,
   CollectionSubscriptionCallback,
   CrudOperationOptions,
   DocumentSubscriptionCallback,
@@ -56,38 +53,18 @@ export interface ICrudAdapter {
   readonly serverSideOnly?: boolean;
 
   /**
-   * Optional single-database atomic cross-collection capability. Its presence
-   * advertises support; absence must never trigger a legacy fallback.
-   *
-   * Preflight validates the entire prepared request without writes, native batch
-   * creation or optimistic effects. It may return an operation-owned execution
-   * plan; legacy implementations may return void. Direct execute validates its
-   * input, stages all collections in one native batch, and commits without retries
-   * or chunking.
-   * Empty supported requests resolve with zeroed results without storage contact.
-   * Success contains ordered IDs and empty `failed` arrays for every collection.
-   * Failure rejects with AtomicBulkError: `not-committed` only when known,
-   * otherwise `unknown` (reconcile; never claim rollback or automatically replay).
-   * When preflight returns void, callers must not mutate prepared input between
-   * preflight and direct execution.
-   */
-  readonly atomicBulkAcross?: {
-    /** Reject invalid requests or return a snapshot-bound execution plan without storage contact. */
-    preflight(batches: PreparedAtomicBatch[]): Promise<void | AtomicBulkExecutionPlan>;
-    /** Commit all collections atomically, or reject without partial-success results. */
-    execute(batches: PreparedAtomicBatch[]): Promise<BulkAcrossResult>;
-  };
-
-  /**
-   * When true, field-level and row-level security is enforced at the database layer
-   * (e.g. Supabase RLS + column grants). The framework visibility gate is bypassed
-   * because the DB rejects unauthorized reads before any data leaves the server.
+   * When true, the database decides what a read returns and the framework visibility gate
+   * is bypassed. Supabase (generated SQL): RLS enforces rows; column privileges restrict
+   * `anon` to the guest fields (plus `id`, `status`, `updated_at`) of guest-readable
+   * entities; `authenticated` columns are NOT restricted (users and admins share the
+   * role), so a non-`guest` field of a row a user may read is readable through the API.
    * Without it (and without `serverSideOnly`), the adapter is direct: entities whose own
    * fields are all 'guest' are served, and their base system fields (id, status,
    * createdAt, updatedAt, createdById, updatedById) are readable by whoever can read
    * the document, whatever their `technical` / `hidden` / `admin` visibility.
    *
-   * **Supabase:** requires RLS enabled on every table + column-level grants per role.
+   * **Supabase:** requires RLS enabled on every table; `anon` column privileges come from
+   * the SQL generator.
    * **Firestore:** Rules are row-level only — field-level filtering needs FunctionsAdapter.
    */
   readonly dbLevelSecurity?: boolean;

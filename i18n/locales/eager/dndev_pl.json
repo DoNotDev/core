@@ -623,7 +623,13 @@
         "displayName": "Nazwa wyświetlana",
         "email": "E-mail",
         "emailVerified": "Zweryfikowany",
-        "emailUnverified": "Niezweryfikowany"
+        "emailUnverified": "Niezweryfikowany",
+        "description": "To, czym się logujesz.",
+        "password": "Hasło",
+        "passwordHint": "Link wysłany e-mailem, aby je zmienić",
+        "changePassword": "Zmień",
+        "passwordSent": "Link do zmiany hasła został wysłany na adres {{email}}.",
+        "passwordFailed": "Nie udało się wysłać linku. Spróbuj ponownie za chwilę."
       },
       "security": {
         "title": "Bezpieczeństwo",
@@ -642,7 +648,10 @@
         "deleteAccount": "Usuń konto",
         "deleteWarning": "Ta czynność jest trwała i nie można jej cofnąć. Wszystkie Twoje dane zostaną usunięte."
       },
-      "signOut": "Wyloguj się"
+      "signOut": "Wyloguj się",
+      "edit": "Edytuj",
+      "save": "Zapisz",
+      "saved": "Zmiany zapisane."
     },
     "login": {
       "title": "Logowanie",

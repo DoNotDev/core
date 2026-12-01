@@ -105,6 +105,7 @@
   "confirmPasswordRequired": "Please confirm your password",
   "confirmPasswordMismatch": "Passwords do not match",
   "passwordRequirements": "Password requirements",
+  "labelColon": "{{label}}:",
   "passwordRequirements.title": "Password Requirements",
   "passwordRequirement.length": "At least {{count}} characters",
   "passwordRequirement.uppercase": "One uppercase letter",
@@ -251,5 +252,29 @@
     "update": "Update Password",
     "placeholder": "Enter new password",
     "error": "Failed to update password"
+  },
+  "toast": {
+    "signedIn": "Signed in successfully!",
+    "accountCreated": "Account created successfully!",
+    "linkedPartner": "Successfully linked {{partner}} account!",
+    "signedInGoogle": "Signed in with Google!",
+    "signInLinkSent": "Sign-in link sent to your email!",
+    "passwordResetSent": "Password reset email sent!",
+    "passwordUpdated": "Password updated successfully!",
+    "verificationSent": "Verification email sent!",
+    "signedOut": "Signed out successfully",
+    "accountDeleted": "Account deleted successfully",
+    "linkNoEmail": "Could not determine account email",
+    "linkNoExistingType": "Could not determine existing account type",
+    "linkSignInPassword": "Please sign in with your password to link your {{provider}} account",
+    "linkCheckEmail": "Please check your email for a sign-in link to link your {{provider}} account",
+    "linkRequired": "Account linking required. Signing you in with {{existing}} to link your {{provider}} account...",
+    "linkPopup": "You have an existing {{existing}} account. Opening popup to link accounts...",
+    "popupBlocked": "Popup was blocked. Please allow popups for this site and try again, or use a different browser.",
+    "linkRedirect": "You have an existing {{existing}} account. Redirecting to link accounts...",
+    "linkManual": "We can't automatically link password/email accounts. First sign in using your original method, then go to Profile → Link accounts to connect this provider.",
+    "retryConnection": "Connection issue - retrying...",
+    "retryRateLimit": "Rate limited - retrying with backoff...",
+    "retryTemporary": "Temporary issue - retrying..."
   }
 }

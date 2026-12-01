@@ -105,6 +105,7 @@
   "confirmPasswordRequired": "Bitte bestätigen Sie Ihr Passwort",
   "confirmPasswordMismatch": "Die Passwörter stimmen nicht überein",
   "passwordRequirements": "Passwortanforderungen",
+  "labelColon": "{{label}}:",
   "passwordRequirements.title": "Passwortanforderungen",
   "passwordRequirement.length": "Mindestens {{count}} Zeichen",
   "passwordRequirement.uppercase": "Ein Großbuchstabe",
@@ -251,5 +252,29 @@
     "update": "Passwort aktualisieren",
     "placeholder": "Neues Passwort eingeben",
     "error": "Passwort konnte nicht aktualisiert werden"
+  },
+  "toast": {
+    "signedIn": "Erfolgreich angemeldet!",
+    "accountCreated": "Konto erfolgreich erstellt!",
+    "linkedPartner": "{{partner}}-Konto erfolgreich verknüpft!",
+    "signedInGoogle": "Mit Google angemeldet!",
+    "signInLinkSent": "Anmeldelink wurde an Ihre E-Mail-Adresse gesendet!",
+    "passwordResetSent": "E-Mail zum Zurücksetzen des Passworts gesendet!",
+    "passwordUpdated": "Passwort erfolgreich aktualisiert!",
+    "verificationSent": "Bestätigungs-E-Mail gesendet!",
+    "signedOut": "Erfolgreich abgemeldet",
+    "accountDeleted": "Konto erfolgreich gelöscht",
+    "linkNoEmail": "E-Mail-Adresse des Kontos konnte nicht ermittelt werden",
+    "linkNoExistingType": "Typ des bestehenden Kontos konnte nicht ermittelt werden",
+    "linkSignInPassword": "Bitte melden Sie sich mit Ihrem Passwort an, um Ihr {{provider}}-Konto zu verknüpfen",
+    "linkCheckEmail": "Bitte prüfen Sie Ihre E-Mails: Mit dem Anmeldelink können Sie Ihr {{provider}}-Konto verknüpfen",
+    "linkRequired": "Kontoverknüpfung erforderlich. Sie werden mit {{existing}} angemeldet, um Ihr {{provider}}-Konto zu verknüpfen...",
+    "linkPopup": "Sie haben bereits ein {{existing}}-Konto. Popup zum Verknüpfen der Konten wird geöffnet...",
+    "popupBlocked": "Das Popup wurde blockiert. Erlauben Sie Popups für diese Website und versuchen Sie es erneut, oder verwenden Sie einen anderen Browser.",
+    "linkRedirect": "Sie haben bereits ein {{existing}}-Konto. Weiterleitung zum Verknüpfen der Konten...",
+    "linkManual": "Passwort-/E-Mail-Konten können nicht automatisch verknüpft werden. Melden Sie sich zuerst mit Ihrer ursprünglichen Methode an und gehen Sie dann zu Profil → Konten verknüpfen, um diesen Anbieter zu verbinden.",
+    "retryConnection": "Verbindungsproblem - neuer Versuch...",
+    "retryRateLimit": "Zu viele Anfragen - neuer Versuch mit Wartezeit...",
+    "retryTemporary": "Vorübergehendes Problem - neuer Versuch..."
   }
 }

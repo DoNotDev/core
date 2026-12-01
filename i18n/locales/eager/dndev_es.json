@@ -621,7 +621,13 @@
         "displayName": "Nombre visible",
         "email": "Correo electrónico",
         "emailVerified": "Verificado",
-        "emailUnverified": "Sin verificar"
+        "emailUnverified": "Sin verificar",
+        "description": "Lo que le permite iniciar sesión.",
+        "password": "Contraseña",
+        "passwordHint": "Un enlace por correo electrónico para cambiarla",
+        "changePassword": "Cambiar",
+        "passwordSent": "Se ha enviado un enlace para cambiar su contraseña a {{email}}.",
+        "passwordFailed": "No se pudo enviar el enlace. Inténtelo de nuevo en un momento."
       },
       "security": {
         "title": "Seguridad",
@@ -640,7 +646,10 @@
         "deleteAccount": "Eliminar cuenta",
         "deleteWarning": "Esta acción es permanente y no se puede deshacer. Todos tus datos serán eliminados."
       },
-      "signOut": "Cerrar sesión"
+      "signOut": "Cerrar sesión",
+      "edit": "Editar",
+      "save": "Guardar",
+      "saved": "Cambios guardados."
     },
     "login": {
       "title": "Inicio de sesión",

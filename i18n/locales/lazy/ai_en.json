@@ -22,5 +22,460 @@
   },
   "cost": {
     "tokens": "tokens"
+  },
+  "chatbot": {
+    "newConversation": "New conversation",
+    "busy": "Loading…",
+    "close": "Close",
+    "you": "You",
+    "required": "required",
+    "characterCount": "{{count}}/{{max}}",
+    "newMessage": "{{title}} says: {{text}}",
+    "typePlaceholder": "Type your message",
+    "typeClosed": "Choose an answer above",
+    "typeEnded": "Conversation ended",
+    "send": "Send",
+    "dismissTeaser": "Dismiss",
+    "image": {
+      "choose": "Add a photo",
+      "remove": "Remove the photo",
+      "uploading": "Sending the photo…",
+      "limits": "{{types}} · {{size}} max",
+      "badType": "This file type is not accepted: choose a {{types}} file.",
+      "tooLarge": "This photo is too large: {{size}} max.",
+      "failed": "The photo could not be sent. Try again."
+    },
+    "csat": {
+      "question": "How was this conversation?",
+      "thanks": "Thanks!",
+      "commentThanks": "Thanks for your feedback.",
+      "scores": {
+        "1": "😞 Bad",
+        "2": "😐 Okay",
+        "3": "😊 Great"
+      },
+      "comment": "Your comment",
+      "commentQuestion": "Sorry about that. What went wrong?",
+      "skip": "Skip"
+    },
+    "transcript": {
+      "download": "Download the conversation",
+      "results_one": "{{count}} result",
+      "results_other": "{{count}} results"
+    },
+    "dictation": {
+      "start": "Dictate a message",
+      "stop": "Stop dictation",
+      "unavailable": "Dictation is not available on this device."
+    },
+    "unread_one": "{{count}} new message",
+    "unread_other": "{{count}} new messages",
+    "typingLimit": "Message limit reached for this conversation: use the buttons, or start a new conversation.",
+    "recovery": {
+      "text": "I can't go further here.",
+      "contact": "Contact us"
+    },
+    "defaults": {
+      "title": "Assistant",
+      "launcher": "Open the assistant"
+    },
+    "status": {
+      "online": "online",
+      "typing": "typing…"
+    },
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "options": "See options",
+    "scrollDown": "Go to the latest message",
+    "attach": "Attach a photo",
+    "ticks": {
+      "pending": "Sending",
+      "saved": "Saved",
+      "answered": "Answered"
+    }
+  },
+  "chatbotEditor": {
+    "canvasLabel": "Conversation tree",
+    "panel": "Edit panel",
+    "closePanel": "Back to the whole tree",
+    "language": "Language shown",
+    "selectNode": "Step to edit",
+    "chooseTarget": "Choose a step",
+    "chooseAction": "Choose an action",
+    "chooseResolver": "Choose a lookup",
+    "loading": "Loading the conversation…",
+    "version": "Published version {{version}}",
+    "unpublished": "Not published yet",
+    "unsaved": "Unsaved changes",
+    "save": "Save draft",
+    "publish": "Publish",
+    "publishBlocked": "Problems to fix before publishing: {{count}}",
+    "noIssues": "No problems",
+    "treeIssues": "Problems in the whole tree",
+    "noSelection": "Select a step on the canvas or in the list to edit it.",
+    "missingText": "No text yet",
+    "quoted": "Quoted from the \"{{namespace}}\" texts: edit it there.",
+    "placeholders": "Keep these live values: {{names}}",
+    "droppedPlaceholders": "Not saved: the text must keep {{names}}.",
+    "liveValues": "Live values",
+    "insertValue": "Insert {{label}}",
+    "awaitsTyping": "Waits for the visitor to type",
+    "lineAudience": "Who sees this line",
+    "shownTo": "Shown to: {{audience}}",
+    "onError": "On error",
+    "noNext": "End here",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fitView": "Fit the whole tree",
+    "flow": {
+      "nodeDescription": "Press Enter or Space to edit this step.",
+      "edgeDescription": "Link between two steps.",
+      "controls": "Canvas controls",
+      "minimap": "Overview",
+      "handle": "Link point"
+    },
+    "kind": {
+      "message": "Message",
+      "menu": "Buttons",
+      "action": "Action",
+      "ask": "Form",
+      "prompt": "Question",
+      "resolve": "Lookup"
+    },
+    "level": {
+      "L1": "L1 · prepared answer",
+      "L2": "L2 · data lookup",
+      "L3": "L3 · model call"
+    },
+    "role": {
+      "text": "Text",
+      "label": "Button label",
+      "intent": "Meaning (for typed text)",
+      "pending": "Shown while waiting",
+      "submit": "Submit button",
+      "placeholder": "Example answer",
+      "field": "Question {{name}}",
+      "option": "Choice {{name}}"
+    },
+    "node": {
+      "texts": "Texts",
+      "noTexts": "This step has no text.",
+      "settings": "Settings",
+      "next": "Next step",
+      "onError": "Step on error",
+      "action": "Action",
+      "actionIs": "Action: {{name}}",
+      "resolver": "Lookup",
+      "resolverIs": "Lookup: {{name}} ({{level}})",
+      "level": "Level",
+      "answer": "Answer key",
+      "maxLength": "Maximum length",
+      "remove": "Remove this step",
+      "removeReferenced": "Other parts point to this step:",
+      "removeAndClear": "Remove it and clear these links",
+      "cancel": "Cancel"
+    },
+    "choices": {
+      "title": "Buttons",
+      "item": "Button {{id}}",
+      "target": "Goes to",
+      "audience": "Who sees it",
+      "add": "Add a button",
+      "remove": "Remove this button",
+      "moveUp": "Move up",
+      "moveDown": "Move down"
+    },
+    "roots": {
+      "title": "Start points",
+      "hint": "The first start point whose condition holds starts the conversation: put the one for everyone last.",
+      "position": "Start {{position}}",
+      "audience": "Applies to",
+      "add": "Start the conversation here",
+      "remove": "Remove this start point",
+      "moveUp": "Move up",
+      "moveDown": "Move down"
+    },
+    "add": {
+      "title": "Add a step",
+      "id": "Step id",
+      "kind": "Type",
+      "submit": "Add the step",
+      "invalidId": "Start with a letter, then use letters, digits, - or _.",
+      "takenId": "A step already has this id."
+    },
+    "condition": {
+      "everyone": "Everyone",
+      "truthy": "{{fact}}: yes",
+      "falsy": "{{fact}}: no",
+      "eq": "{{fact}} is {{value}}",
+      "neq": "{{fact}} is not {{value}}",
+      "gt": "{{fact}} more than {{value}}",
+      "gte": "{{fact}} at least {{value}}",
+      "lt": "{{fact}} less than {{value}}",
+      "lte": "{{fact}} at most {{value}}",
+      "in": "{{fact}} is {{value}}",
+      "not": "Not ({{condition}})",
+      "complex": "Advanced condition, shown above.",
+      "replace": "Replace it",
+      "mode": "Combine",
+      "all": "All of these",
+      "any": "Any of these",
+      "clause": "Condition {{position}}",
+      "fact": "Fact",
+      "op": "Test",
+      "value": "Value",
+      "incomplete": "Incomplete: ignored until a value is given.",
+      "addClause": "Add a condition",
+      "removeClause": "Remove this condition"
+    },
+    "op": {
+      "truthy": "is yes",
+      "falsy": "is no",
+      "eq": "is",
+      "neq": "is not",
+      "gt": "more than",
+      "gte": "at least",
+      "lt": "less than",
+      "lte": "at most",
+      "in": "is one of (comma-separated)"
+    },
+    "fact": {
+      "channel": "Channel",
+      "visited": "Already saw \"{{node}}\"",
+      "role": "Role",
+      "tier": "Subscription tier",
+      "signedIn": "Signed in"
+    },
+    "references": {
+      "root": "Start {{position}}",
+      "node": "Step \"{{node}}\"",
+      "intent": "Typed intent \"{{id}}\"",
+      "freeText": "Fallback for typed text"
+    },
+    "issue": {
+      "version": "Tree format {{version}} is not supported (expected {{expected}}).",
+      "noRoots": "The conversation has no start point.",
+      "missingTarget": "A link points to a missing step \"{{target}}\".",
+      "missingNode": "The app uses step \"{{node}}\", which the conversation no longer has: add it back with this id.",
+      "noTarget": "A link has no step yet.",
+      "duplicateChoice": "Two buttons have the id \"{{id}}\".",
+      "duplicateField": "Two questions have the id \"{{id}}\".",
+      "unregisteredAction": "Unknown action \"{{name}}\".",
+      "unregisteredResolver": "Unknown lookup \"{{name}}\".",
+      "textFieldMaxLength": "Question \"{{id}}\" needs a maximum length.",
+      "imageFieldAccept": "Picture question \"{{id}}\" needs accepted file types.",
+      "imageFieldMaxBytes": "Picture question \"{{id}}\" needs a maximum size.",
+      "promptAnswer": "The question needs an answer key.",
+      "promptMaxLength": "The question needs a maximum length.",
+      "resolveLevel": "A lookup cannot be level L0.",
+      "freeTextMaxLength": "Typed text needs a maximum length.",
+      "freeTextMaxMessages": "The typed-message limit must be above zero.",
+      "missingText": "Text \"{{key}}\" is missing in {{language}}.",
+      "noLanguage": "The conversation has no language.",
+      "invalidCondition": "A condition is invalid: set it again in the panel.",
+      "unknownPlaceholder": "Text \"{{key}}\" in {{language}} uses \"{{name}}\", which is not a live value of the app.",
+      "undeclaredFact": "A condition uses \"{{fact}}\", which the app does not declare.",
+      "contractDuplicate": "The app declares \"{{name}}\" twice (or an empty name) in {{part}}.",
+      "contractReserved": "The app may not declare \"{{name}}\": the assistant sets it itself.",
+      "noContract": "The conversation has no app contract.",
+      "unreferencedText": "Text \"{{key}}\" is used by no step and no lookup: remove it, or declare it in the texts of the lookup that shows it.",
+      "menuRows": "This step has {{count}} buttons: {{max}} at most (WhatsApp list).",
+      "buttonTitle": "Button \"{{id}}\" has {{length}} characters in {{language}}: {{max}} at most."
+    },
+    "error": {
+      "load": "The conversation could not be loaded. Reload the page to try again.",
+      "save": "The draft could not be saved. Your changes are kept here: try again.",
+      "publish": "Publishing failed. Your changes are kept here: try again.",
+      "invalid": "Fix the problems shown before publishing.",
+      "edit": "This change could not be applied.",
+      "dismiss": "Dismiss"
+    },
+    "issueAudience": "For {{audience}}: {{issue}}",
+    "removeUnusedTexts": "Remove unused texts"
+  },
+  "chatbotEntities": {
+    "fields": {
+      "tenantId": "Assistant",
+      "version": "Version",
+      "document": "Document",
+      "language": "Language",
+      "namespace": "Text namespace",
+      "tree": "Conversation",
+      "messages": "Texts",
+      "contract": "App contract",
+      "config": "Settings",
+      "conversationId": "Conversation",
+      "treeVersion": "Conversation version",
+      "seq": "Step number",
+      "at": "Date",
+      "channel": "Channel",
+      "actor": "Speaker",
+      "nodeId": "Step",
+      "level": "Level",
+      "input": "Visitor input",
+      "outputs": "Assistant output",
+      "cost": "Cost",
+      "page": "Page",
+      "ended": "Reached an end",
+      "entry": "Opened from",
+      "device": "Device",
+      "role": "Role",
+      "tier": "Subscription tier"
+    },
+    "options": {
+      "actor": {
+        "user": "Visitor",
+        "bot": "Assistant"
+      },
+      "level": {
+        "L0": "Scripted",
+        "L1": "Prepared answer",
+        "L2": "Lookup",
+        "L3": "Model"
+      },
+      "channel": {
+        "web": "Web",
+        "voice": "Voice"
+      },
+      "device": {
+        "phone": "Phone",
+        "desktop": "Desktop"
+      },
+      "entry": {
+        "launcher": "Launcher",
+        "teaser": "Teaser",
+        "link": "Link or page button"
+      },
+      "outcome": {
+        "answered": "Answered",
+        "action": "Action",
+        "abandoned": "Abandoned"
+      }
+    }
+  },
+  "chatbotAdmin": {
+    "period": "Last {{days}} days",
+    "none": "None",
+    "error": "The conversations could not be loaded.",
+    "retry": "Try again",
+    "loading": "Loading the conversations",
+    "empty": "No conversation in the last {{days}} days.",
+    "visitor": "Visitor",
+    "input": {
+      "choice": "Button {{id}}",
+      "csat": "Rated the conversation: {{score}}",
+      "csatComment": "Rated the conversation: {{score}} · {{comment}}"
+    },
+    "conversations": {
+      "hint": "Every conversation of the assistant, newest first. Select one to see its steps.",
+      "costValue": "${{usd}} · {{tokens}} tokens",
+      "columns": {
+        "at": "Date",
+        "conversation": "Conversation",
+        "user": "Who",
+        "actor": "Speaker",
+        "node": "Step",
+        "input": "Visitor input",
+        "version": "Version",
+        "cost": "Cost",
+        "audience": "Audience",
+        "device": "Device",
+        "entry": "Opened from",
+        "outcome": "Outcome",
+        "csat": "Satisfaction",
+        "turns": "Steps"
+      },
+      "csatComment": "{{score}}: {{comment}}",
+      "costTotal": "${{usd}}",
+      "detail": "Steps of conversation {{id}}",
+      "closeDetail": "Close",
+      "poor": {
+        "title": "Poor ratings: what went wrong",
+        "hint": "Select one to read its conversation.",
+        "empty": "No poor rating in this period.",
+        "comment": "What went wrong",
+        "noComment": "No comment"
+      }
+    },
+    "stats": {
+      "hint": "How the assistant performs: conversations, ratings, questions it could not answer, cost.",
+      "codeTree": "Before publishing",
+      "version": "Version {{version}}",
+      "kpi": {
+        "conversations": "Conversations",
+        "percent": "{{percent}} %",
+        "handoffs": "Handed to a person",
+        "unmatched": "Typed questions not understood",
+        "unmatchedValue": "{{unmatched}} of {{total}}",
+        "cost": "Model cost",
+        "costValue": "${{usd}}",
+        "modelCalls": "Model calls",
+        "csat": "Satisfaction",
+        "csatValue": "{{average}}/3 ({{count}} ratings)",
+        "answered": "Answered",
+        "actions": "Led to an action",
+        "abandoned": "Abandoned"
+      },
+      "unmatched": {
+        "title": "Questions the assistant did not understand",
+        "hint": "{{count}} questions: add the frequent ones to the conversation.",
+        "empty": "Every typed question was understood."
+      },
+      "nodes": {
+        "title": "Steps run"
+      },
+      "levels": {
+        "title": "Answers per level",
+        "hint": "Scripted and prepared answers cost nothing; model answers cost tokens.",
+        "L0": "Scripted",
+        "L1": "Prepared answer",
+        "L2": "Lookup",
+        "L3": "Model"
+      },
+      "columns": {
+        "count": "Count",
+        "version": "Version",
+        "node": "Step",
+        "text": "Question",
+        "date": "Date",
+        "conversation": "Conversation",
+        "level": "Level",
+        "comment": "Comment",
+        "score": "Rating",
+        "conversations": "Conversations",
+        "answered": "Answered",
+        "handoff": "Handed to a person",
+        "action": "Action",
+        "abandoned": "Abandoned"
+      },
+      "comments": {
+        "title": "What went wrong (poor ratings)",
+        "hint": "What visitors wrote after a poor rating. Open the conversation to see what happened.",
+        "empty": "No comment after a poor rating."
+      },
+      "by": {
+        "audience": "By audience",
+        "device": "By device",
+        "entry": "By entry point",
+        "version": "By version",
+        "audienceColumn": "Audience",
+        "deviceColumn": "Device",
+        "entryColumn": "Opened from",
+        "versionColumn": "Version"
+      }
+    },
+    "notConfigured": {
+      "title": "No assistant configured",
+      "description": "Add ai.chatbot to the app configuration (src/config/app.ts) to edit and follow the assistant."
+    },
+    "pages": {
+      "conversations": "Assistant conversations",
+      "stats": "Assistant statistics",
+      "editor": "Assistant editor"
+    },
+    "unavailable": {
+      "feature": "Assistant",
+      "description": "The assistant is not installed in this app."
+    }
   }
 }

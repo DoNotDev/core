@@ -617,7 +617,13 @@
         "displayName": "显示名称",
         "email": "邮箱",
         "emailVerified": "已验证",
-        "emailUnverified": "未验证"
+        "emailUnverified": "未验证",
+        "description": "用于登录的信息。",
+        "password": "密码",
+        "passwordHint": "通过电子邮件发送更改链接",
+        "changePassword": "更改",
+        "passwordSent": "更改密码的链接已发送至 {{email}}。",
+        "passwordFailed": "无法发送链接，请稍后再试。"
       },
       "security": {
         "title": "安全",
@@ -636,7 +642,10 @@
         "deleteAccount": "删除账号",
         "deleteWarning": "此操作不可撤销，您的所有数据将被永久删除。"
       },
-      "signOut": "退出登录"
+      "signOut": "退出登录",
+      "edit": "编辑",
+      "save": "保存",
+      "saved": "更改已保存。"
     },
     "login": {
       "title": "登录",

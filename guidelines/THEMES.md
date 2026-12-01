@@ -79,9 +79,21 @@
 --border, --input, --ring
 ```
 
-**Floating surfaces (optional):** popovers, dropdowns, menus, tooltips and navigation panels (`.dndev-floating`) paint a subtle glow gradient. A theme sets `--floating-background` to flatten all of them at once. Unset = gradient (default look).
+**Floating surfaces (optional):** popovers, dropdowns, menus, tooltips and navigation panels (`.dndev-floating`) paint a subtle glow gradient (mirrored in RTL). A theme sets `--floating-background` to flatten all of them at once. Unset = gradient (default look). Coloured variants never take it: they keep their own colour's glow. `data-glow="blank"` (Select, Combobox, Code) is always flat.
 ```css
 .my-theme { --floating-background: var(--popover); }
+```
+
+**Current page in menus (optional):** the tint of the active link in a sidebar or a dropdown (`[data-active='true']`; the header row and its burger panel underline it). Unset = `--accent` at 50%.
+```css
+.my-theme { --nav-active-background: color-mix(in oklab, var(--accent) 12%, transparent); }
+```
+
+**Footer surface (optional):** `--footer-background` paints the layout footer (slotted and custom). Unset = `--background` (slotted) / transparent (custom). With a bottom Floating control (chat launcher), a footer inside `main` takes its reserve as block-end padding, so the surface reaches the screen's bottom edge.
+
+**Chat window (optional, `@donotdev/ai` chatbot):** the wallpaper behind the bubbles, the header and typing bar surface (it holds the `--card` typing pill: keep them distinct), the visitor's bubbles, the reply buttons' text, the teaser bubble and the launcher's shadow at rest / under the mouse. Unset = derived from the theme (a light neutral of `--background`; `--muted`; `--card`; `--accent`; a light tint of `--accent` on `--card`; `--shadow-md` / `--shadow-xl`). The assistant's bubbles are `--chat-bubble-in` (default a light `--accent` tint: it speaks in the brand's colour), the visitor's `--chat-bubble-out` (default `--card`: neutral).
+```css
+.my-theme { --chat-wallpaper: #efeae2; --chat-bar: #f0f2f5; --chat-bubble-in: #f3e6ef; --chat-reply: #7a2e5c; --chat-launcher-shadow: 0 4px 14px rgb(0 0 0 / 0.18); }
 ```
 
 **Theme metadata:**

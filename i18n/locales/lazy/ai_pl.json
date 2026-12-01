@@ -22,5 +22,464 @@
   },
   "cost": {
     "tokens": "tokeny"
+  },
+  "chatbot": {
+    "newConversation": "Nowa rozmowa",
+    "busy": "Ładowanie…",
+    "close": "Zamknij",
+    "you": "Ty",
+    "required": "wymagane",
+    "characterCount": "{{count}}/{{max}}",
+    "newMessage": "{{title}} mówi: {{text}}",
+    "typePlaceholder": "Wpisz wiadomość",
+    "typeClosed": "Wybierz odpowiedź powyżej",
+    "typeEnded": "Rozmowa zakończona",
+    "send": "Wyślij",
+    "dismissTeaser": "Ukryj",
+    "image": {
+      "choose": "Dodaj zdjęcie",
+      "remove": "Usuń zdjęcie",
+      "uploading": "Wysyłanie zdjęcia…",
+      "limits": "{{types}} · maks. {{size}}",
+      "badType": "Ten typ pliku nie jest akceptowany: wybierz plik {{types}}.",
+      "tooLarge": "To zdjęcie jest za duże: maks. {{size}}.",
+      "failed": "Nie udało się wysłać zdjęcia. Spróbuj ponownie."
+    },
+    "csat": {
+      "question": "Jak oceniasz tę rozmowę?",
+      "thanks": "Dziękujemy!",
+      "commentThanks": "Dziękujemy za opinię.",
+      "scores": {
+        "1": "😞 Źle",
+        "2": "😐 Tak sobie",
+        "3": "😊 Świetnie"
+      },
+      "comment": "Twój komentarz",
+      "commentQuestion": "Przykro nam. Co poszło nie tak?",
+      "skip": "Pomiń"
+    },
+    "transcript": {
+      "download": "Pobierz rozmowę",
+      "results_one": "{{count}} wynik",
+      "results_few": "{{count}} wyniki",
+      "results_many": "{{count}} wyników",
+      "results_other": "{{count}} wyniku"
+    },
+    "dictation": {
+      "start": "Podyktuj wiadomość",
+      "stop": "Zatrzymaj dyktowanie",
+      "unavailable": "Dyktowanie nie jest dostępne na tym urządzeniu."
+    },
+    "unread_one": "{{count}} nowa wiadomość",
+    "unread_few": "{{count}} nowe wiadomości",
+    "unread_many": "{{count}} nowych wiadomości",
+    "unread_other": "{{count}} nowej wiadomości",
+    "typingLimit": "Osiągnięto limit wiadomości w tej rozmowie: użyj przycisków albo zacznij nową rozmowę.",
+    "recovery": {
+      "text": "Tutaj nie mogę pomóc dalej.",
+      "contact": "Skontaktuj się"
+    },
+    "defaults": {
+      "title": "Asystent",
+      "launcher": "Otwórz asystenta"
+    },
+    "status": {
+      "online": "online",
+      "typing": "pisze…"
+    },
+    "today": "Dzisiaj",
+    "yesterday": "Wczoraj",
+    "options": "Zobacz opcje",
+    "scrollDown": "Przejdź do najnowszej wiadomości",
+    "attach": "Dołącz zdjęcie",
+    "ticks": {
+      "pending": "Wysyłanie",
+      "saved": "Zapisano",
+      "answered": "Odpowiedziano"
+    }
+  },
+  "chatbotEditor": {
+    "canvasLabel": "Drzewo rozmowy",
+    "panel": "Panel edycji",
+    "closePanel": "Wróć do całego drzewa",
+    "language": "Wyświetlany język",
+    "selectNode": "Krok do edycji",
+    "chooseTarget": "Wybierz krok",
+    "chooseAction": "Wybierz akcję",
+    "chooseResolver": "Wybierz wyszukiwanie",
+    "loading": "Wczytywanie rozmowy…",
+    "version": "Opublikowana wersja {{version}}",
+    "unpublished": "Jeszcze nie opublikowano",
+    "unsaved": "Niezapisane zmiany",
+    "save": "Zapisz wersję roboczą",
+    "publish": "Opublikuj",
+    "publishBlocked": "Problemy do naprawienia przed publikacją: {{count}}",
+    "noIssues": "Brak problemów",
+    "treeIssues": "Problemy w całym drzewie",
+    "noSelection": "Wybierz krok na obszarze roboczym lub na liście, aby go edytować.",
+    "missingText": "Brak tekstu",
+    "quoted": "Pobrano z tekstów „{{namespace}}”: edytuj go tam.",
+    "placeholders": "Zachowaj te wartości dynamiczne: {{names}}",
+    "droppedPlaceholders": "Nie zapisano: tekst musi zawierać {{names}}.",
+    "liveValues": "Wartości na żywo",
+    "insertValue": "Wstaw {{label}}",
+    "awaitsTyping": "Czeka, aż odwiedzający coś wpisze",
+    "lineAudience": "Kto widzi ten wiersz",
+    "shownTo": "Widoczny dla: {{audience}}",
+    "onError": "W razie błędu",
+    "noNext": "Zakończ tutaj",
+    "zoomIn": "Powiększ",
+    "zoomOut": "Pomniejsz",
+    "fitView": "Pokaż całe drzewo",
+    "flow": {
+      "nodeDescription": "Naciśnij Enter lub spację, aby edytować ten krok.",
+      "edgeDescription": "Połączenie między dwoma krokami.",
+      "controls": "Sterowanie obszarem roboczym",
+      "minimap": "Podgląd ogólny",
+      "handle": "Punkt połączenia"
+    },
+    "kind": {
+      "message": "Wiadomość",
+      "menu": "Przyciski",
+      "action": "Akcja",
+      "ask": "Formularz",
+      "prompt": "Pytanie",
+      "resolve": "Wyszukiwanie"
+    },
+    "level": {
+      "L1": "L1 · gotowa odpowiedź",
+      "L2": "L2 · wyszukiwanie danych",
+      "L3": "L3 · wywołanie modelu"
+    },
+    "role": {
+      "text": "Tekst",
+      "label": "Etykieta przycisku",
+      "intent": "Znaczenie (dla wpisanego tekstu)",
+      "pending": "Wyświetlane podczas oczekiwania",
+      "submit": "Przycisk wysyłania",
+      "placeholder": "Przykładowa odpowiedź",
+      "field": "Pytanie {{name}}",
+      "option": "Wybór {{name}}"
+    },
+    "node": {
+      "texts": "Teksty",
+      "noTexts": "Ten krok nie ma tekstu.",
+      "settings": "Ustawienia",
+      "next": "Następny krok",
+      "onError": "Krok w razie błędu",
+      "action": "Akcja",
+      "actionIs": "Akcja: {{name}}",
+      "resolver": "Wyszukiwanie",
+      "resolverIs": "Wyszukiwanie: {{name}} ({{level}})",
+      "level": "Poziom",
+      "answer": "Klucz odpowiedzi",
+      "maxLength": "Maksymalna długość",
+      "remove": "Usuń ten krok",
+      "removeReferenced": "Inne elementy wskazują na ten krok:",
+      "removeAndClear": "Usuń i wyczyść te połączenia",
+      "cancel": "Anuluj"
+    },
+    "choices": {
+      "title": "Przyciski",
+      "item": "Przycisk {{id}}",
+      "target": "Prowadzi do",
+      "audience": "Kto go widzi",
+      "add": "Dodaj przycisk",
+      "remove": "Usuń ten przycisk",
+      "moveUp": "Przesuń w górę",
+      "moveDown": "Przesuń w dół"
+    },
+    "roots": {
+      "title": "Punkty startowe",
+      "hint": "Pierwszy punkt startowy, którego warunek jest spełniony, rozpoczyna rozmowę: ten dla wszystkich umieść na końcu.",
+      "position": "Start {{position}}",
+      "audience": "Dotyczy",
+      "add": "Rozpocznij rozmowę tutaj",
+      "remove": "Usuń ten punkt startowy",
+      "moveUp": "Przesuń w górę",
+      "moveDown": "Przesuń w dół"
+    },
+    "add": {
+      "title": "Dodaj krok",
+      "id": "Identyfikator kroku",
+      "kind": "Typ",
+      "submit": "Dodaj krok",
+      "invalidId": "Zacznij od litery, potem używaj liter, cyfr, - lub _.",
+      "takenId": "Krok o tym identyfikatorze już istnieje."
+    },
+    "condition": {
+      "everyone": "Wszyscy",
+      "truthy": "{{fact}}: tak",
+      "falsy": "{{fact}}: nie",
+      "eq": "{{fact}} to {{value}}",
+      "neq": "{{fact}} to nie {{value}}",
+      "gt": "{{fact}} więcej niż {{value}}",
+      "gte": "{{fact}} co najmniej {{value}}",
+      "lt": "{{fact}} mniej niż {{value}}",
+      "lte": "{{fact}} co najwyżej {{value}}",
+      "in": "{{fact}} to {{value}}",
+      "not": "Nie ({{condition}})",
+      "complex": "Warunek zaawansowany, pokazany powyżej.",
+      "replace": "Zastąp go",
+      "mode": "Łączenie",
+      "all": "Wszystkie z tych",
+      "any": "Dowolny z tych",
+      "clause": "Warunek {{position}}",
+      "fact": "Informacja",
+      "op": "Test",
+      "value": "Wartość",
+      "incomplete": "Niekompletny: pomijany, dopóki nie podano wartości.",
+      "addClause": "Dodaj warunek",
+      "removeClause": "Usuń ten warunek"
+    },
+    "op": {
+      "truthy": "to tak",
+      "falsy": "to nie",
+      "eq": "to",
+      "neq": "to nie",
+      "gt": "więcej niż",
+      "gte": "co najmniej",
+      "lt": "mniej niż",
+      "lte": "co najwyżej",
+      "in": "jest jedną z (oddzielone przecinkami)"
+    },
+    "fact": {
+      "channel": "Kanał",
+      "visited": "Widział już „{{node}}”",
+      "role": "Rola",
+      "tier": "Poziom subskrypcji",
+      "signedIn": "Zalogowany"
+    },
+    "references": {
+      "root": "Start {{position}}",
+      "node": "Krok „{{node}}”",
+      "intent": "Wpisana intencja „{{id}}”",
+      "freeText": "Rozwiązanie zapasowe dla wpisanego tekstu"
+    },
+    "issue": {
+      "version": "Format drzewa {{version}} nie jest obsługiwany (oczekiwano: {{expected}}).",
+      "noRoots": "Rozmowa nie ma punktu startowego.",
+      "missingTarget": "Połączenie wskazuje na brakujący krok „{{target}}”.",
+      "missingNode": "Aplikacja używa kroku „{{node}}”, którego rozmowa już nie ma: utwórz go ponownie z tym identyfikatorem.",
+      "noTarget": "Połączenie nie ma jeszcze kroku.",
+      "duplicateChoice": "Dwa przyciski mają identyfikator „{{id}}”.",
+      "duplicateField": "Dwa pytania mają identyfikator „{{id}}”.",
+      "unregisteredAction": "Nieznana akcja „{{name}}”.",
+      "unregisteredResolver": "Nieznane wyszukiwanie „{{name}}”.",
+      "textFieldMaxLength": "Pytanie „{{id}}” wymaga maksymalnej długości.",
+      "imageFieldAccept": "Pytanie ze zdjęciem „{{id}}” wymaga dozwolonych typów plików.",
+      "imageFieldMaxBytes": "Pytanie ze zdjęciem „{{id}}” wymaga maksymalnego rozmiaru.",
+      "promptAnswer": "Pytanie wymaga klucza odpowiedzi.",
+      "promptMaxLength": "Pytanie wymaga maksymalnej długości.",
+      "resolveLevel": "Wyszukiwanie nie może mieć poziomu L0.",
+      "freeTextMaxLength": "Wpisany tekst wymaga maksymalnej długości.",
+      "freeTextMaxMessages": "Limit wpisanych wiadomości musi być większy od zera.",
+      "missingText": "Brakuje tekstu „{{key}}” w języku: {{language}}.",
+      "noLanguage": "Rozmowa nie ma języka.",
+      "invalidCondition": "Warunek jest nieprawidłowy: ustaw go ponownie w panelu.",
+      "unknownPlaceholder": "Tekst „{{key}}” w języku {{language}} używa „{{name}}”, które nie jest wartością na żywo aplikacji.",
+      "undeclaredFact": "Warunek używa „{{fact}}”, którego aplikacja nie deklaruje.",
+      "contractDuplicate": "Aplikacja deklaruje „{{name}}” dwa razy (lub pustą nazwę) w: {{part}}.",
+      "contractReserved": "Aplikacja nie może zadeklarować „{{name}}”: asystent ustawia to sam.",
+      "noContract": "Rozmowa nie ma umowy z aplikacją.",
+      "unreferencedText": "Tekst „{{key}}” nie jest używany przez żaden krok ani żadne wyszukiwanie: usuń go lub zadeklaruj w tekstach wyszukiwania, które go wyświetla.",
+      "menuRows": "Ten krok ma {{count}} przycisków: najwyżej {{max}} (lista WhatsApp).",
+      "buttonTitle": "Przycisk „{{id}}” ma {{length}} znaków w {{language}}: najwyżej {{max}}."
+    },
+    "error": {
+      "load": "Nie udało się wczytać rozmowy. Odśwież stronę, aby spróbować ponownie.",
+      "save": "Nie udało się zapisać wersji roboczej. Zmiany zostały tutaj zachowane: spróbuj ponownie.",
+      "publish": "Publikacja nie powiodła się. Zmiany zostały tutaj zachowane: spróbuj ponownie.",
+      "invalid": "Przed publikacją napraw wyświetlone problemy.",
+      "edit": "Nie udało się zastosować tej zmiany.",
+      "dismiss": "Zamknij"
+    },
+    "issueAudience": "Dla {{audience}}: {{issue}}",
+    "removeUnusedTexts": "Usuń nieużywane teksty"
+  },
+  "chatbotEntities": {
+    "fields": {
+      "tenantId": "Asystent",
+      "version": "Wersja",
+      "document": "Dokument",
+      "language": "Język",
+      "namespace": "Przestrzeń nazw tekstów",
+      "tree": "Rozmowa",
+      "messages": "Teksty",
+      "contract": "Umowa z aplikacją",
+      "config": "Ustawienia",
+      "conversationId": "Rozmowa",
+      "treeVersion": "Wersja rozmowy",
+      "seq": "Numer kroku",
+      "at": "Data",
+      "channel": "Kanał",
+      "actor": "Mówca",
+      "nodeId": "Krok",
+      "level": "Poziom",
+      "input": "Wpis odwiedzającego",
+      "outputs": "Odpowiedź asystenta",
+      "cost": "Koszt",
+      "page": "Strona",
+      "ended": "Dotarła do końca",
+      "entry": "Otwarta z",
+      "device": "Urządzenie",
+      "role": "Rola",
+      "tier": "Poziom subskrypcji"
+    },
+    "options": {
+      "actor": {
+        "user": "Odwiedzający",
+        "bot": "Asystent"
+      },
+      "level": {
+        "L0": "Scenariusz",
+        "L1": "Gotowa odpowiedź",
+        "L2": "Wyszukiwanie",
+        "L3": "Model"
+      },
+      "channel": {
+        "web": "Web",
+        "voice": "Głos"
+      },
+      "device": {
+        "phone": "Telefon",
+        "desktop": "Komputer"
+      },
+      "entry": {
+        "launcher": "Przycisk czatu",
+        "teaser": "Dymek zachęty",
+        "link": "Link lub przycisk na stronie"
+      },
+      "outcome": {
+        "answered": "Udzielono odpowiedzi",
+        "action": "Akcja",
+        "abandoned": "Porzucona"
+      }
+    }
+  },
+  "chatbotAdmin": {
+    "period": "Ostatnie {{days}} dni",
+    "none": "Brak",
+    "error": "Nie udało się wczytać rozmów.",
+    "retry": "Spróbuj ponownie",
+    "loading": "Wczytywanie rozmów",
+    "empty": "Brak rozmów w ostatnich {{days}} dniach.",
+    "visitor": "Odwiedzający",
+    "input": {
+      "choice": "Przycisk {{id}}",
+      "csat": "Oceniono rozmowę: {{score}}",
+      "csatComment": "Oceniono rozmowę: {{score}} · {{comment}}"
+    },
+    "conversations": {
+      "hint": "Wszystkie rozmowy asystenta, od najnowszych. Wybierz jedną, aby zobaczyć jej kroki.",
+      "costValue": "${{usd}} · {{tokens}} tokenów",
+      "columns": {
+        "at": "Data",
+        "conversation": "Rozmowa",
+        "user": "Kto",
+        "actor": "Mówca",
+        "node": "Krok",
+        "input": "Wpis odwiedzającego",
+        "version": "Wersja",
+        "cost": "Koszt",
+        "audience": "Odbiorcy",
+        "device": "Urządzenie",
+        "entry": "Otwarta z",
+        "outcome": "Wynik",
+        "csat": "Zadowolenie",
+        "turns": "Kroki"
+      },
+      "csatComment": "{{score}}: {{comment}}",
+      "costTotal": "{{usd}} $",
+      "detail": "Kroki rozmowy {{id}}",
+      "closeDetail": "Zamknij",
+      "poor": {
+        "title": "Złe oceny: co poszło nie tak",
+        "hint": "Wybierz jedną, aby przeczytać rozmowę.",
+        "empty": "Brak złych ocen w tym okresie.",
+        "comment": "Co poszło nie tak",
+        "noComment": "Bez komentarza"
+      }
+    },
+    "stats": {
+      "hint": "Jak radzi sobie asystent: rozmowy, oceny, pytania bez odpowiedzi, koszt.",
+      "codeTree": "Przed publikacją",
+      "version": "Wersja {{version}}",
+      "kpi": {
+        "conversations": "Rozmowy",
+        "percent": "{{percent}}%",
+        "handoffs": "Przekazane osobie",
+        "unmatched": "Wpisane pytania, których nie zrozumiano",
+        "unmatchedValue": "{{unmatched}} z {{total}}",
+        "cost": "Koszt modelu",
+        "costValue": "${{usd}}",
+        "modelCalls": "Wywołania modelu",
+        "csat": "Zadowolenie",
+        "csatValue": "{{average}}/3 (oceny: {{count}})",
+        "answered": "Z odpowiedzią",
+        "actions": "Zakończone akcją",
+        "abandoned": "Porzucone"
+      },
+      "unmatched": {
+        "title": "Pytania, których asystent nie zrozumiał",
+        "hint": "Pytania: {{count}}. Dodaj najczęstsze do rozmowy.",
+        "empty": "Wszystkie wpisane pytania zostały zrozumiane."
+      },
+      "nodes": {
+        "title": "Wykonane kroki"
+      },
+      "levels": {
+        "title": "Odpowiedzi według poziomów",
+        "hint": "Scenariusze i gotowe odpowiedzi nic nie kosztują; odpowiedzi modelu kosztują tokeny.",
+        "L0": "Scenariusz",
+        "L1": "Gotowa odpowiedź",
+        "L2": "Wyszukiwanie",
+        "L3": "Model"
+      },
+      "columns": {
+        "count": "Liczba",
+        "version": "Wersja",
+        "node": "Krok",
+        "text": "Pytanie",
+        "date": "Data",
+        "conversation": "Rozmowa",
+        "level": "Poziom",
+        "comment": "Komentarz",
+        "score": "Ocena",
+        "conversations": "Rozmowy",
+        "answered": "Z odpowiedzią",
+        "handoff": "Przekazane osobie",
+        "action": "Akcja",
+        "abandoned": "Porzucone"
+      },
+      "comments": {
+        "title": "Co poszło nie tak (złe oceny)",
+        "hint": "Co odwiedzający napisali po złej ocenie. Otwórz rozmowę, aby zobaczyć, co się stało.",
+        "empty": "Brak komentarzy po złej ocenie."
+      },
+      "by": {
+        "audience": "Według odbiorców",
+        "device": "Według urządzenia",
+        "entry": "Według punktu wejścia",
+        "version": "Według wersji",
+        "audienceColumn": "Odbiorcy",
+        "deviceColumn": "Urządzenie",
+        "entryColumn": "Otwarta z",
+        "versionColumn": "Wersja"
+      }
+    },
+    "notConfigured": {
+      "title": "Nie skonfigurowano asystenta",
+      "description": "Dodaj ai.chatbot do konfiguracji aplikacji (src/config/app.ts), aby edytować i śledzić asystenta."
+    },
+    "pages": {
+      "conversations": "Rozmowy asystenta",
+      "stats": "Statystyki asystenta",
+      "editor": "Edytor asystenta"
+    },
+    "unavailable": {
+      "feature": "Asystent",
+      "description": "Asystent nie jest zainstalowany w tej aplikacji."
+    }
   }
 }

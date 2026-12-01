@@ -105,6 +105,7 @@
   "confirmPasswordRequired": "Por favor, confirme sua senha",
   "confirmPasswordMismatch": "As senhas não coincidem",
   "passwordRequirements": "Requisitos de senha",
+  "labelColon": "{{label}}:",
   "passwordRequirements.title": "Requisitos de Senha",
   "passwordRequirement.length": "No mínimo {{count}} caracteres",
   "passwordRequirement.uppercase": "Uma letra maiúscula",
@@ -251,5 +252,29 @@
     "update": "Atualizar senha",
     "placeholder": "Digite a nova senha",
     "error": "Falha ao atualizar a senha"
+  },
+  "toast": {
+    "signedIn": "Sessão iniciada com sucesso!",
+    "accountCreated": "Conta criada com sucesso!",
+    "linkedPartner": "Conta {{partner}} associada com sucesso!",
+    "signedInGoogle": "Sessão iniciada com o Google!",
+    "signInLinkSent": "Link de início de sessão enviado para o seu e-mail!",
+    "passwordResetSent": "E-mail de redefinição de palavra-passe enviado!",
+    "passwordUpdated": "Palavra-passe atualizada com sucesso!",
+    "verificationSent": "E-mail de verificação enviado!",
+    "signedOut": "Sessão terminada com sucesso",
+    "accountDeleted": "Conta eliminada com sucesso",
+    "linkNoEmail": "Não foi possível determinar o e-mail da conta",
+    "linkNoExistingType": "Não foi possível determinar o tipo de conta existente",
+    "linkSignInPassword": "Inicie sessão com a sua palavra-passe para associar a sua conta {{provider}}",
+    "linkCheckEmail": "Verifique o seu e-mail: receberá um link de início de sessão para associar a sua conta {{provider}}",
+    "linkRequired": "É necessário associar as contas. A iniciar sessão com {{existing}} para associar a sua conta {{provider}}...",
+    "linkPopup": "Já tem uma conta {{existing}}. A abrir a janela pop-up para associar as contas...",
+    "popupBlocked": "O pop-up foi bloqueado. Permita pop-ups neste site e tente novamente, ou use outro navegador.",
+    "linkRedirect": "Já tem uma conta {{existing}}. A redirecionar para associar as contas...",
+    "linkManual": "As contas de e-mail/palavra-passe não podem ser associadas automaticamente. Inicie primeiro sessão com o método original e depois aceda a Perfil → Associar contas para ligar este fornecedor.",
+    "retryConnection": "Problema de ligação - a tentar novamente...",
+    "retryRateLimit": "Demasiados pedidos - a tentar novamente com espera...",
+    "retryTemporary": "Problema temporário - a tentar novamente..."
   }
 }

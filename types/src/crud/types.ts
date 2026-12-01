@@ -15,6 +15,7 @@ import type { ReactNode } from 'react';
 import type { FieldValues } from 'react-hook-form';
 
 import type { FeatureStatus } from '../common';
+import type { ErrorCode } from '../errors/errorClasses';
 
 import type { CrudOperator, OrderDirection, ListSchemaType } from './constants';
 import type { dndevSchema, EntityField } from './schemas';
@@ -111,19 +112,6 @@ export interface CrudAPI<T = unknown> {
   invalidate: () => Promise<void>;
   /** Whether CRUD is available and operational */
   isAvailable: boolean;
-  /**
-   * Ordered cross-collection bulk write, NOT a database transaction.
-   * One optimistic pass; independent batches run in parallel waves ordered by
-   * `dependsOn`. A rejection or per-row failure stops subsequent waves after
-   * all started writes settle. Optimistic state is reverted before refetch;
-   * committed rows stay written. Rejects on failure (no partial result return).
-   * This describes the default legacy path. Explicit atomic execution requires
-   * adapter capability support and rejects rather than falling back.
-   */
-  bulkAcross?: (
-    batches: BulkAcrossBatch[],
-    options?: BulkAcrossOptions
-  ) => Promise<BulkAcrossResult>;
 }
 
 // =============================================================================
@@ -210,7 +198,7 @@ export interface BulkOperations<T extends Record<string, unknown>> {
 /**
  * One row of a bulk operation that was not written.
  *
- * @version 0.1.0
+ * @version 0.1.1
  * @since 0.2.3
  * @author AMBROISE PARK Consulting
  */
@@ -227,6 +215,21 @@ export interface BulkFailure {
   field?: string;
   /** i18n key of the client message for that failure (`{{field}}` = field label). */
   i18nKey?: string;
+  /**
+   * Code of an app rule the database refused the row with: an exception whose message is
+   * `<code>` or `<code>:<detail>` (snake_case code, e.g. `publish_blocked:image` →
+   * `publish_blocked`). Clients translate it from the app's errors namespace
+   * (`AppConfig.crud.errorsNamespace`), else show the generic failure; never the raw text.
+   * @since 0.3.10
+   */
+  reason?: string;
+  /**
+   * Framework error code, when the adapter maps the backend's one (Supabase:
+   * `permission-denied` for a write the database refused, `rate-limit-exceeded` for the
+   * entity's create rate limit, `already-exists` for a duplicate unique key). Detect failures
+   * by code, never by `error` text.
+   */
+  code?: ErrorCode;
 }
 
 /**
@@ -254,152 +257,6 @@ export interface BulkResult {
   deletedIds: string[];
   /** Rows that were not written, with the reason. Empty when everything succeeded. */
   failed: BulkFailure[];
-}
-
-// =============================================================================
-// Cross-Collection Bulk Types (bulkAcross)
-// =============================================================================
-
-/**
- * Cross-collection execution policy. Omitted execution preserves the ordered,
- * partial-success legacy path. Atomic execution requires an adapter capability;
- * it must reject rather than fall back when unsupported.
- *
- * @since 0.3.0
- */
-export interface BulkAcrossOptions {
-  /** Whether the service should display its success notification. */
-  showSuccessToast?: boolean;
-  /**
-   * Success notification text (translated by the caller). Default:
-   * `crud:messages.updateSuccess` with the entity name of the first batch's
-   * collection (the primary record).
-   * @since 0.2.5
-   */
-  successMessage?: string;
-  /** One native commit (`atomic`), or independent ordered writes (`legacy`). */
-  execution?: 'legacy' | 'atomic';
-}
-
-/**
- * Validated, access-checked and storage-prepared operations for one collection
- * in an atomic request. No schemas, dependencies or callbacks cross this boundary.
- * The service allocates missing insert IDs exactly once before preflight, retains
- * caller IDs and references verbatim, and supplies unique document targets across
- * every bucket. Providers revalidate request-specific support before staging.
- *
- * Inserts use provider set/upsert semantics, not guaranteed create-if-absent.
- * Updates/deletes retain native provider semantics. All collections must share
- * one database and one commit; an adapter must never split or retry this request.
- *
- * @since 0.3.0
- */
-export interface PreparedAtomicBatch {
-  /** Provider collection path; collection entries must be unique per request. */
-  collection: string;
-  /** Prepared rows with stable explicit IDs; technical `id` is not stored. */
-  inserts?: Array<Record<string, unknown> & { id: string }>;
-  /** Prepared partial patches. Technical identity must not change. */
-  updates?: Array<{ id: string; patch: Record<string, unknown> }>;
-  /** Stable explicit document IDs to delete. */
-  deletes?: string[];
-}
-
-/**
- * An operation-owned snapshot returned by atomic preflight. Execution uses the
- * validated payload and metadata regardless of subsequent input mutation and
- * checks that the captured actor remains appropriate before committing. Calling
- * execute repeatedly or concurrently observes the same execution and outcome;
- * it never starts another commit, including after an unknown outcome.
- */
-export interface AtomicBulkExecutionPlan {
-  /** Execute the captured operation at most once; never automatically retry. */
-  readonly execute: () => Promise<BulkAcrossResult>;
-}
-
-/**
- * One collection's worth of operations inside a {@link bulkAcross} call.
- *
- * Inserts may include a caller-provided `id` for cross-collection pre-minting:
- * mint the ID client-side, use it in both collections, and pass `dependsOn` to
- * ensure write order, not database atomicity. Committed writes survive failure
- * in another batch; only optimistic state is rolled back before refetch.
- * This is the default legacy execution policy; explicit atomic mode instead
- * requires a provider capability and one commit across all prepared batches.
- *
- * @template T - Entity type for this batch's collection.
- *
- * @example
- * const customerId = generateUUID();
- * await bulkAcross([
- *   {
- *     collection: 'customers',
- *     inserts: [{ id: customerId, ...customerData }],
- *     schemas: { create: customerCreateSchema },
- *   },
- *   {
- *     collection: 'inquiries',
- *     inserts: [{ customerId, ...inquiryData }],
- *     schemas: { create: inquiryCreateSchema },
- *     dependsOn: ['customers'],
- *   },
- * ]);
- *
- * @version 0.1.0
- * @since 0.3.0
- * @author AMBROISE PARK Consulting
- */
-export interface BulkAcrossBatch<
-  T extends Record<string, unknown> = Record<string, unknown>,
-> {
-  /** Target collection name. */
-  collection: string;
-  /** Rows to insert. May include a caller-provided `id` for pre-minting. */
-  inserts?: Array<CrudCreateInput<T> & { id?: string }>;
-  /**
-   * Rows to update (partial patches). The CRUD update rules (`prepareUpdate`) run on the
-   * stored row: `stored` (the row the patch was made against, e.g. a form's `record`),
-   * else the cached row, else one read. `storedStatus` (0.2) is no longer read: the
-   * stored row carries its status.
-   */
-  updates?: Array<{
-    id: string;
-    patch: Partial<T>;
-    stored?: Readonly<Record<string, unknown>> | null;
-    storedStatus?: string | null;
-  }>;
-  /** Document IDs to delete. */
-  deletes?: string[];
-  /**
-   * Schemas of the collection (0.2 API). The CRUD rules run on the entity's own
-   * schemas (`defineEntity` for `collection`), whatever is passed here.
-   */
-  schemas: {
-    create?: dndevSchema<unknown>;
-    draft?: dndevSchema<unknown>;
-    update?: dndevSchema<unknown>;
-  };
-  /**
-   * Collections that must be written first.
-   * Batches with no `dependsOn` run in parallel with other dependency-free batches.
-   */
-  dependsOn?: string[];
-}
-
-/**
- * Result of a successful {@link bulkAcross} call, keyed by collection name.
- * Any adapter rejection or per-row failure rejects the call instead; committed
- * rows may remain written despite rejection (no database rollback).
- * Atomic capability success uses this same result shape with complete ordered
- * IDs and empty failure lists; atomic rejection never returns partial results.
- *
- * @version 0.1.0
- * @since 0.3.0
- * @author AMBROISE PARK Consulting
- */
-export interface BulkAcrossResult {
-  /** Per-collection {@link BulkResult}, keyed by collection name. */
-  results: Record<string, BulkResult>;
 }
 
 // =============================================================================

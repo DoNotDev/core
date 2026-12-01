@@ -471,6 +471,8 @@ function rejects(field: EntityField, ...values: unknown[]): void {
 }
 
 const ASSET = { url: 'https://x.io/a.pdf', filename: 'a.pdf', size: 1 };
+/** Private file (`fieldSpecific.private`): storage path in the private store, no URL */
+const PRIVATE_ASSET = { private: true, path: 'stock/a.pdf', filename: 'a.pdf', size: 1 } as const;
 const PICTURE = { fullUrl: 'https://x.io/a.png', thumbUrl: 'https://x.io/t.png' };
 
 describe('value parity per built-in type', () => {
@@ -567,17 +569,27 @@ describe('value parity per built-in type', () => {
   it('files and images', () => {
     for (const type of ['file', 'document'] as const) {
       const field = def({ name: 'f', label: 'L', type, visibility: 'user' });
-      accepts(field, ASSET, { ...ASSET, mimeType: null, uploadedAt: '2026-11-17' });
-      rejects(field, { url: 'u' }, 'u', null);
+      accepts(field, ASSET, { ...ASSET, mimeType: null, uploadedAt: '2026-11-17' }, PRIVATE_ASSET);
+      rejects(
+        field,
+        { url: 'u' },
+        'u',
+        null,
+        { private: true, filename: 'a.pdf', size: 1 },
+        { ...PRIVATE_ASSET, path: '' },
+        { private: false, path: 'p', filename: 'a.pdf', size: 1 }
+      );
     }
     for (const type of ['files', 'documents'] as const) {
       const field = def({ name: 'f', label: 'L', type, visibility: 'user' });
-      accepts(field, [], [ASSET]);
+      accepts(field, [], [ASSET], [ASSET, PRIVATE_ASSET]);
       rejects(field, [1], ASSET);
     }
     const file = def({ name: 'f', label: 'L', type: 'file', visibility: 'user' });
     // @ts-expect-error a file asset has a filename and a size
     valueOf<typeof file>({ url: 'u' });
+    // @ts-expect-error a private file asset has a storage path
+    valueOf<typeof file>({ private: true, filename: 'a.pdf', size: 1 });
 
     const image = def({ name: 'f', label: 'L', type: 'image', visibility: 'user' });
     accepts(image, 'https://x.io/a.png', PICTURE);

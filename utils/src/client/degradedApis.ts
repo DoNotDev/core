@@ -19,6 +19,7 @@
 import type {
   AIAPI,
   AuthAPI,
+  ChatbotAPI,
   PageAuth,
   BillingAPI,
   CrudAPI,
@@ -211,6 +212,42 @@ export const DEGRADED_AI_API: AIAPI = {
     formattedBilledCost: '$0.00',
   },
   toolCalls: [],
+};
+
+/**
+ * Degraded chatbot API - returned by `useChatbotSafe` when `@donotdev/ai` is not installed (or the
+ * app config has no `ai.chatbot`): nothing runs, nothing is rendered, every action is a no-op.
+ *
+ * @version 0.1.0
+ * @since 0.3.11
+ * @author AMBROISE PARK Consulting
+ */
+export const DEGRADED_CHATBOT_API: ChatbotAPI = {
+  status: FEATURE_STATUS.DEGRADED,
+  isAvailable: false,
+  isOpen: false,
+  unread: 0,
+  conversation: 'idle',
+  messages: [],
+  choices: [],
+  form: null,
+  canType: false,
+  typingLimitReached: false,
+  atEnd: false,
+  csat: null,
+  csatComment: null,
+  conversationId: null,
+  open: () => {},
+  close: () => {},
+  toggle: () => {},
+  start: async () => {},
+  choose: async () => {},
+  submit: async () => {},
+  send: async () => {},
+  rateConversation: () => {},
+  skipCsatComment: () => {},
+  restart: async () => {},
+  translate: () => '',
 };
 
 /**

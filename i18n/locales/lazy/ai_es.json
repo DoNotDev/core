@@ -22,5 +22,460 @@
   },
   "cost": {
     "tokens": "tokens"
+  },
+  "chatbot": {
+    "newConversation": "Nueva conversación",
+    "busy": "Cargando…",
+    "close": "Cerrar",
+    "you": "Tú",
+    "required": "obligatorio",
+    "characterCount": "{{count}}/{{max}}",
+    "newMessage": "{{title}} dice: {{text}}",
+    "typePlaceholder": "Escribe tu mensaje",
+    "typeClosed": "Elige una respuesta arriba",
+    "typeEnded": "Conversación terminada",
+    "send": "Enviar",
+    "dismissTeaser": "Ocultar",
+    "image": {
+      "choose": "Añadir una foto",
+      "remove": "Quitar la foto",
+      "uploading": "Enviando la foto…",
+      "limits": "{{types}} · máx. {{size}}",
+      "badType": "Este tipo de archivo no se acepta: elige un archivo {{types}}.",
+      "tooLarge": "Esta foto es demasiado grande: máx. {{size}}.",
+      "failed": "No se pudo enviar la foto. Inténtalo de nuevo."
+    },
+    "csat": {
+      "question": "¿Qué tal ha ido esta conversación?",
+      "thanks": "¡Gracias!",
+      "commentThanks": "Gracias por tu opinión.",
+      "scores": {
+        "1": "😞 Mal",
+        "2": "😐 Regular",
+        "3": "😊 Genial"
+      },
+      "comment": "Tu comentario",
+      "commentQuestion": "Lo sentimos. ¿Qué ha fallado?",
+      "skip": "Omitir"
+    },
+    "transcript": {
+      "download": "Descargar la conversación",
+      "results_one": "{{count}} resultado",
+      "results_other": "{{count}} resultados"
+    },
+    "dictation": {
+      "start": "Dictar un mensaje",
+      "stop": "Detener el dictado",
+      "unavailable": "El dictado no está disponible en este dispositivo."
+    },
+    "unread_one": "{{count}} mensaje nuevo",
+    "unread_other": "{{count}} mensajes nuevos",
+    "typingLimit": "Has alcanzado el límite de mensajes de esta conversación: usa los botones o empieza una nueva.",
+    "recovery": {
+      "text": "Aquí no puedo ayudarte más.",
+      "contact": "Contactar"
+    },
+    "defaults": {
+      "title": "Asistente",
+      "launcher": "Abrir el asistente"
+    },
+    "status": {
+      "online": "en línea",
+      "typing": "escribiendo…"
+    },
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "options": "Ver opciones",
+    "scrollDown": "Ir al último mensaje",
+    "attach": "Adjuntar una foto",
+    "ticks": {
+      "pending": "Enviando",
+      "saved": "Guardado",
+      "answered": "Respondido"
+    }
+  },
+  "chatbotEditor": {
+    "canvasLabel": "Árbol de conversación",
+    "panel": "Panel de edición",
+    "closePanel": "Volver al árbol completo",
+    "language": "Idioma mostrado",
+    "selectNode": "Paso que editar",
+    "chooseTarget": "Elija un paso",
+    "chooseAction": "Elija una acción",
+    "chooseResolver": "Elija una consulta",
+    "loading": "Cargando la conversación…",
+    "version": "Versión publicada {{version}}",
+    "unpublished": "Aún sin publicar",
+    "unsaved": "Cambios sin guardar",
+    "save": "Guardar borrador",
+    "publish": "Publicar",
+    "publishBlocked": "Problemas por corregir antes de publicar: {{count}}",
+    "noIssues": "Sin problemas",
+    "treeIssues": "Problemas en todo el árbol",
+    "noSelection": "Seleccione un paso en el lienzo o en la lista para editarlo.",
+    "missingText": "Aún sin texto",
+    "quoted": "Tomado de los textos «{{namespace}}»: edítelo allí.",
+    "placeholders": "Conserve estos valores dinámicos: {{names}}",
+    "droppedPlaceholders": "No guardado: el texto debe conservar {{names}}.",
+    "liveValues": "Valores en directo",
+    "insertValue": "Insertar {{label}}",
+    "awaitsTyping": "Espera a que el visitante escriba",
+    "lineAudience": "Quién ve esta línea",
+    "shownTo": "Se muestra a: {{audience}}",
+    "onError": "En caso de error",
+    "noNext": "Terminar aquí",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "fitView": "Ajustar a todo el árbol",
+    "flow": {
+      "nodeDescription": "Pulse Intro o Espacio para editar este paso.",
+      "edgeDescription": "Enlace entre dos pasos.",
+      "controls": "Controles del lienzo",
+      "minimap": "Vista general",
+      "handle": "Punto de enlace"
+    },
+    "kind": {
+      "message": "Mensaje",
+      "menu": "Botones",
+      "action": "Acción",
+      "ask": "Formulario",
+      "prompt": "Pregunta",
+      "resolve": "Consulta"
+    },
+    "level": {
+      "L1": "L1 · respuesta preparada",
+      "L2": "L2 · consulta de datos",
+      "L3": "L3 · llamada al modelo"
+    },
+    "role": {
+      "text": "Texto",
+      "label": "Etiqueta del botón",
+      "intent": "Significado (para texto escrito)",
+      "pending": "Se muestra durante la espera",
+      "submit": "Botón de envío",
+      "placeholder": "Ejemplo de respuesta",
+      "field": "Pregunta {{name}}",
+      "option": "Opción {{name}}"
+    },
+    "node": {
+      "texts": "Textos",
+      "noTexts": "Este paso no tiene texto.",
+      "settings": "Ajustes",
+      "next": "Paso siguiente",
+      "onError": "Paso en caso de error",
+      "action": "Acción",
+      "actionIs": "Acción: {{name}}",
+      "resolver": "Consulta",
+      "resolverIs": "Consulta: {{name}} ({{level}})",
+      "level": "Nivel",
+      "answer": "Clave de la respuesta",
+      "maxLength": "Longitud máxima",
+      "remove": "Eliminar este paso",
+      "removeReferenced": "Otras partes apuntan a este paso:",
+      "removeAndClear": "Eliminarlo y borrar estos enlaces",
+      "cancel": "Cancelar"
+    },
+    "choices": {
+      "title": "Botones",
+      "item": "Botón {{id}}",
+      "target": "Lleva a",
+      "audience": "Quién lo ve",
+      "add": "Añadir un botón",
+      "remove": "Eliminar este botón",
+      "moveUp": "Subir",
+      "moveDown": "Bajar"
+    },
+    "roots": {
+      "title": "Puntos de inicio",
+      "hint": "El primer punto de inicio cuya condición se cumple inicia la conversación: ponga el que sirve para todos en último lugar.",
+      "position": "Inicio {{position}}",
+      "audience": "Se aplica a",
+      "add": "Iniciar la conversación aquí",
+      "remove": "Eliminar este punto de inicio",
+      "moveUp": "Subir",
+      "moveDown": "Bajar"
+    },
+    "add": {
+      "title": "Añadir un paso",
+      "id": "Identificador del paso",
+      "kind": "Tipo",
+      "submit": "Añadir el paso",
+      "invalidId": "Empiece con una letra y use después letras, dígitos, - o _.",
+      "takenId": "Ya hay un paso con este identificador."
+    },
+    "condition": {
+      "everyone": "Todos",
+      "truthy": "{{fact}}: sí",
+      "falsy": "{{fact}}: no",
+      "eq": "{{fact}} es {{value}}",
+      "neq": "{{fact}} no es {{value}}",
+      "gt": "{{fact}} mayor que {{value}}",
+      "gte": "{{fact}} como mínimo {{value}}",
+      "lt": "{{fact}} menor que {{value}}",
+      "lte": "{{fact}} como máximo {{value}}",
+      "in": "{{fact}} es {{value}}",
+      "not": "No ({{condition}})",
+      "complex": "Condición avanzada, mostrada arriba.",
+      "replace": "Reemplazarla",
+      "mode": "Combinar",
+      "all": "Todas estas",
+      "any": "Cualquiera de estas",
+      "clause": "Condición {{position}}",
+      "fact": "Dato",
+      "op": "Prueba",
+      "value": "Valor",
+      "incomplete": "Incompleta: se ignora hasta que se indique un valor.",
+      "addClause": "Añadir una condición",
+      "removeClause": "Eliminar esta condición"
+    },
+    "op": {
+      "truthy": "es sí",
+      "falsy": "es no",
+      "eq": "es",
+      "neq": "no es",
+      "gt": "mayor que",
+      "gte": "como mínimo",
+      "lt": "menor que",
+      "lte": "como máximo",
+      "in": "es uno de (separados por comas)"
+    },
+    "fact": {
+      "channel": "Canal",
+      "visited": "Ya vio «{{node}}»",
+      "role": "Rol",
+      "tier": "Nivel de suscripción",
+      "signedIn": "Sesión iniciada"
+    },
+    "references": {
+      "root": "Inicio {{position}}",
+      "node": "Paso «{{node}}»",
+      "intent": "Intención escrita «{{id}}»",
+      "freeText": "Respuesta alternativa para texto escrito"
+    },
+    "issue": {
+      "version": "El formato de árbol {{version}} no es compatible (se esperaba {{expected}}).",
+      "noRoots": "La conversación no tiene punto de inicio.",
+      "missingTarget": "Un enlace apunta a un paso inexistente «{{target}}».",
+      "missingNode": "La aplicación usa el paso «{{node}}», que la conversación ya no tiene: vuelve a crearlo con este identificador.",
+      "noTarget": "Un enlace aún no tiene paso.",
+      "duplicateChoice": "Dos botones tienen el identificador «{{id}}».",
+      "duplicateField": "Dos preguntas tienen el identificador «{{id}}».",
+      "unregisteredAction": "Acción desconocida «{{name}}».",
+      "unregisteredResolver": "Consulta desconocida «{{name}}».",
+      "textFieldMaxLength": "La pregunta «{{id}}» necesita una longitud máxima.",
+      "imageFieldAccept": "La pregunta de imagen «{{id}}» necesita tipos de archivo aceptados.",
+      "imageFieldMaxBytes": "La pregunta de imagen «{{id}}» necesita un tamaño máximo.",
+      "promptAnswer": "La pregunta necesita una clave de respuesta.",
+      "promptMaxLength": "La pregunta necesita una longitud máxima.",
+      "resolveLevel": "Una consulta no puede ser de nivel L0.",
+      "freeTextMaxLength": "El texto escrito necesita una longitud máxima.",
+      "freeTextMaxMessages": "El límite de mensajes escritos debe ser mayor que cero.",
+      "missingText": "Falta el texto «{{key}}» en {{language}}.",
+      "noLanguage": "La conversación no tiene idioma.",
+      "invalidCondition": "Una condición no es válida: vuelva a definirla en el panel.",
+      "unknownPlaceholder": "El texto «{{key}}» en {{language}} usa «{{name}}», que no es un valor en directo de la aplicación.",
+      "undeclaredFact": "Una condición usa «{{fact}}», que la aplicación no declara.",
+      "contractDuplicate": "La aplicación declara «{{name}}» dos veces (o un nombre vacío) en {{part}}.",
+      "contractReserved": "La aplicación no puede declarar «{{name}}»: lo define el propio asistente.",
+      "noContract": "La conversación no tiene contrato de aplicación.",
+      "unreferencedText": "El texto «{{key}}» no lo usa ningún paso ni ninguna consulta: elimínalo o decláralo en los textos de la consulta que lo muestra.",
+      "menuRows": "Este paso tiene {{count}} botones: {{max}} como máximo (lista de WhatsApp).",
+      "buttonTitle": "El botón «{{id}}» tiene {{length}} caracteres en {{language}}: {{max}} como máximo."
+    },
+    "error": {
+      "load": "No se pudo cargar la conversación. Recargue la página para volver a intentarlo.",
+      "save": "No se pudo guardar el borrador. Sus cambios se conservan aquí: inténtelo de nuevo.",
+      "publish": "Error al publicar. Sus cambios se conservan aquí: inténtelo de nuevo.",
+      "invalid": "Corrija los problemas indicados antes de publicar.",
+      "edit": "No se pudo aplicar este cambio.",
+      "dismiss": "Cerrar"
+    },
+    "issueAudience": "Para {{audience}}: {{issue}}",
+    "removeUnusedTexts": "Eliminar textos sin uso"
+  },
+  "chatbotEntities": {
+    "fields": {
+      "tenantId": "Asistente",
+      "version": "Versión",
+      "document": "Documento",
+      "language": "Idioma",
+      "namespace": "Espacio de nombres de textos",
+      "tree": "Conversación",
+      "messages": "Textos",
+      "contract": "Contrato de la aplicación",
+      "config": "Ajustes",
+      "conversationId": "Conversación",
+      "treeVersion": "Versión de la conversación",
+      "seq": "Número de paso",
+      "at": "Fecha",
+      "channel": "Canal",
+      "actor": "Interlocutor",
+      "nodeId": "Paso",
+      "level": "Nivel",
+      "input": "Entrada del visitante",
+      "outputs": "Respuesta del asistente",
+      "cost": "Coste",
+      "page": "Página",
+      "ended": "Llegó a un final",
+      "entry": "Abierto desde",
+      "device": "Dispositivo",
+      "role": "Rol",
+      "tier": "Nivel de suscripción"
+    },
+    "options": {
+      "actor": {
+        "user": "Visitante",
+        "bot": "Asistente"
+      },
+      "level": {
+        "L0": "Con guion",
+        "L1": "Respuesta preparada",
+        "L2": "Consulta",
+        "L3": "Modelo"
+      },
+      "channel": {
+        "web": "Web",
+        "voice": "Voz"
+      },
+      "device": {
+        "phone": "Móvil",
+        "desktop": "Ordenador"
+      },
+      "entry": {
+        "launcher": "Lanzador",
+        "teaser": "Burbuja de invitación",
+        "link": "Enlace o botón de la página"
+      },
+      "outcome": {
+        "answered": "Respondida",
+        "action": "Acción",
+        "abandoned": "Abandonada"
+      }
+    }
+  },
+  "chatbotAdmin": {
+    "period": "Últimos {{days}} días",
+    "none": "Ninguno",
+    "error": "No se pudieron cargar las conversaciones.",
+    "retry": "Reintentar",
+    "loading": "Cargando las conversaciones",
+    "empty": "Ninguna conversación en los últimos {{days}} días.",
+    "visitor": "Visitante",
+    "input": {
+      "choice": "Botón {{id}}",
+      "csat": "Valoró la conversación: {{score}}",
+      "csatComment": "Valoró la conversación: {{score}} · {{comment}}"
+    },
+    "conversations": {
+      "hint": "Todas las conversaciones del asistente, las más recientes primero. Selecciona una para ver sus pasos.",
+      "costValue": "${{usd}} · {{tokens}} tokens",
+      "columns": {
+        "at": "Fecha",
+        "conversation": "Conversación",
+        "user": "Quién",
+        "actor": "Interlocutor",
+        "node": "Paso",
+        "input": "Entrada del visitante",
+        "version": "Versión",
+        "cost": "Coste",
+        "audience": "Audiencia",
+        "device": "Dispositivo",
+        "entry": "Abierto desde",
+        "outcome": "Resultado",
+        "csat": "Satisfacción",
+        "turns": "Pasos"
+      },
+      "csatComment": "{{score}}: {{comment}}",
+      "costTotal": "{{usd}} $",
+      "detail": "Pasos de la conversación {{id}}",
+      "closeDetail": "Cerrar",
+      "poor": {
+        "title": "Malas valoraciones: qué falló",
+        "hint": "Selecciona una para leer su conversación.",
+        "empty": "Ninguna mala valoración en este periodo.",
+        "comment": "Qué falló",
+        "noComment": "Sin comentario"
+      }
+    },
+    "stats": {
+      "hint": "Cómo rinde el asistente: conversaciones, valoraciones, preguntas sin respuesta, coste.",
+      "codeTree": "Antes de publicar",
+      "version": "Versión {{version}}",
+      "kpi": {
+        "conversations": "Conversaciones",
+        "percent": "{{percent}} %",
+        "handoffs": "Derivadas a una persona",
+        "unmatched": "Preguntas escritas no entendidas",
+        "unmatchedValue": "{{unmatched}} de {{total}}",
+        "cost": "Coste del modelo",
+        "costValue": "${{usd}}",
+        "modelCalls": "Llamadas al modelo",
+        "csat": "Satisfacción",
+        "csatValue": "{{average}}/3 ({{count}} valoraciones)",
+        "answered": "Respondidas",
+        "actions": "Llevaron a una acción",
+        "abandoned": "Abandonadas"
+      },
+      "unmatched": {
+        "title": "Preguntas que el asistente no entendió",
+        "hint": "{{count}} preguntas: añada las más frecuentes a la conversación.",
+        "empty": "Se entendieron todas las preguntas escritas."
+      },
+      "nodes": {
+        "title": "Pasos ejecutados"
+      },
+      "levels": {
+        "title": "Respuestas por nivel",
+        "hint": "Las respuestas con guion y preparadas no cuestan nada; las del modelo cuestan tokens.",
+        "L0": "Con guion",
+        "L1": "Respuesta preparada",
+        "L2": "Consulta",
+        "L3": "Modelo"
+      },
+      "columns": {
+        "count": "Cantidad",
+        "version": "Versión",
+        "node": "Paso",
+        "text": "Pregunta",
+        "date": "Fecha",
+        "conversation": "Conversación",
+        "level": "Nivel",
+        "comment": "Comentario",
+        "score": "Valoración",
+        "conversations": "Conversaciones",
+        "answered": "Respondidas",
+        "handoff": "Derivadas a una persona",
+        "action": "Acción",
+        "abandoned": "Abandonadas"
+      },
+      "comments": {
+        "title": "Qué falló (malas valoraciones)",
+        "hint": "Lo que escribieron los visitantes tras una mala valoración. Abre la conversación para ver qué pasó.",
+        "empty": "Ningún comentario tras una mala valoración."
+      },
+      "by": {
+        "audience": "Por audiencia",
+        "device": "Por dispositivo",
+        "entry": "Por punto de entrada",
+        "version": "Por versión",
+        "audienceColumn": "Audiencia",
+        "deviceColumn": "Dispositivo",
+        "entryColumn": "Abierto desde",
+        "versionColumn": "Versión"
+      }
+    },
+    "notConfigured": {
+      "title": "Ningún asistente configurado",
+      "description": "Añade ai.chatbot a la configuración de la aplicación (src/config/app.ts) para editar y seguir el asistente."
+    },
+    "pages": {
+      "conversations": "Conversaciones del asistente",
+      "stats": "Estadísticas del asistente",
+      "editor": "Editor del asistente"
+    },
+    "unavailable": {
+      "feature": "Asistente",
+      "description": "El asistente no está instalado en esta aplicación."
+    }
   }
 }

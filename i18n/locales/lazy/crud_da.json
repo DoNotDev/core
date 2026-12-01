@@ -79,6 +79,7 @@
   },
   "filters": {
     "title": "Filtre",
+    "chip": "{{label}}: {{value}}",
     "apply": "Anvend filtre",
     "clear": "Ryd filtre",
     "noResults": "Ingen resultater matcher",
@@ -88,7 +89,17 @@
     "buttonActive_one": "Filtre ({{count}} aktivt)",
     "buttonActive_other": "Filtre ({{count}} aktive)",
     "count_one": "{{count}} element",
-    "count_other": "{{count}} elementer"
+    "count_other": "{{count}} elementer",
+    "sort": {
+      "label": "Sortér efter",
+      "button": "Sortér",
+      "recommended": "Anbefalede",
+      "newest": "Nyeste",
+      "nameAsc": "Navn A → Z",
+      "nameDesc": "Navn Z → A",
+      "fieldAsc": "{{field}} (stigende)",
+      "fieldDesc": "{{field}} (faldende)"
+    }
   },
   "filter": {
     "placeholder": "Filter...",
@@ -176,7 +187,9 @@
     "error": "Fejl — prøv igen",
     "saveFailed": "Kunne ikke gemme. Prøv igen.",
     "uploadFailed": "Upload af fil mislykkedes. Prøv igen.",
-    "reuploadFiles": "Nogle filer blev ikke uploadet. Upload dem igen, og gem derefter."
+    "reuploadFiles": "Nogle filer blev ikke uploadet. Upload dem igen, og gem derefter.",
+    "labelColon": "{{label}}:",
+    "translatedLabel": "{{label}} ({{language}})"
   },
   "fields": {
     "array": "Liste",
@@ -280,6 +293,9 @@
     "delete": {
       "ariaLabel": "Slet fil",
       "failed": "Kunne ikke slette fil"
+    },
+    "open": {
+      "failed": "Filen kunne ikke åbnes"
     },
     "errors": {
       "maxFiles": "Højst {{max}} filer",

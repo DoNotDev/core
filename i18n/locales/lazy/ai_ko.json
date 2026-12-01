@@ -22,5 +22,458 @@
   },
   "cost": {
     "tokens": "토큰"
+  },
+  "chatbot": {
+    "newConversation": "새 대화",
+    "busy": "불러오는 중…",
+    "close": "닫기",
+    "you": "나",
+    "required": "필수",
+    "characterCount": "{{count}}/{{max}}",
+    "newMessage": "{{title}}: {{text}}",
+    "typePlaceholder": "메시지를 입력하세요",
+    "typeClosed": "위에서 답변을 선택하세요",
+    "typeEnded": "대화가 종료되었습니다",
+    "send": "보내기",
+    "dismissTeaser": "닫기",
+    "image": {
+      "choose": "사진 추가",
+      "remove": "사진 삭제",
+      "uploading": "사진 전송 중…",
+      "limits": "{{types}} · 최대 {{size}}",
+      "badType": "이 파일 형식은 사용할 수 없습니다. {{types}} 파일을 선택하세요.",
+      "tooLarge": "사진 용량이 너무 큽니다(최대 {{size}}).",
+      "failed": "사진을 보내지 못했습니다. 다시 시도하세요."
+    },
+    "csat": {
+      "question": "이번 대화는 어떠셨나요?",
+      "thanks": "감사합니다!",
+      "commentThanks": "의견을 보내 주셔서 감사합니다.",
+      "scores": {
+        "1": "😞 별로예요",
+        "2": "😐 보통이에요",
+        "3": "😊 좋아요"
+      },
+      "comment": "의견",
+      "commentQuestion": "죄송합니다. 무엇이 문제였나요?",
+      "skip": "건너뛰기"
+    },
+    "transcript": {
+      "download": "대화 다운로드",
+      "results_other": "결과 {{count}}개"
+    },
+    "dictation": {
+      "start": "메시지 음성 입력",
+      "stop": "음성 입력 중지",
+      "unavailable": "이 기기에서는 음성 입력을 사용할 수 없습니다."
+    },
+    "unread_other": "새 메시지 {{count}}개",
+    "typingLimit": "이 대화의 메시지 한도에 도달했습니다. 버튼을 사용하거나 새 대화를 시작하세요.",
+    "recovery": {
+      "text": "여기서는 더 이상 도와드릴 수 없습니다.",
+      "contact": "문의하기"
+    },
+    "defaults": {
+      "title": "어시스턴트",
+      "launcher": "어시스턴트 열기"
+    },
+    "status": {
+      "online": "온라인",
+      "typing": "입력 중…"
+    },
+    "today": "오늘",
+    "yesterday": "어제",
+    "options": "옵션 보기",
+    "scrollDown": "최신 메시지로 이동",
+    "attach": "사진 첨부",
+    "ticks": {
+      "pending": "전송 중",
+      "saved": "저장됨",
+      "answered": "답변됨"
+    }
+  },
+  "chatbotEditor": {
+    "canvasLabel": "대화 트리",
+    "panel": "편집 패널",
+    "closePanel": "전체 트리로 돌아가기",
+    "language": "표시 언어",
+    "selectNode": "편집할 단계",
+    "chooseTarget": "단계를 선택하세요",
+    "chooseAction": "동작을 선택하세요",
+    "chooseResolver": "조회를 선택하세요",
+    "loading": "대화를 불러오는 중…",
+    "version": "게시된 버전 {{version}}",
+    "unpublished": "아직 게시되지 않음",
+    "unsaved": "저장되지 않은 변경 사항",
+    "save": "초안 저장",
+    "publish": "게시",
+    "publishBlocked": "게시 전에 해결해야 할 문제: {{count}}개",
+    "noIssues": "문제 없음",
+    "treeIssues": "전체 트리의 문제",
+    "noSelection": "캔버스나 목록에서 단계를 선택하면 편집할 수 있습니다.",
+    "missingText": "아직 텍스트가 없습니다",
+    "quoted": "‘{{namespace}}’ 텍스트에서 가져왔습니다. 해당 위치에서 편집하세요.",
+    "placeholders": "다음 동적 값은 그대로 두세요: {{names}}",
+    "droppedPlaceholders": "저장되지 않았습니다. 텍스트에 {{names}}이(가) 있어야 합니다.",
+    "liveValues": "실시간 값",
+    "insertValue": "{{label}} 삽입",
+    "awaitsTyping": "방문자의 입력을 기다립니다",
+    "lineAudience": "이 줄을 볼 수 있는 사용자",
+    "shownTo": "표시 대상: {{audience}}",
+    "onError": "오류 발생 시",
+    "noNext": "여기서 종료",
+    "zoomIn": "확대",
+    "zoomOut": "축소",
+    "fitView": "전체 트리 보기",
+    "flow": {
+      "nodeDescription": "Enter 또는 Space 키를 눌러 이 단계를 편집하세요.",
+      "edgeDescription": "두 단계 사이의 연결입니다.",
+      "controls": "캔버스 컨트롤",
+      "minimap": "미니맵",
+      "handle": "연결 지점"
+    },
+    "kind": {
+      "message": "메시지",
+      "menu": "버튼",
+      "action": "동작",
+      "ask": "양식",
+      "prompt": "질문",
+      "resolve": "조회"
+    },
+    "level": {
+      "L1": "L1 · 준비된 답변",
+      "L2": "L2 · 데이터 조회",
+      "L3": "L3 · 모델 호출"
+    },
+    "role": {
+      "text": "텍스트",
+      "label": "버튼 이름",
+      "intent": "의미 (입력한 텍스트용)",
+      "pending": "대기 중 표시",
+      "submit": "제출 버튼",
+      "placeholder": "답변 예시",
+      "field": "질문 {{name}}",
+      "option": "선택지 {{name}}"
+    },
+    "node": {
+      "texts": "텍스트",
+      "noTexts": "이 단계에는 텍스트가 없습니다.",
+      "settings": "설정",
+      "next": "다음 단계",
+      "onError": "오류 시 단계",
+      "action": "동작",
+      "actionIs": "동작: {{name}}",
+      "resolver": "조회",
+      "resolverIs": "조회: {{name}} ({{level}})",
+      "level": "수준",
+      "answer": "답변 키",
+      "maxLength": "최대 길이",
+      "remove": "이 단계 삭제",
+      "removeReferenced": "다른 부분이 이 단계를 가리키고 있습니다:",
+      "removeAndClear": "삭제하고 이 연결 해제",
+      "cancel": "취소"
+    },
+    "choices": {
+      "title": "버튼",
+      "item": "버튼 {{id}}",
+      "target": "이동할 곳",
+      "audience": "표시 대상",
+      "add": "버튼 추가",
+      "remove": "이 버튼 삭제",
+      "moveUp": "위로 이동",
+      "moveDown": "아래로 이동"
+    },
+    "roots": {
+      "title": "시작점",
+      "hint": "조건이 맞는 첫 번째 시작점에서 대화가 시작됩니다. 모든 사람에게 해당하는 시작점은 맨 마지막에 두세요.",
+      "position": "시작 {{position}}",
+      "audience": "적용 대상",
+      "add": "여기서 대화 시작",
+      "remove": "이 시작점 삭제",
+      "moveUp": "위로 이동",
+      "moveDown": "아래로 이동"
+    },
+    "add": {
+      "title": "단계 추가",
+      "id": "단계 ID",
+      "kind": "유형",
+      "submit": "단계 추가",
+      "invalidId": "문자로 시작하고, 이후에는 문자, 숫자, - 또는 _를 사용하세요.",
+      "takenId": "이미 이 ID를 가진 단계가 있습니다."
+    },
+    "condition": {
+      "everyone": "모든 사람",
+      "truthy": "{{fact}}: 예",
+      "falsy": "{{fact}}: 아니요",
+      "eq": "{{fact}}이(가) {{value}}임",
+      "neq": "{{fact}}이(가) {{value}}이(가) 아님",
+      "gt": "{{fact}}이(가) {{value}}보다 큼",
+      "gte": "{{fact}}이(가) {{value}} 이상",
+      "lt": "{{fact}}이(가) {{value}}보다 작음",
+      "lte": "{{fact}}이(가) {{value}} 이하",
+      "in": "{{fact}}이(가) {{value}}임",
+      "not": "다음이 아님 ({{condition}})",
+      "complex": "위에 표시된 고급 조건입니다.",
+      "replace": "바꾸기",
+      "mode": "조합 방식",
+      "all": "모두 충족",
+      "any": "하나라도 충족",
+      "clause": "조건 {{position}}",
+      "fact": "정보",
+      "op": "비교",
+      "value": "값",
+      "incomplete": "미완성: 값을 입력하기 전까지 무시됩니다.",
+      "addClause": "조건 추가",
+      "removeClause": "이 조건 삭제"
+    },
+    "op": {
+      "truthy": "예임",
+      "falsy": "아니요임",
+      "eq": "같음",
+      "neq": "같지 않음",
+      "gt": "보다 큼",
+      "gte": "이상",
+      "lt": "보다 작음",
+      "lte": "이하",
+      "in": "중 하나 (쉼표로 구분)"
+    },
+    "fact": {
+      "channel": "채널",
+      "visited": "‘{{node}}’을(를) 이미 봄",
+      "role": "역할",
+      "tier": "구독 등급",
+      "signedIn": "로그인함"
+    },
+    "references": {
+      "root": "시작 {{position}}",
+      "node": "단계 ‘{{node}}’",
+      "intent": "입력 의도 ‘{{id}}’",
+      "freeText": "입력 텍스트 대체 처리"
+    },
+    "issue": {
+      "version": "트리 형식 {{version}}은(는) 지원되지 않습니다 (필요: {{expected}}).",
+      "noRoots": "대화에 시작점이 없습니다.",
+      "missingTarget": "연결이 존재하지 않는 단계 ‘{{target}}’을(를) 가리킵니다.",
+      "missingNode": "앱이 단계 ‘{{node}}’을(를) 사용하지만 대화에 없습니다. 이 ID로 다시 만드세요.",
+      "noTarget": "아직 단계가 지정되지 않은 연결이 있습니다.",
+      "duplicateChoice": "버튼 두 개의 ID가 ‘{{id}}’로 같습니다.",
+      "duplicateField": "질문 두 개의 ID가 ‘{{id}}’로 같습니다.",
+      "unregisteredAction": "알 수 없는 동작 ‘{{name}}’입니다.",
+      "unregisteredResolver": "알 수 없는 조회 ‘{{name}}’입니다.",
+      "textFieldMaxLength": "질문 ‘{{id}}’에는 최대 길이가 필요합니다.",
+      "imageFieldAccept": "사진 질문 ‘{{id}}’에는 허용할 파일 형식이 필요합니다.",
+      "imageFieldMaxBytes": "사진 질문 ‘{{id}}’에는 최대 크기가 필요합니다.",
+      "promptAnswer": "질문에는 답변 키가 필요합니다.",
+      "promptMaxLength": "질문에는 최대 길이가 필요합니다.",
+      "resolveLevel": "조회는 수준 L0일 수 없습니다.",
+      "freeTextMaxLength": "입력 텍스트에는 최대 길이가 필요합니다.",
+      "freeTextMaxMessages": "입력 메시지 한도는 0보다 커야 합니다.",
+      "missingText": "텍스트 ‘{{key}}’이(가) {{language}}에 없습니다.",
+      "noLanguage": "대화에 언어가 없습니다.",
+      "invalidCondition": "잘못된 조건이 있습니다. 패널에서 다시 설정하세요.",
+      "unknownPlaceholder": "{{language}}의 텍스트 ‘{{key}}’에서 ‘{{name}}’을(를) 사용하지만 앱의 실시간 값이 아닙니다.",
+      "undeclaredFact": "조건이 앱에서 선언하지 않은 ‘{{fact}}’을(를) 사용합니다.",
+      "contractDuplicate": "앱이 {{part}}에서 ‘{{name}}’을(를) 두 번(또는 빈 이름으로) 선언했습니다.",
+      "contractReserved": "앱은 ‘{{name}}’을(를) 선언할 수 없습니다. 어시스턴트가 직접 설정합니다.",
+      "noContract": "대화에 앱 계약이 없습니다.",
+      "unreferencedText": "텍스트 \"{{key}}\"는 어떤 단계나 조회에서도 사용되지 않습니다. 삭제하거나 이를 표시하는 조회의 텍스트로 선언하세요.",
+      "menuRows": "이 단계에 버튼이 {{count}}개 있습니다: 최대 {{max}}개 (WhatsApp 목록).",
+      "buttonTitle": "버튼 ‘{{id}}’은(는) {{language}}에서 {{length}}자입니다: 최대 {{max}}자."
+    },
+    "error": {
+      "load": "대화를 불러오지 못했습니다. 페이지를 새로 고친 후 다시 시도하세요.",
+      "save": "초안을 저장하지 못했습니다. 변경 내용은 여기에 그대로 남아 있습니다. 다시 시도하세요.",
+      "publish": "게시하지 못했습니다. 변경 내용은 여기에 그대로 남아 있습니다. 다시 시도하세요.",
+      "invalid": "게시하기 전에 표시된 문제를 해결하세요.",
+      "edit": "이 변경 사항을 적용하지 못했습니다.",
+      "dismiss": "닫기"
+    },
+    "issueAudience": "{{audience}} 대상: {{issue}}",
+    "removeUnusedTexts": "사용하지 않는 텍스트 삭제"
+  },
+  "chatbotEntities": {
+    "fields": {
+      "tenantId": "어시스턴트",
+      "version": "버전",
+      "document": "문서",
+      "language": "언어",
+      "namespace": "텍스트 네임스페이스",
+      "tree": "대화",
+      "messages": "텍스트",
+      "contract": "앱 계약",
+      "config": "설정",
+      "conversationId": "대화",
+      "treeVersion": "대화 버전",
+      "seq": "단계 번호",
+      "at": "날짜",
+      "channel": "채널",
+      "actor": "발화자",
+      "nodeId": "단계",
+      "level": "수준",
+      "input": "방문자 입력",
+      "outputs": "어시스턴트 출력",
+      "cost": "비용",
+      "page": "페이지",
+      "ended": "종료에 도달",
+      "entry": "열린 경로",
+      "device": "기기",
+      "role": "역할",
+      "tier": "구독 등급"
+    },
+    "options": {
+      "actor": {
+        "user": "방문자",
+        "bot": "어시스턴트"
+      },
+      "level": {
+        "L0": "스크립트",
+        "L1": "준비된 답변",
+        "L2": "조회",
+        "L3": "모델"
+      },
+      "channel": {
+        "web": "웹",
+        "voice": "음성"
+      },
+      "device": {
+        "phone": "휴대폰",
+        "desktop": "데스크톱"
+      },
+      "entry": {
+        "launcher": "런처",
+        "teaser": "티저",
+        "link": "링크 또는 페이지 버튼"
+      },
+      "outcome": {
+        "answered": "답변 완료",
+        "action": "액션",
+        "abandoned": "이탈"
+      }
+    }
+  },
+  "chatbotAdmin": {
+    "period": "최근 {{days}}일",
+    "none": "없음",
+    "error": "대화를 불러오지 못했습니다.",
+    "retry": "다시 시도",
+    "loading": "대화를 불러오는 중",
+    "empty": "최근 {{days}}일 동안 대화가 없습니다.",
+    "visitor": "방문자",
+    "input": {
+      "choice": "버튼 {{id}}",
+      "csat": "대화 평가: {{score}}",
+      "csatComment": "대화 평가: {{score}} · {{comment}}"
+    },
+    "conversations": {
+      "hint": "어시스턴트의 모든 대화를 최신순으로 보여 줍니다. 대화를 선택하면 단계를 볼 수 있습니다.",
+      "costValue": "${{usd}} · 토큰 {{tokens}}개",
+      "columns": {
+        "at": "날짜",
+        "conversation": "대화",
+        "user": "누구",
+        "actor": "발화자",
+        "node": "단계",
+        "input": "방문자 입력",
+        "version": "버전",
+        "cost": "비용",
+        "audience": "대상",
+        "device": "기기",
+        "entry": "열린 경로",
+        "outcome": "결과",
+        "csat": "만족도",
+        "turns": "단계"
+      },
+      "csatComment": "{{score}}: {{comment}}",
+      "costTotal": "${{usd}}",
+      "detail": "대화 {{id}}의 단계",
+      "closeDetail": "닫기",
+      "poor": {
+        "title": "낮은 평가: 문제였던 점",
+        "hint": "하나를 선택하면 대화를 볼 수 있습니다.",
+        "empty": "이 기간에 낮은 평가가 없습니다.",
+        "comment": "문제였던 점",
+        "noComment": "의견 없음"
+      }
+    },
+    "stats": {
+      "hint": "어시스턴트의 성과: 대화, 평가, 답하지 못한 질문, 비용.",
+      "codeTree": "게시 전",
+      "version": "버전 {{version}}",
+      "kpi": {
+        "conversations": "대화",
+        "percent": "{{percent}}%",
+        "handoffs": "담당자에게 넘김",
+        "unmatched": "이해하지 못한 입력 질문",
+        "unmatchedValue": "{{total}}개 중 {{unmatched}}개",
+        "cost": "모델 비용",
+        "costValue": "${{usd}}",
+        "modelCalls": "모델 호출",
+        "csat": "만족도",
+        "csatValue": "{{average}}/3(평가 {{count}}건)",
+        "answered": "답변 완료",
+        "actions": "액션으로 이어짐",
+        "abandoned": "이탈"
+      },
+      "unmatched": {
+        "title": "어시스턴트가 이해하지 못한 질문",
+        "hint": "질문 {{count}}개: 자주 나오는 것을 대화에 추가하세요.",
+        "empty": "입력된 질문을 모두 이해했습니다."
+      },
+      "nodes": {
+        "title": "실행된 단계"
+      },
+      "levels": {
+        "title": "수준별 답변",
+        "hint": "스크립트와 준비된 답변은 무료이고, 모델 답변은 토큰 비용이 듭니다.",
+        "L0": "스크립트",
+        "L1": "준비된 답변",
+        "L2": "조회",
+        "L3": "모델"
+      },
+      "columns": {
+        "count": "횟수",
+        "version": "버전",
+        "node": "단계",
+        "text": "질문",
+        "date": "날짜",
+        "conversation": "대화",
+        "level": "수준",
+        "comment": "의견",
+        "score": "평점",
+        "conversations": "대화",
+        "answered": "답변 완료",
+        "handoff": "담당자에게 전달",
+        "action": "액션",
+        "abandoned": "이탈"
+      },
+      "comments": {
+        "title": "문제였던 점 (낮은 평가)",
+        "hint": "낮은 평가 후 방문자가 남긴 내용입니다. 대화를 열어 무슨 일이 있었는지 확인하세요.",
+        "empty": "낮은 평가 후 남긴 의견이 없습니다."
+      },
+      "by": {
+        "audience": "대상별",
+        "device": "기기별",
+        "entry": "진입 경로별",
+        "version": "버전별",
+        "audienceColumn": "대상",
+        "deviceColumn": "기기",
+        "entryColumn": "열린 경로",
+        "versionColumn": "버전"
+      }
+    },
+    "notConfigured": {
+      "title": "설정된 어시스턴트가 없습니다",
+      "description": "어시스턴트를 편집하고 확인하려면 앱 설정(src/config/app.ts)에 ai.chatbot을 추가하세요."
+    },
+    "pages": {
+      "conversations": "어시스턴트 대화",
+      "stats": "어시스턴트 통계",
+      "editor": "어시스턴트 편집기"
+    },
+    "unavailable": {
+      "feature": "어시스턴트",
+      "description": "이 앱에는 어시스턴트가 설치되어 있지 않습니다."
+    }
   }
 }

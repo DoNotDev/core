@@ -49,7 +49,16 @@ interface ExtendedOverlayActions extends ModalActions, RedirectOverlayActions {
   openCommandDialog: (initialSearch?: string) => void;
   /** Close the command dialog (GlobalGoTo) */
   closeCommandDialog: () => void;
-  /** Close all overlays (modals, sheets, etc.) */
+  /** Open the assistant chat panel (closes nothing else: the other overlays close it). */
+  openChat: () => void;
+  /** Close the assistant chat panel (its conversation is kept by the chat itself). */
+  closeChat: () => void;
+  /**
+   * Set by the chat: whether its panel is docked beside the page (desktop) rather than over it
+   * (phone, full screen). Navigation (`closeAll`) keeps a docked chat open.
+   */
+  setChatDocked: (docked: boolean) => void;
+  /** Close all overlays (modals, sheets, command dialog; the chat unless docked): navigation cleanup */
   closeAll: () => void;
 }
 
@@ -63,6 +72,15 @@ interface OverlayState extends ModalState, RedirectOverlayState {
   isCommandDialogOpen: boolean;
   /** Initial search value to pass to command dialog */
   commandDialogInitialSearch?: string;
+  /**
+   * Whether the assistant chat panel (`@donotdev/ai` ChatBot) is open. One chat per app. The chat
+   * gives way to everything else: opening a modal, sheet or the command dialog closes it, and so
+   * does navigation (`closeAll`) unless the panel is docked beside the page (`isChatDocked`:
+   * desktop), owner 2026-12-01: a result opened from the chat keeps the conversation beside it.
+   */
+  isChatOpen: boolean;
+  /** Whether the chat panel is docked beside the page (desktop), set by the chat (`setChatDocked`). */
+  isChatDocked: boolean;
 }
 
 /**
@@ -78,6 +96,8 @@ interface OverlayState extends ModalState, RedirectOverlayState {
  * - `content`: The React content to display in the modal
  * - `isSheetOpen`: Whether a sheet is currently open
  * - `isCommandDialogOpen`: Whether the command dialog (GlobalGoTo) is currently open
+ * - `isChatOpen`: Whether the assistant chat panel is open (closed by every other overlay, and by navigation unless docked)
+ * - `isChatDocked`: Whether the chat panel is docked beside the page (desktop): navigation keeps it open
  * - `isReady`: Store initialization state
  *
  * **Integration Points:**
@@ -117,6 +137,10 @@ interface OverlayState extends ModalState, RedirectOverlayState {
  * const openCommandDialog = useOverlayStore((state) => state.openCommandDialog);
  * const closeCommandDialog = useOverlayStore((state) => state.closeCommandDialog);
  *
+ * // Open the assistant chat from anywhere (e.g. a "Help" button)
+ * const openChat = useOverlayStore((state) => state.openChat);
+ * openChat();
+ *
  * // Close all overlays (useful for navigation cleanup)
  * const closeAll = useOverlayStore((state) => state.closeAll);
  * closeAll();
@@ -137,6 +161,8 @@ export const useOverlayStore = createDoNotDevStore<
     isSheetOpen: false,
     isCommandDialogOpen: false,
     commandDialogInitialSearch: undefined,
+    isChatOpen: false,
+    isChatDocked: false,
     // Redirect overlay state
     isRedirectOverlayOpen: false,
     redirectOperation: null,
@@ -169,7 +195,7 @@ export const useOverlayStore = createDoNotDevStore<
      * ```
      */
     openModal: (content: ReactNode) => {
-      set({ isOpen: true, content });
+      set({ isOpen: true, content, isChatOpen: false });
     },
 
     /**
@@ -206,7 +232,7 @@ export const useOverlayStore = createDoNotDevStore<
      * ```
      */
     openSheet: () => {
-      set({ isSheetOpen: true });
+      set({ isSheetOpen: true, isChatOpen: false });
     },
 
     /**
@@ -243,6 +269,7 @@ export const useOverlayStore = createDoNotDevStore<
       set({
         isCommandDialogOpen: true,
         commandDialogInitialSearch: initialSearch,
+        isChatOpen: false,
       });
     },
 
@@ -263,6 +290,36 @@ export const useOverlayStore = createDoNotDevStore<
         isCommandDialogOpen: false,
         commandDialogInitialSearch: undefined,
       });
+    },
+
+    /**
+     * Open the assistant chat panel
+     *
+     * Read by the `@donotdev/ai` ChatBot widget (one per app). Apps open the chat from anywhere
+     * with it (a "Help" button). Opening a modal, a sheet or the command dialog closes the chat,
+     * and so does navigation (`closeAll`): the chat never stacks with another overlay.
+     *
+     * @example
+     * ```tsx
+     * const openChat = useOverlayStore((state) => state.openChat);
+     * <Button onClick={openChat}>Help</Button>
+     * ```
+     */
+    openChat: () => {
+      set({ isChatOpen: true });
+    },
+
+    /**
+     * Close the assistant chat panel
+     *
+     * The conversation is kept by the chat itself; reopening shows it as it was.
+     */
+    setChatDocked: (docked: boolean) => {
+      set({ isChatDocked: docked });
+    },
+
+    closeChat: () => {
+      set({ isChatOpen: false });
     },
 
     /**
@@ -359,10 +416,11 @@ export const useOverlayStore = createDoNotDevStore<
     },
 
     /**
-     * Close all overlays (modals, sheets, command dialogs, etc.)
+     * Close all overlays (modals, sheets, command dialogs, assistant chat)
      *
      * Useful for navigation cleanup - automatically closes all overlays
-     * when navigating to a new route.
+     * when navigating to a new route. A chat docked beside the page (desktop, `isChatDocked`)
+     * stays open: the visitor reads the page it opened with the conversation beside it.
      *
      * @example
      * ```tsx
@@ -380,6 +438,7 @@ export const useOverlayStore = createDoNotDevStore<
         isSheetOpen: false,
         isCommandDialogOpen: false,
         commandDialogInitialSearch: undefined,
+        isChatOpen: get().isChatOpen && get().isChatDocked,
       });
     },
   }),

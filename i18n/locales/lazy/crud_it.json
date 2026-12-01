@@ -154,6 +154,9 @@
       "ariaLabel": "Elimina file",
       "failed": "Errore nell'eliminazione del file"
     },
+    "open": {
+      "failed": "Impossibile aprire il file"
+    },
     "errors": {
       "maxFiles": "Max {{max}} file consentiti",
       "exceedsSize": "{{fileName}} supera il limite di {{size}}MB"
@@ -305,7 +308,9 @@
     "error": "Errore — riprova",
     "saveFailed": "Impossibile salvare. Riprova.",
     "uploadFailed": "Caricamento del file non riuscito. Riprova.",
-    "reuploadFiles": "Alcuni file non sono stati caricati. Caricali di nuovo, poi salva."
+    "reuploadFiles": "Alcuni file non sono stati caricati. Caricali di nuovo, poi salva.",
+    "labelColon": "{{label}}:",
+    "translatedLabel": "{{label}} ({{language}})"
   },
   "gdprConsent": {
     "consent": "Accetto la",
@@ -344,6 +349,7 @@
   },
   "filters": {
     "title": "Filtri",
+    "chip": "{{label}}: {{value}}",
     "apply": "Applica filtri",
     "clear": "Cancella filtri",
     "noResults": "Nessun risultato corrisponde ai tuoi filtri",
@@ -356,7 +362,17 @@
     "buttonActive_other": "Filtri ({{count}} attivi)",
     "count_one": "{{count}} articolo",
     "count_many": "{{count}} articoli",
-    "count_other": "{{count}} articoli"
+    "count_other": "{{count}} articoli",
+    "sort": {
+      "label": "Ordina per",
+      "button": "Ordina",
+      "recommended": "Consigliati",
+      "newest": "Novità",
+      "nameAsc": "Nome A → Z",
+      "nameDesc": "Nome Z → A",
+      "fieldAsc": "{{field}} (crescente)",
+      "fieldDesc": "{{field}} (decrescente)"
+    }
   },
   "filter": {
     "placeholder": "Filtra...",

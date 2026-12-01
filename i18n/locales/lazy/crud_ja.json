@@ -154,6 +154,9 @@
       "ariaLabel": "ファイルを削除",
       "failed": "ファイルの削除に失敗しました"
     },
+    "open": {
+      "failed": "ファイルを開けませんでした"
+    },
     "errors": {
       "maxFiles": "最大{{max}}ファイルまで許可されています",
       "exceedsSize": "{{fileName}}は{{size}}MBの制限を超えています"
@@ -304,7 +307,9 @@
     "error": "エラー — もう一度お試しください",
     "saveFailed": "保存できませんでした。もう一度お試しください。",
     "uploadFailed": "ファイルのアップロードに失敗しました。もう一度お試しください。",
-    "reuploadFiles": "一部のファイルがアップロードされていません。もう一度アップロードしてから保存してください。"
+    "reuploadFiles": "一部のファイルがアップロードされていません。もう一度アップロードしてから保存してください。",
+    "labelColon": "{{label}}：",
+    "translatedLabel": "{{label}}（{{language}}）"
   },
   "gdprConsent": {
     "consent": "私は",
@@ -343,6 +348,7 @@
   },
   "filters": {
     "title": "フィルター",
+    "chip": "{{label}}：{{value}}",
     "apply": "フィルターを適用",
     "clear": "フィルターをクリア",
     "noResults": "フィルターに一致する結果がありません",
@@ -350,7 +356,17 @@
     "button": "フィルター",
     "buttonActive_one": "フィルター（{{count}}件適用中）",
     "buttonActive_other": "フィルター（{{count}}件適用中）",
-    "count_other": "{{count}}件"
+    "count_other": "{{count}}件",
+    "sort": {
+      "label": "並べ替え",
+      "button": "並べ替え",
+      "recommended": "おすすめ順",
+      "newest": "新着順",
+      "nameAsc": "名前 A → Z",
+      "nameDesc": "名前 Z → A",
+      "fieldAsc": "{{field}}（昇順）",
+      "fieldDesc": "{{field}}（降順）"
+    }
   },
   "filter": {
     "placeholder": "フィルター...",

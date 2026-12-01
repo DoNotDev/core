@@ -94,6 +94,87 @@ export interface EntityAccessConfig {
   update?: UserRole;
   /** Minimum role required to delete entities */
   delete?: UserRole;
+  /**
+   * Rows meant for one role and/or one subscription tier ({@link EntityRowAudience}):
+   * a visitor below admin reads only the rows of their own role and tier, on top of
+   * `read` and the draft / deleted hiding. Validated by `defineEntity`.
+   */
+  rowAudience?: EntityRowAudience;
+}
+
+/**
+ * Row audience of an entity: names of the entity's own text fields holding, per row,
+ * the role and / or the subscription tier the row is meant for. At least one key.
+ *
+ * Read rule: a visitor reads a row only when `row[role] = visitor role` (when `role` is
+ * given) and `row[tier] = visitor tier` (when `tier` is given). Exact match, no
+ * hierarchy. Visitor role: `USER_ROLES.GUEST` without a session, else the session's
+ * `app_metadata.role` (default `USER_ROLES.USER`). Visitor tier: the declared tier of the
+ * session's subscription claims (`app_metadata.subscription`, `SubscriptionClaimsSchema`):
+ * no session or no claims → `SUBSCRIPTION_TIERS.FREE`; malformed claims → no row.
+ * Admins and above read every row (like draft / deleted rows), so they can manage them.
+ *
+ * Enforced by the database on Supabase (generated row-level security). Firestore: not
+ * enforced (rules are hand-written; see CRUD_AND_ENTITIES.md, "Row audience").
+ *
+ * @example
+ * ```typescript
+ * access: { read: 'guest', rowAudience: { role: 'audienceRole', tier: 'audienceTier' } }
+ * ```
+ *
+ * @version 0.1.0
+ * @since 0.3.11
+ * @author AMBROISE PARK Consulting
+ */
+export interface EntityRowAudience {
+  /** Field holding the role a row is meant for (compared with the visitor's role) */
+  role?: string;
+  /** Field holding the subscription tier a row is meant for (compared with the visitor's tier) */
+  tier?: string;
+}
+
+/**
+ * Access of a defined entity: every role threshold set (defaults applied by
+ * `defineEntity`), the row audience kept when given.
+ *
+ * @version 0.1.0
+ * @since 0.3.11
+ * @author AMBROISE PARK Consulting
+ */
+export type ResolvedEntityAccess = Required<Omit<EntityAccessConfig, 'rowAudience'>> &
+  Pick<EntityAccessConfig, 'rowAudience'>;
+
+/**
+ * Create rate limit of an entity: at most `max` rows created per caller per
+ * `windowSeconds` (fixed window). Caller: the signed-in user, else the client IP.
+ *
+ * Supabase: a generated `BEFORE INSERT` trigger on the framework's
+ * `public.rate_limit_check`; over the limit the insert fails with SQLSTATE `PT429`, which
+ * the Supabase CRUD adapter turns into a `rate-limit-exceeded` error. Applies to requests
+ * made as `anon` / `authenticated` (PostgREST), never to server roles. Firestore: not
+ * enforced.
+ *
+ * @version 0.1.0
+ * @since 0.3.11
+ * @author AMBROISE PARK Consulting
+ */
+export interface EntityCreateRateLimit {
+  /** Rows a caller may create per window (positive integer) */
+  max: number;
+  /** Window length in seconds (positive integer) */
+  windowSeconds: number;
+}
+
+/**
+ * Database-enforced rate limits of an entity (validated by `defineEntity`).
+ *
+ * @version 0.1.0
+ * @since 0.3.11
+ * @author AMBROISE PARK Consulting
+ */
+export interface EntityRateLimitConfig {
+  /** Limit on row creation per caller */
+  create?: EntityCreateRateLimit;
 }
 
 /** Type derived from DEFAULT_ENTITY_ACCESS for type safety */
@@ -253,17 +334,20 @@ export interface UIFieldOptions<T extends string = FieldType> {
   /** Field specific options based on field type. Custom types: augment CustomFieldOptionsMap. */
   fieldSpecific?: T extends keyof CustomFieldOptionsMap
     ? CustomFieldOptionsMap[T]
-    : T extends 'file' | 'image' | 'files' | 'images' | 'document' | 'documents'
-      ? {
-          /** File types to accept (e.g., 'image/*', '.pdf') */
-          accept?: string;
-          /** Maximum file size in bytes */
-          maxSize?: number;
-          /** Whether to allow multiple files */
-          multiple?: boolean;
-          /** Storage path prefix for uploads (e.g., 'apartments') */
-          storagePath?: string;
+    : T extends 'file' | 'files' | 'document' | 'documents'
+      ? UploadFieldSpecific & {
+          /**
+           * Keep the files private: stored in the storage adapter's private store and
+           * read only through short-lived signed URLs (stored value: {@link PrivateFileAsset},
+           * no permanent URL). Default: public (permanent URL readable by anyone who has it).
+           * The adapter must have a private store (`SupabaseStorageAdapter`: `privateBucket`
+           * option) or the upload fails. Who may read is the backend's rule (Supabase:
+           * storage.objects SELECT policy on the private bucket).
+           */
+          private?: boolean;
         }
+      : T extends 'image' | 'images'
+        ? UploadFieldSpecific
       : T extends 'geopoint'
         ? {
             /** Default zoom level for map */
@@ -395,12 +479,30 @@ export interface Picture {
 }
 
 /**
- * FileAsset type for generic file uploads (documents, any files)
- * Used by FileFieldComponent and DocumentFieldComponent
+ * `options.fieldSpecific` keys shared by every upload field type (`file`, `files`,
+ * `document`, `documents`, `image`, `images`).
+ *
+ * @version 0.1.0
+ * @since 0.3.10
+ * @author AMBROISE PARK Consulting
  */
-export interface FileAsset {
-  /** Download URL for the file */
-  url: string;
+export interface UploadFieldSpecific {
+  /**
+   * File types to accept, HTML `accept` syntax (e.g. 'image/*,application/pdf', '.pdf'):
+   * picker filter and validation of file and document fields. Document fields: replaces
+   * the default document types. Image fields take images only.
+   */
+  accept?: string;
+  /** Maximum file size in bytes */
+  maxSize?: number;
+  /** Whether to allow multiple files */
+  multiple?: boolean;
+  /** Storage path prefix for uploads (e.g., 'apartments') */
+  storagePath?: string;
+}
+
+/** Metadata shared by public and private file assets */
+interface FileAssetMeta {
   /** Original filename */
   filename: string;
   /** File size in bytes */
@@ -412,19 +514,68 @@ export interface FileAsset {
 }
 
 /**
- * Stored file value of `file` / `document` fields: a {@link FileAsset} whose
- * `mimeType` and `uploadedAt` may be `null` in stored data (value schema: nullish).
+ * Public uploaded file: a permanent download URL, readable by anyone who has it.
  *
  * @version 0.1.0
- * @since 0.2.5
+ * @since 0.3.10
  * @author AMBROISE PARK Consulting
  */
-export type StoredFileAsset = Omit<FileAsset, 'mimeType' | 'uploadedAt'> & {
+export interface PublicFileAsset extends FileAssetMeta {
+  /** Download URL for the file */
+  url: string;
+  /** Discriminant: absent on public files */
+  private?: never;
+}
+
+/**
+ * Private uploaded file (field `options.fieldSpecific.private: true`): the storage path
+ * in the adapter's private store, no URL. Read through a short-lived signed URL
+ * (`IStorageAdapter.getSignedUrl`), issued by the backend to authorized users only.
+ *
+ * @version 0.1.0
+ * @since 0.3.10
+ * @author AMBROISE PARK Consulting
+ */
+export interface PrivateFileAsset extends FileAssetMeta {
+  /** Marks the file as private (stored in the private store) */
+  private: true;
+  /** Storage path in the private store */
+  path: string;
+  /** Discriminant: a private file has no permanent URL */
+  url?: never;
+}
+
+/**
+ * FileAsset type for generic file uploads (documents, any files): public
+ * ({@link PublicFileAsset}, `url`) or private ({@link PrivateFileAsset}, `path`).
+ * Narrow on `asset.private`. Used by FileFieldComponent and DocumentFieldComponent.
+ *
+ * @version 0.2.0
+ * @since 0.0.1
+ * @author AMBROISE PARK Consulting
+ */
+export type FileAsset = PublicFileAsset | PrivateFileAsset;
+
+/** `mimeType` / `uploadedAt` as stored (value schema: nullish) */
+interface StoredFileAssetMeta {
   /** MIME type (e.g., 'application/pdf') */
   mimeType?: string | null;
   /** ISO timestamp when uploaded */
   uploadedAt?: string | null;
-};
+}
+
+/**
+ * Stored file value of `file` / `document` fields: a {@link FileAsset} (public or
+ * private) whose `mimeType` and `uploadedAt` may be `null` in stored data (value
+ * schema: nullish).
+ *
+ * @version 0.2.0
+ * @since 0.2.5
+ * @author AMBROISE PARK Consulting
+ */
+export type StoredFileAsset =
+  | (Omit<PublicFileAsset, 'mimeType' | 'uploadedAt'> & StoredFileAssetMeta)
+  | (Omit<PrivateFileAsset, 'mimeType' | 'uploadedAt'> & StoredFileAssetMeta);
 
 /**
  * Maps field types to their corresponding TypeScript types: the presence-free value
@@ -930,6 +1081,28 @@ export interface EntityField<T extends string = FieldType> {
   };
 
   /**
+   * Form row: fields with the same `row.name`, declared one after the other, share one
+   * line in entity forms (`EntityFormRenderer`), e.g. postal code + city. Each takes
+   * `row.grow` shares of the line (CSS `fr`, default 1); on phones they stack. A field
+   * hidden by its `conditions` leaves its share to the others. `defineEntity` throws when
+   * the fields of a row are not consecutive or `grow` is not a positive number.
+   *
+   * @example
+   * ```typescript
+   * postalCode: { ..., row: { name: 'city', grow: 1 } },
+   * city: { ..., row: { name: 'city', grow: 2 } },
+   * ```
+   *
+   * @since 0.3.10
+   */
+  row?: {
+    /** Row name, shared by the fields of the row */
+    name: string;
+    /** Share of the line (CSS `fr`), relative to the row's other fields @default 1 */
+    grow?: number;
+  };
+
+  /**
    * Dynamic conditions for field behavior based on other field values.
    * Controls visibility, disabled, required, and readonly states of the rendered
    * field. Display only: form validation uses the field's static `validation`, so a
@@ -1373,13 +1546,37 @@ export interface BusinessEntity<
    *
    * // Members-only content
    * access: { read: 'user' }
+   *
+   * // Rows per role and tier (each visitor reads their own)
+   * access: { read: 'guest', rowAudience: { role: 'audienceRole', tier: 'audienceTier' } }
    * ```
    */
   access?: EntityAccessConfig;
 
   /**
+   * Database-enforced rate limits ({@link EntityRateLimitConfig}): `create` caps the rows
+   * one caller (signed-in user, else client IP) creates per window. Supabase only (a
+   * generated trigger on `public.rate_limit_check`); not enforced on Firestore. Distinct
+   * from `security.rateLimit` (the `SecurityContext` limits of server CRUD functions).
+   * Validated by `defineEntity` (positive integers).
+   *
+   * @example
+   * ```typescript
+   * // Guest form: at most 5 submissions per caller per 10 minutes
+   * access: { create: 'guest', read: 'admin' },
+   * rateLimit: { create: { max: 5, windowSeconds: 600 } },
+   * ```
+   */
+  rateLimit?: EntityRateLimitConfig;
+
+  /**
    * Unique key constraints for deduplication
-   * Checked during create/update operations
+   * Checked during create/update operations (server CRUD functions) and, on Supabase,
+   * enforced by the database: `dn generate sql` emits one unique index per entry with the
+   * same rules (text compared case-insensitively, a key with an empty or null value not
+   * checked, a soft-deleted row (`REMOVED_STATUS`) never counted, drafts left out with
+   * `skipForDrafts`). A duplicate is an
+   * `already-exists` error (Postgres `23505` mapped by the Supabase CRUD adapter).
    *
    * - Single field: `[{ fields: ['email'] }]`
    * - Composite: `[{ fields: ['vin', 'make'] }]`
@@ -1398,6 +1595,32 @@ export interface BusinessEntity<
    * ```
    */
   uniqueKeys?: UniqueKeyDefinition[];
+
+  /**
+   * Extra SQL for Supabase/Postgres, written by `dn generate sql` right after this entity's
+   * table, columns, CHECK constraints and generated row policies: custom policies,
+   * `SECURITY DEFINER` functions, grants, views. Lets a framework feature package ship an
+   * entity together with the SQL it needs; an app turns the feature on by including the
+   * entity (see CRUD_AND_ENTITIES.md, "Entity-carried SQL").
+   *
+   * **Must be re-runnable** (the generator output is idempotent, and `dn setup supabase`
+   * or `dn generate sql --only` may replay it): `CREATE OR REPLACE FUNCTION`,
+   * `DROP POLICY IF EXISTS` + `CREATE POLICY`, `CREATE INDEX IF NOT EXISTS`, `GRANT`.
+   * Emitted verbatim: the generator does not parse or validate it.
+   *
+   * Ignored by Firestore rules generation and by the CRUD runtime. `defineEntity` passes it
+   * through unchanged and throws when it is present and not a string.
+   *
+   * @example
+   * ```typescript
+   * sql: `
+   * DROP POLICY IF EXISTS "chat_turns_owner" ON "chat_turns";
+   * CREATE POLICY "chat_turns_owner" ON "chat_turns"
+   *   FOR SELECT USING (created_by_id = auth.uid());
+   * `
+   * ```
+   */
+  sql?: string;
 
   /**
    * SOC2 security configuration for this entity (optional — zero-config MVP path).
@@ -1439,6 +1662,19 @@ export interface BusinessEntity<
   defaultSort?: { field: string; direction?: 'asc' | 'desc' };
 
   /**
+   * Fields the filters bar's sort select offers besides its defaults (newest first,
+   * name A to Z / Z to A, see `EntityFilters`): each adds "<field> ascending" and
+   * "<field> descending". Every name must be a field of the entity (the bar
+   * throws otherwise when it renders).
+   *
+   * @example
+   * ```typescript
+   * sortFields: ['price', 'year']
+   * ```
+   */
+  sortFields?: string[];
+
+  /**
    * SEO overrides and schema.org availability for this entity's records.
    * Without it, the title and description are the card's text (`listCardFields`).
    *
@@ -1474,7 +1710,7 @@ export interface BusinessEntity<
  */
 export interface Entity<
   out F extends Record<string, EntityField> = EntityFieldMapDefault,
-  out A extends Required<EntityAccessConfig> = Required<EntityAccessConfig>,
+  out A extends ResolvedEntityAccess = ResolvedEntityAccess,
 > extends Omit<BusinessEntity<F>, 'access' | 'namespace'> {
   /** Field definitions including base fields */
   fields: F;

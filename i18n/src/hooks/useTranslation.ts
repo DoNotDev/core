@@ -99,7 +99,10 @@ export interface UseTranslationResult {
  *
  * **Performance**: Stable references, minimal re-renders, efficient memoization.
  *
- * @param namespace - Translation namespace (defaults to 'dndev' for framework components)
+ * @param namespace - Translation namespace (defaults to 'dndev' for framework components).
+ *   Several namespaces: a key is looked up in each, in order (the first that has it wins),
+ *   e.g. `[appNamespace, 'dndev']` lets an app override a framework template's keys
+ *   without copying the others.
  * @returns Translation function, i18next instance, and ready state
  *
  * @example
@@ -132,9 +135,16 @@ export interface UseTranslationResult {
  *   .filter(text => text && !text.startsWith('['));
  * ```
  *
+ * @example
+ * ```tsx
+ * // App namespace first, framework defaults after (templates' `namespace` prop)
+ * const { t } = useTranslation(['account', 'dndev']);
+ * t('templates.profile.signOut'); // account's override, else dndev's text
+ * ```
+ *
  * @public
  *
- * @version 0.1.0
+ * @version 0.2.0
  * @since 0.0.1
  * @author AMBROISE PARK Consulting
  */
@@ -147,9 +157,13 @@ export function useTranslation(
   // Get the singleton instance directly
   const instance = getI18nInstance();
 
-  // Use react-i18next with the singleton instance
+  // Use react-i18next with the singleton instance. `nsMode: 'fallback'`: with several
+  // namespaces a key missing in the first is looked up in the next ones (an app
+  // namespace overriding framework keys, then the framework's), as the server render's
+  // getFixedT below does. react-i18next's default reads the first namespace only.
   const [tRaw, i18n, ready] = useI18NextTranslation(namespace, {
     i18n: instance,
+    nsMode: 'fallback',
   });
 
   // Server render and hydration pass: pinned to the request language (same value on

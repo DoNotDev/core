@@ -619,7 +619,13 @@
         "displayName": "Anzeigename",
         "email": "E-Mail",
         "emailVerified": "Bestätigt",
-        "emailUnverified": "Nicht bestätigt"
+        "emailUnverified": "Nicht bestätigt",
+        "description": "Womit Sie sich anmelden.",
+        "password": "Passwort",
+        "passwordHint": "Ein Link per E-Mail, um es zu ändern",
+        "changePassword": "Ändern",
+        "passwordSent": "Ein Link zum Ändern Ihres Passworts wurde an {{email}} gesendet.",
+        "passwordFailed": "Der Link konnte nicht gesendet werden. Versuchen Sie es gleich noch einmal."
       },
       "security": {
         "title": "Sicherheit",
@@ -638,7 +644,10 @@
         "deleteAccount": "Konto löschen",
         "deleteWarning": "Diese Aktion ist dauerhaft und kann nicht rückgängig gemacht werden. Alle Ihre Daten werden gelöscht."
       },
-      "signOut": "Abmelden"
+      "signOut": "Abmelden",
+      "edit": "Bearbeiten",
+      "save": "Speichern",
+      "saved": "Änderungen gespeichert."
     },
     "login": {
       "title": "Anmeldung",

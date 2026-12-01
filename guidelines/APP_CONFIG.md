@@ -45,6 +45,8 @@ export const appConfig: AppConfig = {
 
   // prerenderRecords: true,  // Entity pages (/produits/:slug) built at build, one per published record (Next and Vite)
 
+  // crud: { errorsNamespace: 'appErrors' }, // Your database's own refusals (RAISE EXCEPTION 'code:detail') shown as t('appErrors:code') on refused cells (crud CRUD.md)
+
   // fonts: { ... },           // Your own woff2 files, per family named in themes.css (see "App fonts")
 
   // Next only

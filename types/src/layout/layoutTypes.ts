@@ -11,6 +11,8 @@
 
 import type { ReactNode } from 'react';
 
+import type { AIAppConfig } from '../ai/types';
+
 import type { PresetConfig } from './presetConfig';
 
 import type { FooterMode, LayoutPreset } from './layoutConstants';
@@ -692,6 +694,25 @@ export interface QueryConfig {
   mutationRetryDelay?: (attemptIndex: number) => number;
 }
 
+/**
+ * CRUD settings of an app (`AppConfig.crud`).
+ *
+ * @version 0.1.0
+ * @since 0.3.10
+ * @author AMBROISE PARK Consulting
+ */
+export interface CrudAppConfig {
+  /**
+   * i18n namespace of the app's own database errors. A write the database refuses with an
+   * app rule (an exception whose message is `<code>` or `<code>:<detail>`, e.g.
+   * `publish_blocked:image`, `BulkFailure.reason`) shows `t('<namespace>:<code>')` on the
+   * refused cells (`useChildRows`) and in the form's message (`useEntityForm` extensions);
+   * a code without a key there, or no namespace set, shows `crud:form.saveFailed`. Never the
+   * database's raw text.
+   */
+  errorsNamespace?: string;
+}
+
 /** Top-level application configuration passed to DoNotDevProvider. */
 export interface AppConfig {
   /** App metadata and branding */
@@ -708,8 +729,16 @@ export interface AppConfig {
   customPresets?: Record<string, PresetConfig>;
   /** Feature flags */
   features?: FeaturesConfig;
+  /**
+   * AI configuration owned by the app (see {@link AIAppConfig}): models per tier, prices and the
+   * Jev model, read by the server functions; the decision-tree bot (`chatbot`), read by the client
+   * (the framework mounts the bot when it is set).
+   */
+  ai?: AIAppConfig;
   /** Query cache configuration (defaults: 5min staleTime, refetch on focus/reconnect) */
   query?: QueryConfig;
+  /** CRUD settings (see {@link CrudAppConfig}): the app's database errors namespace. */
+  crud?: CrudAppConfig;
   /**
    * Server-side rendering (Next adapter). **Defaults to `true`** — generated page
    * wrappers render directly and the provider tree renders on the server, so page

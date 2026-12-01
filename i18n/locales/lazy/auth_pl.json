@@ -105,6 +105,7 @@
   "confirmPasswordRequired": "Potwierdź hasło",
   "confirmPasswordMismatch": "Hasła nie są takie same",
   "passwordRequirements": "Wymagania dotyczące hasła",
+  "labelColon": "{{label}}:",
   "passwordRequirements.title": "Wymagania dotyczące hasła",
   "passwordRequirement.length": "Co najmniej {{count}} znaków",
   "passwordRequirement.uppercase": "Jedna wielka litera",
@@ -251,5 +252,29 @@
     "update": "Zaktualizuj hasło",
     "placeholder": "Wpisz nowe hasło",
     "error": "Nie udało się zaktualizować hasła"
+  },
+  "toast": {
+    "signedIn": "Zalogowano pomyślnie!",
+    "accountCreated": "Konto zostało utworzone!",
+    "linkedPartner": "Konto {{partner}} zostało połączone!",
+    "signedInGoogle": "Zalogowano przez Google!",
+    "signInLinkSent": "Link do logowania został wysłany na Twój adres e-mail!",
+    "passwordResetSent": "Wysłano e-mail z resetem hasła!",
+    "passwordUpdated": "Hasło zostało zaktualizowane!",
+    "verificationSent": "Wysłano e-mail weryfikacyjny!",
+    "signedOut": "Wylogowano pomyślnie",
+    "accountDeleted": "Konto zostało usunięte",
+    "linkNoEmail": "Nie udało się ustalić adresu e-mail konta",
+    "linkNoExistingType": "Nie udało się ustalić typu istniejącego konta",
+    "linkSignInPassword": "Zaloguj się hasłem, aby połączyć swoje konto {{provider}}",
+    "linkCheckEmail": "Sprawdź e-mail: otrzymasz link do logowania, który pozwoli połączyć konto {{provider}}",
+    "linkRequired": "Wymagane jest połączenie kont. Logowanie przez {{existing}}, aby połączyć konto {{provider}}...",
+    "linkPopup": "Masz już konto {{existing}}. Otwieranie okna, aby połączyć konta...",
+    "popupBlocked": "Okno podręczne zostało zablokowane. Zezwól na wyskakujące okna na tej stronie i spróbuj ponownie lub użyj innej przeglądarki.",
+    "linkRedirect": "Masz już konto {{existing}}. Przekierowanie w celu połączenia kont...",
+    "linkManual": "Kont z e-mailem i hasłem nie można połączyć automatycznie. Najpierw zaloguj się pierwotną metodą, a następnie przejdź do Profil → Połącz konta, aby połączyć tego dostawcę.",
+    "retryConnection": "Problem z połączeniem - ponawianie próby...",
+    "retryRateLimit": "Zbyt wiele prób - ponawianie z opóźnieniem...",
+    "retryTemporary": "Chwilowy problem - ponawianie próby..."
   }
 }

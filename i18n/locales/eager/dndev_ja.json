@@ -617,7 +617,13 @@
         "displayName": "表示名",
         "email": "メールアドレス",
         "emailVerified": "確認済み",
-        "emailUnverified": "未確認"
+        "emailUnverified": "未確認",
+        "description": "ログインに使う情報です。",
+        "password": "パスワード",
+        "passwordHint": "変更用のリンクをメールでお送りします",
+        "changePassword": "変更",
+        "passwordSent": "パスワード変更用のリンクを {{email}} に送信しました。",
+        "passwordFailed": "リンクを送信できませんでした。少し待ってからもう一度お試しください。"
       },
       "security": {
         "title": "セキュリティ",
@@ -636,7 +642,10 @@
         "deleteAccount": "アカウントを削除",
         "deleteWarning": "この操作は永続的で元に戻せません。すべてのデータが削除されます。"
       },
-      "signOut": "ログアウト"
+      "signOut": "ログアウト",
+      "edit": "編集",
+      "save": "保存",
+      "saved": "変更を保存しました。"
     },
     "login": {
       "title": "ログイン",

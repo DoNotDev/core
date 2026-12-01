@@ -5,6 +5,7 @@ import { useOverlayStore } from '../overlayStore';
 // Reset global store registry between tests to get fresh store instances
 beforeEach(() => {
   // Reset overlay store state
+  useOverlayStore.getState().setChatDocked(false);
   useOverlayStore.getState().closeAll();
   useOverlayStore.getState().hideRedirectOverlay();
 });
@@ -46,6 +47,47 @@ describe('useOverlayStore', () => {
 
       useOverlayStore.getState().closeSheet();
       expect(useOverlayStore.getState().isSheetOpen).toBe(false);
+    });
+  });
+
+  describe('assistant chat', () => {
+    it('opens and closes the chat', () => {
+      useOverlayStore.getState().openChat();
+      expect(useOverlayStore.getState().isChatOpen).toBe(true);
+
+      useOverlayStore.getState().closeChat();
+      expect(useOverlayStore.getState().isChatOpen).toBe(false);
+    });
+
+    it('gives way to every other overlay and to navigation', () => {
+      const store = useOverlayStore.getState();
+      const openers = [
+        () => store.openModal('content'),
+        () => store.openSheet(),
+        () => store.openCommandDialog(),
+        () => store.closeAll(),
+      ];
+      for (const open of openers) {
+        store.closeAll();
+        store.openChat();
+        open();
+        expect(useOverlayStore.getState().isChatOpen).toBe(false);
+      }
+    });
+
+    // Owner 2026-12-01: a result opened from the chat keeps the conversation beside it on desktop.
+    it('a docked chat (desktop) stays open on navigation, still gives way to other overlays', () => {
+      const store = useOverlayStore.getState();
+      store.setChatDocked(true);
+      store.openChat();
+      store.closeAll();
+      expect(useOverlayStore.getState().isChatOpen).toBe(true);
+      store.openSheet();
+      expect(useOverlayStore.getState().isChatOpen).toBe(false);
+      store.openChat();
+      store.setChatDocked(false);
+      store.closeAll();
+      expect(useOverlayStore.getState().isChatOpen).toBe(false);
     });
   });
 

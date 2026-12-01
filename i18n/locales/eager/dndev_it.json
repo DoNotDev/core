@@ -621,7 +621,13 @@
         "displayName": "Nome visualizzato",
         "email": "Email",
         "emailVerified": "Verificata",
-        "emailUnverified": "Non verificata"
+        "emailUnverified": "Non verificata",
+        "description": "Ciò che le permette di accedere.",
+        "password": "Password",
+        "passwordHint": "Un link via e-mail per cambiarla",
+        "changePassword": "Cambia",
+        "passwordSent": "Un link per cambiare la password è stato inviato a {{email}}.",
+        "passwordFailed": "Impossibile inviare il link. Riprovi tra un momento."
       },
       "security": {
         "title": "Sicurezza",
@@ -640,7 +646,10 @@
         "deleteAccount": "Elimina account",
         "deleteWarning": "Questa azione è permanente e non può essere annullata. Tutti i tuoi dati verranno eliminati."
       },
-      "signOut": "Esci"
+      "signOut": "Esci",
+      "edit": "Modifica",
+      "save": "Salva",
+      "saved": "Modifiche salvate."
     },
     "login": {
       "title": "Accesso",

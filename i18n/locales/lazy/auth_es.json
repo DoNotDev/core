@@ -105,6 +105,7 @@
   "confirmPasswordRequired": "Por favor confirme su contraseña",
   "confirmPasswordMismatch": "Las contraseñas no coinciden",
   "passwordRequirements": "Requisitos de contraseña",
+  "labelColon": "{{label}}:",
   "passwordRequirements.title": "Requisitos de contraseña",
   "passwordRequirement.length": "Al menos {{count}} caracteres",
   "passwordRequirement.uppercase": "Una letra mayúscula",
@@ -251,5 +252,29 @@
     "update": "Actualizar contraseña",
     "placeholder": "Introduzca la nueva contraseña",
     "error": "No se pudo actualizar la contraseña"
+  },
+  "toast": {
+    "signedIn": "¡Sesión iniciada correctamente!",
+    "accountCreated": "¡Cuenta creada correctamente!",
+    "linkedPartner": "¡Cuenta de {{partner}} vinculada correctamente!",
+    "signedInGoogle": "¡Sesión iniciada con Google!",
+    "signInLinkSent": "¡Enlace de inicio de sesión enviado a tu correo electrónico!",
+    "passwordResetSent": "¡Correo para restablecer la contraseña enviado!",
+    "passwordUpdated": "¡Contraseña actualizada correctamente!",
+    "verificationSent": "¡Correo de verificación enviado!",
+    "signedOut": "Sesión cerrada correctamente",
+    "accountDeleted": "Cuenta eliminada correctamente",
+    "linkNoEmail": "No se pudo determinar el correo electrónico de la cuenta",
+    "linkNoExistingType": "No se pudo determinar el tipo de cuenta existente",
+    "linkSignInPassword": "Inicia sesión con tu contraseña para vincular tu cuenta de {{provider}}",
+    "linkCheckEmail": "Revisa tu correo electrónico: recibirás un enlace de inicio de sesión para vincular tu cuenta de {{provider}}",
+    "linkRequired": "Se requiere vincular las cuentas. Iniciando sesión con {{existing}} para vincular tu cuenta de {{provider}}...",
+    "linkPopup": "Ya tienes una cuenta de {{existing}}. Abriendo ventana emergente para vincular las cuentas...",
+    "popupBlocked": "La ventana emergente fue bloqueada. Permite las ventanas emergentes en este sitio e inténtalo de nuevo, o usa otro navegador.",
+    "linkRedirect": "Ya tienes una cuenta de {{existing}}. Redirigiendo para vincular las cuentas...",
+    "linkManual": "Las cuentas de correo/contraseña no se pueden vincular automáticamente. Primero inicia sesión con tu método original y luego ve a Perfil → Vincular cuentas para conectar este proveedor.",
+    "retryConnection": "Problema de conexión - reintentando...",
+    "retryRateLimit": "Demasiadas solicitudes - reintentando con espera...",
+    "retryTemporary": "Problema temporal - reintentando..."
   }
 }

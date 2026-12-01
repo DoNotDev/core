@@ -24,8 +24,8 @@
   "buttons": {
     "signIn": "Se connecter avec {{provider}}",
     "continue": "Continuer avec {{provider}}",
-    "verify": "Vérifier l'email",
-    "sendVerification": "Envoyer l'email de vérification",
+    "verify": "Vérifier l'e-mail",
+    "sendVerification": "Envoyer l'e-mail de vérification",
     "signOut": "Se déconnecter",
     "loading": "Chargement..."
   },
@@ -36,20 +36,20 @@
     "explanation": "En vous connectant, vos comptes seront automatiquement liés, vous permettant d'utiliser l'une ou l'autre méthode de connexion à l'avenir.",
     "success": "Comptes liés avec succès !",
     "error": "Échec de la liaison des comptes. Veuillez réessayer.",
-    "emailLabel": "Email :",
+    "emailLabel": "E-mail :",
     "dismiss": "Fermer"
   },
   "emailVerification": {
-    "title": "Vérification de l'email",
+    "title": "Vérification de l'e-mail",
     "status": {
-      "verified": "Votre email est vérifié.",
-      "unverified": "Veuillez vérifier votre email pour accéder à toutes les fonctionnalités."
+      "verified": "Votre e-mail est vérifié.",
+      "unverified": "Veuillez vérifier votre e-mail pour accéder à toutes les fonctionnalités."
     },
-    "sending": "Envoi de l'email de vérification...",
-    "success": "Email de vérification envoyé ! Veuillez vérifier votre boîte de réception.",
-    "alreadyVerified": "Votre email est déjà vérifié.",
-    "notSignedIn": "Vous devez être connecté pour vérifier votre email.",
-    "error": "Échec de l'envoi de l'email de vérification. Veuillez réessayer."
+    "sending": "Envoi de l'e-mail de vérification...",
+    "success": "E-mail de vérification envoyé ! Veuillez vérifier votre boîte de réception.",
+    "alreadyVerified": "Votre e-mail est déjà vérifié.",
+    "notSignedIn": "Vous devez être connecté pour vérifier votre e-mail.",
+    "error": "Échec de l'envoi de l'e-mail de vérification. Veuillez réessayer."
   },
   "errors": {
     "notFound": {
@@ -63,17 +63,17 @@
     "auth/popup-closed-by-user": "La fenêtre de connexion a été fermée avant la fin.",
     "auth/cancelled-popup-request": "La demande de fenêtre de connexion a été annulée.",
     "auth/popup-blocked": "La fenêtre de connexion a été bloquée par le navigateur.",
-    "auth/email-already-in-use": "Cet email est déjà enregistré.",
-    "auth/invalid-email": "L'adresse email est invalide.",
+    "auth/email-already-in-use": "Cet e-mail est déjà enregistré.",
+    "auth/invalid-email": "L'adresse e-mail est invalide.",
     "auth/operation-not-allowed": "Cette méthode de connexion n'est pas activée.",
     "auth/weak-password": "Le mot de passe est trop faible.",
     "auth/user-disabled": "Ce compte a été désactivé.",
-    "auth/user-not-found": "Aucun compte trouvé avec cet email.",
+    "auth/user-not-found": "Aucun compte trouvé avec cet e-mail.",
     "auth/wrong-password": "Mot de passe incorrect.",
     "auth/network-request-failed": "Une erreur réseau s'est produite. Veuillez réessayer.",
     "auth/internal-error": "Une erreur interne s'est produite. Veuillez réessayer.",
     "auth/invalid-credential": "Les identifiants fournis sont invalides.",
-    "auth/account-exists-with-different-credential": "Un compte existe déjà avec la même adresse email mais des identifiants de connexion différents.",
+    "auth/account-exists-with-different-credential": "Un compte existe déjà avec la même adresse e-mail mais des identifiants de connexion différents.",
     "auth/provider-not-enabled": "L'authentification {{provider}} n'est pas activée",
     "auth/unknown-provider": "Fournisseur inconnu : {{provider}}",
     "auth/missing-provider": "Le fournisseur d'authentification n'est pas configuré",
@@ -108,7 +108,7 @@
     "errorAlert": "Erreur d'authentification",
     "successAlert": "Succès",
     "accountLinkingRequired": "Liaison de compte requise",
-    "verificationRequired": "Vérification de l'email requise"
+    "verificationRequired": "Vérification de l'e-mail requise"
   },
   "home": {
     "title": "DoNotDev",
@@ -490,7 +490,7 @@
       "title": "Envoi de la vérification",
       "message": "Préparation de votre lien de vérification...",
       "subtitle": "Vérifiez votre boîte de réception",
-      "ariaLabel": "Envoi de l'email de vérification, veuillez patienter"
+      "ariaLabel": "Envoi de l'e-mail de vérification, veuillez patienter"
     }
   },
   "templates": {
@@ -600,11 +600,11 @@
       },
       "notifications": {
         "preferences": "Préférences de notification",
-        "email": "Notifications par email",
-        "emailDesc": "Recevez des mises à jour et alertes par email.",
+        "email": "Notifications par e-mail",
+        "emailDesc": "Recevez des mises à jour et alertes par e-mail.",
         "push": "Notifications push",
         "pushDesc": "Recevez des notifications push en temps réel.",
-        "marketing": "Emails marketing",
+        "marketing": "E-mails marketing",
         "marketingDesc": "Recevez les actualités produit et promotions."
       },
       "appearance": {
@@ -619,9 +619,15 @@
       "identity": {
         "title": "Identité",
         "displayName": "Nom d'affichage",
-        "email": "Email",
+        "email": "E-mail",
         "emailVerified": "Vérifié",
-        "emailUnverified": "Non vérifié"
+        "emailUnverified": "Non vérifié",
+        "description": "Ce qui vous permet de vous connecter.",
+        "password": "Mot de passe",
+        "passwordHint": "Un lien envoyé par e-mail pour le changer",
+        "changePassword": "Changer",
+        "passwordSent": "Un lien pour changer votre mot de passe a été envoyé à {{email}}.",
+        "passwordFailed": "Le lien n’a pas pu être envoyé. Réessayez dans un instant."
       },
       "security": {
         "title": "Sécurité",
@@ -640,7 +646,10 @@
         "deleteAccount": "Supprimer le compte",
         "deleteWarning": "Cette action est définitive et irréversible. Toutes vos données seront supprimées."
       },
-      "signOut": "Se déconnecter"
+      "signOut": "Se déconnecter",
+      "edit": "Modifier",
+      "save": "Enregistrer",
+      "saved": "Modifications enregistrées."
     },
     "login": {
       "title": "Connexion",

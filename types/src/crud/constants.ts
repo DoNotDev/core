@@ -21,8 +21,10 @@
  * - technical: System fields (shown as read-only in edit forms, admins+ only)
  * - hidden: Never exposed to client (passwords, tokens, API keys)
  *
- * `technical` / `hidden` are enforced by server-side adapters (`serverSideOnly`) or the
- * database (`dbLevelSecurity`). On a direct adapter the base system fields
+ * `technical` / `hidden` are enforced by server-side adapters (`serverSideOnly`). A
+ * `dbLevelSecurity` adapter (Supabase) enforces rows, and columns for `anon` only (guest
+ * fields of guest-readable entities): a signed-in caller reading a row through the API
+ * gets its `admin` / `technical` / `hidden` columns too. On a direct adapter the base system fields
  * (`BASE_FIELD_VISIBILITY`: id, status, createdAt, updatedAt, createdById, updatedById)
  * are readable by whoever can read the document; an app field with any visibility other
  * than `guest` makes the entity refused on a direct adapter.
@@ -188,7 +190,8 @@ export const BACKEND_GENERATED_FIELD_NAMES = [
  *
  * On a direct adapter (neither `serverSideOnly` nor `dbLevelSecurity`) these fields are
  * readable by whoever can read the document: `technical` / `hidden` / `admin` here hide
- * them in the UI, they do not protect them.
+ * them in the UI, they do not protect them. On Supabase (`dbLevelSecurity`) the same
+ * holds for signed-in callers; `anon` reads `id`, `status` and `updated_at` of them.
  *
  * @category Field Families
  * @constant BASE_FIELD_VISIBILITY

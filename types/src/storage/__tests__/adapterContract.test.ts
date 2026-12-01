@@ -11,7 +11,12 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-import type { IStorageAdapter, UploadOptions, UploadResult } from '../adapter';
+import type {
+  IStorageAdapter,
+  PrivateUploadResult,
+  UploadOptions,
+  UploadResult,
+} from '../adapter';
 
 // =============================================================================
 // In-Memory Mock Adapter
@@ -62,6 +67,30 @@ class InMemoryStorageAdapter implements IStorageAdapter {
     return `${this.baseUrl}/${path}`;
   }
 
+  private privateStore = new Set<string>();
+
+  async uploadPrivate(
+    file: File | Blob,
+    options?: UploadOptions
+  ): Promise<PrivateUploadResult> {
+    const filename =
+      options?.filename ?? (file instanceof File ? file.name : 'blob');
+    const path = options?.storagePath
+      ? `${options.storagePath}/${filename}`
+      : filename;
+    this.privateStore.add(path);
+    return { path };
+  }
+
+  async deletePrivate(path: string): Promise<void> {
+    this.privateStore.delete(path);
+  }
+
+  async getSignedUrl(path: string, expiresInSeconds: number): Promise<string> {
+    if (!this.privateStore.has(path)) throw new Error(`Not found: ${path}`);
+    return `${this.baseUrl}/sign/${path}?expires=${expiresInSeconds}`;
+  }
+
   /** Test helper — force upload failure */
   async uploadThrowing(
     _file: File | Blob,
@@ -88,6 +117,22 @@ describe('IStorageAdapter contract', () => {
     expect(typeof typed.upload).toBe('function');
     expect(typeof typed.delete).toBe('function');
     expect(typeof typed.getUrl).toBe('function');
+    expect(typeof typed.uploadPrivate).toBe('function');
+    expect(typeof typed.deletePrivate).toBe('function');
+    expect(typeof typed.getSignedUrl).toBe('function');
+  });
+
+  it('uploadPrivate() returns a path only, read through getSignedUrl()', async () => {
+    const file = new File(['proof'], 'proof.pdf', { type: 'application/pdf' });
+
+    const result = await adapter.uploadPrivate(file, { storagePath: 'stock' });
+
+    expect(result).toEqual({ path: 'stock/proof.pdf' });
+    await expect(adapter.getSignedUrl(result.path, 60)).resolves.toContain(
+      'stock/proof.pdf'
+    );
+    await adapter.deletePrivate(result.path);
+    await expect(adapter.getSignedUrl(result.path, 60)).rejects.toThrow();
   });
 
   // 2. upload() returns { url, path }

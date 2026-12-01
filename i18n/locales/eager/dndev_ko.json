@@ -617,7 +617,13 @@
         "displayName": "표시 이름",
         "email": "이메일",
         "emailVerified": "확인됨",
-        "emailUnverified": "미확인"
+        "emailUnverified": "미확인",
+        "description": "로그인에 사용하는 정보입니다.",
+        "password": "비밀번호",
+        "passwordHint": "변경 링크를 이메일로 보내 드립니다",
+        "changePassword": "변경",
+        "passwordSent": "비밀번호 변경 링크를 {{email}}(으)로 보냈습니다.",
+        "passwordFailed": "링크를 보내지 못했습니다. 잠시 후 다시 시도해 주세요."
       },
       "security": {
         "title": "보안",
@@ -636,7 +642,10 @@
         "deleteAccount": "계정 삭제",
         "deleteWarning": "이 작업은 영구적이며 되돌릴 수 없습니다. 모든 데이터가 삭제됩니다."
       },
-      "signOut": "로그아웃"
+      "signOut": "로그아웃",
+      "edit": "편집",
+      "save": "저장",
+      "saved": "변경 사항을 저장했습니다."
     },
     "login": {
       "title": "로그인",

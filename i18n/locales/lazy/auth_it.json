@@ -105,6 +105,7 @@
   "confirmPasswordRequired": "Per favore conferma la tua password",
   "confirmPasswordMismatch": "Le password non corrispondono",
   "passwordRequirements": "Requisiti password",
+  "labelColon": "{{label}}:",
   "passwordRequirements.title": "Requisiti password",
   "passwordRequirement.length": "Almeno {{count}} caratteri",
   "passwordRequirement.uppercase": "Una lettera maiuscola",
@@ -251,5 +252,29 @@
     "update": "Aggiorna password",
     "placeholder": "Inserisci la nuova password",
     "error": "Impossibile aggiornare la password"
+  },
+  "toast": {
+    "signedIn": "Accesso effettuato con successo!",
+    "accountCreated": "Account creato con successo!",
+    "linkedPartner": "Account {{partner}} collegato con successo!",
+    "signedInGoogle": "Accesso effettuato con Google!",
+    "signInLinkSent": "Link di accesso inviato alla tua email!",
+    "passwordResetSent": "Email di reimpostazione della password inviata!",
+    "passwordUpdated": "Password aggiornata con successo!",
+    "verificationSent": "Email di verifica inviata!",
+    "signedOut": "Disconnessione effettuata con successo",
+    "accountDeleted": "Account eliminato con successo",
+    "linkNoEmail": "Impossibile determinare l'email dell'account",
+    "linkNoExistingType": "Impossibile determinare il tipo di account esistente",
+    "linkSignInPassword": "Accedi con la tua password per collegare il tuo account {{provider}}",
+    "linkCheckEmail": "Controlla la tua email: riceverai un link di accesso per collegare il tuo account {{provider}}",
+    "linkRequired": "Collegamento degli account necessario. Accesso con {{existing}} per collegare il tuo account {{provider}}...",
+    "linkPopup": "Hai già un account {{existing}}. Apertura della finestra popup per collegare gli account...",
+    "popupBlocked": "Il popup è stato bloccato. Consenti i popup per questo sito e riprova, oppure usa un altro browser.",
+    "linkRedirect": "Hai già un account {{existing}}. Reindirizzamento per collegare gli account...",
+    "linkManual": "Gli account email/password non possono essere collegati automaticamente. Accedi prima con il metodo originale, poi vai su Profilo → Collega account per collegare questo provider.",
+    "retryConnection": "Problema di connessione - nuovo tentativo...",
+    "retryRateLimit": "Troppe richieste - nuovo tentativo con attesa...",
+    "retryTemporary": "Problema temporaneo - nuovo tentativo..."
   }
 }

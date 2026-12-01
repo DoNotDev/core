@@ -105,6 +105,7 @@
   "confirmPasswordRequired": "Bevestig je wachtwoord",
   "confirmPasswordMismatch": "Wachtwoorden komen niet overeen",
   "passwordRequirements": "Wachtwoordvereisten",
+  "labelColon": "{{label}}:",
   "passwordRequirements.title": "Wachtwoordvereisten",
   "passwordRequirement.length": "Minimaal {{count}} tekens",
   "passwordRequirement.uppercase": "Één hoofdletter",
@@ -251,5 +252,29 @@
     "update": "Wachtwoord bijwerken",
     "placeholder": "Voer een nieuw wachtwoord in",
     "error": "Het wachtwoord kon niet worden bijgewerkt"
+  },
+  "toast": {
+    "signedIn": "Succesvol ingelogd!",
+    "accountCreated": "Account succesvol aangemaakt!",
+    "linkedPartner": "{{partner}}-account succesvol gekoppeld!",
+    "signedInGoogle": "Ingelogd met Google!",
+    "signInLinkSent": "Inloglink naar je e-mailadres verzonden!",
+    "passwordResetSent": "E-mail voor het opnieuw instellen van je wachtwoord verzonden!",
+    "passwordUpdated": "Wachtwoord succesvol bijgewerkt!",
+    "verificationSent": "Verificatie-e-mail verzonden!",
+    "signedOut": "Succesvol uitgelogd",
+    "accountDeleted": "Account succesvol verwijderd",
+    "linkNoEmail": "Kan het e-mailadres van het account niet bepalen",
+    "linkNoExistingType": "Kan het type van het bestaande account niet bepalen",
+    "linkSignInPassword": "Log in met je wachtwoord om je {{provider}}-account te koppelen",
+    "linkCheckEmail": "Controleer je e-mail: je ontvangt een inloglink om je {{provider}}-account te koppelen",
+    "linkRequired": "Accountkoppeling vereist. Je wordt ingelogd met {{existing}} om je {{provider}}-account te koppelen...",
+    "linkPopup": "Je hebt al een {{existing}}-account. Popup openen om de accounts te koppelen...",
+    "popupBlocked": "De popup is geblokkeerd. Sta popups toe voor deze site en probeer het opnieuw, of gebruik een andere browser.",
+    "linkRedirect": "Je hebt al een {{existing}}-account. Doorsturen om de accounts te koppelen...",
+    "linkManual": "E-mail-/wachtwoordaccounts kunnen niet automatisch worden gekoppeld. Log eerst in met je oorspronkelijke methode en ga dan naar Profiel → Accounts koppelen om deze provider te verbinden.",
+    "retryConnection": "Verbindingsprobleem - opnieuw proberen...",
+    "retryRateLimit": "Te veel verzoeken - opnieuw proberen met wachttijd...",
+    "retryTemporary": "Tijdelijk probleem - opnieuw proberen..."
   }
 }

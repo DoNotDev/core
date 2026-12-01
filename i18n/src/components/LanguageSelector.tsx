@@ -157,6 +157,10 @@ const LanguageSelector = ({
       trigger={<Button {...buttonProps}>{currentLabel}</Button>}
       showFlags={showFlags}
       showNames={showNames}
+      // End-aligned on the button: in a header row (its end edge on the content's), the list
+      // stays inside the content box instead of centring past it; in a burger panel,
+      // DropdownMenu lines it up on the panel's end edge, below the panel.
+      contentAlign="end"
       contentWidth="12rem"
     />
   );

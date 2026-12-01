@@ -37,6 +37,19 @@ export interface UploadResult {
   path: string;
 }
 
+/**
+ * Result of a private upload ({@link IStorageAdapter.uploadPrivate}): the storage path
+ * only. A private file has no permanent URL; it is read through a short-lived signed
+ * URL ({@link IStorageAdapter.getSignedUrl}).
+ *
+ * @version 0.1.0
+ * @since 0.3.10
+ */
+export interface PrivateUploadResult {
+  /** Storage path of the uploaded file, in the adapter's private store */
+  path: string;
+}
+
 // =============================================================================
 // IStorageAdapter Interface
 // =============================================================================
@@ -44,11 +57,20 @@ export interface UploadResult {
 /**
  * Provider-agnostic storage adapter interface.
  *
- * Implementations:
- * - `FirebaseStorageAdapter` (Firebase Storage)
- * - Future: S3, Cloudflare R2, Supabase Storage adapters
+ * Two stores: public files (`upload` / `delete` / `getUrl`: permanent URL, readable by
+ * anyone who has it) and private files (`uploadPrivate` / `deletePrivate` /
+ * `getSignedUrl`: no permanent URL, read through a short-lived signed URL that the
+ * backend issues only to authorized users). File fields with
+ * `options.fieldSpecific.private: true` use the private store. An adapter that cannot
+ * keep private files rejects the three private methods with an error (never stores
+ * them publicly).
  *
- * @version 0.1.0
+ * Implementations:
+ * - `SupabaseStorageAdapter` (Supabase Storage; private store = `privateBucket` option)
+ * - `FirebaseStorageAdapter` (Firebase Storage; private files rejected)
+ * - `DemoStorageAdapter` (in-browser Data URLs)
+ *
+ * @version 0.2.0
  * @since 0.5.0
  */
 export interface IStorageAdapter {
@@ -60,4 +82,28 @@ export interface IStorageAdapter {
 
   /** Get the public download URL for a storage path. */
   getUrl(path: string): Promise<string>;
+
+  /**
+   * Upload a file or blob to the private store. Returns its storage path only (no URL).
+   * Throws when the adapter has no private store configured.
+   */
+  uploadPrivate(
+    file: File | Blob,
+    options?: UploadOptions
+  ): Promise<PrivateUploadResult>;
+
+  /** Delete a file of the private store by its storage path. */
+  deletePrivate(
+    path: string,
+    options?: { signal?: AbortSignal }
+  ): Promise<void>;
+
+  /**
+   * Get a short-lived signed download URL for a private storage path. The backend
+   * authorizes the caller (e.g. Supabase Storage RLS SELECT policy) before signing.
+   *
+   * @param path - Storage path returned by `uploadPrivate`
+   * @param expiresInSeconds - Lifetime of the URL in seconds
+   */
+  getSignedUrl(path: string, expiresInSeconds: number): Promise<string>;
 }

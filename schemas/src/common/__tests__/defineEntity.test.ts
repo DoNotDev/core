@@ -255,6 +255,130 @@ describe('defineEntity', () => {
     });
   });
 
+  describe('sql', () => {
+    it('passes entity.sql through unchanged', () => {
+      const sql = 'CREATE OR REPLACE VIEW v AS SELECT 1;';
+      expect(defineEntity(minimalEntity({ sql })).sql).toBe(sql);
+    });
+
+    it('leaves sql undefined when absent', () => {
+      expect(defineEntity(minimalEntity()).sql).toBeUndefined();
+    });
+
+    it('throws when sql is not a string', () => {
+      expect(() => defineEntity(minimalEntity({ sql: 42 }))).toThrow();
+    });
+  });
+
+  describe('validation — access.rowAudience', () => {
+    const audienceFields = {
+      audienceRole: { type: 'text', visibility: 'admin' },
+      audienceTier: { type: 'select', visibility: 'admin', validation: { options: [{ value: 'free', label: 'free' }] } },
+      rank: { type: 'number', visibility: 'admin' },
+    };
+    const withAudience = (rowAudience: unknown) =>
+      minimalEntity({ fields: audienceFields, access: { read: 'guest', rowAudience } });
+
+    it('keeps role and tier (with the merged role thresholds)', () => {
+      const result = defineEntity(withAudience({ role: 'audienceRole', tier: 'audienceTier' }));
+      expect(result.access).toEqual({
+        create: 'admin',
+        read: 'guest',
+        update: 'admin',
+        delete: 'admin',
+        rowAudience: { role: 'audienceRole', tier: 'audienceTier' },
+      });
+    });
+
+    it('accepts role only and tier only', () => {
+      expect(defineEntity(withAudience({ role: 'audienceRole' })).access.rowAudience).toEqual({ role: 'audienceRole' });
+      expect(defineEntity(withAudience({ tier: 'audienceTier' })).access.rowAudience).toEqual({ tier: 'audienceTier' });
+    });
+
+    it('leaves rowAudience out when not given', () => {
+      expect(defineEntity(minimalEntity()).access).not.toHaveProperty('rowAudience');
+    });
+
+    it('throws without role and tier', () => {
+      expect(() => defineEntity(withAudience({}))).toThrow('needs role and / or tier');
+    });
+
+    it('throws on a field that does not exist', () => {
+      expect(() => defineEntity(withAudience({ role: 'ghost' }))).toThrow("names 'ghost', which is not a field");
+      expect(() => defineEntity(withAudience({ tier: 'ghost' }))).toThrow("rowAudience.tier names 'ghost'");
+    });
+
+    it('throws on a field whose value is not text', () => {
+      expect(() => defineEntity(withAudience({ tier: 'rank' }))).toThrow('must hold text');
+    });
+
+    it('throws on unknown keys, non-string names and non-objects', () => {
+      expect(() => defineEntity(withAudience({ role: 'audienceRole', plan: 'audienceTier' }))).toThrow('unknown keys: plan');
+      expect(() => defineEntity(withAudience({ role: 42 }))).toThrow('must be a field name');
+      expect(() => defineEntity(withAudience('audienceRole'))).toThrow('must be an object');
+    });
+  });
+
+  // S29c: postal code + city on one line (`field.row`); forms group consecutive fields only.
+  describe('validation — form rows', () => {
+    const text = { type: 'text', visibility: 'user' };
+
+    it('accepts consecutive fields of a row and passes the row through', () => {
+      const entity = defineEntity(minimalEntity({
+        fields: {
+          postalCode: { ...text, row: { name: 'city', grow: 1 } },
+          city: { ...text, row: { name: 'city', grow: 2 } },
+        },
+      }));
+      expect(entity.fields.city.row).toEqual({ name: 'city', grow: 2 });
+    });
+
+    it('throws when the fields of a row are not declared one after the other', () => {
+      expect(() => defineEntity(minimalEntity({
+        fields: {
+          postalCode: { ...text, row: { name: 'city' } },
+          line1: text,
+          city: { ...text, row: { name: 'city' } },
+        },
+      }))).toThrow("field 'city' is in form row 'city', but the fields of a row must be declared one after the other");
+    });
+
+    it.each([0, -1, Number.NaN, Number.POSITIVE_INFINITY])('throws on row.grow %s', (grow) => {
+      expect(() => defineEntity(minimalEntity({
+        fields: { city: { ...text, row: { name: 'city', grow } } },
+      }))).toThrow("field 'city' row.grow must be a positive number");
+    });
+  });
+
+  describe('validation — rateLimit', () => {
+    it('passes a create limit through unchanged', () => {
+      const rateLimit = { create: { max: 5, windowSeconds: 600 } };
+      expect(defineEntity(minimalEntity({ rateLimit })).rateLimit).toEqual(rateLimit);
+    });
+
+    it('throws on a missing or malformed create limit', () => {
+      expect(() => defineEntity(minimalEntity({ rateLimit: {} }))).toThrow('rateLimit.create must be an object');
+      expect(() => defineEntity(minimalEntity({ rateLimit: { create: { max: 5 } } }))).toThrow(
+        'rateLimit.create.windowSeconds must be a positive integer'
+      );
+      expect(() => defineEntity(minimalEntity({ rateLimit: { create: { max: 0, windowSeconds: 60 } } }))).toThrow(
+        'rateLimit.create.max must be a positive integer'
+      );
+      expect(() => defineEntity(minimalEntity({ rateLimit: { create: { max: 1.5, windowSeconds: 60 } } }))).toThrow(
+        'rateLimit.create.max must be a positive integer'
+      );
+    });
+
+    it('throws on unknown keys', () => {
+      expect(() => defineEntity(minimalEntity({ rateLimit: { update: { max: 1, windowSeconds: 1 } } }))).toThrow(
+        'unknown keys: update'
+      );
+      expect(() =>
+        defineEntity(minimalEntity({ rateLimit: { create: { max: 1, windowSeconds: 1, burst: 2 } } }))
+      ).toThrow('unknown keys: burst');
+    });
+  });
+
   describe('validation — uniqueKeys', () => {
     it('passes when uniqueKeys reference valid fields', () => {
       expect(() =>

@@ -22,5 +22,460 @@
   },
   "cost": {
     "tokens": "tokens"
+  },
+  "chatbot": {
+    "newConversation": "Nieuw gesprek",
+    "busy": "Laden…",
+    "close": "Sluiten",
+    "you": "Jij",
+    "required": "verplicht",
+    "characterCount": "{{count}}/{{max}}",
+    "newMessage": "{{title}} zegt: {{text}}",
+    "typePlaceholder": "Typ je bericht",
+    "typeClosed": "Kies hierboven een antwoord",
+    "typeEnded": "Gesprek beëindigd",
+    "send": "Verzenden",
+    "dismissTeaser": "Verbergen",
+    "image": {
+      "choose": "Foto toevoegen",
+      "remove": "Foto verwijderen",
+      "uploading": "Foto wordt verstuurd…",
+      "limits": "{{types}} · max. {{size}}",
+      "badType": "Dit bestandstype wordt niet geaccepteerd: kies een {{types}}-bestand.",
+      "tooLarge": "Deze foto is te groot: max. {{size}}.",
+      "failed": "De foto kon niet worden verstuurd. Probeer het opnieuw."
+    },
+    "csat": {
+      "question": "Hoe was dit gesprek?",
+      "thanks": "Bedankt!",
+      "commentThanks": "Bedankt voor je feedback.",
+      "scores": {
+        "1": "😞 Slecht",
+        "2": "😐 Gaat wel",
+        "3": "😊 Top"
+      },
+      "comment": "Je opmerking",
+      "commentQuestion": "Wat vervelend. Wat ging er mis?",
+      "skip": "Overslaan"
+    },
+    "transcript": {
+      "download": "Gesprek downloaden",
+      "results_one": "{{count}} resultaat",
+      "results_other": "{{count}} resultaten"
+    },
+    "dictation": {
+      "start": "Bericht dicteren",
+      "stop": "Dicteren stoppen",
+      "unavailable": "Dicteren is niet beschikbaar op dit apparaat."
+    },
+    "unread_one": "{{count}} nieuw bericht",
+    "unread_other": "{{count}} nieuwe berichten",
+    "typingLimit": "Berichtenlimiet voor dit gesprek bereikt: gebruik de knoppen of begin een nieuw gesprek.",
+    "recovery": {
+      "text": "Hier kan ik niet verder helpen.",
+      "contact": "Contact opnemen"
+    },
+    "defaults": {
+      "title": "Assistent",
+      "launcher": "Assistent openen"
+    },
+    "status": {
+      "online": "online",
+      "typing": "typt…"
+    },
+    "today": "Vandaag",
+    "yesterday": "Gisteren",
+    "options": "Opties bekijken",
+    "scrollDown": "Naar het laatste bericht",
+    "attach": "Foto bijvoegen",
+    "ticks": {
+      "pending": "Wordt verzonden",
+      "saved": "Opgeslagen",
+      "answered": "Beantwoord"
+    }
+  },
+  "chatbotEditor": {
+    "canvasLabel": "Gespreksboom",
+    "panel": "Bewerkingspaneel",
+    "closePanel": "Terug naar de hele boom",
+    "language": "Getoonde taal",
+    "selectNode": "Te bewerken stap",
+    "chooseTarget": "Kies een stap",
+    "chooseAction": "Kies een actie",
+    "chooseResolver": "Kies een opzoeking",
+    "loading": "Gesprek laden…",
+    "version": "Gepubliceerde versie {{version}}",
+    "unpublished": "Nog niet gepubliceerd",
+    "unsaved": "Niet-opgeslagen wijzigingen",
+    "save": "Concept opslaan",
+    "publish": "Publiceren",
+    "publishBlocked": "Problemen om op te lossen vóór publicatie: {{count}}",
+    "noIssues": "Geen problemen",
+    "treeIssues": "Problemen in de hele boom",
+    "noSelection": "Selecteer een stap op het canvas of in de lijst om die te bewerken.",
+    "missingText": "Nog geen tekst",
+    "quoted": "Overgenomen uit de teksten ‘{{namespace}}’: bewerk het daar.",
+    "placeholders": "Behoud deze dynamische waarden: {{names}}",
+    "droppedPlaceholders": "Niet opgeslagen: de tekst moet {{names}} behouden.",
+    "liveValues": "Live waarden",
+    "insertValue": "{{label}} invoegen",
+    "awaitsTyping": "Wacht tot de bezoeker typt",
+    "lineAudience": "Wie deze regel ziet",
+    "shownTo": "Getoond aan: {{audience}}",
+    "onError": "Bij een fout",
+    "noNext": "Hier eindigen",
+    "zoomIn": "Inzoomen",
+    "zoomOut": "Uitzoomen",
+    "fitView": "Hele boom tonen",
+    "flow": {
+      "nodeDescription": "Druk op Enter of spatie om deze stap te bewerken.",
+      "edgeDescription": "Verbinding tussen twee stappen.",
+      "controls": "Canvasbediening",
+      "minimap": "Overzicht",
+      "handle": "Verbindingspunt"
+    },
+    "kind": {
+      "message": "Bericht",
+      "menu": "Knoppen",
+      "action": "Actie",
+      "ask": "Formulier",
+      "prompt": "Vraag",
+      "resolve": "Opzoeking"
+    },
+    "level": {
+      "L1": "L1 · voorbereid antwoord",
+      "L2": "L2 · gegevensopzoeking",
+      "L3": "L3 · modelaanroep"
+    },
+    "role": {
+      "text": "Tekst",
+      "label": "Knoplabel",
+      "intent": "Betekenis (voor getypte tekst)",
+      "pending": "Getoond tijdens het wachten",
+      "submit": "Verzendknop",
+      "placeholder": "Voorbeeldantwoord",
+      "field": "Vraag {{name}}",
+      "option": "Keuze {{name}}"
+    },
+    "node": {
+      "texts": "Teksten",
+      "noTexts": "Deze stap heeft geen tekst.",
+      "settings": "Instellingen",
+      "next": "Volgende stap",
+      "onError": "Stap bij een fout",
+      "action": "Actie",
+      "actionIs": "Actie: {{name}}",
+      "resolver": "Opzoeking",
+      "resolverIs": "Opzoeking: {{name}} ({{level}})",
+      "level": "Niveau",
+      "answer": "Antwoordsleutel",
+      "maxLength": "Maximale lengte",
+      "remove": "Deze stap verwijderen",
+      "removeReferenced": "Andere onderdelen verwijzen naar deze stap:",
+      "removeAndClear": "Verwijderen en deze koppelingen wissen",
+      "cancel": "Annuleren"
+    },
+    "choices": {
+      "title": "Knoppen",
+      "item": "Knop {{id}}",
+      "target": "Gaat naar",
+      "audience": "Wie het ziet",
+      "add": "Knop toevoegen",
+      "remove": "Deze knop verwijderen",
+      "moveUp": "Omhoog",
+      "moveDown": "Omlaag"
+    },
+    "roots": {
+      "title": "Startpunten",
+      "hint": "Het eerste startpunt waarvan de voorwaarde klopt, start het gesprek: zet het startpunt voor iedereen als laatste.",
+      "position": "Start {{position}}",
+      "audience": "Geldt voor",
+      "add": "Gesprek hier starten",
+      "remove": "Dit startpunt verwijderen",
+      "moveUp": "Omhoog",
+      "moveDown": "Omlaag"
+    },
+    "add": {
+      "title": "Stap toevoegen",
+      "id": "Stap-id",
+      "kind": "Type",
+      "submit": "Stap toevoegen",
+      "invalidId": "Begin met een letter en gebruik daarna letters, cijfers, - of _.",
+      "takenId": "Er is al een stap met dit id."
+    },
+    "condition": {
+      "everyone": "Iedereen",
+      "truthy": "{{fact}}: ja",
+      "falsy": "{{fact}}: nee",
+      "eq": "{{fact}} is {{value}}",
+      "neq": "{{fact}} is niet {{value}}",
+      "gt": "{{fact}} meer dan {{value}}",
+      "gte": "{{fact}} minstens {{value}}",
+      "lt": "{{fact}} minder dan {{value}}",
+      "lte": "{{fact}} hoogstens {{value}}",
+      "in": "{{fact}} is {{value}}",
+      "not": "Niet ({{condition}})",
+      "complex": "Geavanceerde voorwaarde, hierboven getoond.",
+      "replace": "Vervangen",
+      "mode": "Combineren",
+      "all": "Al deze",
+      "any": "Een van deze",
+      "clause": "Voorwaarde {{position}}",
+      "fact": "Gegeven",
+      "op": "Test",
+      "value": "Waarde",
+      "incomplete": "Onvolledig: wordt genegeerd tot er een waarde is ingevuld.",
+      "addClause": "Voorwaarde toevoegen",
+      "removeClause": "Deze voorwaarde verwijderen"
+    },
+    "op": {
+      "truthy": "is ja",
+      "falsy": "is nee",
+      "eq": "is",
+      "neq": "is niet",
+      "gt": "meer dan",
+      "gte": "minstens",
+      "lt": "minder dan",
+      "lte": "hoogstens",
+      "in": "is een van (gescheiden door komma’s)"
+    },
+    "fact": {
+      "channel": "Kanaal",
+      "visited": "Heeft ‘{{node}}’ al gezien",
+      "role": "Rol",
+      "tier": "Abonnementsniveau",
+      "signedIn": "Aangemeld"
+    },
+    "references": {
+      "root": "Start {{position}}",
+      "node": "Stap ‘{{node}}’",
+      "intent": "Getypte bedoeling ‘{{id}}’",
+      "freeText": "Terugvaloptie voor getypte tekst"
+    },
+    "issue": {
+      "version": "Boomformaat {{version}} wordt niet ondersteund (verwacht: {{expected}}).",
+      "noRoots": "Het gesprek heeft geen startpunt.",
+      "missingTarget": "Een koppeling verwijst naar een ontbrekende stap ‘{{target}}’.",
+      "missingNode": "De app gebruikt stap ‘{{node}}’, die het gesprek niet meer heeft: maak hem opnieuw aan met deze id.",
+      "noTarget": "Een koppeling heeft nog geen stap.",
+      "duplicateChoice": "Twee knoppen hebben het id ‘{{id}}’.",
+      "duplicateField": "Twee vragen hebben het id ‘{{id}}’.",
+      "unregisteredAction": "Onbekende actie ‘{{name}}’.",
+      "unregisteredResolver": "Onbekende opzoeking ‘{{name}}’.",
+      "textFieldMaxLength": "Vraag ‘{{id}}’ heeft een maximale lengte nodig.",
+      "imageFieldAccept": "Fotovraag ‘{{id}}’ heeft toegestane bestandstypen nodig.",
+      "imageFieldMaxBytes": "Fotovraag ‘{{id}}’ heeft een maximale grootte nodig.",
+      "promptAnswer": "De vraag heeft een antwoordsleutel nodig.",
+      "promptMaxLength": "De vraag heeft een maximale lengte nodig.",
+      "resolveLevel": "Een opzoeking kan niet niveau L0 hebben.",
+      "freeTextMaxLength": "Getypte tekst heeft een maximale lengte nodig.",
+      "freeTextMaxMessages": "De limiet voor getypte berichten moet hoger zijn dan nul.",
+      "missingText": "Tekst ‘{{key}}’ ontbreekt in {{language}}.",
+      "noLanguage": "Het gesprek heeft geen taal.",
+      "invalidCondition": "Een voorwaarde is ongeldig: stel deze opnieuw in het paneel in.",
+      "unknownPlaceholder": "De tekst ‘{{key}}’ in {{language}} gebruikt ‘{{name}}’, dat geen live waarde van de app is.",
+      "undeclaredFact": "Een voorwaarde gebruikt ‘{{fact}}’, dat de app niet declareert.",
+      "contractDuplicate": "De app declareert ‘{{name}}’ twee keer (of een lege naam) in {{part}}.",
+      "contractReserved": "De app mag ‘{{name}}’ niet declareren: de assistent stelt dit zelf in.",
+      "noContract": "Het gesprek heeft geen app-contract.",
+      "unreferencedText": "Tekst \"{{key}}\" wordt door geen stap en geen opzoeking gebruikt: verwijder hem of declareer hem in de teksten van de opzoeking die hem toont.",
+      "menuRows": "Deze stap heeft {{count}} knoppen: hoogstens {{max}} (WhatsApp-lijst).",
+      "buttonTitle": "Knop ‘{{id}}’ heeft {{length}} tekens in {{language}}: hoogstens {{max}}."
+    },
+    "error": {
+      "load": "Het gesprek kon niet worden geladen. Laad de pagina opnieuw om het nogmaals te proberen.",
+      "save": "Het concept kon niet worden opgeslagen. Uw wijzigingen blijven hier bewaard: probeer het opnieuw.",
+      "publish": "Publiceren is mislukt. Uw wijzigingen blijven hier bewaard: probeer het opnieuw.",
+      "invalid": "Los de getoonde problemen op vóór het publiceren.",
+      "edit": "Deze wijziging kon niet worden toegepast.",
+      "dismiss": "Sluiten"
+    },
+    "issueAudience": "Voor {{audience}}: {{issue}}",
+    "removeUnusedTexts": "Ongebruikte teksten verwijderen"
+  },
+  "chatbotEntities": {
+    "fields": {
+      "tenantId": "Assistent",
+      "version": "Versie",
+      "document": "Document",
+      "language": "Taal",
+      "namespace": "Naamruimte van teksten",
+      "tree": "Gesprek",
+      "messages": "Teksten",
+      "contract": "App-contract",
+      "config": "Instellingen",
+      "conversationId": "Gesprek",
+      "treeVersion": "Versie van het gesprek",
+      "seq": "Stapnummer",
+      "at": "Datum",
+      "channel": "Kanaal",
+      "actor": "Spreker",
+      "nodeId": "Stap",
+      "level": "Niveau",
+      "input": "Invoer van de bezoeker",
+      "outputs": "Antwoord van de assistent",
+      "cost": "Kosten",
+      "page": "Pagina",
+      "ended": "Einde bereikt",
+      "entry": "Geopend via",
+      "device": "Apparaat",
+      "role": "Rol",
+      "tier": "Abonnementsniveau"
+    },
+    "options": {
+      "actor": {
+        "user": "Bezoeker",
+        "bot": "Assistent"
+      },
+      "level": {
+        "L0": "Vast script",
+        "L1": "Voorbereid antwoord",
+        "L2": "Opzoeking",
+        "L3": "Model"
+      },
+      "channel": {
+        "web": "Web",
+        "voice": "Stem"
+      },
+      "device": {
+        "phone": "Telefoon",
+        "desktop": "Computer"
+      },
+      "entry": {
+        "launcher": "Launcher",
+        "teaser": "Teaser",
+        "link": "Link of knop op de pagina"
+      },
+      "outcome": {
+        "answered": "Beantwoord",
+        "action": "Actie",
+        "abandoned": "Afgebroken"
+      }
+    }
+  },
+  "chatbotAdmin": {
+    "period": "Laatste {{days}} dagen",
+    "none": "Geen",
+    "error": "De gesprekken konden niet worden geladen.",
+    "retry": "Opnieuw proberen",
+    "loading": "Gesprekken laden",
+    "empty": "Geen gesprek in de laatste {{days}} dagen.",
+    "visitor": "Bezoeker",
+    "input": {
+      "choice": "Knop {{id}}",
+      "csat": "Heeft het gesprek beoordeeld: {{score}}",
+      "csatComment": "Heeft het gesprek beoordeeld: {{score}} · {{comment}}"
+    },
+    "conversations": {
+      "hint": "Alle gesprekken van de assistent, nieuwste eerst. Kies er een om de stappen te zien.",
+      "costValue": "${{usd}} · {{tokens}} tokens",
+      "columns": {
+        "at": "Datum",
+        "conversation": "Gesprek",
+        "user": "Wie",
+        "actor": "Spreker",
+        "node": "Stap",
+        "input": "Invoer van de bezoeker",
+        "version": "Versie",
+        "cost": "Kosten",
+        "audience": "Doelgroep",
+        "device": "Apparaat",
+        "entry": "Geopend via",
+        "outcome": "Afloop",
+        "csat": "Tevredenheid",
+        "turns": "Stappen"
+      },
+      "csatComment": "{{score}}: {{comment}}",
+      "costTotal": "{{usd}} $",
+      "detail": "Stappen van gesprek {{id}}",
+      "closeDetail": "Sluiten",
+      "poor": {
+        "title": "Slechte beoordelingen: wat ging er mis",
+        "hint": "Selecteer er een om het gesprek te lezen.",
+        "empty": "Geen slechte beoordeling in deze periode.",
+        "comment": "Wat ging er mis",
+        "noComment": "Geen opmerking"
+      }
+    },
+    "stats": {
+      "hint": "Hoe de assistent presteert: gesprekken, beoordelingen, vragen zonder antwoord, kosten.",
+      "codeTree": "Voor publicatie",
+      "version": "Versie {{version}}",
+      "kpi": {
+        "conversations": "Gesprekken",
+        "percent": "{{percent}}%",
+        "handoffs": "Doorgegeven aan een persoon",
+        "unmatched": "Getypte vragen niet begrepen",
+        "unmatchedValue": "{{unmatched}} van {{total}}",
+        "cost": "Modelkosten",
+        "costValue": "${{usd}}",
+        "modelCalls": "Modelaanroepen",
+        "csat": "Tevredenheid",
+        "csatValue": "{{average}}/3 ({{count}} beoordelingen)",
+        "answered": "Beantwoord",
+        "actions": "Leidde tot een actie",
+        "abandoned": "Afgebroken"
+      },
+      "unmatched": {
+        "title": "Vragen die de assistent niet begreep",
+        "hint": "{{count}} vragen: voeg de meest voorkomende toe aan het gesprek.",
+        "empty": "Alle getypte vragen zijn begrepen."
+      },
+      "nodes": {
+        "title": "Uitgevoerde stappen"
+      },
+      "levels": {
+        "title": "Antwoorden per niveau",
+        "hint": "Vaste-script- en voorbereide antwoorden kosten niets; modelantwoorden kosten tokens.",
+        "L0": "Vast script",
+        "L1": "Voorbereid antwoord",
+        "L2": "Opzoeking",
+        "L3": "Model"
+      },
+      "columns": {
+        "count": "Aantal",
+        "version": "Versie",
+        "node": "Stap",
+        "text": "Vraag",
+        "date": "Datum",
+        "conversation": "Gesprek",
+        "level": "Niveau",
+        "comment": "Opmerking",
+        "score": "Beoordeling",
+        "conversations": "Gesprekken",
+        "answered": "Beantwoord",
+        "handoff": "Doorgezet naar een persoon",
+        "action": "Actie",
+        "abandoned": "Afgebroken"
+      },
+      "comments": {
+        "title": "Wat ging er mis (slechte beoordelingen)",
+        "hint": "Wat bezoekers schreven na een slechte beoordeling. Open het gesprek om te zien wat er gebeurde.",
+        "empty": "Geen opmerking na een slechte beoordeling."
+      },
+      "by": {
+        "audience": "Per doelgroep",
+        "device": "Per apparaat",
+        "entry": "Per ingang",
+        "version": "Per versie",
+        "audienceColumn": "Doelgroep",
+        "deviceColumn": "Apparaat",
+        "entryColumn": "Geopend via",
+        "versionColumn": "Versie"
+      }
+    },
+    "notConfigured": {
+      "title": "Geen assistent geconfigureerd",
+      "description": "Voeg ai.chatbot toe aan de app-configuratie (src/config/app.ts) om de assistent te bewerken en te volgen."
+    },
+    "pages": {
+      "conversations": "Gesprekken van de assistent",
+      "stats": "Statistieken van de assistent",
+      "editor": "Editor van de assistent"
+    },
+    "unavailable": {
+      "feature": "Assistent",
+      "description": "De assistent is niet geïnstalleerd in deze app."
+    }
   }
 }

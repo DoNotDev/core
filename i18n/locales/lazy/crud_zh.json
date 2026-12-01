@@ -79,6 +79,7 @@
   },
   "filters": {
     "title": "筛选",
+    "chip": "{{label}}：{{value}}",
     "apply": "应用筛选",
     "clear": "清空筛选",
     "noResults": "没有符合筛选条件的结果",
@@ -86,7 +87,17 @@
     "button": "筛选",
     "buttonActive_one": "筛选（已启用 {{count}} 项）",
     "buttonActive_other": "筛选（已启用 {{count}} 项）",
-    "count_other": "{{count}} 项"
+    "count_other": "{{count}} 项",
+    "sort": {
+      "label": "排序方式",
+      "button": "排序",
+      "recommended": "推荐",
+      "newest": "最新",
+      "nameAsc": "名称 A → Z",
+      "nameDesc": "名称 Z → A",
+      "fieldAsc": "{{field}}（升序）",
+      "fieldDesc": "{{field}}（降序）"
+    }
   },
   "filter": {
     "placeholder": "筛选...",
@@ -174,7 +185,9 @@
     "error": "出错 — 请重试",
     "saveFailed": "无法保存，请重试。",
     "uploadFailed": "文件上传失败，请重试。",
-    "reuploadFiles": "部分文件未上传。请重新上传后再保存。"
+    "reuploadFiles": "部分文件未上传。请重新上传后再保存。",
+    "labelColon": "{{label}}：",
+    "translatedLabel": "{{label}}（{{language}}）"
   },
   "fields": {
     "array": "数组",
@@ -278,6 +291,9 @@
     "delete": {
       "ariaLabel": "删除文件",
       "failed": "删除文件失败"
+    },
+    "open": {
+      "failed": "无法打开文件"
     },
     "errors": {
       "maxFiles": "最多允许 {{max}} 个文件",

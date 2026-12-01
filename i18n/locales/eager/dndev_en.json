@@ -232,7 +232,7 @@
       "tooltipWithNext": "Change Theme: Switch to {{next}}"
     },
     "languageSelector": {
-      "changeLanguage": "Change Language"
+      "changeLanguage": "Change language"
     }
   },
   "footer": {
@@ -328,7 +328,7 @@
     "selectLanguage": "Select Language",
     "searchLanguages": "Search languages...",
     "noLanguagesFound": "No languages found",
-    "changeLanguage": "Change Language",
+    "changeLanguage": "Change language",
     "selector": "Language selector"
   },
   "form": {
@@ -619,7 +619,13 @@
         "displayName": "Display Name",
         "email": "Email",
         "emailVerified": "Verified",
-        "emailUnverified": "Unverified"
+        "emailUnverified": "Unverified",
+        "description": "What you sign in with.",
+        "password": "Password",
+        "passwordHint": "A link sent to your e-mail to change it",
+        "changePassword": "Change",
+        "passwordSent": "A link to change your password was sent to {{email}}.",
+        "passwordFailed": "The link could not be sent. Try again in a moment."
       },
       "security": {
         "title": "Security",
@@ -638,7 +644,10 @@
         "deleteAccount": "Delete Account",
         "deleteWarning": "This action is permanent and cannot be undone. All your data will be deleted."
       },
-      "signOut": "Sign Out"
+      "signOut": "Sign Out",
+      "edit": "Edit",
+      "save": "Save",
+      "saved": "Changes saved."
     },
     "login": {
       "title": "Login",

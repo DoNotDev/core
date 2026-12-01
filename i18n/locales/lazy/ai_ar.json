@@ -22,5 +22,468 @@
   },
   "cost": {
     "tokens": "رموز"
+  },
+  "chatbot": {
+    "newConversation": "محادثة جديدة",
+    "busy": "جارٍ التحميل…",
+    "close": "إغلاق",
+    "you": "أنت",
+    "required": "مطلوب",
+    "characterCount": "{{count}}/{{max}}",
+    "newMessage": "{{title}} يقول: {{text}}",
+    "typePlaceholder": "اكتب رسالتك",
+    "typeClosed": "اختر إجابة أعلاه",
+    "typeEnded": "انتهت المحادثة",
+    "send": "إرسال",
+    "dismissTeaser": "إخفاء",
+    "image": {
+      "choose": "إضافة صورة",
+      "remove": "إزالة الصورة",
+      "uploading": "جارٍ إرسال الصورة…",
+      "limits": "{{types}} · الحد الأقصى {{size}}",
+      "badType": "نوع الملف هذا غير مقبول: اختر ملف {{types}}.",
+      "tooLarge": "هذه الصورة كبيرة جدًا: الحد الأقصى {{size}}.",
+      "failed": "تعذّر إرسال الصورة. حاول مرة أخرى."
+    },
+    "csat": {
+      "question": "كيف كانت هذه المحادثة؟",
+      "thanks": "شكرًا!",
+      "commentThanks": "شكرًا على ملاحظاتك.",
+      "scores": {
+        "1": "😞 سيئة",
+        "2": "😐 مقبولة",
+        "3": "😊 رائعة"
+      },
+      "comment": "تعليقك",
+      "commentQuestion": "نأسف لذلك. ما الذي لم يكن جيدًا؟",
+      "skip": "تخطٍّ"
+    },
+    "transcript": {
+      "download": "تنزيل المحادثة",
+      "results_zero": "{{count}} نتيجة",
+      "results_one": "نتيجة واحدة",
+      "results_two": "نتيجتان",
+      "results_few": "{{count}} نتائج",
+      "results_many": "{{count}} نتيجة",
+      "results_other": "{{count}} نتيجة"
+    },
+    "dictation": {
+      "start": "إملاء رسالة",
+      "stop": "إيقاف الإملاء",
+      "unavailable": "الإملاء غير متاح على هذا الجهاز."
+    },
+    "unread_zero": "{{count}} رسالة جديدة",
+    "unread_one": "رسالة جديدة واحدة",
+    "unread_two": "رسالتان جديدتان",
+    "unread_few": "{{count}} رسائل جديدة",
+    "unread_many": "{{count}} رسالة جديدة",
+    "unread_other": "{{count}} رسالة جديدة",
+    "typingLimit": "تم بلوغ حد الرسائل لهذه المحادثة: استخدم الأزرار أو ابدأ محادثة جديدة.",
+    "recovery": {
+      "text": "لا يمكنني المتابعة هنا.",
+      "contact": "تواصل معنا"
+    },
+    "defaults": {
+      "title": "المساعد",
+      "launcher": "فتح المساعد"
+    },
+    "status": {
+      "online": "متصل",
+      "typing": "يكتب…"
+    },
+    "today": "اليوم",
+    "yesterday": "أمس",
+    "options": "عرض الخيارات",
+    "scrollDown": "الانتقال إلى آخر رسالة",
+    "attach": "إرفاق صورة",
+    "ticks": {
+      "pending": "جارٍ الإرسال",
+      "saved": "تم الحفظ",
+      "answered": "تم الرد"
+    }
+  },
+  "chatbotEditor": {
+    "canvasLabel": "شجرة المحادثة",
+    "panel": "لوحة التحرير",
+    "closePanel": "العودة إلى الشجرة كاملة",
+    "language": "اللغة المعروضة",
+    "selectNode": "الخطوة المراد تحريرها",
+    "chooseTarget": "اختر خطوة",
+    "chooseAction": "اختر إجراءً",
+    "chooseResolver": "اختر عملية بحث",
+    "loading": "جارٍ تحميل المحادثة…",
+    "version": "الإصدار المنشور {{version}}",
+    "unpublished": "لم يُنشر بعد",
+    "unsaved": "تغييرات غير محفوظة",
+    "save": "حفظ المسودة",
+    "publish": "نشر",
+    "publishBlocked": "مشكلات يجب حلها قبل النشر: {{count}}",
+    "noIssues": "لا توجد مشكلات",
+    "treeIssues": "مشكلات في الشجرة كاملة",
+    "noSelection": "اختر خطوة على لوحة العمل أو في القائمة لتحريرها.",
+    "missingText": "لا يوجد نص بعد",
+    "quoted": "مأخوذ من نصوص “{{namespace}}”: حرّره هناك.",
+    "placeholders": "احتفظ بهذه القيم الديناميكية: {{names}}",
+    "droppedPlaceholders": "لم يتم الحفظ: يجب أن يحتفظ النص بـ {{names}}.",
+    "liveValues": "القيم الحية",
+    "insertValue": "إدراج {{label}}",
+    "awaitsTyping": "ينتظر كتابة الزائر",
+    "lineAudience": "من يرى هذا السطر",
+    "shownTo": "يظهر لـ: {{audience}}",
+    "onError": "عند حدوث خطأ",
+    "noNext": "إنهاء هنا",
+    "zoomIn": "تكبير",
+    "zoomOut": "تصغير",
+    "fitView": "عرض الشجرة كاملة",
+    "flow": {
+      "nodeDescription": "اضغط على Enter أو المسافة لتحرير هذه الخطوة.",
+      "edgeDescription": "رابط بين خطوتين.",
+      "controls": "عناصر التحكم في لوحة العمل",
+      "minimap": "نظرة عامة",
+      "handle": "نقطة الربط"
+    },
+    "kind": {
+      "message": "رسالة",
+      "menu": "أزرار",
+      "action": "إجراء",
+      "ask": "نموذج",
+      "prompt": "سؤال",
+      "resolve": "بحث"
+    },
+    "level": {
+      "L1": "L1 · إجابة جاهزة",
+      "L2": "L2 · بحث في البيانات",
+      "L3": "L3 · استدعاء النموذج"
+    },
+    "role": {
+      "text": "النص",
+      "label": "عنوان الزر",
+      "intent": "المعنى (للنص المكتوب)",
+      "pending": "يظهر أثناء الانتظار",
+      "submit": "زر الإرسال",
+      "placeholder": "مثال على الإجابة",
+      "field": "السؤال {{name}}",
+      "option": "الخيار {{name}}"
+    },
+    "node": {
+      "texts": "النصوص",
+      "noTexts": "لا تحتوي هذه الخطوة على نص.",
+      "settings": "الإعدادات",
+      "next": "الخطوة التالية",
+      "onError": "الخطوة عند الخطأ",
+      "action": "الإجراء",
+      "actionIs": "الإجراء: {{name}}",
+      "resolver": "البحث",
+      "resolverIs": "البحث: {{name}} ({{level}})",
+      "level": "المستوى",
+      "answer": "مفتاح الإجابة",
+      "maxLength": "الحد الأقصى للطول",
+      "remove": "حذف هذه الخطوة",
+      "removeReferenced": "أجزاء أخرى تشير إلى هذه الخطوة:",
+      "removeAndClear": "حذفها وإزالة هذه الروابط",
+      "cancel": "إلغاء"
+    },
+    "choices": {
+      "title": "الأزرار",
+      "item": "الزر {{id}}",
+      "target": "ينتقل إلى",
+      "audience": "من يراه",
+      "add": "إضافة زر",
+      "remove": "حذف هذا الزر",
+      "moveUp": "نقل لأعلى",
+      "moveDown": "نقل لأسفل"
+    },
+    "roots": {
+      "title": "نقاط البداية",
+      "hint": "أول نقطة بداية يتحقق شرطها تبدأ بها المحادثة: ضع النقطة الخاصة بالجميع في الأخير.",
+      "position": "البداية {{position}}",
+      "audience": "تنطبق على",
+      "add": "بدء المحادثة من هنا",
+      "remove": "حذف نقطة البداية هذه",
+      "moveUp": "نقل لأعلى",
+      "moveDown": "نقل لأسفل"
+    },
+    "add": {
+      "title": "إضافة خطوة",
+      "id": "معرّف الخطوة",
+      "kind": "النوع",
+      "submit": "إضافة الخطوة",
+      "invalidId": "ابدأ بحرف، ثم استخدم الحروف أو الأرقام أو - أو _.",
+      "takenId": "توجد خطوة تحمل هذا المعرّف بالفعل."
+    },
+    "condition": {
+      "everyone": "الجميع",
+      "truthy": "{{fact}}: نعم",
+      "falsy": "{{fact}}: لا",
+      "eq": "{{fact}} هو {{value}}",
+      "neq": "{{fact}} ليس {{value}}",
+      "gt": "{{fact}} أكثر من {{value}}",
+      "gte": "{{fact}} {{value}} على الأقل",
+      "lt": "{{fact}} أقل من {{value}}",
+      "lte": "{{fact}} {{value}} على الأكثر",
+      "in": "{{fact}} هو {{value}}",
+      "not": "ليس ({{condition}})",
+      "complex": "شرط متقدم، معروض أعلاه.",
+      "replace": "استبداله",
+      "mode": "طريقة الدمج",
+      "all": "جميع هذه الشروط",
+      "any": "أي من هذه الشروط",
+      "clause": "الشرط {{position}}",
+      "fact": "المعلومة",
+      "op": "الاختبار",
+      "value": "القيمة",
+      "incomplete": "غير مكتمل: يُتجاهل حتى تُدخل قيمة.",
+      "addClause": "إضافة شرط",
+      "removeClause": "حذف هذا الشرط"
+    },
+    "op": {
+      "truthy": "نعم",
+      "falsy": "لا",
+      "eq": "هو",
+      "neq": "ليس",
+      "gt": "أكثر من",
+      "gte": "على الأقل",
+      "lt": "أقل من",
+      "lte": "على الأكثر",
+      "in": "أحد (مفصولة بفواصل)"
+    },
+    "fact": {
+      "channel": "القناة",
+      "visited": "سبق أن شاهد “{{node}}”",
+      "role": "الدور",
+      "tier": "مستوى الاشتراك",
+      "signedIn": "مسجّل الدخول"
+    },
+    "references": {
+      "root": "البداية {{position}}",
+      "node": "الخطوة “{{node}}”",
+      "intent": "القصد المكتوب “{{id}}”",
+      "freeText": "الحل البديل للنص المكتوب"
+    },
+    "issue": {
+      "version": "تنسيق الشجرة {{version}} غير مدعوم (المتوقع: {{expected}}).",
+      "noRoots": "لا توجد نقطة بداية للمحادثة.",
+      "missingTarget": "يشير رابط إلى خطوة غير موجودة “{{target}}”.",
+      "missingNode": "يستخدم التطبيق الخطوة “{{node}}” التي لم تعد في المحادثة: أعد إنشاءها بهذا المعرّف.",
+      "noTarget": "رابط لا يحتوي على خطوة بعد.",
+      "duplicateChoice": "زران لهما المعرّف نفسه “{{id}}”.",
+      "duplicateField": "سؤالان لهما المعرّف نفسه “{{id}}”.",
+      "unregisteredAction": "إجراء غير معروف “{{name}}”.",
+      "unregisteredResolver": "عملية بحث غير معروفة “{{name}}”.",
+      "textFieldMaxLength": "يحتاج السؤال “{{id}}” إلى حد أقصى للطول.",
+      "imageFieldAccept": "يحتاج سؤال الصورة “{{id}}” إلى أنواع ملفات مقبولة.",
+      "imageFieldMaxBytes": "يحتاج سؤال الصورة “{{id}}” إلى حد أقصى للحجم.",
+      "promptAnswer": "يحتاج السؤال إلى مفتاح إجابة.",
+      "promptMaxLength": "يحتاج السؤال إلى حد أقصى للطول.",
+      "resolveLevel": "لا يمكن أن يكون مستوى البحث L0.",
+      "freeTextMaxLength": "يحتاج النص المكتوب إلى حد أقصى للطول.",
+      "freeTextMaxMessages": "يجب أن يكون الحد الأقصى للرسائل المكتوبة أكبر من صفر.",
+      "missingText": "النص “{{key}}” غير موجود في {{language}}.",
+      "noLanguage": "لا توجد لغة للمحادثة.",
+      "invalidCondition": "شرط غير صالح: أعد تحديده في اللوحة.",
+      "unknownPlaceholder": "النص “{{key}}” في {{language}} يستخدم “{{name}}”، وهي ليست قيمة حية في التطبيق.",
+      "undeclaredFact": "يستخدم شرط “{{fact}}” وهو غير معلن في التطبيق.",
+      "contractDuplicate": "يعلن التطبيق “{{name}}” مرتين (أو اسمًا فارغًا) في {{part}}.",
+      "contractReserved": "لا يمكن للتطبيق إعلان “{{name}}”: يضبطه المساعد بنفسه.",
+      "noContract": "لا يوجد عقد تطبيق للمحادثة.",
+      "unreferencedText": "النص \"{{key}}\" لا تستخدمه أي خطوة ولا أي استعلام: احذفه أو صرّح به ضمن نصوص الاستعلام الذي يعرضه.",
+      "menuRows": "تحتوي هذه الخطوة على {{count}} أزرار: الحد الأقصى {{max}} (قائمة واتساب).",
+      "buttonTitle": "الزر “{{id}}” يحتوي على {{length}} حرفًا في {{language}}: الحد الأقصى {{max}}."
+    },
+    "error": {
+      "load": "تعذّر تحميل المحادثة. أعد تحميل الصفحة للمحاولة مرة أخرى.",
+      "save": "تعذّر حفظ المسودة. تغييراتك محفوظة هنا: حاول مرة أخرى.",
+      "publish": "فشل النشر. تغييراتك محفوظة هنا: حاول مرة أخرى.",
+      "invalid": "أصلح المشكلات المعروضة قبل النشر.",
+      "edit": "تعذّر تطبيق هذا التغيير.",
+      "dismiss": "إغلاق"
+    },
+    "issueAudience": "لـ {{audience}}: {{issue}}",
+    "removeUnusedTexts": "حذف النصوص غير المستخدمة"
+  },
+  "chatbotEntities": {
+    "fields": {
+      "tenantId": "المساعد",
+      "version": "الإصدار",
+      "document": "المستند",
+      "language": "اللغة",
+      "namespace": "مساحة أسماء النصوص",
+      "tree": "المحادثة",
+      "messages": "النصوص",
+      "contract": "عقد التطبيق",
+      "config": "الإعدادات",
+      "conversationId": "المحادثة",
+      "treeVersion": "إصدار المحادثة",
+      "seq": "رقم الخطوة",
+      "at": "التاريخ",
+      "channel": "القناة",
+      "actor": "المتحدث",
+      "nodeId": "الخطوة",
+      "level": "المستوى",
+      "input": "إدخال الزائر",
+      "outputs": "رد المساعد",
+      "cost": "التكلفة",
+      "page": "الصفحة",
+      "ended": "وصلت إلى النهاية",
+      "entry": "فُتحت من",
+      "device": "الجهاز",
+      "role": "الدور",
+      "tier": "مستوى الاشتراك"
+    },
+    "options": {
+      "actor": {
+        "user": "الزائر",
+        "bot": "المساعد"
+      },
+      "level": {
+        "L0": "نصي ثابت",
+        "L1": "إجابة جاهزة",
+        "L2": "بحث",
+        "L3": "نموذج"
+      },
+      "channel": {
+        "web": "الويب",
+        "voice": "الصوت"
+      },
+      "device": {
+        "phone": "هاتف",
+        "desktop": "حاسوب"
+      },
+      "entry": {
+        "launcher": "زر المحادثة",
+        "teaser": "رسالة الدعوة",
+        "link": "رابط أو زر في الصفحة"
+      },
+      "outcome": {
+        "answered": "تمت الإجابة",
+        "action": "إجراء",
+        "abandoned": "متروكة"
+      }
+    }
+  },
+  "chatbotAdmin": {
+    "period": "آخر {{days}} يومًا",
+    "none": "لا شيء",
+    "error": "تعذّر تحميل المحادثات.",
+    "retry": "أعد المحاولة",
+    "loading": "جارٍ تحميل المحادثات",
+    "empty": "لا توجد محادثات في آخر {{days}} يومًا.",
+    "visitor": "الزائر",
+    "input": {
+      "choice": "الزر {{id}}",
+      "csat": "قيّم المحادثة: {{score}}",
+      "csatComment": "قيّم المحادثة: {{score}} · {{comment}}"
+    },
+    "conversations": {
+      "hint": "كل محادثات المساعد، الأحدث أولاً. اختر واحدة لعرض خطواتها.",
+      "costValue": "${{usd}} · {{tokens}} رمز",
+      "columns": {
+        "at": "التاريخ",
+        "conversation": "المحادثة",
+        "user": "من",
+        "actor": "المتحدث",
+        "node": "الخطوة",
+        "input": "إدخال الزائر",
+        "version": "الإصدار",
+        "cost": "التكلفة",
+        "audience": "الجمهور",
+        "device": "الجهاز",
+        "entry": "فُتحت من",
+        "outcome": "النتيجة",
+        "csat": "الرضا",
+        "turns": "الخطوات"
+      },
+      "csatComment": "{{score}}: {{comment}}",
+      "costTotal": "${{usd}}",
+      "detail": "خطوات المحادثة {{id}}",
+      "closeDetail": "إغلاق",
+      "poor": {
+        "title": "التقييمات السيئة: ما الذي لم يكن جيدًا",
+        "hint": "اختر تقييمًا لقراءة محادثته.",
+        "empty": "لا يوجد تقييم سيئ في هذه الفترة.",
+        "comment": "ما الذي لم يكن جيدًا",
+        "noComment": "بلا تعليق"
+      }
+    },
+    "stats": {
+      "hint": "أداء المساعد: المحادثات والتقييمات والأسئلة التي لم يجب عنها والتكلفة.",
+      "codeTree": "قبل النشر",
+      "version": "الإصدار {{version}}",
+      "kpi": {
+        "conversations": "المحادثات",
+        "percent": "{{percent}}%",
+        "handoffs": "حُوّلت إلى شخص",
+        "unmatched": "أسئلة مكتوبة لم تُفهم",
+        "unmatchedValue": "{{unmatched}} من {{total}}",
+        "cost": "تكلفة النموذج",
+        "costValue": "${{usd}}",
+        "modelCalls": "استدعاءات النموذج",
+        "csat": "الرضا",
+        "csatValue": "{{average}}/3 ({{count}} تقييمًا)",
+        "answered": "تمت الإجابة",
+        "actions": "أفضت إلى إجراء",
+        "abandoned": "متروكة"
+      },
+      "unmatched": {
+        "title": "أسئلة لم يفهمها المساعد",
+        "hint": "{{count}} سؤالًا: أضف الأكثر تكرارًا إلى المحادثة.",
+        "empty": "فُهمت كل الأسئلة المكتوبة."
+      },
+      "nodes": {
+        "title": "الخطوات المنفّذة"
+      },
+      "levels": {
+        "title": "الإجابات لكل مستوى",
+        "hint": "الإجابات النصية الثابتة والجاهزة بلا تكلفة؛ أما إجابات النموذج فتكلّف رموزًا.",
+        "L0": "نصي ثابت",
+        "L1": "إجابة جاهزة",
+        "L2": "بحث",
+        "L3": "نموذج"
+      },
+      "columns": {
+        "count": "العدد",
+        "version": "الإصدار",
+        "node": "الخطوة",
+        "text": "السؤال",
+        "date": "التاريخ",
+        "conversation": "المحادثة",
+        "level": "المستوى",
+        "comment": "التعليق",
+        "score": "التقييم",
+        "conversations": "المحادثات",
+        "answered": "تمت الإجابة",
+        "handoff": "حُوّلت إلى شخص",
+        "action": "إجراء",
+        "abandoned": "متروكة"
+      },
+      "comments": {
+        "title": "ما الذي لم يكن جيدًا (التقييمات السيئة)",
+        "hint": "ما كتبه الزوار بعد تقييم سيئ. افتح المحادثة لمعرفة ما حدث.",
+        "empty": "لا تعليق بعد تقييم سيئ."
+      },
+      "by": {
+        "audience": "حسب الجمهور",
+        "device": "حسب الجهاز",
+        "entry": "حسب نقطة الدخول",
+        "version": "حسب الإصدار",
+        "audienceColumn": "الجمهور",
+        "deviceColumn": "الجهاز",
+        "entryColumn": "فُتحت من",
+        "versionColumn": "الإصدار"
+      }
+    },
+    "notConfigured": {
+      "title": "لم يتم إعداد أي مساعد",
+      "description": "أضف ai.chatbot إلى إعدادات التطبيق (src/config/app.ts) لتحرير المساعد ومتابعته."
+    },
+    "pages": {
+      "conversations": "محادثات المساعد",
+      "stats": "إحصاءات المساعد",
+      "editor": "محرر المساعد"
+    },
+    "unavailable": {
+      "feature": "المساعد",
+      "description": "المساعد غير مثبّت في هذا التطبيق."
+    }
   }
 }

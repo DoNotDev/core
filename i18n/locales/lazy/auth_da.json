@@ -105,6 +105,7 @@
   "confirmPasswordRequired": "Bekræft din adgangskode",
   "confirmPasswordMismatch": "Adgangskoderne matcher ikke",
   "passwordRequirements": "Krav til adgangskode",
+  "labelColon": "{{label}}:",
   "passwordRequirements.title": "Adgangskodekrav",
   "passwordRequirement.length": "Mindst {{count}} tegn",
   "passwordRequirement.uppercase": "Ét stort bogstav",
@@ -251,5 +252,29 @@
     "update": "Opdater adgangskode",
     "placeholder": "Indtast ny adgangskode",
     "error": "Adgangskoden kunne ikke opdateres"
+  },
+  "toast": {
+    "signedIn": "Du er nu logget ind!",
+    "accountCreated": "Kontoen er oprettet!",
+    "linkedPartner": "{{partner}}-kontoen er tilknyttet!",
+    "signedInGoogle": "Logget ind med Google!",
+    "signInLinkSent": "Login-link er sendt til din e-mail!",
+    "passwordResetSent": "E-mail til nulstilling af adgangskode er sendt!",
+    "passwordUpdated": "Adgangskoden er opdateret!",
+    "verificationSent": "Bekræftelsesmail er sendt!",
+    "signedOut": "Du er nu logget ud",
+    "accountDeleted": "Kontoen er slettet",
+    "linkNoEmail": "Kontoens e-mailadresse kunne ikke bestemmes",
+    "linkNoExistingType": "Den eksisterende kontotype kunne ikke bestemmes",
+    "linkSignInPassword": "Log ind med din adgangskode for at tilknytte din {{provider}}-konto",
+    "linkCheckEmail": "Tjek din e-mail: Du modtager et login-link til at tilknytte din {{provider}}-konto",
+    "linkRequired": "Kontotilknytning er påkrævet. Du logges ind med {{existing}} for at tilknytte din {{provider}}-konto...",
+    "linkPopup": "Du har allerede en {{existing}}-konto. Åbner popup for at tilknytte kontoerne...",
+    "popupBlocked": "Popup-vinduet blev blokeret. Tillad popups for dette websted og prøv igen, eller brug en anden browser.",
+    "linkRedirect": "Du har allerede en {{existing}}-konto. Omdirigerer for at tilknytte kontoerne...",
+    "linkManual": "Konti med e-mail/adgangskode kan ikke tilknyttes automatisk. Log først ind med din oprindelige metode, og gå derefter til Profil → Tilknyt konti for at forbinde denne udbyder.",
+    "retryConnection": "Forbindelsesproblem - prøver igen...",
+    "retryRateLimit": "For mange forsøg - prøver igen med forsinkelse...",
+    "retryTemporary": "Midlertidigt problem - prøver igen..."
   }
 }

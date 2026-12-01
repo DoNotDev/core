@@ -619,7 +619,13 @@
         "displayName": "Weergavenaam",
         "email": "E-mail",
         "emailVerified": "Geverifieerd",
-        "emailUnverified": "Niet geverifieerd"
+        "emailUnverified": "Niet geverifieerd",
+        "description": "Waarmee u inlogt.",
+        "password": "Wachtwoord",
+        "passwordHint": "Een link per e-mail om het te wijzigen",
+        "changePassword": "Wijzigen",
+        "passwordSent": "Er is een link om uw wachtwoord te wijzigen verstuurd naar {{email}}.",
+        "passwordFailed": "De link kon niet worden verstuurd. Probeer het zo opnieuw."
       },
       "security": {
         "title": "Beveiliging",
@@ -638,7 +644,10 @@
         "deleteAccount": "Account verwijderen",
         "deleteWarning": "Deze actie is permanent en kan niet ongedaan worden gemaakt. Al je gegevens worden verwijderd."
       },
-      "signOut": "Uitloggen"
+      "signOut": "Uitloggen",
+      "edit": "Bewerken",
+      "save": "Opslaan",
+      "saved": "Wijzigingen opgeslagen."
     },
     "login": {
       "title": "Inloggen",

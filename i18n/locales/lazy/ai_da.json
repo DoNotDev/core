@@ -22,5 +22,460 @@
   },
   "cost": {
     "tokens": "tokens"
+  },
+  "chatbot": {
+    "newConversation": "Ny samtale",
+    "busy": "Indlæser…",
+    "close": "Luk",
+    "you": "Dig",
+    "required": "påkrævet",
+    "characterCount": "{{count}}/{{max}}",
+    "newMessage": "{{title}} siger: {{text}}",
+    "typePlaceholder": "Skriv din besked",
+    "typeClosed": "Vælg et svar ovenfor",
+    "typeEnded": "Samtalen er slut",
+    "send": "Send",
+    "dismissTeaser": "Skjul",
+    "image": {
+      "choose": "Tilføj et foto",
+      "remove": "Fjern fotoet",
+      "uploading": "Sender fotoet…",
+      "limits": "{{types}} · maks. {{size}}",
+      "badType": "Denne filtype accepteres ikke: vælg en {{types}}-fil.",
+      "tooLarge": "Fotoet er for stort: maks. {{size}}.",
+      "failed": "Fotoet kunne ikke sendes. Prøv igen."
+    },
+    "csat": {
+      "question": "Hvordan var denne samtale?",
+      "thanks": "Tak!",
+      "commentThanks": "Tak for din feedback.",
+      "scores": {
+        "1": "😞 Dårlig",
+        "2": "😐 Okay",
+        "3": "😊 Super"
+      },
+      "comment": "Din kommentar",
+      "commentQuestion": "Det er vi kede af. Hvad gik galt?",
+      "skip": "Spring over"
+    },
+    "transcript": {
+      "download": "Download samtalen",
+      "results_one": "{{count}} resultat",
+      "results_other": "{{count}} resultater"
+    },
+    "dictation": {
+      "start": "Diktér en besked",
+      "stop": "Stop diktering",
+      "unavailable": "Diktering er ikke tilgængelig på denne enhed."
+    },
+    "unread_one": "{{count}} ny besked",
+    "unread_other": "{{count}} nye beskeder",
+    "typingLimit": "Beskedgrænsen for denne samtale er nået: brug knapperne, eller start en ny samtale.",
+    "recovery": {
+      "text": "Her kan jeg ikke hjælpe videre.",
+      "contact": "Kontakt os"
+    },
+    "defaults": {
+      "title": "Assistent",
+      "launcher": "Åbn assistenten"
+    },
+    "status": {
+      "online": "online",
+      "typing": "skriver…"
+    },
+    "today": "I dag",
+    "yesterday": "I går",
+    "options": "Se muligheder",
+    "scrollDown": "Gå til seneste besked",
+    "attach": "Vedhæft et foto",
+    "ticks": {
+      "pending": "Sender",
+      "saved": "Gemt",
+      "answered": "Besvaret"
+    }
+  },
+  "chatbotEditor": {
+    "canvasLabel": "Samtaletræ",
+    "panel": "Redigeringspanel",
+    "closePanel": "Tilbage til hele træet",
+    "language": "Vist sprog",
+    "selectNode": "Trin der skal redigeres",
+    "chooseTarget": "Vælg et trin",
+    "chooseAction": "Vælg en handling",
+    "chooseResolver": "Vælg et opslag",
+    "loading": "Indlæser samtalen…",
+    "version": "Udgivet version {{version}}",
+    "unpublished": "Endnu ikke udgivet",
+    "unsaved": "Ugemte ændringer",
+    "save": "Gem kladde",
+    "publish": "Udgiv",
+    "publishBlocked": "Problemer, der skal løses før udgivelse: {{count}}",
+    "noIssues": "Ingen problemer",
+    "treeIssues": "Problemer i hele træet",
+    "noSelection": "Vælg et trin på lærredet eller i listen for at redigere det.",
+    "missingText": "Ingen tekst endnu",
+    "quoted": "Hentet fra teksterne „{{namespace}}“: Rediger den dér.",
+    "placeholders": "Behold disse dynamiske værdier: {{names}}",
+    "droppedPlaceholders": "Ikke gemt: Teksten skal indeholde {{names}}.",
+    "liveValues": "Live-værdier",
+    "insertValue": "Indsæt {{label}}",
+    "awaitsTyping": "Venter på, at den besøgende skriver",
+    "lineAudience": "Hvem ser denne linje",
+    "shownTo": "Vises for: {{audience}}",
+    "onError": "Ved fejl",
+    "noNext": "Slut her",
+    "zoomIn": "Zoom ind",
+    "zoomOut": "Zoom ud",
+    "fitView": "Vis hele træet",
+    "flow": {
+      "nodeDescription": "Tryk på Enter eller mellemrumstasten for at redigere dette trin.",
+      "edgeDescription": "Forbindelse mellem to trin.",
+      "controls": "Lærredskontroller",
+      "minimap": "Oversigt",
+      "handle": "Forbindelsespunkt"
+    },
+    "kind": {
+      "message": "Besked",
+      "menu": "Knapper",
+      "action": "Handling",
+      "ask": "Formular",
+      "prompt": "Spørgsmål",
+      "resolve": "Opslag"
+    },
+    "level": {
+      "L1": "L1 · forberedt svar",
+      "L2": "L2 · dataopslag",
+      "L3": "L3 · modelkald"
+    },
+    "role": {
+      "text": "Tekst",
+      "label": "Knaptekst",
+      "intent": "Betydning (for indtastet tekst)",
+      "pending": "Vises under ventetid",
+      "submit": "Send-knap",
+      "placeholder": "Eksempel på svar",
+      "field": "Spørgsmål {{name}}",
+      "option": "Valg {{name}}"
+    },
+    "node": {
+      "texts": "Tekster",
+      "noTexts": "Dette trin har ingen tekst.",
+      "settings": "Indstillinger",
+      "next": "Næste trin",
+      "onError": "Trin ved fejl",
+      "action": "Handling",
+      "actionIs": "Handling: {{name}}",
+      "resolver": "Opslag",
+      "resolverIs": "Opslag: {{name}} ({{level}})",
+      "level": "Niveau",
+      "answer": "Svarnøgle",
+      "maxLength": "Maksimal længde",
+      "remove": "Fjern dette trin",
+      "removeReferenced": "Andre dele peger på dette trin:",
+      "removeAndClear": "Fjern det og ryd disse links",
+      "cancel": "Annuller"
+    },
+    "choices": {
+      "title": "Knapper",
+      "item": "Knap {{id}}",
+      "target": "Går til",
+      "audience": "Hvem der ser den",
+      "add": "Tilføj en knap",
+      "remove": "Fjern denne knap",
+      "moveUp": "Flyt op",
+      "moveDown": "Flyt ned"
+    },
+    "roots": {
+      "title": "Startpunkter",
+      "hint": "Det første startpunkt, hvis betingelse er opfyldt, starter samtalen: Placér det, der gælder for alle, til sidst.",
+      "position": "Start {{position}}",
+      "audience": "Gælder for",
+      "add": "Start samtalen her",
+      "remove": "Fjern dette startpunkt",
+      "moveUp": "Flyt op",
+      "moveDown": "Flyt ned"
+    },
+    "add": {
+      "title": "Tilføj et trin",
+      "id": "Trin-id",
+      "kind": "Type",
+      "submit": "Tilføj trinnet",
+      "invalidId": "Begynd med et bogstav, og brug derefter bogstaver, cifre, - eller _.",
+      "takenId": "Et trin har allerede dette id."
+    },
+    "condition": {
+      "everyone": "Alle",
+      "truthy": "{{fact}}: ja",
+      "falsy": "{{fact}}: nej",
+      "eq": "{{fact}} er {{value}}",
+      "neq": "{{fact}} er ikke {{value}}",
+      "gt": "{{fact}} over {{value}}",
+      "gte": "{{fact}} mindst {{value}}",
+      "lt": "{{fact}} under {{value}}",
+      "lte": "{{fact}} højst {{value}}",
+      "in": "{{fact}} er {{value}}",
+      "not": "Ikke ({{condition}})",
+      "complex": "Avanceret betingelse, vist ovenfor.",
+      "replace": "Erstat den",
+      "mode": "Kombiner",
+      "all": "Alle disse",
+      "any": "En af disse",
+      "clause": "Betingelse {{position}}",
+      "fact": "Oplysning",
+      "op": "Test",
+      "value": "Værdi",
+      "incomplete": "Ufuldstændig: ignoreres, indtil der angives en værdi.",
+      "addClause": "Tilføj en betingelse",
+      "removeClause": "Fjern denne betingelse"
+    },
+    "op": {
+      "truthy": "er ja",
+      "falsy": "er nej",
+      "eq": "er",
+      "neq": "er ikke",
+      "gt": "over",
+      "gte": "mindst",
+      "lt": "under",
+      "lte": "højst",
+      "in": "er en af (adskilt med komma)"
+    },
+    "fact": {
+      "channel": "Kanal",
+      "visited": "Har allerede set „{{node}}“",
+      "role": "Rolle",
+      "tier": "Abonnementsniveau",
+      "signedIn": "Logget ind"
+    },
+    "references": {
+      "root": "Start {{position}}",
+      "node": "Trin „{{node}}“",
+      "intent": "Indtastet hensigt „{{id}}“",
+      "freeText": "Reserveløsning for indtastet tekst"
+    },
+    "issue": {
+      "version": "Træformat {{version}} understøttes ikke (forventet: {{expected}}).",
+      "noRoots": "Samtalen har intet startpunkt.",
+      "missingTarget": "Et link peger på et manglende trin „{{target}}“.",
+      "missingNode": "Appen bruger trinnet „{{node}}“, som samtalen ikke længere har: opret det igen med dette id.",
+      "noTarget": "Et link har endnu intet trin.",
+      "duplicateChoice": "To knapper har id’et „{{id}}“.",
+      "duplicateField": "To spørgsmål har id’et „{{id}}“.",
+      "unregisteredAction": "Ukendt handling „{{name}}“.",
+      "unregisteredResolver": "Ukendt opslag „{{name}}“.",
+      "textFieldMaxLength": "Spørgsmålet „{{id}}“ skal have en maksimal længde.",
+      "imageFieldAccept": "Billedspørgsmålet „{{id}}“ skal have tilladte filtyper.",
+      "imageFieldMaxBytes": "Billedspørgsmålet „{{id}}“ skal have en maksimal størrelse.",
+      "promptAnswer": "Spørgsmålet skal have en svarnøgle.",
+      "promptMaxLength": "Spørgsmålet skal have en maksimal længde.",
+      "resolveLevel": "Et opslag kan ikke have niveau L0.",
+      "freeTextMaxLength": "Indtastet tekst skal have en maksimal længde.",
+      "freeTextMaxMessages": "Grænsen for indtastede beskeder skal være over nul.",
+      "missingText": "Teksten „{{key}}“ mangler på {{language}}.",
+      "noLanguage": "Samtalen har intet sprog.",
+      "invalidCondition": "En betingelse er ugyldig: angiv den igen i panelet.",
+      "unknownPlaceholder": "Teksten “{{key}}” på {{language}} bruger “{{name}}”, som ikke er en live-værdi i appen.",
+      "undeclaredFact": "En betingelse bruger „{{fact}}“, som appen ikke erklærer.",
+      "contractDuplicate": "Appen erklærer „{{name}}“ to gange (eller et tomt navn) i {{part}}.",
+      "contractReserved": "Appen må ikke erklære „{{name}}“: assistenten sætter den selv.",
+      "noContract": "Samtalen har ingen app-kontrakt.",
+      "unreferencedText": "Teksten \"{{key}}\" bruges af intet trin og intet opslag: fjern den, eller angiv den i teksterne for det opslag, der viser den.",
+      "menuRows": "Dette trin har {{count}} knapper: højst {{max}} (WhatsApp-liste).",
+      "buttonTitle": "Knappen „{{id}}“ har {{length}} tegn på {{language}}: højst {{max}}."
+    },
+    "error": {
+      "load": "Samtalen kunne ikke indlæses. Genindlæs siden for at prøve igen.",
+      "save": "Kladden kunne ikke gemmes. Dine ændringer bevares her: Prøv igen.",
+      "publish": "Udgivelsen mislykkedes. Dine ændringer bevares her: Prøv igen.",
+      "invalid": "Ret de viste problemer før udgivelse.",
+      "edit": "Denne ændring kunne ikke udføres.",
+      "dismiss": "Luk"
+    },
+    "issueAudience": "Til {{audience}}: {{issue}}",
+    "removeUnusedTexts": "Fjern ubrugte tekster"
+  },
+  "chatbotEntities": {
+    "fields": {
+      "tenantId": "Assistent",
+      "version": "Version",
+      "document": "Dokument",
+      "language": "Sprog",
+      "namespace": "Navnerum for tekster",
+      "tree": "Samtale",
+      "messages": "Tekster",
+      "contract": "App-kontrakt",
+      "config": "Indstillinger",
+      "conversationId": "Samtale",
+      "treeVersion": "Samtalens version",
+      "seq": "Trinnummer",
+      "at": "Dato",
+      "channel": "Kanal",
+      "actor": "Taler",
+      "nodeId": "Trin",
+      "level": "Niveau",
+      "input": "Besøgendes input",
+      "outputs": "Assistentens svar",
+      "cost": "Pris",
+      "page": "Side",
+      "ended": "Nåede en slutning",
+      "entry": "Åbnet fra",
+      "device": "Enhed",
+      "role": "Rolle",
+      "tier": "Abonnementsniveau"
+    },
+    "options": {
+      "actor": {
+        "user": "Besøgende",
+        "bot": "Assistent"
+      },
+      "level": {
+        "L0": "Fast manuskript",
+        "L1": "Forberedt svar",
+        "L2": "Opslag",
+        "L3": "Model"
+      },
+      "channel": {
+        "web": "Web",
+        "voice": "Stemme"
+      },
+      "device": {
+        "phone": "Telefon",
+        "desktop": "Computer"
+      },
+      "entry": {
+        "launcher": "Chatknap",
+        "teaser": "Teaser",
+        "link": "Link eller knap på siden"
+      },
+      "outcome": {
+        "answered": "Besvaret",
+        "action": "Handling",
+        "abandoned": "Afbrudt"
+      }
+    }
+  },
+  "chatbotAdmin": {
+    "period": "Seneste {{days}} dage",
+    "none": "Ingen",
+    "error": "Samtalerne kunne ikke indlæses.",
+    "retry": "Prøv igen",
+    "loading": "Indlæser samtalerne",
+    "empty": "Ingen samtaler de seneste {{days}} dage.",
+    "visitor": "Besøgende",
+    "input": {
+      "choice": "Knap {{id}}",
+      "csat": "Bedømte samtalen: {{score}}",
+      "csatComment": "Bedømte samtalen: {{score}} · {{comment}}"
+    },
+    "conversations": {
+      "hint": "Alle assistentens samtaler, nyeste først. Vælg en for at se dens trin.",
+      "costValue": "${{usd}} · {{tokens}} tokens",
+      "columns": {
+        "at": "Dato",
+        "conversation": "Samtale",
+        "user": "Hvem",
+        "actor": "Taler",
+        "node": "Trin",
+        "input": "Besøgendes input",
+        "version": "Version",
+        "cost": "Pris",
+        "audience": "Målgruppe",
+        "device": "Enhed",
+        "entry": "Åbnet fra",
+        "outcome": "Udfald",
+        "csat": "Tilfredshed",
+        "turns": "Trin"
+      },
+      "csatComment": "{{score}}: {{comment}}",
+      "costTotal": "{{usd}} $",
+      "detail": "Trin i samtale {{id}}",
+      "closeDetail": "Luk",
+      "poor": {
+        "title": "Dårlige bedømmelser: hvad gik galt",
+        "hint": "Vælg en for at læse samtalen.",
+        "empty": "Ingen dårlig bedømmelse i perioden.",
+        "comment": "Hvad gik galt",
+        "noComment": "Ingen kommentar"
+      }
+    },
+    "stats": {
+      "hint": "Sådan klarer assistenten sig: samtaler, bedømmelser, spørgsmål uden svar, pris.",
+      "codeTree": "Før udgivelse",
+      "version": "Version {{version}}",
+      "kpi": {
+        "conversations": "Samtaler",
+        "percent": "{{percent}} %",
+        "handoffs": "Givet videre til en person",
+        "unmatched": "Skrevne spørgsmål, der ikke blev forstået",
+        "unmatchedValue": "{{unmatched}} af {{total}}",
+        "cost": "Modelpris",
+        "costValue": "${{usd}}",
+        "modelCalls": "Modelkald",
+        "csat": "Tilfredshed",
+        "csatValue": "{{average}}/3 ({{count}} bedømmelser)",
+        "answered": "Besvaret",
+        "actions": "Førte til en handling",
+        "abandoned": "Afbrudt"
+      },
+      "unmatched": {
+        "title": "Spørgsmål, assistenten ikke forstod",
+        "hint": "{{count}} spørgsmål: føj de hyppigste til samtalen.",
+        "empty": "Alle skrevne spørgsmål blev forstået."
+      },
+      "nodes": {
+        "title": "Kørte trin"
+      },
+      "levels": {
+        "title": "Svar pr. niveau",
+        "hint": "Faste og forberedte svar koster ingenting; modelsvar koster tokens.",
+        "L0": "Fast manuskript",
+        "L1": "Forberedt svar",
+        "L2": "Opslag",
+        "L3": "Model"
+      },
+      "columns": {
+        "count": "Antal",
+        "version": "Version",
+        "node": "Trin",
+        "text": "Spørgsmål",
+        "date": "Dato",
+        "conversation": "Samtale",
+        "level": "Niveau",
+        "comment": "Kommentar",
+        "score": "Vurdering",
+        "conversations": "Samtaler",
+        "answered": "Besvaret",
+        "handoff": "Givet videre til en person",
+        "action": "Handling",
+        "abandoned": "Afbrudt"
+      },
+      "comments": {
+        "title": "Hvad gik galt (dårlige bedømmelser)",
+        "hint": "Hvad besøgende skrev efter en dårlig bedømmelse. Åbn samtalen for at se, hvad der skete.",
+        "empty": "Ingen kommentar efter en dårlig bedømmelse."
+      },
+      "by": {
+        "audience": "Efter målgruppe",
+        "device": "Efter enhed",
+        "entry": "Efter indgang",
+        "version": "Efter version",
+        "audienceColumn": "Målgruppe",
+        "deviceColumn": "Enhed",
+        "entryColumn": "Åbnet fra",
+        "versionColumn": "Version"
+      }
+    },
+    "notConfigured": {
+      "title": "Ingen assistent konfigureret",
+      "description": "Tilføj ai.chatbot til appens konfiguration (src/config/app.ts) for at redigere og følge assistenten."
+    },
+    "pages": {
+      "conversations": "Assistentens samtaler",
+      "stats": "Assistentens statistik",
+      "editor": "Assistentens editor"
+    },
+    "unavailable": {
+      "feature": "Assistent",
+      "description": "Assistenten er ikke installeret i denne app."
+    }
   }
 }

@@ -79,6 +79,7 @@
   },
   "filters": {
     "title": "Filters",
+    "chip": "{{label}}: {{value}}",
     "apply": "Filters toepassen",
     "clear": "Filters wissen",
     "noResults": "Geen resultaten met deze filters",
@@ -88,7 +89,17 @@
     "buttonActive_one": "Filters ({{count}} actief)",
     "buttonActive_other": "Filters ({{count}} actief)",
     "count_one": "{{count}} item",
-    "count_other": "{{count}} items"
+    "count_other": "{{count}} items",
+    "sort": {
+      "label": "Sorteren op",
+      "button": "Sorteren",
+      "recommended": "Aanbevolen",
+      "newest": "Nieuwste",
+      "nameAsc": "Naam A → Z",
+      "nameDesc": "Naam Z → A",
+      "fieldAsc": "{{field}} (oplopend)",
+      "fieldDesc": "{{field}} (aflopend)"
+    }
   },
   "filter": {
     "placeholder": "Filter...",
@@ -176,7 +187,9 @@
     "error": "Fout — probeer het opnieuw",
     "saveFailed": "Opslaan mislukt. Probeer het opnieuw.",
     "uploadFailed": "Bestand uploaden mislukt. Probeer het opnieuw.",
-    "reuploadFiles": "Sommige bestanden zijn niet geüpload. Upload ze opnieuw en sla daarna op."
+    "reuploadFiles": "Sommige bestanden zijn niet geüpload. Upload ze opnieuw en sla daarna op.",
+    "labelColon": "{{label}}:",
+    "translatedLabel": "{{label}} ({{language}})"
   },
   "fields": {
     "array": "Lijst",
@@ -280,6 +293,9 @@
     "delete": {
       "ariaLabel": "Bestand verwijderen",
       "failed": "Bestand verwijderen mislukt"
+    },
+    "open": {
+      "failed": "Het bestand kon niet worden geopend"
     },
     "errors": {
       "maxFiles": "Maximaal {{max}} bestanden",

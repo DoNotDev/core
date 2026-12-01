@@ -154,6 +154,9 @@
       "ariaLabel": "حذف الملف",
       "failed": "فشل في حذف الملف"
     },
+    "open": {
+      "failed": "تعذّر فتح الملف"
+    },
     "errors": {
       "maxFiles": "الحد الأقصى {{max}} ملف مسموح به",
       "exceedsSize": "{{fileName}} يتجاوز الحد {{size}} ميجابايت"
@@ -308,7 +311,9 @@
     "error": "خطأ — حاول مرة أخرى",
     "saveFailed": "تعذّر الحفظ. حاول مرة أخرى.",
     "uploadFailed": "فشل رفع الملف. حاول مرة أخرى.",
-    "reuploadFiles": "لم يتم رفع بعض الملفات. ارفعها مرة أخرى ثم احفظ."
+    "reuploadFiles": "لم يتم رفع بعض الملفات. ارفعها مرة أخرى ثم احفظ.",
+    "labelColon": "{{label}}:",
+    "translatedLabel": "{{label}} ({{language}})"
   },
   "gdprConsent": {
     "consent": "أوافق على",
@@ -347,6 +352,7 @@
   },
   "filters": {
     "title": "المرشحات",
+    "chip": "{{label}}: {{value}}",
     "apply": "تطبيق المرشحات",
     "clear": "مسح المرشحات",
     "noResults": "لا توجد نتائج تطابق مرشحاتك",
@@ -368,7 +374,17 @@
     "count_two": "عنصران",
     "count_few": "{{count}} عناصر",
     "count_many": "{{count}} عنصرًا",
-    "count_other": "{{count}} عنصر"
+    "count_other": "{{count}} عنصر",
+    "sort": {
+      "label": "ترتيب حسب",
+      "button": "ترتيب",
+      "recommended": "المقترحة",
+      "newest": "الأحدث",
+      "nameAsc": "الاسم أ → ي",
+      "nameDesc": "الاسم ي → أ",
+      "fieldAsc": "{{field}} (تصاعدي)",
+      "fieldDesc": "{{field}} (تنازلي)"
+    }
   },
   "filter": {
     "placeholder": "تصفية...",

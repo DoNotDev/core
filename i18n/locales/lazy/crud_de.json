@@ -154,6 +154,9 @@
       "ariaLabel": "Datei löschen",
       "failed": "Fehler beim Löschen der Datei"
     },
+    "open": {
+      "failed": "Die Datei konnte nicht geöffnet werden"
+    },
     "errors": {
       "maxFiles": "Maximal {{max}} Dateien erlaubt",
       "exceedsSize": "{{fileName}} überschreitet das Limit von {{size}}MB"
@@ -304,7 +307,9 @@
     "error": "Fehler — bitte erneut versuchen",
     "saveFailed": "Speichern nicht möglich. Bitte erneut versuchen.",
     "uploadFailed": "Datei-Upload fehlgeschlagen. Bitte erneut versuchen.",
-    "reuploadFiles": "Einige Dateien wurden nicht hochgeladen. Laden Sie sie erneut hoch und speichern Sie dann."
+    "reuploadFiles": "Einige Dateien wurden nicht hochgeladen. Laden Sie sie erneut hoch und speichern Sie dann.",
+    "labelColon": "{{label}}:",
+    "translatedLabel": "{{label}} ({{language}})"
   },
   "gdprConsent": {
     "consent": "Ich stimme der",
@@ -343,6 +348,7 @@
   },
   "filters": {
     "title": "Filter",
+    "chip": "{{label}}: {{value}}",
     "apply": "Filter anwenden",
     "clear": "Filter löschen",
     "noResults": "Keine Ergebnisse entsprechen Ihren Filtern",
@@ -352,7 +358,17 @@
     "buttonActive_one": "Filter ({{count}} aktiv)",
     "buttonActive_other": "Filter ({{count}} aktiv)",
     "count_one": "{{count}} Eintrag",
-    "count_other": "{{count}} Einträge"
+    "count_other": "{{count}} Einträge",
+    "sort": {
+      "label": "Sortieren nach",
+      "button": "Sortieren",
+      "recommended": "Empfohlen",
+      "newest": "Neueste",
+      "nameAsc": "Name A → Z",
+      "nameDesc": "Name Z → A",
+      "fieldAsc": "{{field}} (aufsteigend)",
+      "fieldDesc": "{{field}} (absteigend)"
+    }
   },
   "filter": {
     "placeholder": "Filtern...",

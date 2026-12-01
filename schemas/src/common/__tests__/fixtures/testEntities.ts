@@ -54,6 +54,20 @@ export const brandEntity = defineEntity({
 });
 
 /**
+ * Entity carrying its own Postgres SQL (`sql`): a custom policy, written by `dn generate sql`
+ * after the entity's generated table and policies (sql-generator tests).
+ */
+export const sqlCarryingEntity = defineEntity({
+  name: 'Memo',
+  collection: 'memos',
+  fields: {
+    body: { name: 'body', label: 'body', type: 'textarea', visibility: 'user', validation: { required: true } },
+  },
+  sql: `DROP POLICY IF EXISTS "memos_owner" ON "memos";
+CREATE POLICY "memos_owner" ON "memos" FOR SELECT USING (created_by_id = auth.uid());`,
+});
+
+/**
  * Catalogue product: the extended record (1:1 `extend`), the other side of a link table,
  * a `brandId` reference; its card (`listCardFields`) gives the SEO / llms.txt text.
  */
@@ -129,7 +143,7 @@ export const apartmentEntity = defineEntity({
   },
 });
 
-/** Rows written after their product (`bulkAcross` waves, `dependsOn`); no required field. */
+/** Rows written after their product (linked to its id); no required field. */
 export const stockMovementEntity = defineEntity({
   name: 'StockMovement',
   collection: 'stock_movements',
@@ -161,6 +175,17 @@ export const orderLineEntity = defineEntity({
     productId: { name: 'productId', label: 'productId', type: 'reference', visibility: 'admin', validation: { reference: 'products', required: true } },
     quantity: { name: 'quantity', label: 'quantity', type: 'number', visibility: 'admin', validation: { required: true } },
     note: { name: 'note', label: 'note', type: 'text', visibility: 'admin', editable: 'super' },
+  },
+});
+
+/** Child rows of an order line (a grandchild list on the order's page). */
+export const orderLineNoteEntity = defineEntity({
+  name: 'OrderLineNote',
+  collection: 'order_line_notes',
+  access: { create: 'admin', update: 'admin', delete: 'admin' },
+  fields: {
+    lineId: { name: 'lineId', label: 'lineId', type: 'reference', visibility: 'admin', validation: { reference: 'order_lines', required: true } },
+    text: { name: 'text', label: 'text', type: 'text', visibility: 'admin', validation: { required: true } },
   },
 });
 
@@ -934,6 +959,24 @@ export const formProductEntity = defineEntity({
   },
 });
 
+/**
+ * Form rows and sections (S29c): postal code + city share one line (`field.row`, shares
+ * 1:2); the city hides while `remote` is "yes"; `userId` is a technical owner id.
+ */
+export const formAddressEntity = defineEntity({
+  name: 'Address',
+  collection: 'form_addresses',
+  namespace: 'entity-address',
+  fields: {
+    userId: { name: 'userId', label: 'userId', type: 'text', visibility: 'technical', editable: 'generated' },
+    company: { name: 'company', label: 'company', type: 'text', visibility: 'user' },
+    line1: { name: 'line1', label: 'line1', type: 'text', visibility: 'user' },
+    remote: { name: 'remote', label: 'remote', type: 'text', visibility: 'user' },
+    postalCode: { name: 'postalCode', label: 'postalCode', type: 'text', visibility: 'user', row: { name: 'city', grow: 1 } },
+    city: { name: 'city', label: 'city', type: 'text', visibility: 'user', row: { name: 'city', grow: 2 }, conditions: { visible: when('remote').notEquals('yes') } },
+  },
+});
+
 /** `conditions.required` overriding a statically required field live, next to a `conditions.visible` required field. */
 export const requiredFlagsEntity = defineEntity({
   name: 'RequiredFlags',
@@ -1097,6 +1140,63 @@ export const inquiryEntity = defineEntity({
     customerId: { name: 'customerId', label: 'customerId', type: 'reference', visibility: 'admin', validation: { reference: 'customers' } },
     message: { name: 'message', label: 'message', type: 'textarea', visibility: 'guest', validation: { required: true } },
     carId: { name: 'carId', label: 'carId', type: 'reference', visibility: 'guest', validation: { reference: 'cars' } },
+  },
+});
+
+// =============================================================================
+// Access: rows per role and tier, guest creates, create rate limit
+// (SQL generator row-level security, Supabase adapter guest writes)
+// =============================================================================
+
+/** Rows meant for one role and one tier (`access.rowAudience`); the audience fields are admin-only. */
+export const audienceTipEntity = defineEntity({
+  name: 'AudienceTip',
+  collection: 'audience_tips',
+  access: { read: 'guest', rowAudience: { role: 'audienceRole', tier: 'audienceTier' } },
+  fields: {
+    body: { name: 'body', label: 'body', type: 'text', visibility: 'guest', validation: { required: true } },
+    audienceRole: { name: 'audienceRole', label: 'audienceRole', type: 'text', visibility: 'admin', validation: { required: true } },
+    audienceTier: { name: 'audienceTier', label: 'audienceTier', type: 'text', visibility: 'admin', validation: { required: true } },
+  },
+});
+
+/**
+ * Unique keys (`uniqueKeys`, database unique indexes on Supabase): a text code (case-insensitive),
+ * a composite of a reference and a number, a text slug unique outside drafts (`skipForDrafts`).
+ */
+export const uniqueCodeEntity = defineEntity({
+  name: 'UniqueCode',
+  collection: 'unique_codes',
+  access: { read: 'guest', create: 'guest' },
+  uniqueKeys: [{ fields: ['code'] }, { fields: ['groupId', 'rank'] }, { fields: ['slug'], skipForDrafts: true }],
+  fields: {
+    code: { name: 'code', label: 'code', type: 'text', visibility: 'guest' },
+    groupId: { name: 'groupId', label: 'groupId', type: 'reference', visibility: 'guest', validation: { reference: 'brands' } },
+    rank: { name: 'rank', label: 'rank', type: 'number', visibility: 'guest' },
+    slug: { name: 'slug', label: 'slug', type: 'text', visibility: 'guest' },
+  },
+});
+
+/** Signed-in users create rows only admins read (the adapter must not read them back). */
+export const memberNoteEntity = defineEntity({
+  name: 'MemberNote',
+  collection: 'member_notes',
+  access: { create: 'user', read: 'admin' },
+  fields: {
+    body: { name: 'body', label: 'body', type: 'text', visibility: 'admin', validation: { required: true } },
+  },
+});
+
+/** A guest-created row only admins read, at most 3 creates per caller per minute (`rateLimit.create`). */
+export const guestSubmissionEntity = defineEntity({
+  name: 'GuestSubmission',
+  collection: 'guest_submissions',
+  access: { create: 'guest', read: 'admin' },
+  rateLimit: { create: { max: 3, windowSeconds: 60 } },
+  fields: {
+    email: { name: 'email', label: 'email', type: 'email', visibility: 'admin', validation: { required: true } },
+    message: { name: 'message', label: 'message', type: 'textarea', visibility: 'admin', i18n: true },
+    reference: { name: 'reference', label: 'reference', type: 'text', visibility: 'admin', editable: 'generated' },
   },
 });
 

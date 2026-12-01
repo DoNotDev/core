@@ -13,6 +13,7 @@ import { createContext, useContext } from 'react';
 import type { ReactNode } from 'react';
 
 import type {
+  AIAppConfig,
   AppConfig,
   AppMetadata,
   AuthConfig,
@@ -411,4 +412,25 @@ export function useFaviconConfig(): FaviconConfig | false | undefined {
 export function useFeaturesConfig(): FeaturesConfig {
   const config = useAppConfig();
   return config.features!; // Always defined after merge
+}
+
+/**
+ * useAIConfig hook
+ *
+ * Access the app's AI configuration (`appConfig.ai`): models and prices (read by the server
+ * functions) and the decision-tree bot (`chatbot`, read by the client: the framework mounts the
+ * bot when it is set).
+ *
+ * @example
+ * ```tsx
+ * const chatbot = useAIConfig()?.chatbot;
+ * if (!chatbot) return null;
+ * ```
+ *
+ * @version 0.1.0
+ * @since 0.3.11
+ * @author AMBROISE PARK Consulting
+ */
+export function useAIConfig(): AIAppConfig | undefined {
+  return useAppConfig().ai;
 }

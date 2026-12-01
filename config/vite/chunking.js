@@ -15,10 +15,14 @@
  * Groups the synchronous render graph for improved experience and performance
  */
 const REACT_CORE_PATTERNS = [
-  // The Kernel
-  '/react/',
-  '/react-dom/',
-  '/scheduler/',
+  // The Kernel. Anchored to the package root: a bare '/react/' also matches any
+  // `react/` subfolder (@donotdev/ai/dist/chatbot/react/, @xyflow/react/,
+  // @tiptap/react/), and Rollup then drags that module's whole graph into
+  // react-core, which imports lucide while lucide imports React: a chunk cycle
+  // that evaluates lucide before React (blank app, `forwardRef` of undefined).
+  '/node_modules/react/',
+  '/node_modules/react-dom/',
+  '/node_modules/scheduler/',
   // Context Providers (accessed synchronously)
   '/react-router',
   // Side-effect heavy UI (uses useLayoutEffect)

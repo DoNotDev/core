@@ -80,6 +80,7 @@
   },
   "filters": {
     "title": "Filtros",
+    "chip": "{{label}}: {{value}}",
     "apply": "Aplicar Filtros",
     "clear": "Limpar Filtros",
     "noResults": "Nenhum resultado corresponde aos seus filtros",
@@ -92,7 +93,17 @@
     "buttonActive_other": "Filtros ({{count}} ativos)",
     "count_one": "{{count}} item",
     "count_many": "{{count}} itens",
-    "count_other": "{{count}} itens"
+    "count_other": "{{count}} itens",
+    "sort": {
+      "label": "Ordenar por",
+      "button": "Ordenar",
+      "recommended": "Recomendados",
+      "newest": "Novidades",
+      "nameAsc": "Nome A → Z",
+      "nameDesc": "Nome Z → A",
+      "fieldAsc": "{{field}} (crescente)",
+      "fieldDesc": "{{field}} (decrescente)"
+    }
   },
   "filter": {
     "placeholder": "Filtrar...",
@@ -181,7 +192,9 @@
     "error": "Erro — tente novamente",
     "saveFailed": "Não foi possível salvar. Tente novamente.",
     "uploadFailed": "Falha no envio do arquivo. Tente novamente.",
-    "reuploadFiles": "Alguns arquivos não foram enviados. Envie-os novamente e salve."
+    "reuploadFiles": "Alguns arquivos não foram enviados. Envie-os novamente e salve.",
+    "labelColon": "{{label}}:",
+    "translatedLabel": "{{label}} ({{language}})"
   },
   "fields": {
     "array": "Array",
@@ -285,6 +298,9 @@
     "delete": {
       "ariaLabel": "Deletar arquivo",
       "failed": "Falha ao deletar arquivo"
+    },
+    "open": {
+      "failed": "Não foi possível abrir o arquivo"
     },
     "errors": {
       "maxFiles": "Máximo {{max}} arquivos permitidos",

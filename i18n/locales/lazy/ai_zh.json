@@ -22,5 +22,458 @@
   },
   "cost": {
     "tokens": "令牌"
+  },
+  "chatbot": {
+    "newConversation": "新对话",
+    "busy": "加载中…",
+    "close": "关闭",
+    "you": "你",
+    "required": "必填",
+    "characterCount": "{{count}}/{{max}}",
+    "newMessage": "{{title}}：{{text}}",
+    "typePlaceholder": "输入您的消息",
+    "typeClosed": "请选择上方的回答",
+    "typeEnded": "对话已结束",
+    "send": "发送",
+    "dismissTeaser": "关闭",
+    "image": {
+      "choose": "添加照片",
+      "remove": "移除照片",
+      "uploading": "正在发送照片…",
+      "limits": "{{types}} · 最大 {{size}}",
+      "badType": "不支持此文件类型：请选择 {{types}} 文件。",
+      "tooLarge": "照片过大：最大 {{size}}。",
+      "failed": "照片发送失败，请重试。"
+    },
+    "csat": {
+      "question": "您对这次对话满意吗？",
+      "thanks": "谢谢！",
+      "commentThanks": "感谢您的反馈。",
+      "scores": {
+        "1": "😞 不好",
+        "2": "😐 一般",
+        "3": "😊 很好"
+      },
+      "comment": "您的评论",
+      "commentQuestion": "很抱歉。哪里有问题？",
+      "skip": "跳过"
+    },
+    "transcript": {
+      "download": "下载对话",
+      "results_other": "{{count}} 个结果"
+    },
+    "dictation": {
+      "start": "语音输入消息",
+      "stop": "停止语音输入",
+      "unavailable": "此设备不支持语音输入。"
+    },
+    "unread_other": "{{count}} 条新消息",
+    "typingLimit": "本次对话的消息数已达上限：请使用按钮，或开始新的对话。",
+    "recovery": {
+      "text": "这里我无法继续帮您了。",
+      "contact": "联系我们"
+    },
+    "defaults": {
+      "title": "助手",
+      "launcher": "打开助手"
+    },
+    "status": {
+      "online": "在线",
+      "typing": "正在输入…"
+    },
+    "today": "今天",
+    "yesterday": "昨天",
+    "options": "查看选项",
+    "scrollDown": "转到最新消息",
+    "attach": "附加照片",
+    "ticks": {
+      "pending": "发送中",
+      "saved": "已保存",
+      "answered": "已回复"
+    }
+  },
+  "chatbotEditor": {
+    "canvasLabel": "对话树",
+    "panel": "编辑面板",
+    "closePanel": "返回完整对话树",
+    "language": "显示语言",
+    "selectNode": "要编辑的步骤",
+    "chooseTarget": "选择一个步骤",
+    "chooseAction": "选择一个操作",
+    "chooseResolver": "选择一个查询",
+    "loading": "正在加载对话…",
+    "version": "已发布版本 {{version}}",
+    "unpublished": "尚未发布",
+    "unsaved": "有未保存的更改",
+    "save": "保存草稿",
+    "publish": "发布",
+    "publishBlocked": "发布前需要解决的问题：{{count}} 个",
+    "noIssues": "没有问题",
+    "treeIssues": "整个对话树中的问题",
+    "noSelection": "在画布或列表中选择一个步骤即可进行编辑。",
+    "missingText": "尚无文本",
+    "quoted": "引用自“{{namespace}}”文本：请在该处编辑。",
+    "placeholders": "请保留以下动态值：{{names}}",
+    "droppedPlaceholders": "未保存：文本必须保留 {{names}}。",
+    "liveValues": "实时值",
+    "insertValue": "插入{{label}}",
+    "awaitsTyping": "等待访客输入",
+    "lineAudience": "谁能看到这一行",
+    "shownTo": "显示给：{{audience}}",
+    "onError": "出错时",
+    "noNext": "在此结束",
+    "zoomIn": "放大",
+    "zoomOut": "缩小",
+    "fitView": "显示完整对话树",
+    "flow": {
+      "nodeDescription": "按 Enter 或空格键编辑此步骤。",
+      "edgeDescription": "两个步骤之间的连接。",
+      "controls": "画布控件",
+      "minimap": "概览",
+      "handle": "连接点"
+    },
+    "kind": {
+      "message": "消息",
+      "menu": "按钮",
+      "action": "操作",
+      "ask": "表单",
+      "prompt": "提问",
+      "resolve": "查询"
+    },
+    "level": {
+      "L1": "L1 · 预设回答",
+      "L2": "L2 · 数据查询",
+      "L3": "L3 · 模型调用"
+    },
+    "role": {
+      "text": "文本",
+      "label": "按钮名称",
+      "intent": "含义（用于输入的文字）",
+      "pending": "等待时显示",
+      "submit": "提交按钮",
+      "placeholder": "回答示例",
+      "field": "问题 {{name}}",
+      "option": "选项 {{name}}"
+    },
+    "node": {
+      "texts": "文本",
+      "noTexts": "此步骤没有文本。",
+      "settings": "设置",
+      "next": "下一步骤",
+      "onError": "出错时的步骤",
+      "action": "操作",
+      "actionIs": "操作：{{name}}",
+      "resolver": "查询",
+      "resolverIs": "查询：{{name}}（{{level}}）",
+      "level": "级别",
+      "answer": "回答键",
+      "maxLength": "最大长度",
+      "remove": "删除此步骤",
+      "removeReferenced": "其他部分指向此步骤：",
+      "removeAndClear": "删除并清除这些链接",
+      "cancel": "取消"
+    },
+    "choices": {
+      "title": "按钮",
+      "item": "按钮 {{id}}",
+      "target": "跳转到",
+      "audience": "显示对象",
+      "add": "添加按钮",
+      "remove": "删除此按钮",
+      "moveUp": "上移",
+      "moveDown": "下移"
+    },
+    "roots": {
+      "title": "起点",
+      "hint": "第一个满足条件的起点会开启对话：请把面向所有人的起点放在最后。",
+      "position": "起点 {{position}}",
+      "audience": "适用于",
+      "add": "从这里开始对话",
+      "remove": "删除此起点",
+      "moveUp": "上移",
+      "moveDown": "下移"
+    },
+    "add": {
+      "title": "添加步骤",
+      "id": "步骤 ID",
+      "kind": "类型",
+      "submit": "添加步骤",
+      "invalidId": "以字母开头，之后可使用字母、数字、- 或 _。",
+      "takenId": "已有步骤使用此 ID。"
+    },
+    "condition": {
+      "everyone": "所有人",
+      "truthy": "{{fact}}：是",
+      "falsy": "{{fact}}：否",
+      "eq": "{{fact}} 等于 {{value}}",
+      "neq": "{{fact}} 不等于 {{value}}",
+      "gt": "{{fact}} 大于 {{value}}",
+      "gte": "{{fact}} 至少为 {{value}}",
+      "lt": "{{fact}} 小于 {{value}}",
+      "lte": "{{fact}} 至多为 {{value}}",
+      "in": "{{fact}} 为 {{value}}",
+      "not": "不满足（{{condition}}）",
+      "complex": "高级条件，已显示在上方。",
+      "replace": "替换",
+      "mode": "组合方式",
+      "all": "全部满足",
+      "any": "满足任一",
+      "clause": "条件 {{position}}",
+      "fact": "信息",
+      "op": "判断",
+      "value": "值",
+      "incomplete": "未完成：填写值之前将被忽略。",
+      "addClause": "添加条件",
+      "removeClause": "删除此条件"
+    },
+    "op": {
+      "truthy": "为是",
+      "falsy": "为否",
+      "eq": "等于",
+      "neq": "不等于",
+      "gt": "大于",
+      "gte": "至少为",
+      "lt": "小于",
+      "lte": "至多为",
+      "in": "属于其中之一（用逗号分隔）"
+    },
+    "fact": {
+      "channel": "渠道",
+      "visited": "已看过“{{node}}”",
+      "role": "角色",
+      "tier": "订阅等级",
+      "signedIn": "已登录"
+    },
+    "references": {
+      "root": "起点 {{position}}",
+      "node": "步骤“{{node}}”",
+      "intent": "输入意图“{{id}}”",
+      "freeText": "输入文字的备用处理"
+    },
+    "issue": {
+      "version": "不支持对话树格式 {{version}}（应为 {{expected}}）。",
+      "noRoots": "对话没有起点。",
+      "missingTarget": "有链接指向不存在的步骤“{{target}}”。",
+      "missingNode": "应用使用步骤“{{node}}”，但对话中已没有该步骤：请用此 ID 重新创建。",
+      "noTarget": "有链接尚未指定步骤。",
+      "duplicateChoice": "有两个按钮的 ID 都是“{{id}}”。",
+      "duplicateField": "有两个问题的 ID 都是“{{id}}”。",
+      "unregisteredAction": "未知操作“{{name}}”。",
+      "unregisteredResolver": "未知查询“{{name}}”。",
+      "textFieldMaxLength": "问题“{{id}}”需要设置最大长度。",
+      "imageFieldAccept": "图片问题“{{id}}”需要设置允许的文件类型。",
+      "imageFieldMaxBytes": "图片问题“{{id}}”需要设置最大大小。",
+      "promptAnswer": "该提问需要设置回答键。",
+      "promptMaxLength": "该提问需要设置最大长度。",
+      "resolveLevel": "查询的级别不能是 L0。",
+      "freeTextMaxLength": "输入的文字需要设置最大长度。",
+      "freeTextMaxMessages": "输入消息的数量上限必须大于零。",
+      "missingText": "{{language}}中缺少文本“{{key}}”。",
+      "noLanguage": "对话没有设置语言。",
+      "invalidCondition": "有一个条件无效：请在面板中重新设置。",
+      "unknownPlaceholder": "{{language}}中的文本“{{key}}”使用了“{{name}}”，它不是应用的实时值。",
+      "undeclaredFact": "有条件使用了“{{fact}}”，但应用没有声明它。",
+      "contractDuplicate": "应用在{{part}}中把“{{name}}”声明了两次（或名称为空）。",
+      "contractReserved": "应用不能声明“{{name}}”：它由助手自行设置。",
+      "noContract": "对话没有应用约定。",
+      "unreferencedText": "文本“{{key}}”未被任何步骤或查询使用：请删除它，或在显示它的查询的文本中声明它。",
+      "menuRows": "此步骤有 {{count}} 个按钮：最多 {{max}} 个（WhatsApp 列表）。",
+      "buttonTitle": "按钮“{{id}}”在 {{language}} 中有 {{length}} 个字符：最多 {{max}} 个。"
+    },
+    "error": {
+      "load": "无法加载对话。请刷新页面后重试。",
+      "save": "无法保存草稿。您的更改仍保留在此处：请重试。",
+      "publish": "发布失败。您的更改仍保留在此处：请重试。",
+      "invalid": "发布前请先解决所显示的问题。",
+      "edit": "无法应用此更改。",
+      "dismiss": "关闭"
+    },
+    "issueAudience": "{{audience}}：{{issue}}",
+    "removeUnusedTexts": "删除未使用的文本"
+  },
+  "chatbotEntities": {
+    "fields": {
+      "tenantId": "助手",
+      "version": "版本",
+      "document": "文档",
+      "language": "语言",
+      "namespace": "文本命名空间",
+      "tree": "对话",
+      "messages": "文本",
+      "contract": "应用约定",
+      "config": "设置",
+      "conversationId": "对话",
+      "treeVersion": "对话版本",
+      "seq": "步骤编号",
+      "at": "日期",
+      "channel": "渠道",
+      "actor": "发言者",
+      "nodeId": "步骤",
+      "level": "级别",
+      "input": "访客输入",
+      "outputs": "助手输出",
+      "cost": "费用",
+      "page": "页面",
+      "ended": "已到达结尾",
+      "entry": "打开方式",
+      "device": "设备",
+      "role": "角色",
+      "tier": "订阅等级"
+    },
+    "options": {
+      "actor": {
+        "user": "访客",
+        "bot": "助手"
+      },
+      "level": {
+        "L0": "脚本",
+        "L1": "预设回答",
+        "L2": "查询",
+        "L3": "模型"
+      },
+      "channel": {
+        "web": "网页",
+        "voice": "语音"
+      },
+      "device": {
+        "phone": "手机",
+        "desktop": "电脑"
+      },
+      "entry": {
+        "launcher": "启动按钮",
+        "teaser": "提示气泡",
+        "link": "页面链接或按钮"
+      },
+      "outcome": {
+        "answered": "已回答",
+        "action": "操作",
+        "abandoned": "已放弃"
+      }
+    }
+  },
+  "chatbotAdmin": {
+    "period": "最近 {{days}} 天",
+    "none": "无",
+    "error": "无法加载对话。",
+    "retry": "重试",
+    "loading": "正在加载对话",
+    "empty": "最近 {{days}} 天内没有对话。",
+    "visitor": "访客",
+    "input": {
+      "choice": "按钮 {{id}}",
+      "csat": "为对话评分：{{score}}",
+      "csatComment": "为对话评分：{{score}} · {{comment}}"
+    },
+    "conversations": {
+      "hint": "助手的全部对话，最新的在前。选择一条可查看其步骤。",
+      "costValue": "${{usd}} · {{tokens}} 个令牌",
+      "columns": {
+        "at": "日期",
+        "conversation": "对话",
+        "user": "谁",
+        "actor": "发言者",
+        "node": "步骤",
+        "input": "访客输入",
+        "version": "版本",
+        "cost": "费用",
+        "audience": "受众",
+        "device": "设备",
+        "entry": "打开方式",
+        "outcome": "结果",
+        "csat": "满意度",
+        "turns": "步骤"
+      },
+      "csatComment": "{{score}}：{{comment}}",
+      "costTotal": "${{usd}}",
+      "detail": "对话 {{id}} 的步骤",
+      "closeDetail": "关闭",
+      "poor": {
+        "title": "差评：哪里有问题",
+        "hint": "选择一条以查看其对话。",
+        "empty": "此期间没有差评。",
+        "comment": "哪里有问题",
+        "noComment": "无评论"
+      }
+    },
+    "stats": {
+      "hint": "助手的表现：对话、评分、未能回答的问题、费用。",
+      "codeTree": "发布前",
+      "version": "版本 {{version}}",
+      "kpi": {
+        "conversations": "对话",
+        "percent": "{{percent}}%",
+        "handoffs": "转给真人",
+        "unmatched": "未被理解的输入问题",
+        "unmatchedValue": "{{total}} 个中的 {{unmatched}} 个",
+        "cost": "模型费用",
+        "costValue": "${{usd}}",
+        "modelCalls": "模型调用",
+        "csat": "满意度",
+        "csatValue": "{{average}}/3（{{count}} 个评分）",
+        "answered": "已回答",
+        "actions": "带来操作",
+        "abandoned": "已放弃"
+      },
+      "unmatched": {
+        "title": "助手没有理解的问题",
+        "hint": "{{count}} 个问题：把常见的加入对话。",
+        "empty": "所有输入的问题都已被理解。"
+      },
+      "nodes": {
+        "title": "已运行的步骤"
+      },
+      "levels": {
+        "title": "各级别的回答",
+        "hint": "脚本和预设回答不花钱；模型回答按令牌计费。",
+        "L0": "脚本",
+        "L1": "预设回答",
+        "L2": "查询",
+        "L3": "模型"
+      },
+      "columns": {
+        "count": "数量",
+        "version": "版本",
+        "node": "步骤",
+        "text": "问题",
+        "date": "日期",
+        "conversation": "对话",
+        "level": "级别",
+        "comment": "评论",
+        "score": "评分",
+        "conversations": "对话",
+        "answered": "已回答",
+        "handoff": "转交真人",
+        "action": "操作",
+        "abandoned": "已放弃"
+      },
+      "comments": {
+        "title": "哪里有问题（差评）",
+        "hint": "访客在差评后写下的内容。打开对话查看发生了什么。",
+        "empty": "差评后没有评论。"
+      },
+      "by": {
+        "audience": "按受众",
+        "device": "按设备",
+        "entry": "按入口",
+        "version": "按版本",
+        "audienceColumn": "受众",
+        "deviceColumn": "设备",
+        "entryColumn": "打开方式",
+        "versionColumn": "版本"
+      }
+    },
+    "notConfigured": {
+      "title": "未配置助手",
+      "description": "请在应用配置（src/config/app.ts）中添加 ai.chatbot，以编辑和跟踪助手。"
+    },
+    "pages": {
+      "conversations": "助手对话",
+      "stats": "助手统计",
+      "editor": "助手编辑器"
+    },
+    "unavailable": {
+      "feature": "助手",
+      "description": "此应用未安装助手。"
+    }
   }
 }

@@ -80,6 +80,7 @@
   },
   "filters": {
     "title": "Filters",
+    "chip": "{{label}}: {{value}}",
     "apply": "Apply Filters",
     "clear": "Clear Filters",
     "noResults": "No results match your filters",
@@ -89,7 +90,17 @@
     "buttonActive_one": "Filters ({{count}} active)",
     "buttonActive_other": "Filters ({{count}} active)",
     "count_one": "{{count}} item",
-    "count_other": "{{count}} items"
+    "count_other": "{{count}} items",
+    "sort": {
+      "label": "Sort by",
+      "button": "Sort",
+      "recommended": "Recommended",
+      "newest": "Newest",
+      "nameAsc": "Name A → Z",
+      "nameDesc": "Name Z → A",
+      "fieldAsc": "{{field}} (ascending)",
+      "fieldDesc": "{{field}} (descending)"
+    }
   },
   "filter": {
     "placeholder": "Filter...",
@@ -177,7 +188,9 @@
     "error": "Error — try again",
     "saveFailed": "Could not save. Try again.",
     "uploadFailed": "File upload failed. Try again.",
-    "reuploadFiles": "Some files were not uploaded. Upload them again, then save."
+    "reuploadFiles": "Some files were not uploaded. Upload them again, then save.",
+    "labelColon": "{{label}}:",
+    "translatedLabel": "{{label}} ({{language}})"
   },
   "fields": {
     "array": "Array",
@@ -281,6 +294,9 @@
     "delete": {
       "ariaLabel": "Delete file",
       "failed": "Failed to delete file"
+    },
+    "open": {
+      "failed": "Could not open the file"
     },
     "errors": {
       "maxFiles": "Maximum {{max}} files allowed",

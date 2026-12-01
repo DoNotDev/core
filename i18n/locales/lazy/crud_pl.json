@@ -82,6 +82,7 @@
   },
   "filters": {
     "title": "Filtry",
+    "chip": "{{label}}: {{value}}",
     "apply": "Zastosuj filtry",
     "clear": "Wyczyść filtry",
     "noResults": "Żadne wyniki nie pasują do filtrów",
@@ -97,7 +98,17 @@
     "count_one": "{{count}} pozycja",
     "count_few": "{{count}} pozycje",
     "count_many": "{{count}} pozycji",
-    "count_other": "{{count}} pozycji"
+    "count_other": "{{count}} pozycji",
+    "sort": {
+      "label": "Sortuj według",
+      "button": "Sortuj",
+      "recommended": "Polecane",
+      "newest": "Najnowsze",
+      "nameAsc": "Nazwa A → Z",
+      "nameDesc": "Nazwa Z → A",
+      "fieldAsc": "{{field}} (rosnąco)",
+      "fieldDesc": "{{field}} (malejąco)"
+    }
   },
   "filter": {
     "placeholder": "Filtruj...",
@@ -187,7 +198,9 @@
     "error": "Błąd — spróbuj ponownie",
     "saveFailed": "Nie udało się zapisać. Spróbuj ponownie.",
     "uploadFailed": "Nie udało się przesłać pliku. Spróbuj ponownie.",
-    "reuploadFiles": "Niektóre pliki nie zostały przesłane. Prześlij je ponownie, a następnie zapisz."
+    "reuploadFiles": "Niektóre pliki nie zostały przesłane. Prześlij je ponownie, a następnie zapisz.",
+    "labelColon": "{{label}}:",
+    "translatedLabel": "{{label}} ({{language}})"
   },
   "fields": {
     "array": "Tablica",
@@ -291,6 +304,9 @@
     "delete": {
       "ariaLabel": "Usuń plik",
       "failed": "Nie udało się usunąć pliku"
+    },
+    "open": {
+      "failed": "Nie można otworzyć pliku"
     },
     "errors": {
       "maxFiles": "Maksymalna liczba plików: {{max}}",

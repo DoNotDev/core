@@ -22,5 +22,458 @@
   },
   "cost": {
     "tokens": "トークン"
+  },
+  "chatbot": {
+    "newConversation": "新しい会話",
+    "busy": "読み込み中…",
+    "close": "閉じる",
+    "you": "あなた",
+    "required": "必須",
+    "characterCount": "{{count}}/{{max}}",
+    "newMessage": "{{title}}：{{text}}",
+    "typePlaceholder": "メッセージを入力",
+    "typeClosed": "上の選択肢から選んでください",
+    "typeEnded": "会話は終了しました",
+    "send": "送信",
+    "dismissTeaser": "閉じる",
+    "image": {
+      "choose": "写真を追加",
+      "remove": "写真を削除",
+      "uploading": "写真を送信中…",
+      "limits": "{{types}}・最大 {{size}}",
+      "badType": "このファイル形式は使用できません。{{types}} のファイルを選んでください。",
+      "tooLarge": "写真のサイズが大きすぎます（最大 {{size}}）。",
+      "failed": "写真を送信できませんでした。もう一度お試しください。"
+    },
+    "csat": {
+      "question": "この会話はいかがでしたか？",
+      "thanks": "ありがとうございます！",
+      "commentThanks": "フィードバックありがとうございます。",
+      "scores": {
+        "1": "😞 悪い",
+        "2": "😐 普通",
+        "3": "😊 とても良い"
+      },
+      "comment": "コメント",
+      "commentQuestion": "申し訳ありません。何が問題でしたか？",
+      "skip": "スキップ"
+    },
+    "transcript": {
+      "download": "会話をダウンロード",
+      "results_other": "{{count}}件の結果"
+    },
+    "dictation": {
+      "start": "メッセージを音声入力",
+      "stop": "音声入力を停止",
+      "unavailable": "このデバイスでは音声入力を利用できません。"
+    },
+    "unread_other": "新着メッセージ{{count}}件",
+    "typingLimit": "この会話のメッセージ上限に達しました。ボタンを使うか、新しい会話を始めてください。",
+    "recovery": {
+      "text": "ここから先はご案内できません。",
+      "contact": "お問い合わせ"
+    },
+    "defaults": {
+      "title": "アシスタント",
+      "launcher": "アシスタントを開く"
+    },
+    "status": {
+      "online": "オンライン",
+      "typing": "入力中…"
+    },
+    "today": "今日",
+    "yesterday": "昨日",
+    "options": "選択肢を見る",
+    "scrollDown": "最新のメッセージへ",
+    "attach": "写真を添付",
+    "ticks": {
+      "pending": "送信中",
+      "saved": "保存済み",
+      "answered": "回答済み"
+    }
+  },
+  "chatbotEditor": {
+    "canvasLabel": "会話ツリー",
+    "panel": "編集パネル",
+    "closePanel": "ツリー全体に戻る",
+    "language": "表示言語",
+    "selectNode": "編集するステップ",
+    "chooseTarget": "ステップを選択",
+    "chooseAction": "アクションを選択",
+    "chooseResolver": "照会を選択",
+    "loading": "会話を読み込んでいます…",
+    "version": "公開中のバージョン {{version}}",
+    "unpublished": "未公開",
+    "unsaved": "未保存の変更があります",
+    "save": "下書きを保存",
+    "publish": "公開",
+    "publishBlocked": "公開前に修正が必要な問題：{{count}}件",
+    "noIssues": "問題はありません",
+    "treeIssues": "ツリー全体の問題",
+    "noSelection": "キャンバスまたはリストでステップを選択すると編集できます。",
+    "missingText": "テキストがまだありません",
+    "quoted": "「{{namespace}}」のテキストから引用しています。編集はそちらで行ってください。",
+    "placeholders": "次の動的な値は残してください：{{names}}",
+    "droppedPlaceholders": "保存されませんでした。テキストに {{names}} を含める必要があります。",
+    "liveValues": "ライブ値",
+    "insertValue": "{{label}}を挿入",
+    "awaitsTyping": "訪問者の入力を待ちます",
+    "lineAudience": "この行を表示する相手",
+    "shownTo": "表示対象：{{audience}}",
+    "onError": "エラー時",
+    "noNext": "ここで終了",
+    "zoomIn": "拡大",
+    "zoomOut": "縮小",
+    "fitView": "ツリー全体を表示",
+    "flow": {
+      "nodeDescription": "Enter キーまたはスペースキーを押すと、このステップを編集できます。",
+      "edgeDescription": "2つのステップをつなぐリンクです。",
+      "controls": "キャンバス操作",
+      "minimap": "全体表示",
+      "handle": "接続ポイント"
+    },
+    "kind": {
+      "message": "メッセージ",
+      "menu": "ボタン",
+      "action": "アクション",
+      "ask": "フォーム",
+      "prompt": "質問",
+      "resolve": "照会"
+    },
+    "level": {
+      "L1": "L1 · 用意した回答",
+      "L2": "L2 · データ照会",
+      "L3": "L3 · モデル呼び出し"
+    },
+    "role": {
+      "text": "テキスト",
+      "label": "ボタンのラベル",
+      "intent": "意味（入力テキスト用）",
+      "pending": "待機中に表示",
+      "submit": "送信ボタン",
+      "placeholder": "回答例",
+      "field": "質問 {{name}}",
+      "option": "選択肢 {{name}}"
+    },
+    "node": {
+      "texts": "テキスト",
+      "noTexts": "このステップにはテキストがありません。",
+      "settings": "設定",
+      "next": "次のステップ",
+      "onError": "エラー時のステップ",
+      "action": "アクション",
+      "actionIs": "アクション：{{name}}",
+      "resolver": "照会",
+      "resolverIs": "照会：{{name}}（{{level}}）",
+      "level": "レベル",
+      "answer": "回答キー",
+      "maxLength": "最大文字数",
+      "remove": "このステップを削除",
+      "removeReferenced": "他の部分がこのステップを参照しています：",
+      "removeAndClear": "削除してこれらのリンクを解除",
+      "cancel": "キャンセル"
+    },
+    "choices": {
+      "title": "ボタン",
+      "item": "ボタン {{id}}",
+      "target": "移動先",
+      "audience": "表示対象",
+      "add": "ボタンを追加",
+      "remove": "このボタンを削除",
+      "moveUp": "上へ移動",
+      "moveDown": "下へ移動"
+    },
+    "roots": {
+      "title": "開始地点",
+      "hint": "条件に当てはまる最初の開始地点から会話が始まります。全員向けのものは最後に置いてください。",
+      "position": "開始 {{position}}",
+      "audience": "適用対象",
+      "add": "ここから会話を開始",
+      "remove": "この開始地点を削除",
+      "moveUp": "上へ移動",
+      "moveDown": "下へ移動"
+    },
+    "add": {
+      "title": "ステップを追加",
+      "id": "ステップID",
+      "kind": "種類",
+      "submit": "ステップを追加",
+      "invalidId": "先頭は英字にし、以降は英字、数字、- または _ を使用してください。",
+      "takenId": "このIDのステップはすでに存在します。"
+    },
+    "condition": {
+      "everyone": "全員",
+      "truthy": "{{fact}}：はい",
+      "falsy": "{{fact}}：いいえ",
+      "eq": "{{fact}} が {{value}}",
+      "neq": "{{fact}} が {{value}} 以外",
+      "gt": "{{fact}} が {{value}} より大きい",
+      "gte": "{{fact}} が {{value}} 以上",
+      "lt": "{{fact}} が {{value}} より小さい",
+      "lte": "{{fact}} が {{value}} 以下",
+      "in": "{{fact}} が {{value}}",
+      "not": "次ではない（{{condition}}）",
+      "complex": "上に表示されている詳細条件です。",
+      "replace": "置き換える",
+      "mode": "組み合わせ",
+      "all": "すべてに当てはまる",
+      "any": "いずれかに当てはまる",
+      "clause": "条件 {{position}}",
+      "fact": "情報",
+      "op": "判定",
+      "value": "値",
+      "incomplete": "未完了：値が入力されるまで無視されます。",
+      "addClause": "条件を追加",
+      "removeClause": "この条件を削除"
+    },
+    "op": {
+      "truthy": "はい",
+      "falsy": "いいえ",
+      "eq": "と等しい",
+      "neq": "と等しくない",
+      "gt": "より大きい",
+      "gte": "以上",
+      "lt": "より小さい",
+      "lte": "以下",
+      "in": "のいずれか（カンマ区切り）"
+    },
+    "fact": {
+      "channel": "チャネル",
+      "visited": "「{{node}}」を表示済み",
+      "role": "ロール",
+      "tier": "サブスクリプションのプラン",
+      "signedIn": "ログイン済み"
+    },
+    "references": {
+      "root": "開始 {{position}}",
+      "node": "ステップ「{{node}}」",
+      "intent": "入力テキストの意図「{{id}}」",
+      "freeText": "入力テキストの代替処理"
+    },
+    "issue": {
+      "version": "ツリー形式 {{version}} には対応していません（想定：{{expected}}）。",
+      "noRoots": "会話に開始地点がありません。",
+      "missingTarget": "リンクが存在しないステップ「{{target}}」を指しています。",
+      "missingNode": "アプリはステップ「{{node}}」を使用していますが、会話にありません。このIDで作成し直してください。",
+      "noTarget": "ステップが未設定のリンクがあります。",
+      "duplicateChoice": "ID「{{id}}」のボタンが2つあります。",
+      "duplicateField": "ID「{{id}}」の質問が2つあります。",
+      "unregisteredAction": "不明なアクション「{{name}}」です。",
+      "unregisteredResolver": "不明な照会「{{name}}」です。",
+      "textFieldMaxLength": "質問「{{id}}」には最大文字数が必要です。",
+      "imageFieldAccept": "画像の質問「{{id}}」には受け付けるファイル形式が必要です。",
+      "imageFieldMaxBytes": "画像の質問「{{id}}」には最大サイズが必要です。",
+      "promptAnswer": "質問には回答キーが必要です。",
+      "promptMaxLength": "質問には最大文字数が必要です。",
+      "resolveLevel": "照会はレベル L0 にできません。",
+      "freeTextMaxLength": "入力テキストには最大文字数が必要です。",
+      "freeTextMaxMessages": "入力メッセージの上限は 0 より大きくしてください。",
+      "missingText": "テキスト「{{key}}」が {{language}} にありません。",
+      "noLanguage": "会話に言語が設定されていません。",
+      "invalidCondition": "無効な条件があります。パネルで設定し直してください。",
+      "unknownPlaceholder": "{{language}}のテキスト「{{key}}」は「{{name}}」を使っていますが、これはアプリのライブ値ではありません。",
+      "undeclaredFact": "条件が「{{fact}}」を使っていますが、アプリで宣言されていません。",
+      "contractDuplicate": "アプリが「{{name}}」を{{part}}で2回（または空の名前で）宣言しています。",
+      "contractReserved": "アプリは「{{name}}」を宣言できません。アシスタントが自動で設定します。",
+      "noContract": "会話にアプリの契約がありません。",
+      "unreferencedText": "テキスト「{{key}}」はどのステップにもどの検索にも使われていません。削除するか、それを表示する検索のテキストとして宣言してください。",
+      "menuRows": "このステップのボタンは{{count}}個です：最大{{max}}個（WhatsAppリスト）。",
+      "buttonTitle": "ボタン「{{id}}」は{{language}}で{{length}}文字です：最大{{max}}文字。"
+    },
+    "error": {
+      "load": "会話を読み込めませんでした。ページを再読み込みして、もう一度お試しください。",
+      "save": "下書きを保存できませんでした。変更内容はここに残っています。もう一度お試しください。",
+      "publish": "公開に失敗しました。変更内容はここに残っています。もう一度お試しください。",
+      "invalid": "公開する前に、表示されている問題を修正してください。",
+      "edit": "この変更を適用できませんでした。",
+      "dismiss": "閉じる"
+    },
+    "issueAudience": "{{audience}}向け：{{issue}}",
+    "removeUnusedTexts": "未使用のテキストを削除"
+  },
+  "chatbotEntities": {
+    "fields": {
+      "tenantId": "アシスタント",
+      "version": "バージョン",
+      "document": "ドキュメント",
+      "language": "言語",
+      "namespace": "テキストの名前空間",
+      "tree": "会話",
+      "messages": "テキスト",
+      "contract": "アプリの契約",
+      "config": "設定",
+      "conversationId": "会話",
+      "treeVersion": "会話のバージョン",
+      "seq": "ステップ番号",
+      "at": "日付",
+      "channel": "チャネル",
+      "actor": "発話者",
+      "nodeId": "ステップ",
+      "level": "レベル",
+      "input": "訪問者の入力",
+      "outputs": "アシスタントの出力",
+      "cost": "コスト",
+      "page": "ページ",
+      "ended": "終了に到達",
+      "entry": "開いた経路",
+      "device": "デバイス",
+      "role": "ロール",
+      "tier": "サブスクリプションのプラン"
+    },
+    "options": {
+      "actor": {
+        "user": "訪問者",
+        "bot": "アシスタント"
+      },
+      "level": {
+        "L0": "スクリプト",
+        "L1": "用意した回答",
+        "L2": "照会",
+        "L3": "モデル"
+      },
+      "channel": {
+        "web": "Web",
+        "voice": "音声"
+      },
+      "device": {
+        "phone": "スマートフォン",
+        "desktop": "パソコン"
+      },
+      "entry": {
+        "launcher": "ランチャー",
+        "teaser": "ティーザー",
+        "link": "リンクまたはページ上のボタン"
+      },
+      "outcome": {
+        "answered": "回答済み",
+        "action": "アクション",
+        "abandoned": "離脱"
+      }
+    }
+  },
+  "chatbotAdmin": {
+    "period": "直近{{days}}日間",
+    "none": "なし",
+    "error": "会話を読み込めませんでした。",
+    "retry": "もう一度試す",
+    "loading": "会話を読み込み中",
+    "empty": "直近{{days}}日間の会話はありません。",
+    "visitor": "訪問者",
+    "input": {
+      "choice": "ボタン {{id}}",
+      "csat": "会話を評価：{{score}}",
+      "csatComment": "会話を評価：{{score}} · {{comment}}"
+    },
+    "conversations": {
+      "hint": "アシスタントの全会話を新しい順に表示します。選択するとステップを確認できます。",
+      "costValue": "${{usd}} · {{tokens}}トークン",
+      "columns": {
+        "at": "日付",
+        "conversation": "会話",
+        "user": "ユーザー",
+        "actor": "発話者",
+        "node": "ステップ",
+        "input": "訪問者の入力",
+        "version": "バージョン",
+        "cost": "コスト",
+        "audience": "オーディエンス",
+        "device": "デバイス",
+        "entry": "開いた経路",
+        "outcome": "結果",
+        "csat": "満足度",
+        "turns": "ステップ"
+      },
+      "csatComment": "{{score}}：{{comment}}",
+      "costTotal": "${{usd}}",
+      "detail": "会話 {{id}} のステップ",
+      "closeDetail": "閉じる",
+      "poor": {
+        "title": "低評価：問題点",
+        "hint": "選択すると会話を表示します。",
+        "empty": "この期間の低評価はありません。",
+        "comment": "問題点",
+        "noComment": "コメントなし"
+      }
+    },
+    "stats": {
+      "hint": "アシスタントの成果：会話、評価、答えられなかった質問、コスト。",
+      "codeTree": "公開前",
+      "version": "バージョン {{version}}",
+      "kpi": {
+        "conversations": "会話",
+        "percent": "{{percent}}%",
+        "handoffs": "担当者に引き継いだ数",
+        "unmatched": "理解できなかった入力質問",
+        "unmatchedValue": "{{total}}件中{{unmatched}}件",
+        "cost": "モデルのコスト",
+        "costValue": "${{usd}}",
+        "modelCalls": "モデル呼び出し",
+        "csat": "満足度",
+        "csatValue": "{{average}}/3（評価{{count}}件）",
+        "answered": "回答済み",
+        "actions": "アクションにつながった",
+        "abandoned": "離脱"
+      },
+      "unmatched": {
+        "title": "アシスタントが理解できなかった質問",
+        "hint": "{{count}}件の質問：よく出るものを会話に追加してください。",
+        "empty": "入力された質問はすべて理解できました。"
+      },
+      "nodes": {
+        "title": "実行されたステップ"
+      },
+      "levels": {
+        "title": "レベルごとの回答",
+        "hint": "スクリプトと用意した回答は無料、モデルの回答はトークンがかかります。",
+        "L0": "スクリプト",
+        "L1": "用意した回答",
+        "L2": "照会",
+        "L3": "モデル"
+      },
+      "columns": {
+        "count": "件数",
+        "version": "バージョン",
+        "node": "ステップ",
+        "text": "質問",
+        "date": "日付",
+        "conversation": "会話",
+        "level": "レベル",
+        "comment": "コメント",
+        "score": "評価",
+        "conversations": "会話",
+        "answered": "回答済み",
+        "handoff": "担当者に引き継ぎ",
+        "action": "アクション",
+        "abandoned": "離脱"
+      },
+      "comments": {
+        "title": "問題点（低評価）",
+        "hint": "低評価のあとに訪問者が書いた内容。会話を開くと経緯がわかります。",
+        "empty": "低評価のあとのコメントはありません。"
+      },
+      "by": {
+        "audience": "オーディエンス別",
+        "device": "デバイス別",
+        "entry": "開いた経路別",
+        "version": "バージョン別",
+        "audienceColumn": "オーディエンス",
+        "deviceColumn": "デバイス",
+        "entryColumn": "開いた経路",
+        "versionColumn": "バージョン"
+      }
+    },
+    "notConfigured": {
+      "title": "アシスタントが設定されていません",
+      "description": "アシスタントを編集・確認するには、アプリの設定 (src/config/app.ts) に ai.chatbot を追加してください。"
+    },
+    "pages": {
+      "conversations": "アシスタントの会話",
+      "stats": "アシスタントの統計",
+      "editor": "アシスタントのエディター"
+    },
+    "unavailable": {
+      "feature": "アシスタント",
+      "description": "このアプリにはアシスタントがインストールされていません。"
+    }
   }
 }

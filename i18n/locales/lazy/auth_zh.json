@@ -105,6 +105,7 @@
   "confirmPasswordRequired": "请确认您的密码",
   "confirmPasswordMismatch": "密码不匹配",
   "passwordRequirements": "密码要求",
+  "labelColon": "{{label}}：",
   "passwordRequirements.title": "密码要求",
   "passwordRequirement.length": "至少 {{count}} 个字符",
   "passwordRequirement.uppercase": "一个大写字母",
@@ -251,5 +252,29 @@
     "update": "更新密码",
     "placeholder": "输入新密码",
     "error": "密码更新失败"
+  },
+  "toast": {
+    "signedIn": "登录成功！",
+    "accountCreated": "账户创建成功！",
+    "linkedPartner": "已成功关联 {{partner}} 账户！",
+    "signedInGoogle": "已通过 Google 登录！",
+    "signInLinkSent": "登录链接已发送到你的邮箱！",
+    "passwordResetSent": "密码重置邮件已发送！",
+    "passwordUpdated": "密码更新成功！",
+    "verificationSent": "验证邮件已发送！",
+    "signedOut": "已成功退出登录",
+    "accountDeleted": "账户已成功删除",
+    "linkNoEmail": "无法确定账户的邮箱",
+    "linkNoExistingType": "无法确定现有账户的类型",
+    "linkSignInPassword": "请使用密码登录，以关联你的 {{provider}} 账户",
+    "linkCheckEmail": "请查看你的邮箱，通过登录链接关联你的 {{provider}} 账户",
+    "linkRequired": "需要关联账户。正在使用 {{existing}} 登录，以关联你的 {{provider}} 账户...",
+    "linkPopup": "你已有 {{existing}} 账户。正在打开弹窗以关联账户...",
+    "popupBlocked": "弹窗被拦截。请允许此网站的弹窗后重试，或使用其他浏览器。",
+    "linkRedirect": "你已有 {{existing}} 账户。正在重定向以关联账户...",
+    "linkManual": "无法自动关联邮箱/密码账户。请先使用原来的方式登录，然后前往“个人资料 → 关联账户”来连接此服务商。",
+    "retryConnection": "网络连接出现问题 - 正在重试...",
+    "retryRateLimit": "请求过于频繁 - 正在延时重试...",
+    "retryTemporary": "暂时性问题 - 正在重试..."
   }
 }

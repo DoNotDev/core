@@ -9,7 +9,8 @@
  * @author AMBROISE PARK Consulting
  */
 
-import type { AI_PROVIDERS } from './constants';
+import type { AIChatbotConfig } from './chatbotHost';
+import type { AI_PROVIDERS, AITierModels } from './constants';
 import type {
   AIChatRequest,
   AIChatResponse,
@@ -68,8 +69,47 @@ export interface AICostResult {
   };
 }
 
+/** Price of one model (USD per 1M tokens). Set by the app, kept current by the app. */
+export interface AIModelPricing {
+  /** USD per 1M prompt (input) tokens */
+  promptPer1M: number;
+  /** USD per 1M completion (output) tokens */
+  completionPer1M: number;
+  currency: 'usd';
+}
+
+/** Price table keyed by model id. Owned by the app: the framework ships none. */
+export type AIModelPricingTable = Readonly<Record<string, AIModelPricing>>;
+
+/**
+ * AI section of the app's `appConfig` (`app.ts`). Data only, owned by the app:
+ * model ids are configuration, not secrets and not framework constants.
+ */
+export interface AIAppConfig {
+  /**
+   * Model per tier, owned by the app (model ids are configuration, not secrets). Optional: a
+   * bot-only app (scripted steps, no LLM call) declares none; every LLM route resolves its model
+   * from it and fails loud without it (`resolveModelForTier`).
+   */
+  tiers?: AITierModels;
+  /** Prices for cost tracking, owned by the app. */
+  pricing?: AIModelPricingTable;
+  /**
+   * Jev (TypeSafe) judgement model the app's functions use, e.g. the chatbot's typed-text router
+   * (`createChatRouteFunction`). Required by those functions (they fail loud without it).
+   */
+  jev?: { model: string };
+  /**
+   * The decision-tree bot ({@link AIChatbotConfig}): set it and the framework mounts the bot
+   * (`@donotdev/ai` installed); remove it and the bot is gone. Read by the client.
+   */
+  chatbot?: AIChatbotConfig;
+}
+
 /** Consumer-facing cost configuration */
 export interface AICostConfig {
+  /** Price table; must contain every model the route can resolve */
+  pricing: AIModelPricingTable;
   /** Markup multiplier for rebilling (provider cost x markup = billed cost) */
   markup: number;
   /** Monthly token budget per user (0 = unlimited) */
@@ -195,8 +235,13 @@ export interface AIRateLimitConfig {
 export interface AIRouteConfig {
   /** AI provider */
   provider: AIProvider;
-  /** Model ID */
-  model?: string;
+  /** Default model ID (app configuration, e.g. from `resolveModelForTier`) */
+  model: string;
+  /**
+   * Models a request may pick with `request.model`. Absent: the request model
+   * must equal `model` (or be omitted).
+   */
+  allowedModels?: readonly string[];
   /** Max output tokens */
   maxTokens?: number;
   /** Temperature */

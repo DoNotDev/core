@@ -194,14 +194,28 @@ const weekValue = (): AnyValueSchema =>
 const monthValue = (): AnyValueSchema =>
   v.pipe(v.string(), v.regex(MONTH_PATTERN, 'Invalid month format'));
 
-/** FileAsset object (single and array file/document values) */
-const fileAssetObjectSchema = v.object({
-  url: v.string(),
+/** FileAsset metadata shared by public and private files */
+const fileAssetMetaEntries = {
   filename: v.string(),
   size: v.number(),
   mimeType: v.nullish(v.string()),
   uploadedAt: v.nullish(v.string()),
-});
+};
+
+/**
+ * FileAsset object (single and array file/document values): public (`url`) or private
+ * (`private: true` + `path` in the storage adapter's private store, field option
+ * `fieldSpecific.private`). Both shapes are accepted for every file field, so rows
+ * uploaded before a field became private stay valid.
+ */
+const fileAssetObjectSchema = v.union([
+  v.object({ url: v.string(), ...fileAssetMetaEntries }),
+  v.object({
+    private: v.literal(true),
+    path: v.pipe(v.string(), v.minLength(1)),
+    ...fileAssetMetaEntries,
+  }),
+]);
 
 const fileValue = (): AnyValueSchema => fileAssetObjectSchema;
 const filesValue = (): AnyValueSchema => v.array(fileAssetObjectSchema);

@@ -17,6 +17,7 @@ import type {
   EntityAccessConfig,
   FormConfig,
   MutableMergedEntityFieldMap,
+  ResolvedEntityAccess,
   RequireValueShapes,
   ScopeConfig,
   UniqueKeyDefinition,
@@ -25,6 +26,7 @@ import { handleError, getListCardFieldNames } from '@donotdev/utils/server';
 
 import { registerEntity } from './entityRegistry';
 import { describeEntity } from './fieldSemantics';
+import type { EntityDescriptor } from './fieldSemantics';
 import { baseFields, DEFAULT_STATUS_OPTIONS } from './visibility';
 
 // ============================================================================
@@ -147,23 +149,25 @@ export type DefinedEntityFields<F, S = undefined> = Extract<
 
 /**
  * Literal access configuration `defineEntity` returns: `DEFAULT_ENTITY_ACCESS`
- * overridden by the consumer's `access`.
+ * overridden by the consumer's `access`, plus the consumer's `rowAudience` when given.
  *
  * @template A - Consumer access configuration (literal)
  *
- * @version 0.1.0
+ * @version 0.1.1
  * @since 0.2.5
  * @author AMBROISE PARK Consulting
  */
 export type DefinedEntityAccess<A> = Extract<
-  {
-    -readonly [K in keyof typeof DEFAULT_ENTITY_ACCESS]: K extends keyof A
-      ?
-          | Exclude<A[K], undefined>
-          | (undefined extends A[K] ? (typeof DEFAULT_ENTITY_ACCESS)[K] : never)
-      : (typeof DEFAULT_ENTITY_ACCESS)[K];
-  },
-  Required<EntityAccessConfig>
+  Simplify<
+    {
+      -readonly [K in keyof typeof DEFAULT_ENTITY_ACCESS]: K extends keyof A
+        ?
+            | Exclude<A[K], undefined>
+            | (undefined extends A[K] ? (typeof DEFAULT_ENTITY_ACCESS)[K] : never)
+        : (typeof DEFAULT_ENTITY_ACCESS)[K];
+    } & Pick<A, Extract<keyof A, 'rowAudience'>>
+  >,
+  ResolvedEntityAccess
 >;
 
 /**
@@ -324,6 +328,142 @@ function validateUniqueKeys(
         }
       );
     }
+  }
+}
+
+/** Throws a `defineEntity` error naming the entity (same shape as the other validators). */
+function failEntity(entityName: string, message: string): never {
+  throw handleError(new Error(`Entity '${entityName}': ${message}`), {
+    userMessage: `Entity '${entityName}': ${message}`,
+    context: { entityName, operation: 'defineEntity' },
+    severity: 'error',
+  });
+}
+
+/** True for a plain object (not null, not an array). */
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Validates `access.rowAudience`: an object with `role` and / or `tier` (at least one, no
+ * other key), each naming a field of the entity whose value is text (the database compares
+ * it with the visitor's role / tier name).
+ *
+ * @param entityName - Entity name (error messages)
+ * @param rowAudience - `access.rowAudience` as given (unchecked input)
+ * @param fields - Descriptor fields of the defined entity
+ * @throws When the shape is wrong or a named field is missing or not text
+ */
+function validateRowAudience(
+  entityName: string,
+  rowAudience: unknown,
+  fields: EntityDescriptor['fields']
+): void {
+  if (rowAudience === undefined) return;
+  if (!isPlainObject(rowAudience)) {
+    failEntity(entityName, 'access.rowAudience must be an object { role?, tier? }');
+  }
+  const keys = Object.keys(rowAudience);
+  const unknown = keys.filter((key) => key !== 'role' && key !== 'tier');
+  if (unknown.length > 0) {
+    failEntity(entityName, `access.rowAudience has unknown keys: ${unknown.join(', ')} (allowed: role, tier)`);
+  }
+  if (rowAudience.role === undefined && rowAudience.tier === undefined) {
+    failEntity(entityName, 'access.rowAudience needs role and / or tier (the fields holding each row\'s role / tier)');
+  }
+  for (const key of ['role', 'tier'] as const) {
+    const fieldName = rowAudience[key];
+    if (fieldName === undefined) continue;
+    if (typeof fieldName !== 'string' || fieldName === '') {
+      failEntity(entityName, `access.rowAudience.${key} must be a field name, got ${JSON.stringify(fieldName)}`);
+    }
+    const field = fields[fieldName];
+    if (!field) {
+      failEntity(entityName, `access.rowAudience.${key} names '${fieldName}', which is not a field of the entity`);
+    }
+    if (field.value.kind !== 'text') {
+      failEntity(
+        entityName,
+        `access.rowAudience.${key} names '${fieldName}', whose value is ${field.value.kind}: it must hold text (a ${key} name)`
+      );
+    }
+  }
+}
+
+/** True for a positive safe integer. */
+function isPositiveInteger(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
+}
+
+/**
+ * Validates the form rows of the fields (`field.row`): the fields of a row are
+ * declared one after the other (forms lay out consecutive fields), and `grow`, when
+ * given, is a positive finite number (its CSS `fr` share).
+ *
+ * @param entityName - Entity name (error messages)
+ * @param fields - The entity's fields, in declaration order
+ * @throws When a row's fields are not consecutive or a `grow` is not positive
+ */
+function validateFieldRows(
+  entityName: string,
+  fields: Record<string, EntityField>
+): void {
+  const closed = new Set<string>();
+  let open: string | undefined;
+  for (const [fieldName, field] of Object.entries(fields)) {
+    const row = field.row?.name;
+    if (open !== undefined && row !== open) closed.add(open);
+    if (row !== undefined && closed.has(row)) {
+      failEntity(
+        entityName,
+        `field '${fieldName}' is in form row '${row}', but the fields of a row must be declared one after the other`
+      );
+    }
+    const grow = field.row?.grow;
+    if (grow !== undefined && !(Number.isFinite(grow) && grow > 0)) {
+      failEntity(
+        entityName,
+        `field '${fieldName}' row.grow must be a positive number, got ${String(grow)}`
+      );
+    }
+    open = row;
+  }
+}
+
+/**
+ * Validates `rateLimit`: an object with `create` (no other key), itself
+ * `{ max, windowSeconds }`, both positive integers.
+ *
+ * @param entityName - Entity name (error messages)
+ * @param rateLimit - `rateLimit` as given (unchecked input)
+ * @throws When the shape or a value is wrong
+ */
+function validateRateLimit(entityName: string, rateLimit: unknown): void {
+  if (rateLimit === undefined) return;
+  if (!isPlainObject(rateLimit)) {
+    failEntity(entityName, 'rateLimit must be an object { create: { max, windowSeconds } }');
+  }
+  const unknown = Object.keys(rateLimit).filter((key) => key !== 'create');
+  if (unknown.length > 0) {
+    failEntity(entityName, `rateLimit has unknown keys: ${unknown.join(', ')} (allowed: create)`);
+  }
+  const create = rateLimit.create;
+  if (!isPlainObject(create)) {
+    failEntity(entityName, 'rateLimit.create must be an object { max, windowSeconds }');
+  }
+  const extra = Object.keys(create).filter((key) => key !== 'max' && key !== 'windowSeconds');
+  if (extra.length > 0) {
+    failEntity(entityName, `rateLimit.create has unknown keys: ${extra.join(', ')} (allowed: max, windowSeconds)`);
+  }
+  if (!isPositiveInteger(create.max)) {
+    failEntity(entityName, `rateLimit.create.max must be a positive integer, got ${JSON.stringify(create.max)}`);
+  }
+  if (!isPositiveInteger(create.windowSeconds)) {
+    failEntity(
+      entityName,
+      `rateLimit.create.windowSeconds must be a positive integer, got ${JSON.stringify(create.windowSeconds)}`
+    );
   }
 }
 
@@ -533,7 +673,7 @@ function setDefaultFormConfig(entity: BusinessEntity): FormConfig {
  * @param input - The business entity definition
  * @returns The validated and configured entity, typed literally ({@link DefinedEntity}):
  *   `DescribeEntity`, `InferEntityRow`, `CreateInput`, `FormValues` read it
- * @throws When a field has a custom type and no value shape (`validation.schema` or `validation.reference`), and on invalid listFields, listCardFields, uniqueKeys or form configuration
+ * @throws When a field has a custom type and no value shape (`validation.schema` or `validation.reference`), and on invalid listFields, listCardFields, uniqueKeys, form configuration or form rows (`field.row`: fields of a row not consecutive, `grow` not positive)
  *
  * @example
  * ```typescript
@@ -559,17 +699,24 @@ function setDefaultFormConfig(entity: BusinessEntity): FormConfig {
  *
  * **Technical Fields:**
  * - Automatically added: `id`, `createdAt`, `updatedAt`, `createdById`, `updatedById`, `status`
- * - Default: `visibility: 'technical'`, read-only in edit forms
+ * - Default: `visibility: 'technical'`: not in forms (create or edit), unless made editable
+ *   for a role (`editable: 'admin'`): then an input on edit for that role
  * - Customizable: Can override `editable`, `label`, `hint`, `validation` (merged with defaults)
  * - Direct adapter (neither `serverSideOnly` nor `dbLevelSecurity`): these base fields are
  *   readable by whoever can read the document and, at their default visibility, do not make
- *   the entity restricted (`hasRestrictedVisibility`); an app field that is not `guest` does
+ *   the entity restricted (`hasRestrictedVisibility`); an app field that is not `guest` does.
+ *   Supabase (`dbLevelSecurity`): RLS enforces rows; columns are restricted for `anon` only
+ *   (guest fields + `id`, `status`, `updated_at`), not for signed-in callers
  *
  * **Access Configuration:**
  * - Defaults: `{ read: 'guest', create: 'admin', update: 'admin', delete: 'admin' }`
  * - Uses role hierarchy: guest (0) < user (1) < admin (2) < super (3)
  * - Override individual operations: `access: { create: 'guest' }` for public forms
  * - Field visibility still applies for sensitive data filtering
+ * - `access.rowAudience: { role?, tier? }` (rows per role / subscription tier): at least
+ *   one key, each naming a text field of the entity, else it throws
+ * - `rateLimit: { create: { max, windowSeconds } }` (database create limit per caller):
+ *   positive integers, no other key, else it throws
  *
  * **Status Field (Draft/Publish/Delete):**
  * - Auto-added with `visibility: 'admin'` and options: `['draft', 'available', 'deleted']`
@@ -619,6 +766,17 @@ export function defineEntity<
 
     // Validate form configuration
     validateFormConfig(entity);
+    validateFieldRows(entity.name, entity.fields);
+
+    // `sql` is emitted verbatim by `dn generate sql`: it must be a string
+    if (entity.sql !== undefined && typeof entity.sql !== 'string') {
+      throw new Error(
+        `Entity '${entity.name}': sql must be a string (extra Postgres SQL), got ${typeof entity.sql}`
+      );
+    }
+
+    // Database-enforced create rate limit: positive integers (generated into SQL)
+    validateRateLimit(entity.name, entity.rateLimit);
 
     // Set default form configuration
     const formConfig = setDefaultFormConfig(entity);
@@ -745,7 +903,7 @@ export function defineEntity<
     }
 
     // Merge access configuration with defaults
-    const mergedAccess: Required<EntityAccessConfig> = {
+    const mergedAccess: ResolvedEntityAccess = {
       ...DEFAULT_ENTITY_ACCESS,
       ...(entity.access || {}),
     };
@@ -766,8 +924,9 @@ export function defineEntity<
 
     // Every field must say its value: a custom type without validation.schema or
     // validation.reference throws here, at definition, naming entity.field
+    let descriptor: EntityDescriptor;
     try {
-      describeEntity(defined);
+      descriptor = describeEntity(defined);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       throw handleError(new Error(message), {
@@ -776,6 +935,9 @@ export function defineEntity<
         severity: 'error',
       });
     }
+
+    // Row audience: existing text fields (the database compares them with role / tier names)
+    validateRowAudience(entity.name, entity.access?.rowAudience, descriptor.fields);
 
     // Reference fields resolve their target entity by collection (no app wiring)
     registerEntity(defined);

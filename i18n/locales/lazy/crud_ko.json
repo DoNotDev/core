@@ -154,6 +154,9 @@
       "ariaLabel": "파일 삭제",
       "failed": "파일 삭제 실패"
     },
+    "open": {
+      "failed": "파일을 열 수 없습니다"
+    },
     "errors": {
       "maxFiles": "최대 {{max}}파일까지 허용됩니다",
       "exceedsSize": "{{fileName}}은(는) {{size}}MB 제한을 초과합니다"
@@ -304,7 +307,9 @@
     "error": "오류 — 다시 시도하세요",
     "saveFailed": "저장하지 못했습니다. 다시 시도하세요.",
     "uploadFailed": "파일 업로드에 실패했습니다. 다시 시도하세요.",
-    "reuploadFiles": "일부 파일이 업로드되지 않았습니다. 다시 업로드한 후 저장하세요."
+    "reuploadFiles": "일부 파일이 업로드되지 않았습니다. 다시 업로드한 후 저장하세요.",
+    "labelColon": "{{label}}:",
+    "translatedLabel": "{{label}} ({{language}})"
   },
   "gdprConsent": {
     "consent": "나는",
@@ -343,6 +348,7 @@
   },
   "filters": {
     "title": "필터",
+    "chip": "{{label}}: {{value}}",
     "apply": "필터 적용",
     "clear": "필터 지우기",
     "noResults": "필터와 일치하는 결과가 없습니다",
@@ -350,7 +356,17 @@
     "button": "필터",
     "buttonActive_one": "필터 ({{count}}개 적용됨)",
     "buttonActive_other": "필터 ({{count}}개 적용됨)",
-    "count_other": "{{count}}개"
+    "count_other": "{{count}}개",
+    "sort": {
+      "label": "정렬",
+      "button": "정렬",
+      "recommended": "추천순",
+      "newest": "최신순",
+      "nameAsc": "이름 A → Z",
+      "nameDesc": "이름 Z → A",
+      "fieldAsc": "{{field}} (오름차순)",
+      "fieldDesc": "{{field}} (내림차순)"
+    }
   },
   "filter": {
     "placeholder": "필터...",
