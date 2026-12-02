@@ -307,7 +307,8 @@ function routeCounts(routes = []) {
 export class SEOGenerator {
   /**
    * @param {Object} options - `baseUrl`, `siteName` (required), `generateRobotsTxt`,
-   *   `crawlDelay`, `aiCrawlers`, `appRoot`, and `shellPath`: the Vite SPA shell's public URL
+   *   `crawlDelay`, `aiCrawlers`, `robotsTxtLines` (appended to robots.txt as written), `appRoot`,
+   *   and `shellPath`: the Vite SPA shell's public URL
    *   (`/_shell`), disallowed in robots.txt (Vite only: Next has no shell file)
    */
   constructor(options = {}) {
@@ -521,6 +522,22 @@ export class SEOGenerator {
     if (aiCrawlers && aiCrawlers !== false) {
       robotsTxt.push('');
       robotsTxt.push(...generateAICrawlerDirectives(aiCrawlers));
+    }
+
+    // appConfig.seo.robotsTxtLines: appended as written (e.g. Daum's ownership key)
+    const extraLines = this.options.robotsTxtLines;
+    if (extraLines !== undefined) {
+      if (
+        !Array.isArray(extraLines) ||
+        extraLines.some((line) => typeof line !== 'string' || /[\r\n]/.test(line))
+      ) {
+        throw new Error(
+          '[dndev] appConfig.seo.robotsTxtLines must be an array of single-line strings.'
+        );
+      }
+      if (extraLines.length > 0) {
+        robotsTxt.push('', ...extraLines);
+      }
     }
 
     return robotsTxt.join('\n');

@@ -461,6 +461,25 @@ describe('SEOGenerator', () => {
       expect(content).toContain('User-agent: GPTBot\nAllow: /');
     });
   });
+
+  describe('robotsTxtLines', () => {
+    it('appends the lines as written at the end', () => {
+      const gen = new SEOGenerator({
+        ...BASE_OPTIONS,
+        robotsTxtLines: ['#DaumWebMasterTool:abc:def=='],
+      });
+      const content = gen.generateRobotsTxtContent({});
+      expect(content.endsWith('\n\n#DaumWebMasterTool:abc:def==')).toBe(true);
+    });
+
+    it('rejects a line with a line break', () => {
+      const gen = new SEOGenerator({
+        ...BASE_OPTIONS,
+        robotsTxtLines: ['a\nb'],
+      });
+      expect(() => gen.generateRobotsTxtContent({})).toThrow('robotsTxtLines');
+    });
+  });
 });
 
 describe('assertPublicBaseUrl', () => {

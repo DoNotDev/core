@@ -397,6 +397,12 @@ export interface SEOConfig {
    * - false: No AI crawler directives
    */
   aiCrawlers?: 'recommended' | 'block-all' | 'allow-all' | false;
+  /**
+   * Lines appended as written at the end of robots.txt, one entry per line (no line breaks
+   * inside an entry). For search-engine ownership keys read from robots.txt, e.g. Daum's
+   * `#DaumWebMasterTool:<key>:<id>` (webmaster.daum.net).
+   */
+  robotsTxtLines?: string[];
   /** Generate llms.txt per llmstxt.org spec (default: true). Set to false to disable. */
   llmsTxt?: boolean;
   /** Inject Speculation Rules API for prefetch/prerender of internal links (default: true). Set to false to disable. */
