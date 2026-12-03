@@ -291,7 +291,38 @@
       "dismiss": "Sluiten"
     },
     "issueAudience": "Voor {{audience}}: {{issue}}",
-    "removeUnusedTexts": "Ongebruikte teksten verwijderen"
+    "removeUnusedTexts": "Ongebruikte teksten verwijderen",
+    "workshop": {
+      "legend": "Kaarttypen",
+      "canvasLabel": "Workshopkaart",
+      "kind": {
+        "goto": "Ga naar",
+        "fixed": "Vast",
+        "llm": "AI",
+        "exit": "Uitgang"
+      },
+      "hint": {
+        "goto": "Naar een niveau of een bestaande kaart springen",
+        "fixed": "Vast antwoord, zonder model",
+        "llm": "Antwoord uit zoeken en model",
+        "exit": "Linkkaart, offerte, contact of overdracht"
+      },
+      "choice": "Keuze",
+      "toFinish": "Af te maken",
+      "greeting": "Hallo, ik ben de bot van {{business}}. Wat kan ik voor u doen?",
+      "untitled": "Typ een titel",
+      "titleLabel": "Kaarttitel",
+      "keys": "Enter: volgende kaart · Tab: subkaart · Esc: stoppen met typen · 1-4: type · Del: verwijderen · Ctrl+Z: ongedaan maken",
+      "undo": "Ongedaan maken",
+      "redo": "Opnieuw",
+      "nothingToFinish": "Niets meer af te maken",
+      "noKind": "Geen type en geen subkaart",
+      "gotoTitle": "Ga naar: {{card}}",
+      "gotoSearch": "Typ een paar letters van een kaart",
+      "level": "Niveau {{level}}",
+      "jumpsTo": "Gaat naar: {{target}}",
+      "saved": "Opgeslagen"
+    }
   },
   "chatbotEntities": {
     "fields": {
@@ -361,6 +392,10 @@
     "loading": "Gesprekken laden",
     "empty": "Geen gesprek in de laatste {{days}} dagen.",
     "visitor": "Bezoeker",
+    "tabs": {
+      "conversations": "Gesprekken",
+      "stats": "Statistieken"
+    },
     "input": {
       "choice": "Knop {{id}}",
       "csat": "Heeft het gesprek beoordeeld: {{score}}",
@@ -388,14 +423,7 @@
       "csatComment": "{{score}}: {{comment}}",
       "costTotal": "{{usd}} $",
       "detail": "Stappen van gesprek {{id}}",
-      "closeDetail": "Sluiten",
-      "poor": {
-        "title": "Slechte beoordelingen: wat ging er mis",
-        "hint": "Selecteer er een om het gesprek te lezen.",
-        "empty": "Geen slechte beoordeling in deze periode.",
-        "comment": "Wat ging er mis",
-        "noComment": "Geen opmerking"
-      }
+      "open": "Gesprek openen"
     },
     "stats": {
       "hint": "Hoe de assistent presteert: gesprekken, beoordelingen, vragen zonder antwoord, kosten.",
@@ -469,8 +497,6 @@
       "description": "Voeg ai.chatbot toe aan de app-configuratie (src/config/app.ts) om de assistent te bewerken en te volgen."
     },
     "pages": {
-      "conversations": "Gesprekken van de assistent",
-      "stats": "Statistieken van de assistent",
       "editor": "Editor van de assistent"
     },
     "unavailable": {

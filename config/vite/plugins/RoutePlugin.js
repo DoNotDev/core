@@ -16,7 +16,16 @@ import {
 import { RouteDiscovery } from '../../discovery/RouteDiscovery.js';
 import { hasBlogFeed } from '../../utils/blogFeed.js';
 import { createMissingResourceError } from '../../utils/buildError.js';
+import { createLogger } from '../../utils/debugLog.js';
 import { PathResolver } from '../../utils/PathResolver.js';
+import { getRouteIconNames } from '../../utils/routeIcons.js';
+import {
+  renderThemeIconImports,
+  renderThemeIconMap,
+} from '../../utils/themeIcons.js';
+
+/** Reports route icon names that are not lucide-react icons. */
+const iconLogger = createLogger('route-plugin');
 
 // Route-specific templates
 const routeTemplates = {
@@ -58,10 +67,12 @@ const routeTemplates = {
       })
       .join(',\n');
 
+    const iconNames = getRouteIconNames(routeData.routes, iconLogger);
+
     return `
 // ${VIRTUAL_MODULES.routes} - Generated route data
 import { lazy } from 'react';
-
+${renderThemeIconImports(iconNames)}
 const routeData = [
 ${routesArray}
 ];
@@ -83,6 +94,8 @@ if (typeof globalThis !== 'undefined') {
   // Include all routes in mapping (navigation store will filter by hideFromMenu)
   globalThis._DNDEV_CONFIG_.${CONFIG_KEYS[configKey]} = {
     mapping: routeData,
+    // Route icons (PageMeta.icon), imported by name: no lucide namespace, no lazy chunk
+    icons: ${renderThemeIconMap(iconNames)},
     manifest: {
       totalRoutes: ${routeData.routes.length},
       authRequired: ${routeData.routes.filter((r) => r.auth && r.auth.required).length},

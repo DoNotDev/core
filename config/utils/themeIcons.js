@@ -5,7 +5,7 @@
  * import exactly these icons by name and publish them as `_DNDEV_CONFIG_.themes.icons`, so
  * the theme toggle renders them statically (server-rendered on Next) instead of pulling the
  * whole lucide-react namespace. Any other icon name string is loaded per icon at runtime
- * (`@donotdev/ui` `Icon`).
+ * (`@donotdev/ui` `Icon`). Route icons use the same import/map renderers (`routeIcons.js`).
  *
  * @version 0.1.0
  * @since 0.3.1
@@ -29,6 +29,16 @@ let lucideExportNames;
 function getLucideExportNames() {
   lucideExportNames ??= new Set(Object.keys(require('lucide-react')));
   return lucideExportNames;
+}
+
+/**
+ * Whether a name is an export of the installed lucide-react.
+ *
+ * @param {string} name - Candidate export name
+ * @returns {boolean}
+ */
+export function isLucideExport(name) {
+  return getLucideExportNames().has(name);
 }
 
 /**

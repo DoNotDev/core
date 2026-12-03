@@ -291,7 +291,38 @@
       "dismiss": "Fermer"
     },
     "issueAudience": "Pour {{audience}} : {{issue}}",
-    "removeUnusedTexts": "Supprimer les textes inutilisés"
+    "removeUnusedTexts": "Supprimer les textes inutilisés",
+    "workshop": {
+      "legend": "Types de carte",
+      "canvasLabel": "Carte de l’atelier",
+      "kind": {
+        "goto": "Aller à",
+        "fixed": "Fixe",
+        "llm": "IA",
+        "exit": "Sortie"
+      },
+      "hint": {
+        "goto": "Aller à un niveau ou à une carte existante",
+        "fixed": "Réponse fixe, sans modèle",
+        "llm": "Réponse par recherche et modèle",
+        "exit": "Fiche lien, devis, contact ou relais humain"
+      },
+      "choice": "Choix",
+      "toFinish": "À finir",
+      "greeting": "Bonjour, je suis le bot de {{business}}. Que puis-je faire pour vous ?",
+      "untitled": "Saisissez un titre",
+      "titleLabel": "Titre de la carte",
+      "keys": "Entrée : carte suivante · Tab : sous-carte · Échap : fin de saisie · 1-4 : type · Suppr : supprimer · Ctrl+Z : annuler",
+      "undo": "Annuler",
+      "redo": "Rétablir",
+      "nothingToFinish": "Plus rien à finir",
+      "noKind": "Sans type et sans sous-carte",
+      "gotoTitle": "Aller à : {{card}}",
+      "gotoSearch": "Tapez quelques lettres d’une carte",
+      "level": "Niveau {{level}}",
+      "jumpsTo": "Va à : {{target}}",
+      "saved": "Enregistré"
+    }
   },
   "chatbotEntities": {
     "fields": {
@@ -361,6 +392,10 @@
     "loading": "Chargement des conversations",
     "empty": "Aucune conversation au cours des {{days}} derniers jours.",
     "visitor": "Visiteur",
+    "tabs": {
+      "conversations": "Conversations",
+      "stats": "Statistiques"
+    },
     "input": {
       "choice": "Bouton {{id}}",
       "csat": "A noté la conversation : {{score}}",
@@ -388,14 +423,7 @@
       "csatComment": "{{score}} : {{comment}}",
       "costTotal": "{{usd}} $",
       "detail": "Étapes de la conversation {{id}}",
-      "closeDetail": "Fermer",
-      "poor": {
-        "title": "Mauvaises notes : ce qui n'allait pas",
-        "hint": "Sélectionnez-en une pour lire sa conversation.",
-        "empty": "Aucune mauvaise note sur la période.",
-        "comment": "Ce qui n'allait pas",
-        "noComment": "Sans commentaire"
-      }
+      "open": "Ouvrir la conversation"
     },
     "stats": {
       "hint": "Les performances de l’assistant : conversations, notes, questions sans réponse, coût.",
@@ -469,8 +497,6 @@
       "description": "Ajoutez ai.chatbot à la configuration de l'application (src/config/app.ts) pour modifier et suivre l'assistant."
     },
     "pages": {
-      "conversations": "Conversations de l'assistant",
-      "stats": "Statistiques de l'assistant",
       "editor": "Éditeur de l'assistant"
     },
     "unavailable": {

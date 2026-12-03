@@ -4,15 +4,16 @@
  *
  * - `dist/_shell.html`: the shell as Vite built it, the hosting rewrite's fallback
  *   (`SPA_SHELL_FILE`); `dist/index.html` becomes the prerendered home page.
- * - One page per public static route and language (`/about` → `about.html`, `/en/about`
- *   → `en/about.html`): its route identity (`routeSeo` / `routeHeadTags`, the functions
- *   AutoMetaTags renders with), site tags (`siteHeadTags`: og:locale in the page language)
- *   and hreflang.
- * - One page per public record of each entity route and language (`listPublicPages`, the
- *   Next records, read with the entity's read schema `entityReadSchemas`;
- *   `entityRecordSeo`, the Next entity page identity, with its BreadcrumbList).
+ * - One URL per page, in the default language: Vite URLs carry no language (the visitor's
+ *   language is the language store's, client-side), so no `/<lang>` page and no hreflang.
+ * - One page per public static route (`/about` → `about.html`): its route identity
+ *   (`routeSeo` / `routeHeadTags`, the functions AutoMetaTags renders with) and site tags
+ *   (`siteHeadTags`: canonical, og:url, og:site_name, og:locale).
+ * - One page per public record of each entity route (`listPublicPages`, the Next records,
+ *   read with the entity's read schema `entityReadSchemas`; `entityRecordSeo`, the Next
+ *   entity page identity, with its BreadcrumbList).
  * - `dist/sitemap.xml` and `dist/llms.txt` from the same URL set (`buildSitemap`,
- *   `buildLlmsTxt`, the Next builders): every language URL, records included.
+ *   `buildLlmsTxt`, the Next builders): one URL per page, records included.
  *
  * Each page embeds its identity tags (`PrerenderedHead`): AutoMetaTags renders exactly
  * them on that URL, so react-helmet-async keeps the prerendered nodes. A record published
@@ -23,7 +24,7 @@
  * runner (TypeScript sources in a workspace, built packages from node_modules), under the
  * `react-server` condition the Next server graph uses.
  *
- * @version 0.3.0
+ * @version 0.4.0
  * @since 0.3.2
  * @author AMBROISE PARK Consulting
  */
@@ -45,6 +46,18 @@ import { buildSitemap, formatSitemapXml } from '../utils/sitemap.js';
 
 /** Vite page URLs never end with `/` (no trailing-slash setting), as AutoMetaTags builds them. */
 const TRAILING_SLASH = false;
+
+/**
+ * Language routing of Vite URLs: one URL per page, the default language's (no `/<lang>`
+ * prefix, no alternates), for the shared builders that take the app's languages.
+ *
+ * @param {string} language - The app's default language (`i18n.fallbackLanguage`)
+ * @returns {import('@donotdev/core/server').LanguageRouting}
+ * @since 0.3.14
+ */
+function pageRouting(language) {
+  return { languages: [language], defaultLanguage: language };
+}
 
 /** Resolve conditions of the module runner: the Next server graph's (`@donotdev/core` → its server entry). */
 const SERVER_CONDITIONS = ['react-server', 'module', 'node', 'import', 'default'];
@@ -150,10 +163,9 @@ function onceReader(crud) {
 }
 
 /**
- * The prerendered pages: static routes and entity records, one per language (default
- * language at the root, others under `/<lang>`). Each page: its identity tags, the site
- * tags (canonical, og:url, og:site_name, og:locale and og:locale:alternate, hreflang) and
- * the embedded `PrerenderedHead`.
+ * The prerendered pages: static routes and entity records, one per URL, in the default
+ * language (Vite URLs carry no language). Each page: its identity tags, the site tags
+ * (canonical, og:url, og:site_name, og:locale) and the embedded `PrerenderedHead`.
  * Record URLs a static route serves (the static page wins, as on Next) and values no
  * file name can hold are skipped.
  *
@@ -166,16 +178,15 @@ function onceReader(crud) {
  * @param {Object} options.core - `@donotdev/core/server` exports
  * @param {Readonly<Record<string, unknown>>} options.entities - The app's `entities` exports (records only)
  * @param {(namespaces: string[], language: string) => Function} options.translate - `t` of namespaces in a language
- * @param {import('@donotdev/core/server').LanguageRouting} options.routing - App languages
+ * @param {string} options.language - The app's default language: the pages' language
  * @param {string} options.baseUrl - `VITE_APP_URL` as the browser reads it (`''` when unset)
  * @param {string} options.siteName - Site name
- * @param {boolean} options.hreflang - `appConfig.seo.hreflang !== false`
  * @param {string} options.defaultNamespace - `appConfig.seo.defaultNamespace` (`home`)
  * @param {string} options.defaultImage - `appConfig.seo.defaultImage` (`DEFAULT_OG_IMAGE`)
  * @param {(language: string) => string} options.pageShell - The SPA shell a page in a language
  *   starts from (the shell with that language's font preloads)
  * @returns {Promise<{ pages: Array<{ file: string, html: string }>, skipped: string[] }>}
- *   `file`: output file (`/en/about.html`); `skipped`: URL paths left to the shell
+ *   `file`: output file (`/about.html`); `skipped`: URL paths left to the shell
  * @throws {Error} When a read fails or a route's collection has no entity definition
  * @since 0.3.2
  */
@@ -188,53 +199,46 @@ export async function buildPrerenderedPages({
   core,
   entities,
   translate,
-  routing,
+  language,
   baseUrl,
   siteName,
-  hreflang,
   defaultNamespace,
   defaultImage,
   pageShell,
 }) {
-  const withHreflang = hreflang && core.isMultilingual(routing.languages);
+  const routing = pageRouting(language);
   const pages = [];
   const skipped = [];
   const files = new Set();
 
-  /** One page per language of an app path; `head(language, url)` gives its identity. */
+  /** The page of an app path; `head(url)` gives its identity. */
   const addPage = (path, head) => {
-    const alternates = withHreflang
-      ? core.languageUrls(path, baseUrl, routing, TRAILING_SLASH)
-      : null;
-    for (const language of routing.languages) {
-      const urlPath = core.localizePath(path, language, routing);
-      const file = pageFilePath(urlPath);
-      if (!file || files.has(file)) {
-        skipped.push(urlPath);
-        continue;
-      }
-      files.add(file);
-      const url = core.languageUrl(path, language, baseUrl, routing, TRAILING_SLASH);
-      const identity = head(language, url);
-      const tags = [
-        ...identity.tags,
-        ...core.siteHeadTags({
-          url: baseUrl ? url : null,
-          siteName,
-          language,
-          alternates,
-          defaultLanguage: routing.defaultLanguage,
-        }),
-      ];
-      pages.push({
-        file,
-        html: renderPrerenderedPage(pageShell(language), {
-          tags,
-          headScript: core.jsonScriptText({ url, ...identity }),
-          headElementId: core.PRERENDERED_HEAD_ELEMENT_ID,
-        }),
-      });
+    const file = pageFilePath(path);
+    if (!file || files.has(file)) {
+      skipped.push(path);
+      return;
     }
+    files.add(file);
+    const url = core.languageUrl(path, language, baseUrl, routing, TRAILING_SLASH);
+    const identity = head(url);
+    const tags = [
+      ...identity.tags,
+      ...core.siteHeadTags({
+        url: baseUrl ? url : null,
+        siteName,
+        language,
+        alternates: null,
+        defaultLanguage: language,
+      }),
+    ];
+    pages.push({
+      file,
+      html: renderPrerenderedPage(pageShell(language), {
+        tags,
+        headScript: core.jsonScriptText({ url, ...identity }),
+        headElementId: core.PRERENDERED_HEAD_ELEMENT_ID,
+      }),
+    });
   };
 
   // Static pages first: a record URL they serve keeps the static page
@@ -242,7 +246,7 @@ export async function buildPrerenderedPages({
     const meta = route.meta ?? {};
     // The page's own namespace, else the site defaults (routeSeo: never their title)
     const ns = meta.namespace || null;
-    addPage(route.path, (language, url) => ({
+    addPage(route.path, (url) => ({
       tags: core.routeHeadTags(
         core.routeSeo({
           meta,
@@ -271,7 +275,7 @@ export async function buildPrerenderedPages({
     );
     for (const { route, path, record } of listed) {
       const value = String(record[routeParams(route.path)[0]]);
-      addPage(path, (language) => {
+      addPage(path, () => {
         const seo = entityRecordSeo(record, {
           route,
           value,
@@ -300,7 +304,7 @@ export async function buildPrerenderedPages({
 
 /**
  * The sitemap.xml and llms.txt of the build: the Next builders over the sitemap's routes
- * (static pages, entity records, blog posts), every language URL with its alternates.
+ * (static pages, entity records, blog posts), one URL per page (no language alternates).
  *
  * @param {Object} options
  * @param {Array<Object>} options.routes - Manifest routes
@@ -310,7 +314,7 @@ export async function buildPrerenderedPages({
  * @param {Readonly<Record<string, Object>> | undefined} options.readSchemas - `entityReadSchemas` of the entity routes (required with entity routes)
  * @param {Object} options.core - `@donotdev/core/server` exports
  * @param {Readonly<Record<string, unknown>>} options.entities - The app's `entities` exports
- * @param {import('@donotdev/core/server').LanguageRouting} options.routing - App languages
+ * @param {string} options.language - The app's default language (llms.txt labels)
  * @param {string} options.baseUrl - Sitemap base URL (`seo.baseUrl`, else `VITE_APP_URL`)
  * @param {string} options.siteName - Site name
  * @param {string | undefined} options.siteDescription - llms.txt summary
@@ -329,7 +333,7 @@ export async function buildUrlListings({
   readSchemas,
   core,
   entities,
-  routing,
+  language,
   baseUrl,
   siteName,
   siteDescription,
@@ -343,7 +347,7 @@ export async function buildUrlListings({
   if (sitemap) {
     const entries = await buildSitemap(sitemapRoutes, {
       baseUrl,
-      routing,
+      routing: pageRouting(language),
       trailingSlash: TRAILING_SLASH,
       crud,
       readSchemas,
@@ -362,7 +366,7 @@ export async function buildUrlListings({
       blogPosts,
       blogPath: generator.options.blogPath,
       translations,
-      language: routing.defaultLanguage,
+      language,
       defaultNamespace,
     });
     files.push({
@@ -488,10 +492,6 @@ export async function writeBuildPages({
   // Pages: the URL the browser builds (raw VITE_APP_URL); records need it set and normalized
   const pageBaseUrl = recordUrl ?? (env.VITE_APP_URL ?? '');
   const i18n = await loadI18n();
-  const routing = {
-    languages: i18n.supportedLanguages,
-    defaultLanguage: i18n.fallbackLanguage,
-  };
 
   const server = await createServer({
     root: appRoot,
@@ -550,10 +550,9 @@ export async function writeBuildPages({
       core,
       entities,
       translate,
-      routing,
+      language: i18n.fallbackLanguage,
       baseUrl: pageBaseUrl,
       siteName,
-      hreflang: seo.hreflang !== false,
       defaultNamespace,
       defaultImage: seo.defaultImage || DEFAULT_OG_IMAGE,
       pageShell,
@@ -574,7 +573,7 @@ export async function writeBuildPages({
           readSchemas,
           core,
           entities,
-          routing,
+          language: i18n.fallbackLanguage,
           baseUrl: listingBaseUrl,
           siteName,
           siteDescription: seo.siteDescription,

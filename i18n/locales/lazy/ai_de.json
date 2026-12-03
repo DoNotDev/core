@@ -291,7 +291,38 @@
       "dismiss": "Schließen"
     },
     "issueAudience": "Für {{audience}}: {{issue}}",
-    "removeUnusedTexts": "Unbenutzte Texte entfernen"
+    "removeUnusedTexts": "Unbenutzte Texte entfernen",
+    "workshop": {
+      "legend": "Kartentypen",
+      "canvasLabel": "Workshop-Karte",
+      "kind": {
+        "goto": "Gehe zu",
+        "fixed": "Fest",
+        "llm": "KI",
+        "exit": "Ausgang"
+      },
+      "hint": {
+        "goto": "Zu einer Ebene oder einer vorhandenen Karte springen",
+        "fixed": "Feste Antwort, ohne Modell",
+        "llm": "Antwort aus Suche und Modell",
+        "exit": "Linkkarte, Angebot, Kontakt oder Übergabe"
+      },
+      "choice": "Auswahl",
+      "toFinish": "Zu erledigen",
+      "greeting": "Hallo, ich bin der Bot von {{business}}. Was kann ich für Sie tun?",
+      "untitled": "Titel eingeben",
+      "titleLabel": "Kartentitel",
+      "keys": "Enter: nächste Karte · Tab: Unterkarte · Esc: Eingabe beenden · 1-4: Typ · Entf: löschen · Strg+Z: rückgängig",
+      "undo": "Rückgängig",
+      "redo": "Wiederholen",
+      "nothingToFinish": "Nichts mehr zu erledigen",
+      "noKind": "Kein Typ und keine Unterkarte",
+      "gotoTitle": "Gehe zu: {{card}}",
+      "gotoSearch": "Ein paar Buchstaben einer Karte eingeben",
+      "level": "Ebene {{level}}",
+      "jumpsTo": "Führt zu: {{target}}",
+      "saved": "Gespeichert"
+    }
   },
   "chatbotEntities": {
     "fields": {
@@ -361,6 +392,10 @@
     "loading": "Gespräche werden geladen",
     "empty": "Kein Gespräch in den letzten {{days}} Tagen.",
     "visitor": "Besucher",
+    "tabs": {
+      "conversations": "Gespräche",
+      "stats": "Statistiken"
+    },
     "input": {
       "choice": "Schaltfläche {{id}}",
       "csat": "Hat das Gespräch bewertet: {{score}}",
@@ -388,14 +423,7 @@
       "csatComment": "{{score}}: {{comment}}",
       "costTotal": "{{usd}} $",
       "detail": "Schritte der Unterhaltung {{id}}",
-      "closeDetail": "Schließen",
-      "poor": {
-        "title": "Schlechte Bewertungen: was schieflief",
-        "hint": "Eine auswählen, um das Gespräch zu lesen.",
-        "empty": "Keine schlechte Bewertung in diesem Zeitraum.",
-        "comment": "Was schieflief",
-        "noComment": "Kein Kommentar"
-      }
+      "open": "Gespräch öffnen"
     },
     "stats": {
       "hint": "So schneidet der Assistent ab: Gespräche, Bewertungen, unbeantwortete Fragen, Kosten.",
@@ -469,8 +497,6 @@
       "description": "Fügen Sie ai.chatbot zur App-Konfiguration (src/config/app.ts) hinzu, um den Assistenten zu bearbeiten und zu verfolgen."
     },
     "pages": {
-      "conversations": "Gespräche des Assistenten",
-      "stats": "Statistiken des Assistenten",
       "editor": "Editor des Assistenten"
     },
     "unavailable": {

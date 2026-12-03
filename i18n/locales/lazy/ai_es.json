@@ -291,7 +291,38 @@
       "dismiss": "Cerrar"
     },
     "issueAudience": "Para {{audience}}: {{issue}}",
-    "removeUnusedTexts": "Eliminar textos sin uso"
+    "removeUnusedTexts": "Eliminar textos sin uso",
+    "workshop": {
+      "legend": "Tipos de tarjeta",
+      "canvasLabel": "Mapa del taller",
+      "kind": {
+        "goto": "Ir a",
+        "fixed": "Fija",
+        "llm": "IA",
+        "exit": "Salida"
+      },
+      "hint": {
+        "goto": "Ir a un nivel o a una tarjeta existente",
+        "fixed": "Respuesta fija, sin modelo",
+        "llm": "Respuesta con búsqueda y modelo",
+        "exit": "Tarjeta de enlace, presupuesto, contacto o derivación"
+      },
+      "choice": "Opción",
+      "toFinish": "Por terminar",
+      "greeting": "Hola, soy el bot de {{business}}. ¿Qué puedo hacer por usted?",
+      "untitled": "Escriba un título",
+      "titleLabel": "Título de la tarjeta",
+      "keys": "Intro: tarjeta siguiente · Tab: subtarjeta · Esc: dejar de escribir · 1-4: tipo · Supr: eliminar · Ctrl+Z: deshacer",
+      "undo": "Deshacer",
+      "redo": "Rehacer",
+      "nothingToFinish": "Nada por terminar",
+      "noKind": "Sin tipo y sin subtarjeta",
+      "gotoTitle": "Ir a: {{card}}",
+      "gotoSearch": "Escriba unas letras de una tarjeta",
+      "level": "Nivel {{level}}",
+      "jumpsTo": "Va a: {{target}}",
+      "saved": "Guardado"
+    }
   },
   "chatbotEntities": {
     "fields": {
@@ -361,6 +392,10 @@
     "loading": "Cargando las conversaciones",
     "empty": "Ninguna conversación en los últimos {{days}} días.",
     "visitor": "Visitante",
+    "tabs": {
+      "conversations": "Conversaciones",
+      "stats": "Estadísticas"
+    },
     "input": {
       "choice": "Botón {{id}}",
       "csat": "Valoró la conversación: {{score}}",
@@ -388,14 +423,7 @@
       "csatComment": "{{score}}: {{comment}}",
       "costTotal": "{{usd}} $",
       "detail": "Pasos de la conversación {{id}}",
-      "closeDetail": "Cerrar",
-      "poor": {
-        "title": "Malas valoraciones: qué falló",
-        "hint": "Selecciona una para leer su conversación.",
-        "empty": "Ninguna mala valoración en este periodo.",
-        "comment": "Qué falló",
-        "noComment": "Sin comentario"
-      }
+      "open": "Abrir la conversación"
     },
     "stats": {
       "hint": "Cómo rinde el asistente: conversaciones, valoraciones, preguntas sin respuesta, coste.",
@@ -469,8 +497,6 @@
       "description": "Añade ai.chatbot a la configuración de la aplicación (src/config/app.ts) para editar y seguir el asistente."
     },
     "pages": {
-      "conversations": "Conversaciones del asistente",
-      "stats": "Estadísticas del asistente",
       "editor": "Editor del asistente"
     },
     "unavailable": {

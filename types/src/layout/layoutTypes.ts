@@ -111,6 +111,38 @@ export type DnDevOverride = () => ReactNode | null;
 export type DnDevWrapper = (props: { children: ReactNode }) => ReactNode | null;
 
 /**
+ * Server frame of a Next app: the app's header and footer content, rendered by
+ * server components (`src/app/AppFrame.tsx` exports `frame`) and passed into the
+ * client layout as rendered output. The framework places each one in its zone
+ * (`<header role="banner">`, `<footer role="contentinfo">`) in custom mode, where a
+ * `layout.header` / `layout.footer` function would render: same HTML, but the
+ * content never hydrates; only its `'use client'` parts (islands) do.
+ *
+ * Next only (the generated layouts pass it to `ClientLayout`, which forwards it to
+ * `NextJsAppProviders`). Setting a zone here and in `LayoutConfig` throws.
+ *
+ * @example
+ * ```tsx
+ * // src/app/AppFrame.tsx (no 'use client')
+ * import type { LayoutFrame } from '@donotdev/core';
+ * import { AppHeader } from '../components/AppHeader';
+ * import { AppFooter } from '../components/AppFooter';
+ *
+ * export const frame: LayoutFrame = { header: <AppHeader />, footer: <AppFooter /> };
+ * ```
+ *
+ * @version 0.1.0
+ * @since 0.3.14
+ * @author AMBROISE PARK Consulting
+ */
+export interface LayoutFrame {
+  /** Header content (the zone's `<header role="banner">` wraps it) */
+  header?: ReactNode;
+  /** Footer content (the zone's `<footer role="contentinfo">` wraps it) */
+  footer?: ReactNode;
+}
+
+/**
  * Layout configuration - simple API for consumers
  *
  * @example
@@ -407,7 +439,7 @@ export interface SEOConfig {
   llmsTxt?: boolean;
   /** Inject Speculation Rules API for prefetch/prerender of internal links (default: true). Set to false to disable. */
   speculationRules?: boolean;
-  /** Emit hreflang alternate links when i18n has 2+ languages (default: true). No-op for monolingual apps. Set to false to disable. */
+  /** Emit hreflang alternate links when i18n has 2+ languages (default: true). Next only: Vite apps are one URL per page (no hreflang). No-op for monolingual apps. Set to false to disable. */
   hreflang?: boolean;
   /** Auto-generate BreadcrumbList JSON-LD: the site, the page's ancestors (`routeAncestors`: URL prefixes that are pages, PageMeta `parent`) and the page, by page title (default: true). Set to false to disable. */
   breadcrumbSchema?: boolean;
@@ -774,9 +806,9 @@ export interface AppConfig {
    * - Next: a first visit is served from the cache. Records published later render on
    *   their first request; all refresh per {@link revalidate}. `false` = every URL renders
    *   on its first request.
-   * - Vite (`prerender: 'auto'`, the default): one static HTML per record and language
-   *   (`dist/produits/serum.html`) with the record's title, description, canonical, Open
-   *   Graph / Twitter tags, hreflang, Product and BreadcrumbList JSON-LD. Records
+   * - Vite (`prerender: 'auto'`, the default): one static HTML per record, in the default
+   *   language (`dist/produits/serum.html`) with the record's title, description,
+   *   canonical, Open Graph / Twitter tags, Product and BreadcrumbList JSON-LD. Records
    *   published later get the SPA shell until the next build. `false` = every record URL
    *   gets the SPA shell (sitemap.xml and llms.txt still list the records: the build
    *   still reads them).

@@ -29,10 +29,9 @@ export {
 export type { LanguageNavigate } from './utils/languageNavigation';
 export { getSupportedLanguages } from './utils/languages';
 export {
-  applyFirstVisitLanguage,
   getLanguageRouting,
   getRequestLanguage,
-  getUrlLanguage,
+  hasLanguageUrls,
 } from './utils/initialLanguage';
 
 // Flag component and utilities (bundled from assets)

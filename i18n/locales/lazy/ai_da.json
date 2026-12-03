@@ -291,7 +291,38 @@
       "dismiss": "Luk"
     },
     "issueAudience": "Til {{audience}}: {{issue}}",
-    "removeUnusedTexts": "Fjern ubrugte tekster"
+    "removeUnusedTexts": "Fjern ubrugte tekster",
+    "workshop": {
+      "legend": "Korttyper",
+      "canvasLabel": "Workshopkort",
+      "kind": {
+        "goto": "Gå til",
+        "fixed": "Fast",
+        "llm": "AI",
+        "exit": "Udgang"
+      },
+      "hint": {
+        "goto": "Spring til et niveau eller et eksisterende kort",
+        "fixed": "Fast svar, uden model",
+        "llm": "Svar fra søgning og model",
+        "exit": "Linkkort, tilbud, kontakt eller overdragelse"
+      },
+      "choice": "Valg",
+      "toFinish": "Mangler",
+      "greeting": "Hej, jeg er {{business}}s bot. Hvad kan jeg gøre for dig?",
+      "untitled": "Skriv en titel",
+      "titleLabel": "Korttitel",
+      "keys": "Enter: næste kort · Tab: underkort · Esc: stop indtastning · 1-4: type · Del: fjern · Ctrl+Z: fortryd",
+      "undo": "Fortryd",
+      "redo": "Annuller fortryd",
+      "nothingToFinish": "Intet mangler",
+      "noKind": "Ingen type og intet underkort",
+      "gotoTitle": "Gå til: {{card}}",
+      "gotoSearch": "Skriv et par bogstaver fra et kort",
+      "level": "Niveau {{level}}",
+      "jumpsTo": "Går til: {{target}}",
+      "saved": "Gemt"
+    }
   },
   "chatbotEntities": {
     "fields": {
@@ -361,6 +392,10 @@
     "loading": "Indlæser samtalerne",
     "empty": "Ingen samtaler de seneste {{days}} dage.",
     "visitor": "Besøgende",
+    "tabs": {
+      "conversations": "Samtaler",
+      "stats": "Statistik"
+    },
     "input": {
       "choice": "Knap {{id}}",
       "csat": "Bedømte samtalen: {{score}}",
@@ -388,14 +423,7 @@
       "csatComment": "{{score}}: {{comment}}",
       "costTotal": "{{usd}} $",
       "detail": "Trin i samtale {{id}}",
-      "closeDetail": "Luk",
-      "poor": {
-        "title": "Dårlige bedømmelser: hvad gik galt",
-        "hint": "Vælg en for at læse samtalen.",
-        "empty": "Ingen dårlig bedømmelse i perioden.",
-        "comment": "Hvad gik galt",
-        "noComment": "Ingen kommentar"
-      }
+      "open": "Åbn samtalen"
     },
     "stats": {
       "hint": "Sådan klarer assistenten sig: samtaler, bedømmelser, spørgsmål uden svar, pris.",
@@ -469,8 +497,6 @@
       "description": "Tilføj ai.chatbot til appens konfiguration (src/config/app.ts) for at redigere og følge assistenten."
     },
     "pages": {
-      "conversations": "Assistentens samtaler",
-      "stats": "Assistentens statistik",
       "editor": "Assistentens editor"
     },
     "unavailable": {

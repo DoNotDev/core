@@ -15,7 +15,6 @@ import { isRTLLanguage } from '@donotdev/components';
 import { useLanguageStore } from '@donotdev/stores';
 import type { LanguageData } from '@donotdev/types';
 import {
-  isMultilingual,
   LANGUAGE_COOKIE,
   localizePath,
   setCookie,
@@ -24,17 +23,16 @@ import {
 
 import { useTranslation } from '../hooks/useTranslation';
 import { getI18nInstance } from '../instance.vite';
-import { getLanguageRouting } from './initialLanguage';
+import { getLanguageRouting, hasLanguageUrls } from './initialLanguage';
 import { useLanguageNavigate } from './languageNavigation';
 import type { LanguageNavigate } from './languageNavigation';
 import { getSupportedLanguages } from './languages';
 
 /**
- * Open the current page in another language: its URL (`/en/…`, the root for the
- * default language). Records the choice in the language cookie first, so the proxy
- * (Next) or the first-visit step (Vite) does not send the visitor back. Client-side
- * through the platform router (LanguageNavigationProvider): the page re-renders in
- * that language, no document reload.
+ * Next with 2+ languages: open the current page in another language, its URL (`/en/…`,
+ * the root for the default language). Records the choice in the language cookie first,
+ * so the proxy does not send the visitor back. Client-side through the Next router
+ * (LanguageNavigationProvider): the page re-renders in that language, no document reload.
  */
 function openInLanguage(lng: string, navigate: LanguageNavigate): void {
   const routing = getLanguageRouting();
@@ -75,7 +73,7 @@ function openInLanguage(lng: string, navigate: LanguageNavigate): void {
  *
  * @public
  *
- * @version 0.2.0
+ * @version 0.3.0
  * @since 0.0.1
  * @author AMBROISE PARK Consulting
  */
@@ -105,10 +103,11 @@ export function useLanguageSelector() {
   /**
    * Change the current language
    *
-   * With 2+ languages every language has its own URL: navigates (client-side) to the
-   * current page's URL in `lng`. One language: changes it in place through the language
-   * store (i18next sync, DOM attributes, persistence), or i18next directly while
-   * the store is not ready.
+   * Next with 2+ languages, every language has its own URL: navigates (client-side) to
+   * the current page's URL in `lng`. Vite (one URL per page) and one-language apps:
+   * changes it in place through the language store (i18next sync, DOM attributes,
+   * language cookie, persistence), or i18next directly while the store is not ready.
+   * The URL does not change.
    *
    * @param lng - Language code to switch to
    * @returns Promise that resolves when language change is complete
@@ -116,7 +115,7 @@ export function useLanguageSelector() {
   const changeLanguage = async (lng: string): Promise<void> => {
     if (
       typeof window !== 'undefined' &&
-      isMultilingual(getLanguageRouting().languages)
+      hasLanguageUrls(getLanguageRouting().languages)
     ) {
       openInLanguage(lng, navigateToLanguage);
       return;

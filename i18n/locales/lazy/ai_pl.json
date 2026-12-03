@@ -295,7 +295,38 @@
       "dismiss": "Zamknij"
     },
     "issueAudience": "Dla {{audience}}: {{issue}}",
-    "removeUnusedTexts": "Usuń nieużywane teksty"
+    "removeUnusedTexts": "Usuń nieużywane teksty",
+    "workshop": {
+      "legend": "Rodzaje kart",
+      "canvasLabel": "Mapa warsztatu",
+      "kind": {
+        "goto": "Przejdź do",
+        "fixed": "Stała",
+        "llm": "AI",
+        "exit": "Wyjście"
+      },
+      "hint": {
+        "goto": "Przejdź do poziomu lub istniejącej karty",
+        "fixed": "Stała odpowiedź, bez modelu",
+        "llm": "Odpowiedź z wyszukiwania i modelu",
+        "exit": "Karta z linkiem, wycena, kontakt lub przekazanie"
+      },
+      "choice": "Wybór",
+      "toFinish": "Do dokończenia",
+      "greeting": "Cześć, jestem botem {{business}}. W czym mogę pomóc?",
+      "untitled": "Wpisz tytuł",
+      "titleLabel": "Tytuł karty",
+      "keys": "Enter: następna karta · Tab: podkarta · Esc: koniec pisania · 1-4: rodzaj · Del: usuń · Ctrl+Z: cofnij",
+      "undo": "Cofnij",
+      "redo": "Ponów",
+      "nothingToFinish": "Nic do dokończenia",
+      "noKind": "Bez rodzaju i bez podkarty",
+      "gotoTitle": "Przejdź do: {{card}}",
+      "gotoSearch": "Wpisz kilka liter karty",
+      "level": "Poziom {{level}}",
+      "jumpsTo": "Prowadzi do: {{target}}",
+      "saved": "Zapisano"
+    }
   },
   "chatbotEntities": {
     "fields": {
@@ -365,6 +396,10 @@
     "loading": "Wczytywanie rozmów",
     "empty": "Brak rozmów w ostatnich {{days}} dniach.",
     "visitor": "Odwiedzający",
+    "tabs": {
+      "conversations": "Rozmowy",
+      "stats": "Statystyki"
+    },
     "input": {
       "choice": "Przycisk {{id}}",
       "csat": "Oceniono rozmowę: {{score}}",
@@ -392,14 +427,7 @@
       "csatComment": "{{score}}: {{comment}}",
       "costTotal": "{{usd}} $",
       "detail": "Kroki rozmowy {{id}}",
-      "closeDetail": "Zamknij",
-      "poor": {
-        "title": "Złe oceny: co poszło nie tak",
-        "hint": "Wybierz jedną, aby przeczytać rozmowę.",
-        "empty": "Brak złych ocen w tym okresie.",
-        "comment": "Co poszło nie tak",
-        "noComment": "Bez komentarza"
-      }
+      "open": "Otwórz rozmowę"
     },
     "stats": {
       "hint": "Jak radzi sobie asystent: rozmowy, oceny, pytania bez odpowiedzi, koszt.",
@@ -473,8 +501,6 @@
       "description": "Dodaj ai.chatbot do konfiguracji aplikacji (src/config/app.ts), aby edytować i śledzić asystenta."
     },
     "pages": {
-      "conversations": "Rozmowy asystenta",
-      "stats": "Statystyki asystenta",
       "editor": "Edytor asystenta"
     },
     "unavailable": {

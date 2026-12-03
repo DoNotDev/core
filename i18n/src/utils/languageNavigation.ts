@@ -3,14 +3,14 @@
 
 /**
  * @fileoverview How a language switch opens the other language's URL
- * @description With 2+ languages every language has its own URL (default language at
- * the root, others under their prefix). The language switchers live in core, which
- * cannot reach the app's router: the platform providers (@donotdev/ui
- * NextJsAppProviders / ViteAppProviders) provide a client-side navigation here.
- * Without a provider (a tree outside the framework providers) the switch is a document
- * navigation.
+ * @description Next with 2+ languages: every language has its own URL (default
+ * language at the root, others under their prefix). The language switchers live in
+ * core, which cannot reach the app's router: NextJsAppProviders (@donotdev/ui) provides
+ * a client-side navigation here. Without a provider (a tree outside the framework
+ * providers) the switch is a document navigation. Vite has no language URLs: its
+ * switch changes the language in place (useLanguageSelector) and never navigates.
  *
- * @version 0.1.0
+ * @version 0.2.0
  * @since 0.2.3
  * @author AMBROISE PARK Consulting
  */
@@ -38,8 +38,8 @@ const LanguageNavigationContext =
   createContext<LanguageNavigate>(documentNavigate);
 
 /**
- * Provides the router navigation the language switchers use (rendered by the
- * platform providers in @donotdev/ui; apps never render it).
+ * Provides the router navigation the language switchers use (rendered by
+ * NextJsAppProviders in @donotdev/ui; apps never render it).
  *
  * @version 0.1.0
  * @since 0.2.3

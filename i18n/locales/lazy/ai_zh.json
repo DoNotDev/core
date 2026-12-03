@@ -289,7 +289,38 @@
       "dismiss": "关闭"
     },
     "issueAudience": "{{audience}}：{{issue}}",
-    "removeUnusedTexts": "删除未使用的文本"
+    "removeUnusedTexts": "删除未使用的文本",
+    "workshop": {
+      "legend": "卡片类型",
+      "canvasLabel": "工作坊导图",
+      "kind": {
+        "goto": "跳转",
+        "fixed": "固定",
+        "llm": "AI",
+        "exit": "出口"
+      },
+      "hint": {
+        "goto": "跳转到某一层级或已有卡片",
+        "fixed": "固定回复，不用模型",
+        "llm": "由搜索和模型回答",
+        "exit": "链接卡片、报价、联系或转人工"
+      },
+      "choice": "选项",
+      "toFinish": "待完成",
+      "greeting": "你好，我是{{business}}的机器人。有什么可以帮你？",
+      "untitled": "输入标题",
+      "titleLabel": "卡片标题",
+      "keys": "Enter：下一张卡片 · Tab：子卡片 · Esc：结束输入 · 1-4：类型 · Del：删除 · Ctrl+Z：撤销",
+      "undo": "撤销",
+      "redo": "重做",
+      "nothingToFinish": "没有待完成的卡片",
+      "noKind": "无类型且无子卡片",
+      "gotoTitle": "跳转到：{{card}}",
+      "gotoSearch": "输入卡片的几个字",
+      "level": "第 {{level}} 层",
+      "jumpsTo": "跳转到：{{target}}",
+      "saved": "已保存"
+    }
   },
   "chatbotEntities": {
     "fields": {
@@ -359,6 +390,10 @@
     "loading": "正在加载对话",
     "empty": "最近 {{days}} 天内没有对话。",
     "visitor": "访客",
+    "tabs": {
+      "conversations": "对话",
+      "stats": "统计"
+    },
     "input": {
       "choice": "按钮 {{id}}",
       "csat": "为对话评分：{{score}}",
@@ -386,14 +421,7 @@
       "csatComment": "{{score}}：{{comment}}",
       "costTotal": "${{usd}}",
       "detail": "对话 {{id}} 的步骤",
-      "closeDetail": "关闭",
-      "poor": {
-        "title": "差评：哪里有问题",
-        "hint": "选择一条以查看其对话。",
-        "empty": "此期间没有差评。",
-        "comment": "哪里有问题",
-        "noComment": "无评论"
-      }
+      "open": "打开对话"
     },
     "stats": {
       "hint": "助手的表现：对话、评分、未能回答的问题、费用。",
@@ -467,8 +495,6 @@
       "description": "请在应用配置（src/config/app.ts）中添加 ai.chatbot，以编辑和跟踪助手。"
     },
     "pages": {
-      "conversations": "助手对话",
-      "stats": "助手统计",
       "editor": "助手编辑器"
     },
     "unavailable": {

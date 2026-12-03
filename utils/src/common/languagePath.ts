@@ -2,15 +2,17 @@
 
 /**
  * @fileoverview Language in the URL
- * @description One URL per language: the default language at the root (`/produits`),
- * every other language under its prefix (`/en/produits`). An app with one language has
- * no prefix at all. Shared by the Next proxy (generated `src/proxy.next.ts`), the Next and
- * Vite routing hooks (Link, navigate, useLocation), the SEO head (canonical, hreflang)
- * and the sitemap, so every place reads and writes the same URL. Public URLs (canonical,
+ * @description Next: one URL per language, the default language at the root
+ * (`/produits`), every other language under its prefix (`/en/produits`). An app with one
+ * language has no prefix at all. Shared by the Next proxy (generated
+ * `src/proxy.next.ts`), the Next routing hooks (Link, navigate, useLocation), the SEO
+ * head (canonical, hreflang) and the sitemap, so every place reads and writes the same
+ * URL. Vite apps are one URL per page (the language is the language store's): their
+ * build calls the URL helpers with the default language only, so no prefix ever appears. Public URLs (canonical,
  * hreflang, sitemap, llms.txt, JSON-LD) also follow the app's trailing-slash form
  * ({@link formatTrailingSlash}).
  *
- * @version 0.1.0
+ * @version 0.2.0
  * @since 0.2.3
  * @author AMBROISE PARK Consulting
  */
@@ -271,7 +273,7 @@ export function languageUrls(
 }
 
 /**
- * How to serve a request for a pathname (Next proxy; Vite on the first load).
+ * How to serve a request for a pathname (Next: the proxy, and the browser on the first load).
  *
  * - `pass`: a prefixed URL of another language, served as is
  * - `rewrite`: an unprefixed URL served internally as `destination` (`/<default>/…`,

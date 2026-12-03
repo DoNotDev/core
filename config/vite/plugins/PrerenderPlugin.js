@@ -1,9 +1,9 @@
 /**
  * @fileoverview Prerender Plugin - Build-time Static HTML Generation
  * @description After the build: the SPA shell as the hosting fallback (`dist/_shell.html`),
- * one static HTML per public static route, blog post and entity record, in each language
- * (`dist/<path>.html`, see `../buildPages.js`), and the sitemap.xml / llms.txt of the
- * same URL set. Reads the route manifest; no browser, pure Node string operations.
+ * one static HTML per public static route, blog post and entity record, in the default
+ * language (one URL per page, `dist/<path>.html`, see `../buildPages.js`), and the
+ * sitemap.xml / llms.txt of the same URL set. Reads the route manifest; no browser, pure Node string operations.
  * ON by default with routes: 'auto' (auto-discovers public static routes from the
  * manifest, plus the records of entity routes unless `appConfig.prerenderRecords: false`).
  * The routes: the route plugin's manifest, in memory (`createRouteManifestStore`).

@@ -11,6 +11,18 @@
 import { nextFileName } from '../../nextFiles.js';
 import { GENERATED_PATHS, NEXT_RENDER } from '../../../constants.js';
 
+/**
+ * Whether a module's first statement is the `'use client'` directive (comments and
+ * blank lines before it allowed).
+ *
+ * @param {string} source - Module source
+ * @returns {boolean}
+ */
+function startsWithUseClient(source) {
+  const code = source.replace(/^(?:\s+|\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)*/, '');
+  return /^['"]use client['"]/.test(code);
+}
+
 export const appDocumentMethods = {
   /**
    * Request-reading parts of the app's document (src/app/AppDocument.tsx): the
@@ -88,6 +100,92 @@ export const appDocumentMethods = {
   },
 
   /**
+   * Whether the app has a server frame (`src/app/AppFrame.tsx`), checked before the
+   * layouts are generated. The frame holds server components (the app's header and
+   * footer content); the generated layouts pass its `frame` export to ClientLayout,
+   * which forwards it to NextJsAppProviders (ClientLayout v2).
+   *
+   * @returns {Promise<void>} Sets `this.appFrame`
+   * @throws {Error} When AppFrame starts with `'use client'`, exports no `frame`, or
+   *   ClientLayout does not forward `frame`
+   * @since 0.3.14
+   */
+  async detectAppFrame() {
+    const framePath = GENERATED_PATHS.next.appFrame;
+    const frameFile = this.pathResolver.resolveAppPath(framePath);
+    this.appFrame = this.pathResolver.pathExists(frameFile);
+    if (!this.appFrame) return;
+
+    const frameSource = await this.pathResolver.read(frameFile, { format: 'text' });
+    const problems = [];
+    if (startsWithUseClient(frameSource)) {
+      problems.push(
+        `${framePath} starts with 'use client': the frame renders on the server. Keep ` +
+          "the directive out of it and put each interactive part in its own 'use client' file (an island)"
+      );
+    }
+    if (!/export\s+const\s+frame\b/.test(frameSource)) {
+      problems.push(
+        `${framePath} exports no \`frame\`: export const frame: LayoutFrame = { header: <AppHeader />, footer: <AppFooter /> }`
+      );
+    }
+    const layoutPath = GENERATED_PATHS.next.clientLayout;
+    const layoutFile = this.pathResolver.resolveAppPath(layoutPath);
+    const layoutSource = this.pathResolver.pathExists(layoutFile)
+      ? await this.pathResolver.read(layoutFile, { format: 'text' })
+      : '';
+    if (!/\bframe=\{/.test(layoutSource)) {
+      problems.push(
+        `${layoutPath} does not forward \`frame\` (ClientLayout v2): take \`frame?: LayoutFrame\` in ` +
+          'its props and pass it to <NextJsAppProviders frame={frame}>, and drop layout.header / ' +
+          'layout.footer for the zones the frame sets (see the @donotdev/cli app-next template)'
+      );
+    }
+    if (problems.length > 0) {
+      throw new Error(`[dndev] Server frame: ${problems.join('; ')}.`);
+    }
+  },
+
+  /**
+   * Generated-file lines that render the app's server frame from directory `dir`
+   * (relative to `src/app`): the i18n config the server translation reads, the
+   * request-language setter and the frame. Empty without `src/app/AppFrame.tsx`.
+   *
+   * @param {string} dir - Directory of the generated file, relative to `src/app`
+   * @param {{ frame?: boolean, language?: boolean }} [parts] - Import the frame (default
+   *   `true`); import the i18n config and `setRequestLanguage` (default `true`)
+   * @returns {{ packages: string, app: string, prop: string }} Import blocks (package,
+   *   app) and the ClientLayout prop (` frame={frame}`), all `''` without a frame
+   * @since 0.3.14
+   */
+  frameImports(dir, { frame = true, language = true } = {}) {
+    if (!this.appFrame) return { packages: '', app: '', prop: '' };
+    const depth = dir.split('/').filter(Boolean).length;
+    const configI18n = `${'../'.repeat(depth + 1)}${GENERATED_PATHS.next.configI18n.replace(/^src\//, '')}`;
+    return {
+      packages: language ? "import { setRequestLanguage } from '@donotdev/core/rsc';\n" : '',
+      app:
+        (language ? `import '${configI18n}';\n` : '') +
+        (frame ? `import { frame } from '${this.appImport(dir, 'AppFrame')}';\n` : ''),
+      prop: frame ? ' frame={frame}' : '',
+    };
+  },
+
+  /**
+   * Header comment line of a generated file that renders the server frame.
+   *
+   * @param {string} where - Language source (`the URL's language`)
+   * @param {string} [note] - Extra comment line
+   * @returns {string} `''` without a frame
+   * @since 0.3.14
+   */
+  frameComment(where, note) {
+    if (!this.appFrame) return '';
+    return `\n// The app's server frame (src/app/AppFrame.tsx): header and footer rendered here, on the
+// server, in ${where}; only their 'use client' parts (islands) hydrate.${note ? `\n// ${note}` : ''}`;
+  },
+
+  /**
    * Root files the framework generates (root layouts, 404 pages), in both language
    * modes: an app-owned one is refused (assertAppDocument), a generated one of the
    * other mode is removed by cleanGeneratedPageFiles.
@@ -149,24 +247,75 @@ export const appDocumentMethods = {
    * @since 0.2.3
    */
   generateSiteLayoutContent() {
+    const dir = this.treeDir('site');
+    const frame = this.frameImports(dir);
+    const signature = this.treeLayoutSignature('SiteLayout', false);
     return `// Generated by @donotdev/config - DO NOT EDIT
 // Cached pages: rendered without request data (no cookies, no headers), served from the
-// cache and ${this.revalidateLabel()} (appConfig.revalidate). One entry per URL (page and language).
+// cache and ${this.revalidateLabel()} (appConfig.revalidate). One entry per URL (page and language).${this.frameComment(this.frameLanguageLabel())}
 
 import type { ReactNode } from 'react';
-
-import { ClientLayout } from '${this.appImport(this.treeDir('site'), 'ClientLayout')}';
+${frame.packages ? `\n${frame.packages}` : ''}
+${frame.app}import { ClientLayout } from '${this.appImport(dir, 'ClientLayout')}';
 
 export const revalidate = ${this.revalidate()};
 
-export default function SiteLayout({ children }: { children: ReactNode }) {
+${signature}${this.frameLanguageStatement()}
   return (
-    <ClientLayout serverCookies="" acceptLanguage={null}>
+    <ClientLayout serverCookies="" acceptLanguage={null}${frame.prop}>
       {children}
     </ClientLayout>
   );
 }
 `;
+  },
+
+  /**
+   * Language source named in a frame comment.
+   *
+   * @returns {string}
+   * @since 0.3.14
+   */
+  frameLanguageLabel() {
+    return this.isMultilingual()
+      ? "the URL's language"
+      : `the app's language (${this.options.defaultLanguage})`;
+  },
+
+  /**
+   * Signature of a render-tree layout. With a server frame and 2+ languages it reads the
+   * URL language from `params` (async).
+   *
+   * @param {string} name - Component name
+   * @param {boolean} isAsync - Already async (reads the request headers)
+   * @returns {string}
+   * @since 0.3.14
+   */
+  treeLayoutSignature(name, isAsync) {
+    if (this.appFrame && this.isMultilingual()) {
+      return `export default async function ${name}({
+  children,
+  params,
+}: {
+  children: ReactNode;
+  params: Promise<{ lang: string }>;
+}) {`;
+    }
+    return `export default ${isAsync ? 'async ' : ''}function ${name}({ children }: { children: ReactNode }) {`;
+  },
+
+  /**
+   * Statement setting the request language before the frame renders (`''` without a
+   * frame): the URL's with 2+ languages, the app's with one.
+   *
+   * @returns {string}
+   * @since 0.3.14
+   */
+  frameLanguageStatement() {
+    if (!this.appFrame) return '';
+    return this.isMultilingual()
+      ? '\n  setRequestLanguage((await params).lang);'
+      : `\n  setRequestLanguage(${JSON.stringify(this.options.defaultLanguage)});`;
   },
 
   /**
@@ -179,22 +328,24 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
    * @since 0.2.3
    */
   generateSessionLayoutContent() {
+    const dir = this.treeDir('session');
+    const frame = this.frameImports(dir);
     return `// Generated by @donotdev/config - DO NOT EDIT
 // Per-request pages for visitors with an auth cookie (the proxy rewrites them here; a
 // direct hit is a 404): the providers read the request cookies, so the server render
-// shows the visitor's signed-in state and data. Never cached.
+// shows the visitor's signed-in state and data. Never cached.${this.frameComment(this.frameLanguageLabel(), 'Same frame as the cached pages: no request data in it.')}
 
 import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
+${frame.packages ? `\n${frame.packages}` : ''}
+${frame.app}import { ClientLayout } from '${this.appImport(dir, 'ClientLayout')}';
 
-import { ClientLayout } from '${this.appImport(this.treeDir('session'), 'ClientLayout')}';
-
-export default async function SessionLayout({ children }: { children: ReactNode }) {
+${this.treeLayoutSignature('SessionLayout', true)}${this.frameLanguageStatement()}
   const requestHeaders = await headers();
   return (
     <ClientLayout
       serverCookies={requestHeaders.get('cookie') ?? ''}
-      acceptLanguage={requestHeaders.get('accept-language')}
+      acceptLanguage={requestHeaders.get('accept-language')}${frame.prop ? `\n     ${frame.prop}` : ''}
     >
       {children}
     </ClientLayout>
@@ -262,23 +413,29 @@ export const FONTS: FontHeadData = ${JSON.stringify(data, null, 2)};
   generateRootLayoutContent() {
     const documentImport = this.appImport(this.rootDir(), 'AppDocument');
     const fontsImport = this.appImport(this.rootDir(), 'fonts.generated');
+    // With a server frame: the request language, for the 404 page (not-found.next.tsx
+    // renders under this layout and gets no params); the tree layouts set it themselves
+    const language = this.frameImports(this.rootDir(), { frame: false });
+    const notFoundLanguage = this.appFrame
+      ? "\n// The request language is set here for the 404 page's server frame (not-found renders\n// under this layout, without params of its own)."
+      : '';
     if (!this.isMultilingual()) {
       return `// Generated by @donotdev/config - DO NOT EDIT
 // Root layout: the app's AppDocument (src/app/AppDocument.tsx) in the app's language, with
-// the framework's font tags (FontHead: font preloads + inline @font-face, hoisted to <head>).
+// the framework's font tags (FontHead: font preloads + inline @font-face, hoisted to <head>).${notFoundLanguage}
 
 import type { ReactNode } from 'react';
 
-import { FontHead } from '@donotdev/ui/next';
+${language.packages}import { FontHead } from '@donotdev/ui/next';
 
-import { AppDocument } from '${documentImport}';
+${language.app}import { AppDocument } from '${documentImport}';
 import { FONTS } from '${fontsImport}';
 
 export { metadata } from '${documentImport}';
 
 const lang = ${JSON.stringify(this.options.defaultLanguage)};
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default function RootLayout({ children }: { children: ReactNode }) {${this.appFrame ? '\n  setRequestLanguage(lang);' : ''}
   return (
     <AppDocument lang={lang}>
       <FontHead fonts={FONTS} lang={lang} />
@@ -292,14 +449,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 // Root layout: the app's AppDocument (src/app/AppDocument.tsx) in the URL's language, with
 // the framework's font tags (FontHead: the language's font preloads + inline @font-face).
 // One URL per language: the default language (${this.options.defaultLanguage}) at the root, served here by
-// the proxy's rewrite; the others under their prefix. Any other first segment is a 404.
+// the proxy's rewrite; the others under their prefix. Any other first segment is a 404.${notFoundLanguage}
 
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-import { FontHead } from '@donotdev/ui/next';
+${language.packages}import { FontHead } from '@donotdev/ui/next';
 
-import { AppDocument } from '${documentImport}';
+${language.app}import { AppDocument } from '${documentImport}';
 import { FONTS } from '${fontsImport}';
 
 export { metadata } from '${documentImport}';
@@ -318,7 +475,7 @@ export default async function RootLayout({
   params: Promise<{ lang: string }>;
 }) {
   const { lang } = await params;
-  if (!LANGUAGES.includes(lang)) notFound();
+  if (!LANGUAGES.includes(lang)) notFound();${this.appFrame ? '\n  setRequestLanguage(lang);' : ''}
   return (
     <AppDocument lang={lang}>
       <FontHead fonts={FONTS} lang={lang} />
@@ -364,22 +521,24 @@ export default async function RootLayout({
    * @since 0.2.3
    */
   generateNotFoundContent() {
+    // The root layout above it sets the request language for the frame
+    const frame = this.frameImports(this.rootDir(), { language: false });
     return `// Generated by @donotdev/config - DO NOT EDIT
 // 404 page: the app's providers without request data (static, like every cached page).
 // Shared fallback content must not expose the pathname captured during prerendering:
 // NotFoundDocument drops URL-derived output (canonical, JSON-LD, breadcrumbs).
-// The Suspense boundary keeps a query-string read (useSearchParams) to the 404 content.
+// The Suspense boundary keeps a query-string read (useSearchParams) to the 404 content.${this.frameComment('the language the root layout set')}
 
 import { Suspense } from 'react';
 
 import { NotFoundDocument, NotFoundPage } from '@donotdev/ui';
 
-import { ClientLayout } from '${this.appImport(this.rootDir(), 'ClientLayout')}';
+${frame.app}import { ClientLayout } from '${this.appImport(this.rootDir(), 'ClientLayout')}';
 
 export default function NotFound() {
   return (
     <NotFoundDocument>
-      <ClientLayout serverCookies="" acceptLanguage={null}>
+      <ClientLayout serverCookies="" acceptLanguage={null}${frame.prop}>
         <Suspense fallback={null}>
           <NotFoundPage showRequestedPath={false} />
         </Suspense>
@@ -397,35 +556,38 @@ export default function NotFound() {
    * @since 0.2.3
    */
   generateGlobalNotFoundContent() {
+    // No root layout above it: it sets the request language for the frame itself
+    const frame = this.frameImports('');
     const content = `
     <AppDocument lang={lang}>
       <FontHead fonts={FONTS} lang={lang} />
       <NotFoundDocument>
-        <ClientLayout serverCookies="" acceptLanguage={null}>
+        <ClientLayout serverCookies="" acceptLanguage={null}${frame.prop}>
           <Suspense fallback={null}>
             <NotFoundPage showRequestedPath={false} />
           </Suspense>
         </ClientLayout>
       </NotFoundDocument>
     </AppDocument>`;
+    const setLanguage = this.appFrame ? '\n  setRequestLanguage(lang);' : '';
     if (!this.isMultilingual()) {
       return `// Generated by @donotdev/config - DO NOT EDIT
-// 404 of an unknown URL: the app's AppDocument in the app's language (static).
+// 404 of an unknown URL: the app's AppDocument in the app's language (static).${this.frameComment(this.frameLanguageLabel())}
 
 import { Suspense } from 'react';
 
-import { NotFoundDocument, NotFoundPage } from '@donotdev/ui';
+${frame.packages}import { NotFoundDocument, NotFoundPage } from '@donotdev/ui';
 import { FontHead } from '@donotdev/ui/next';
 
 import { AppDocument } from './AppDocument';
-import { ClientLayout } from './ClientLayout';
+${frame.app}import { ClientLayout } from './ClientLayout';
 import { FONTS } from './fonts.generated';
 
 export { metadata } from './AppDocument';
 
 const lang = ${JSON.stringify(this.options.defaultLanguage)};
 
-export default function GlobalNotFound() {
+export default function GlobalNotFound() {${setLanguage}
   return (${content}
   );
 }
@@ -434,16 +596,16 @@ export default function GlobalNotFound() {
     return `// Generated by @donotdev/config - DO NOT EDIT
 // 404 of an unknown URL (no root layout above [lang]): the app's AppDocument in the URL's
 // language, which the proxy sets on the request (${NEXT_RENDER.languageHeader}); a request the proxy
-// does not see (API route, file) gets the default language (${this.options.defaultLanguage}).
+// does not see (API route, file) gets the default language (${this.options.defaultLanguage}).${this.frameComment('that language')}
 
 import { headers } from 'next/headers';
 import { Suspense } from 'react';
 
-import { NotFoundDocument, NotFoundPage } from '@donotdev/ui';
+${frame.packages}import { NotFoundDocument, NotFoundPage } from '@donotdev/ui';
 import { FontHead } from '@donotdev/ui/next';
 
 import { AppDocument } from './AppDocument';
-import { ClientLayout } from './ClientLayout';
+${frame.app}import { ClientLayout } from './ClientLayout';
 import { FONTS } from './fonts.generated';
 
 export { metadata } from './AppDocument';
@@ -453,7 +615,7 @@ const LANGUAGES: readonly string[] = ${JSON.stringify(this.options.languages)};
 export default async function GlobalNotFound() {
   const requested = (await headers()).get(${JSON.stringify(NEXT_RENDER.languageHeader)});
   const lang =
-    requested && LANGUAGES.includes(requested) ? requested : ${JSON.stringify(this.options.defaultLanguage)};
+    requested && LANGUAGES.includes(requested) ? requested : ${JSON.stringify(this.options.defaultLanguage)};${setLanguage}
   return (${content}
   );
 }

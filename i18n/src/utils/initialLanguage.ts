@@ -2,21 +2,24 @@
 
 /**
  * @fileoverview Language of a render
- * @description The URL carries the language: the default language at the root, every
- * other language under its prefix (`/en/…`, see languagePath in @donotdev/utils). The
- * browser instance starts in the URL's language; with 2+ languages server renders take
- * it from the URL too (RequestLanguageProvider in NextJsAppProviders). The language
- * cookie and the browser languages pick the visitor's language on a first visit to an
- * unprefixed URL (Next: generated proxy.ts; Vite:
- * applyFirstVisitLanguage before the router starts).
+ * @description Next with 2+ languages: the URL carries the language, the default
+ * language at the root, every other language under its prefix (`/en/…`, see languagePath
+ * in @donotdev/utils). The browser instance starts in the URL's language and server
+ * renders take it from the URL too (RequestLanguageProvider in NextJsAppProviders); the
+ * language cookie and the browser languages pick the visitor's language on a first visit
+ * to an unprefixed URL (generated proxy.ts). Vite: one URL per page, the language is
+ * the visitor's, client-side (language cookie > earlier persisted choice > browser
+ * languages > fallback), and a switch changes it in place (language store).
  *
- * @version 0.2.0
+ * @version 0.3.0
  * @since 0.1.50
  * @author AMBROISE PARK Consulting
  */
 
 import {
   getCookie,
+  isMultilingual,
+  isVite,
   LANGUAGE_COOKIE,
   parseAcceptLanguage,
   readCookieValue,
@@ -55,26 +58,41 @@ export function getLanguageRouting(): LanguageRouting {
 }
 
 /**
- * Language of a URL pathname: its prefix, else the default language.
+ * Whether the app has one URL per language: Next with 2+ languages. Vite apps are one
+ * URL per page whatever their languages: the language lives in the language store
+ * (client-side), never in the URL.
  *
- * @param pathname - URL pathname (`/en/produits` → `en`)
+ * @param languages - Language codes the app ships
  *
  * @version 0.1.0
- * @since 0.2.3
+ * @since 0.3.14
  * @author AMBROISE PARK Consulting
  */
-export function getUrlLanguage(pathname: string): string {
-  return splitLanguagePath(pathname, getLanguageRouting()).language;
+export function hasLanguageUrls(languages: readonly string[]): boolean {
+  return !isVite() && isMultilingual(languages);
+}
+
+/** The visitor's stored choice (language cookie, else an earlier persisted one) and
+ * browser languages. */
+function visitorPreference(): {
+  stored: string | null;
+  preferred: readonly string[];
+} {
+  return {
+    stored: getCookie(LANGUAGE_COOKIE) ?? persistedLanguage(),
+    preferred: navigator.languages ?? [navigator.language],
+  };
 }
 
 /**
- * Language the i18n instance is initialised with: the URL's language in the browser,
- * the fallback on the server (server renders use RequestLanguageProvider).
+ * Language the i18n instance is initialised with, the fallback on the server (server
+ * renders use RequestLanguageProvider). In the browser: Vite, the visitor's (language
+ * cookie > earlier persisted choice > browser languages > fallback); Next, the URL's.
  *
  * @param languages - Supported language codes
  * @param fallback - App fallback language (served at the root)
  *
- * @version 0.2.0
+ * @version 0.3.0
  * @since 0.1.50
  * @author AMBROISE PARK Consulting
  */
@@ -83,6 +101,13 @@ export function getInitialLanguage(
   fallback: string
 ): string {
   if (typeof window === 'undefined') return fallback;
+  if (isVite()) {
+    return resolveLanguage({
+      supported: languages,
+      fallback,
+      ...visitorPreference(),
+    });
+  }
   return splitLanguagePath(window.location.pathname, {
     languages,
     defaultLanguage: fallback,
@@ -90,16 +115,16 @@ export function getInitialLanguage(
 }
 
 /**
- * Vite (no server): on a first visit to an unprefixed URL, move to the visitor's
- * language before the router and the i18n instance read the URL. Same rule as the
- * Next proxy (language cookie, then browser languages); `/<default>/…` drops its
- * prefix. Replaces the history entry, no reload. No-op on the server and in
+ * Next, in the browser: on a first visit to an unprefixed URL, move to the visitor's
+ * language before the i18n instance reads the URL. Same rule as the generated proxy
+ * (language cookie, then browser languages); `/<default>/…` drops its prefix. Replaces
+ * the history entry, no reload. No-op on the server, on Vite (one URL per page) and in
  * one-language apps.
  *
  * @param languages - Supported language codes
  * @param fallback - App fallback language (served at the root)
  *
- * @version 0.1.0
+ * @version 0.2.0
  * @since 0.2.3
  * @author AMBROISE PARK Consulting
  */
@@ -107,13 +132,10 @@ export function applyFirstVisitLanguage(
   languages: readonly string[],
   fallback: string
 ): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || isVite()) return;
   const decision = resolveLanguageRoute(
     window.location.pathname,
-    {
-      stored: getCookie(LANGUAGE_COOKIE) ?? persistedLanguage(),
-      preferred: navigator.languages ?? [navigator.language],
-    },
+    visitorPreference(),
     { languages, defaultLanguage: fallback }
   );
   if (decision.type !== 'redirect') return;

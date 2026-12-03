@@ -291,7 +291,38 @@
       "dismiss": "Fechar"
     },
     "issueAudience": "Para {{audience}}: {{issue}}",
-    "removeUnusedTexts": "Remover textos não usados"
+    "removeUnusedTexts": "Remover textos não usados",
+    "workshop": {
+      "legend": "Tipos de cartão",
+      "canvasLabel": "Mapa do workshop",
+      "kind": {
+        "goto": "Ir para",
+        "fixed": "Fixa",
+        "llm": "IA",
+        "exit": "Saída"
+      },
+      "hint": {
+        "goto": "Ir para um nível ou um cartão existente",
+        "fixed": "Resposta fixa, sem modelo",
+        "llm": "Resposta com pesquisa e modelo",
+        "exit": "Cartão de link, orçamento, contacto ou encaminhamento"
+      },
+      "choice": "Escolha",
+      "toFinish": "Por concluir",
+      "greeting": "Olá, sou o bot de {{business}}. O que posso fazer por si?",
+      "untitled": "Escreva um título",
+      "titleLabel": "Título do cartão",
+      "keys": "Enter: cartão seguinte · Tab: subcartão · Esc: parar de escrever · 1-4: tipo · Del: remover · Ctrl+Z: desfazer",
+      "undo": "Desfazer",
+      "redo": "Refazer",
+      "nothingToFinish": "Nada por concluir",
+      "noKind": "Sem tipo e sem subcartão",
+      "gotoTitle": "Ir para: {{card}}",
+      "gotoSearch": "Escreva algumas letras de um cartão",
+      "level": "Nível {{level}}",
+      "jumpsTo": "Vai para: {{target}}",
+      "saved": "Guardado"
+    }
   },
   "chatbotEntities": {
     "fields": {
@@ -361,6 +392,10 @@
     "loading": "A carregar as conversas",
     "empty": "Nenhuma conversa nos últimos {{days}} dias.",
     "visitor": "Visitante",
+    "tabs": {
+      "conversations": "Conversas",
+      "stats": "Estatísticas"
+    },
     "input": {
       "choice": "Botão {{id}}",
       "csat": "Avaliou a conversa: {{score}}",
@@ -388,14 +423,7 @@
       "csatComment": "{{score}}: {{comment}}",
       "costTotal": "{{usd}} $",
       "detail": "Passos da conversa {{id}}",
-      "closeDetail": "Fechar",
-      "poor": {
-        "title": "Avaliações negativas: o que correu mal",
-        "hint": "Selecione uma para ler a conversa.",
-        "empty": "Nenhuma avaliação negativa neste período.",
-        "comment": "O que correu mal",
-        "noComment": "Sem comentário"
-      }
+      "open": "Abrir a conversa"
     },
     "stats": {
       "hint": "Como o assistente se comporta: conversas, avaliações, perguntas sem resposta, custo.",
@@ -469,8 +497,6 @@
       "description": "Adicione ai.chatbot à configuração da aplicação (src/config/app.ts) para editar e acompanhar o assistente."
     },
     "pages": {
-      "conversations": "Conversas do assistente",
-      "stats": "Estatísticas do assistente",
       "editor": "Editor do assistente"
     },
     "unavailable": {

@@ -77,12 +77,12 @@ const getI18nInstance = createSingleton((): i18n => {
   instance.use(backend);
   instance.use(initReactI18next);
 
-  // First visit to an unprefixed URL: move to the visitor's language (cookie, then
-  // browser languages) before anything reads the URL. Then start in the URL's language.
+  // Next, first visit to an unprefixed URL: move to the visitor's language (cookie,
+  // then browser languages) before anything reads the URL (no-op on Vite).
   applyFirstVisitLanguage(config.languages, config.fallback);
 
-  // Initialize with all resources synchronously, in the URL's language from the
-  // first frame (fallback on the server).
+  // Initialize with all resources synchronously, in the page's language from the first
+  // frame: Vite, the visitor's (one URL per page); Next, the URL's (fallback on the server).
   instance.init({
     lng: getInitialLanguage(config.languages, config.fallback),
     fallbackLng: config.fallback,

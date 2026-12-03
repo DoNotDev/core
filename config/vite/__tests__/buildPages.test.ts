@@ -26,7 +26,6 @@ import {
 import { productEntity } from '@dndev/test-entities';
 
 const BASE = 'https://shop.example';
-const FR_EN = { languages: ['fr', 'en'], defaultLanguage: 'fr' };
 const SHELL = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -93,7 +92,7 @@ const READ_SCHEMAS = entityReadSchemas(
   createSchemas
 );
 
-/** buildPrerenderedPages options for a fr/en app. */
+/** buildPrerenderedPages options for a fr/en app (default language fr). */
 const options = (overrides: Record<string, unknown> = {}) => ({
   staticRoutes: [] as Array<{ path: string; meta?: object }>,
   records: recordRoutes([PRODUCT_ROUTE]),
@@ -103,10 +102,9 @@ const options = (overrides: Record<string, unknown> = {}) => ({
   core: CORE,
   entities: { productEntity },
   translate,
-  routing: FR_EN,
+  language: 'fr',
   baseUrl: BASE,
   siteName: 'Shop',
-  hreflang: true,
   defaultNamespace: 'home',
   defaultImage: '/og-image.png',
   pageShell: () => SHELL,
@@ -226,32 +224,21 @@ describe('buildPrerenderedPages: static pages', () => {
     { path: '/about', meta: { namespace: 'about' } },
   ];
 
-  it('writes one page per language (default at the root), each in its language', async () => {
+  it('writes one page per URL (no /<lang> pages), in the default language', async () => {
     const { pages } = await buildPrerenderedPages(options({ staticRoutes: statics, records: [] }));
-    expect(pages.map((p) => p.file)).toEqual([
-      '/index.html',
-      '/en.html',
-      '/about.html',
-      '/en/about.html',
-    ]);
+    expect(pages.map((p) => p.file)).toEqual(['/index.html', '/about.html']);
     expect(head(page(pages, '/about.html'))).toContain('<title>À propos | Shop</title>');
-    expect(head(page(pages, '/en/about.html'))).toContain('<title>About | Shop</title>');
-    expect(head(page(pages, '/en/about.html'))).toContain(
-      '<meta name="description" content="Who we are" data-rh="true" />'
+    expect(head(page(pages, '/about.html'))).toContain(
+      '<meta name="description" content="Qui sommes-nous" data-rh="true" />'
     );
   });
 
-  it('marks every tag for Helmet, with canonical, hreflang and absolute images', async () => {
+  it('marks every tag for Helmet, with canonical, no hreflang, and absolute images', async () => {
     const { pages } = await buildPrerenderedPages(options({ staticRoutes: statics, records: [] }));
-    const tags = head(page(pages, '/en/about.html'));
+    const tags = head(page(pages, '/about.html'));
     expect(tags).not.toContain('Modern web application');
-    expect(tags).toContain(`<link rel="canonical" href="${BASE}/en/about" data-rh="true" />`);
-    expect(tags).toContain(
-      `<link rel="alternate" hreflang="fr" href="${BASE}/about" data-rh="true" />`
-    );
-    expect(tags).toContain(
-      `<link rel="alternate" hreflang="x-default" href="${BASE}/about" data-rh="true" />`
-    );
+    expect(tags).toContain(`<link rel="canonical" href="${BASE}/about" data-rh="true" />`);
+    expect(tags).not.toContain('hreflang');
     expect(tags).toContain(
       `<meta name="twitter:image" content="${BASE}/og-image.png" data-rh="true" />`
     );
@@ -261,8 +248,8 @@ describe('buildPrerenderedPages: static pages', () => {
 
   it('embeds exactly the identity tags it wrote (routeHeadTags)', async () => {
     const { pages } = await buildPrerenderedPages(options({ staticRoutes: statics, records: [] }));
-    const data = embedded(page(pages, '/en/about.html'));
-    expect(data.url).toBe(`${BASE}/en/about`);
+    const data = embedded(page(pages, '/about.html'));
+    expect(data.url).toBe(`${BASE}/about`);
     expect(data.breadcrumb).toBe(false);
     expect(data.tags).toEqual(
       headTags.routeHeadTags(
@@ -270,10 +257,10 @@ describe('buildPrerenderedPages: static pages', () => {
           meta: { namespace: 'about' },
           ns: 'about',
           defaultNs: 'home',
-          t: translate(['about'], 'en'),
+          t: translate(['about'], 'fr'),
           siteName: 'Shop',
           baseUrl: BASE,
-          url: `${BASE}/en/about`,
+          url: `${BASE}/about`,
           defaultImage: '/og-image.png',
           authOnly: false,
         }),
@@ -282,20 +269,16 @@ describe('buildPrerenderedPages: static pages', () => {
     );
   });
 
-  it('writes og:locale in the page language, the other languages as og:locale:alternate', async () => {
+  it('writes og:locale in the default language, no og:locale:alternate', async () => {
     const { pages } = await buildPrerenderedPages(options({ staticRoutes: statics, records: [] }));
-    const en = head(page(pages, '/en/about.html'));
-    expect(en).toContain('<meta property="og:locale" content="en_US" data-rh="true" />');
-    expect(en).toContain('<meta property="og:locale:alternate" content="fr_FR" data-rh="true" />');
-    expect(en.match(/og:locale:alternate/g)).toHaveLength(1);
     const fr = head(page(pages, '/about.html'));
     expect(fr).toContain('<meta property="og:locale" content="fr_FR" data-rh="true" />');
-    expect(fr).toContain('<meta property="og:locale:alternate" content="en_US" data-rh="true" />');
+    expect(fr).not.toContain('og:locale:alternate');
   });
 
-  it('without an app URL: no canonical, as AutoMetaTags; hreflang off: no alternates', async () => {
+  it('without an app URL: no canonical, as AutoMetaTags', async () => {
     const noUrl = await buildPrerenderedPages(
-      options({ staticRoutes: statics, records: [], baseUrl: '', hreflang: false })
+      options({ staticRoutes: statics, records: [], baseUrl: '' })
     );
     const tags = head(page(noUrl.pages, '/about.html'));
     expect(tags).not.toContain('rel="canonical"');
@@ -307,10 +290,10 @@ describe('buildPrerenderedPages: static pages', () => {
 });
 
 describe('buildPrerenderedPages: entity records', () => {
-  it('writes one page per public record and language', async () => {
+  it('writes one page per public record', async () => {
     const { crud, query } = mockCrud([PRODUCT, { ...PRODUCT, slug: 'draft', status: 'draft' }]);
     const { pages, skipped } = await buildPrerenderedPages(options({ crud }));
-    expect(pages.map((p) => p.file)).toEqual(['/produits/serum.html', '/en/produits/serum.html']);
+    expect(pages.map((p) => p.file)).toEqual(['/produits/serum.html']);
     expect(skipped).toEqual([]);
     // Read with the entity's read schema (rows keyed by the entity's field names)
     expect(query.mock.calls[0]?.[2]).toBe(READ_SCHEMAS.products);
@@ -318,11 +301,11 @@ describe('buildPrerenderedPages: entity records', () => {
 
   it('writes the record identity, its BreadcrumbList and the site tags', async () => {
     const { pages } = await buildPrerenderedPages(options());
-    const html = page(pages, '/en/produits/serum.html');
+    const html = page(pages, '/produits/serum.html');
     const tags = head(html);
     expect(tags).toContain('<title>Bakuchiol Serum | Shop</title>');
     expect(tags).toContain(
-      `<link rel="canonical" href="${BASE}/en/produits/serum" data-rh="true" />`
+      `<link rel="canonical" href="${BASE}/produits/serum" data-rh="true" />`
     );
     expect(tags).toContain('<meta property="og:type" content="product" data-rh="true" />');
     const jsonLd = [
@@ -332,13 +315,13 @@ describe('buildPrerenderedPages: entity records', () => {
     // Home, the declared parent (PageMeta parent, titled in the page language), the record:
     // never the URL prefix /produits (no page there)
     expect(jsonLd[1].itemListElement).toEqual([
-      { '@type': 'ListItem', position: 1, name: 'Shop', item: `${BASE}/en` },
-      { '@type': 'ListItem', position: 2, name: 'Catalog', item: `${BASE}/en/catalogue` },
+      { '@type': 'ListItem', position: 1, name: 'Shop', item: `${BASE}/` },
+      { '@type': 'ListItem', position: 2, name: 'Catalogue', item: `${BASE}/catalogue` },
       {
         '@type': 'ListItem',
         position: 3,
         name: 'Bakuchiol Serum',
-        item: `${BASE}/en/produits/serum`,
+        item: `${BASE}/produits/serum`,
       },
     ]);
     expect(embedded(html).breadcrumb).toBe(true);
@@ -349,7 +332,7 @@ describe('buildPrerenderedPages: entity records', () => {
     const { pages } = await buildPrerenderedPages(
       options({ crud, defaultImage: '/og-image.jpg' })
     );
-    const tags = head(page(pages, '/en/produits/serum.html'));
+    const tags = head(page(pages, '/produits/serum.html'));
     expect(tags).toContain(
       `<meta property="og:image" content="${BASE}/og-image.jpg" data-rh="true" />`
     );
@@ -358,11 +341,11 @@ describe('buildPrerenderedPages: entity records', () => {
     );
   });
 
-  it('formats the record in each page language', async () => {
+  it('formats the record in the default language only', async () => {
     const spy = vi.fn(translate);
     await buildPrerenderedPages(options({ translate: spy }));
     expect(spy).toHaveBeenCalledWith([productEntity.namespace, 'crud'], 'fr');
-    expect(spy).toHaveBeenCalledWith([productEntity.namespace, 'crud'], 'en');
+    expect(spy).not.toHaveBeenCalledWith([productEntity.namespace, 'crud'], 'en');
   });
 
   it('leaves to the shell a URL a static page serves, or one no file can serve', async () => {
@@ -374,7 +357,6 @@ describe('buildPrerenderedPages: entity records', () => {
     ]);
     const { pages, skipped } = await buildPrerenderedPages(
       options({
-        routing: { languages: ['fr'], defaultLanguage: 'fr' },
         crud,
         staticRoutes: [{ path: '/produits/new', meta: {} }],
       })
@@ -396,7 +378,7 @@ describe('buildPrerenderedPages: entity records', () => {
 });
 
 describe('buildUrlListings (sitemap.xml, llms.txt)', () => {
-  it('lists the record URLs of every language, like the Next sitemap', async () => {
+  it('lists one URL per page, records included, with no language alternates', async () => {
     const { crud, query } = mockCrud([PRODUCT]);
     const generator = new SEOGenerator({ baseUrl: BASE, siteName: 'Shop' });
     const [sitemap] = await buildUrlListings({
@@ -407,7 +389,7 @@ describe('buildUrlListings (sitemap.xml, llms.txt)', () => {
       readSchemas: READ_SCHEMAS,
       core: CORE,
       entities: { productEntity },
-      routing: FR_EN,
+      language: 'fr',
       baseUrl: BASE,
       siteName: 'Shop',
       siteDescription: undefined,
@@ -417,11 +399,8 @@ describe('buildUrlListings (sitemap.xml, llms.txt)', () => {
     });
     expect(sitemap!.file).toBe('/sitemap.xml');
     expect(sitemap!.content).toContain(`<loc>${BASE}/produits/serum</loc>`);
-    expect(sitemap!.content).toContain(`<loc>${BASE}/en/produits/serum</loc>`);
-    expect(sitemap!.content).toContain(
-      `<xhtml:link rel="alternate" hreflang="en" href="${BASE}/en/produits/serum" />`
-    );
-    expect(sitemap!.content).toContain(`<loc>${BASE}/en</loc>`);
+    expect(sitemap!.content).not.toContain(`${BASE}/en`);
+    expect(sitemap!.content).not.toContain('hreflang');
     expect(query.mock.calls[0]?.[2]).toBe(READ_SCHEMAS.products);
   });
 });

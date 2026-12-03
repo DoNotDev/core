@@ -35,6 +35,20 @@ describe('RouteHandler route manifest', () => {
     expect(manifestOf(new NextRouteHandler({ trailingSlash: false })).trailingSlash).toBe(false);
   });
 
+  // REGRESSION: route icons (PageMeta.icon) were not in any registry: navigation items took the lazy path
+  it('imports the routes\' icons by name and publishes them as routes.icons', () => {
+    const code: string = new NextRouteHandler({}).generateConfigContent({
+      routes: [
+        { path: '/', meta: { icon: 'Home' } },
+        { path: '/a', meta: { icon: 'Gem' } },
+        { path: '/b', meta: {} },
+      ],
+      source: 'auto',
+    });
+    expect(code).toContain("import { Gem as ThemeIcon_Gem, Home as ThemeIcon_Home } from 'lucide-react';");
+    expect(code).toContain('icons: { "Gem": ThemeIcon_Gem, "Home": ThemeIcon_Home }');
+  });
+
   it('is false when the app does not set it', () => {
     expect(manifestOf(new NextRouteHandler({})).trailingSlash).toBe(false);
   });

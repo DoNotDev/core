@@ -109,6 +109,11 @@ export const GENERATED_PATHS = {
     appLayout: 'src/app/layout.next.tsx',
     // The app's HTML document (user-owned): <html lang>, head links, global CSS, metadata
     appDocument: 'src/app/AppDocument.tsx',
+    // The app's providers (user-owned, 'use client'), rendered by the generated layouts
+    clientLayout: 'src/app/ClientLayout.tsx',
+    // The app's server frame (user-owned, optional, server components): `frame` (header /
+    // footer content) passed by the generated layouts to ClientLayout
+    appFrame: 'src/app/AppFrame.tsx',
     // Config files (one per handler to avoid overwrites)
     configRoute: 'src/config/dndev-config-route.js',
     configTheme: 'src/config/dndev-config-theme.js',

@@ -38,7 +38,7 @@ export const SHARED_DEFAULTS = {
     aiCrawlers: 'recommended', // 'recommended' | 'block-all' | 'allow-all' | false
     llmsTxt: true, // false to disable
     speculationRules: true, // false to disable
-    hreflang: true, // false to disable (only emits if i18n has 2+ languages)
+    hreflang: true, // false to disable (Next only, emitted with 2+ languages; Vite: one URL per page, none)
     breadcrumbSchema: true, // false to disable
     websiteSchema: true, // false to disable
     organizationSchema: true, // false to disable (homepage only, requires app.links)

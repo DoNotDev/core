@@ -291,7 +291,38 @@
       "dismiss": "Dismiss"
     },
     "issueAudience": "For {{audience}}: {{issue}}",
-    "removeUnusedTexts": "Remove unused texts"
+    "removeUnusedTexts": "Remove unused texts",
+    "workshop": {
+      "legend": "Card kinds",
+      "canvasLabel": "Workshop map",
+      "kind": {
+        "goto": "GoTo",
+        "fixed": "Fixed",
+        "llm": "LLM",
+        "exit": "Exit"
+      },
+      "hint": {
+        "goto": "Jump to a level or an existing card",
+        "fixed": "Fixed reply, no model",
+        "llm": "Answer from search and the model",
+        "exit": "Link card, quote, contact or handoff"
+      },
+      "choice": "Choice",
+      "toFinish": "To finish",
+      "greeting": "Hi, I'm {{business}}'s bot. What can I do for you?",
+      "untitled": "Type a title",
+      "titleLabel": "Card title",
+      "keys": "Enter: next card · Tab: sub-card · Esc: stop typing · 1-4: kind · Del: remove · Ctrl+Z: undo",
+      "undo": "Undo",
+      "redo": "Redo",
+      "nothingToFinish": "Nothing left to finish",
+      "noKind": "No kind and no sub-card",
+      "gotoTitle": "Go to: {{card}}",
+      "gotoSearch": "Type a few letters of a card",
+      "level": "Level {{level}}",
+      "jumpsTo": "Goes to: {{target}}",
+      "saved": "Saved"
+    }
   },
   "chatbotEntities": {
     "fields": {
@@ -361,6 +392,10 @@
     "loading": "Loading the conversations",
     "empty": "No conversation in the last {{days}} days.",
     "visitor": "Visitor",
+    "tabs": {
+      "conversations": "Conversations",
+      "stats": "Statistics"
+    },
     "input": {
       "choice": "Button {{id}}",
       "csat": "Rated the conversation: {{score}}",
@@ -388,14 +423,7 @@
       "csatComment": "{{score}}: {{comment}}",
       "costTotal": "${{usd}}",
       "detail": "Steps of conversation {{id}}",
-      "closeDetail": "Close",
-      "poor": {
-        "title": "Poor ratings: what went wrong",
-        "hint": "Select one to read its conversation.",
-        "empty": "No poor rating in this period.",
-        "comment": "What went wrong",
-        "noComment": "No comment"
-      }
+      "open": "Open the conversation"
     },
     "stats": {
       "hint": "How the assistant performs: conversations, ratings, questions it could not answer, cost.",
@@ -469,8 +497,6 @@
       "description": "Add ai.chatbot to the app configuration (src/config/app.ts) to edit and follow the assistant."
     },
     "pages": {
-      "conversations": "Assistant conversations",
-      "stats": "Assistant statistics",
       "editor": "Assistant editor"
     },
     "unavailable": {

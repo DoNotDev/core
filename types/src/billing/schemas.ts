@@ -538,7 +538,8 @@ const StripePriceBackFields = {
 /**
  * Tax handling for StripeOrder. Unit amounts are always excl. VAT
  * (`tax_behavior: 'exclusive'`).
- * - `manual`: Stripe Tax Rate IDs applied to every line
+ * - `manual`: Stripe Tax Rate IDs applied to every line. `taxRateIds` may be left out when
+ *   every order sets its own (`ResolvedOrder.session.taxRateIds`); a checkout with neither fails.
  * - `automatic`: Stripe Tax computes the tax (reverse charge from the buyer's tax ID)
  *
  * @version 0.2.0
@@ -548,9 +549,8 @@ const StripePriceBackFields = {
 export const StripeOrderTaxSchema = v.variant('mode', [
   v.object({
     mode: v.literal('manual'),
-    taxRateIds: v.pipe(
-      v.array(v.pipe(v.string(), v.minLength(1))),
-      v.minLength(1)
+    taxRateIds: v.optional(
+      v.pipe(v.array(v.pipe(v.string(), v.minLength(1))), v.minLength(1))
     ),
   }),
   v.object({ mode: v.literal('automatic') }),

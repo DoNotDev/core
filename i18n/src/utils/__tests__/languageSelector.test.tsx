@@ -5,6 +5,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const env = vi.hoisted(() => ({
   routing: { languages: ['fr', 'en'], defaultLanguage: 'fr' },
   setLanguage: vi.fn(async () => {}),
+  vite: false,
+}));
+
+vi.mock('@donotdev/utils', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@donotdev/utils')>()),
+  isVite: () => env.vite,
 }));
 
 vi.mock('@donotdev/components', () => ({ isRTLLanguage: () => false }));
@@ -26,7 +32,8 @@ vi.mock('../../hooks/useTranslation', () => ({
 }));
 vi.mock('../../instance.vite', () => ({ getI18nInstance: vi.fn() }));
 vi.mock('../languages', () => ({ getSupportedLanguages: () => [] }));
-vi.mock('../initialLanguage', () => ({
+vi.mock('../initialLanguage', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../initialLanguage')>()),
   getLanguageRouting: () => env.routing,
 }));
 
@@ -44,12 +51,13 @@ beforeEach(() => {
   navigate.mockReset();
   env.setLanguage.mockClear();
   env.routing = { languages: ['fr', 'en'], defaultLanguage: 'fr' };
+  env.vite = false;
   document.cookie = 'dndev-lang=; max-age=0; path=/';
   window.history.replaceState(null, '', '/');
 });
 
 describe('useLanguageSelector().changeLanguage', () => {
-  it('2+ languages: navigates client-side to the page in the other language', async () => {
+  it('Next, 2+ languages: navigates client-side to the page in the other language', async () => {
     window.history.replaceState(null, '', '/produits/serum?page=2');
     const { result } = renderHook(() => useLanguageSelector(), { wrapper });
 
@@ -60,13 +68,27 @@ describe('useLanguageSelector().changeLanguage', () => {
     expect(env.setLanguage).not.toHaveBeenCalled();
   });
 
-  it('back to the default language: the unprefixed URL', async () => {
+  it('Next: back to the default language, the unprefixed URL', async () => {
     window.history.replaceState(null, '', '/en/produits');
     const { result } = renderHook(() => useLanguageSelector(), { wrapper });
 
     await act(() => result.current.changeLanguage('fr'));
 
     expect(navigate).toHaveBeenCalledWith('/produits', 'fr');
+  });
+
+  it('Vite, 2+ languages: changes in place through the store, same URL, no navigation', async () => {
+    env.vite = true;
+    window.history.replaceState(null, '', '/clients/42/atelier?tab=2');
+    const { result } = renderHook(() => useLanguageSelector(), { wrapper });
+
+    await act(() => result.current.changeLanguage('en'));
+
+    expect(navigate).not.toHaveBeenCalled();
+    expect(env.setLanguage).toHaveBeenCalledWith('en');
+    expect(`${window.location.pathname}${window.location.search}`).toBe(
+      '/clients/42/atelier?tab=2'
+    );
   });
 
   it('one language: changes in place, no navigation', async () => {

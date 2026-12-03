@@ -1393,3 +1393,146 @@ describe('RouteHandler entity pages: server identity (generateMetadata, JSON-LD,
     expect(() => app().assertServerMetadata([productRoute()])).not.toThrow();
   });
 });
+
+/**
+ * Server frame (P3 layout split, D8): with src/app/AppFrame.tsx the generated layouts set
+ * the request language and pass the app's `frame` (server-rendered header / footer) to
+ * ClientLayout; without it every file is unchanged.
+ */
+describe('RouteHandler server frame (src/app/AppFrame.tsx)', () => {
+  const CONTENTS = [
+    'generateSiteLayoutContent',
+    'generateSessionLayoutContent',
+    'generateRootLayoutContent',
+    'generateNotFoundContent',
+    'generateGlobalNotFoundContent',
+  ] as const;
+  const handlerFor = (languages: string[], appFrame: boolean) => {
+    const handler = new NextRouteHandler({ ssr: true });
+    handler.useLanguages({ languages, defaultLanguage: 'fr' });
+    handler.appFrame = appFrame;
+    return handler;
+  };
+
+  it('without AppFrame: no frame, no server translation in any generated file', () => {
+    for (const languages of [['fr'], ['fr', 'en']]) {
+      const handler = handlerFor(languages, false);
+      for (const content of CONTENTS) {
+        const code = handler[content]();
+        expect(code).not.toMatch(/\bframe\b|AppFrame/);
+        expect(code).not.toContain('setRequestLanguage');
+        expect(code).not.toContain('dndev-config-i18n');
+      }
+    }
+  });
+
+  it('2+ languages: both trees render the frame in the URL language, the 404s too', () => {
+    const handler = handlerFor(['fr', 'en'], true);
+    for (const content of CONTENTS) {
+      expect(transpile(handler[content]()).diagnostics ?? []).toEqual([]);
+    }
+    const site = handler.generateSiteLayoutContent();
+    const session = handler.generateSessionLayoutContent();
+    for (const layout of [site, session]) {
+      expect(layout).toContain("import { setRequestLanguage } from '@donotdev/core/rsc';");
+      expect(layout).toContain("import '../../../config/dndev-config-i18n.js';");
+      expect(layout).toContain("import { frame } from '../../AppFrame';");
+      expect(layout).toContain('params: Promise<{ lang: string }>;');
+      // The language is set before the frame renders (in the returned tree)
+      expect(layout).toMatch(/setRequestLanguage\(\(await params\)\.lang\);[\s\S]*return \(/);
+      expect(layout).not.toContain('Suspense');
+    }
+    expect(site).toContain('<ClientLayout serverCookies="" acceptLanguage={null} frame={frame}>');
+    expect(site).toContain('export const revalidate = 3600;');
+    expect(site).not.toContain('next/headers');
+    // Same frame per request: no request data reaches it
+    expect(session).toMatch(
+      /acceptLanguage=\{requestHeaders\.get\('accept-language'\)\}\n\s+frame=\{frame\}\n\s+>/
+    );
+
+    // The root layout sets the language of its [lang]/not-found page (no params there)
+    const root = handler.generateRootLayoutContent();
+    expect(root).toContain("import '../../config/dndev-config-i18n.js';");
+    expect(root).toMatch(/if \(!LANGUAGES\.includes\(lang\)\) notFound\(\);\n\s+setRequestLanguage\(lang\);/);
+    expect(root).not.toContain('AppFrame');
+    const notFound = handler.generateNotFoundContent();
+    expect(notFound).toContain("import { frame } from '../AppFrame';");
+    expect(notFound).toContain('<ClientLayout serverCookies="" acceptLanguage={null} frame={frame}>');
+    expect(notFound).not.toContain('setRequestLanguage');
+    // The global 404 has no root layout above it: it sets the proxy's language itself
+    const global = handler.generateGlobalNotFoundContent();
+    expect(global).toContain("import '../config/dndev-config-i18n.js';");
+    expect(global).toContain("import { frame } from './AppFrame';");
+    expect(global).toMatch(/requested : "fr";\n\s+setRequestLanguage\(lang\);/);
+    expect(global).toContain('<ClientLayout serverCookies="" acceptLanguage={null} frame={frame}>');
+  });
+
+  it("one language: the app's language, imports from the app root", () => {
+    const handler = handlerFor(['fr'], true);
+    for (const content of CONTENTS) {
+      expect(transpile(handler[content]()).diagnostics ?? []).toEqual([]);
+    }
+    const site = handler.generateSiteLayoutContent();
+    expect(site).toContain("import '../../config/dndev-config-i18n.js';");
+    expect(site).toContain("import { frame } from '../AppFrame';");
+    expect(site).toContain('export default function SiteLayout({ children }: { children: ReactNode }) {\n  setRequestLanguage("fr");');
+    expect(handler.generateSessionLayoutContent()).toContain(
+      'export default async function SessionLayout({ children }: { children: ReactNode }) {\n  setRequestLanguage("fr");'
+    );
+    expect(handler.generateRootLayoutContent()).toContain("import '../config/dndev-config-i18n.js';");
+    expect(handler.generateRootLayoutContent()).toMatch(/RootLayout\([^)]*\) \{\n\s+setRequestLanguage\(lang\);/);
+    expect(handler.generateNotFoundContent()).toContain("import { frame } from './AppFrame';");
+    expect(handler.generateGlobalNotFoundContent()).toMatch(
+      /GlobalNotFound\(\) \{\n\s+setRequestLanguage\(lang\);/
+    );
+  });
+
+  describe('detectAppFrame', () => {
+    const FRAME = `// src/app/AppFrame.tsx: server components, no 'use client' here
+import type { LayoutFrame } from '@donotdev/core';
+export const frame: LayoutFrame = { header: <Header />, footer: <Footer /> };`;
+    const CLIENT_LAYOUT_V2 = `'use client';
+export function ClientLayout({ children, serverCookies, acceptLanguage, frame }) {
+  return <NextJsAppProviders serverCookies={serverCookies} acceptLanguage={acceptLanguage} frame={frame}>{children}</NextJsAppProviders>;
+}`;
+    const detect = async (files: Record<string, string>) => {
+      const handler = Object.assign(new NextRouteHandler({}), {
+        pathResolver: {
+          resolveAppPath: (p: string) => p,
+          pathExists: (p: string) => p in files,
+          read: async (p: string) => files[p],
+        },
+      });
+      await handler.detectAppFrame();
+      return handler.appFrame;
+    };
+
+    it('finds the frame of a ClientLayout v2 app, none without AppFrame.tsx', async () => {
+      await expect(detect({})).resolves.toBe(false);
+      await expect(
+        detect({ 'src/app/AppFrame.tsx': FRAME, 'src/app/ClientLayout.tsx': CLIENT_LAYOUT_V2 })
+      ).resolves.toBe(true);
+    });
+
+    it("fails the build on a 'use client' frame, a missing export or a ClientLayout that drops it", async () => {
+      await expect(
+        detect({
+          'src/app/AppFrame.tsx': `/* frame */\n'use client';\n${FRAME}`,
+          'src/app/ClientLayout.tsx': CLIENT_LAYOUT_V2,
+        })
+      ).rejects.toThrow(/src\/app\/AppFrame\.tsx starts with 'use client': the frame renders on the server/);
+      await expect(
+        detect({
+          'src/app/AppFrame.tsx': 'export const header = null;',
+          'src/app/ClientLayout.tsx': CLIENT_LAYOUT_V2,
+        })
+      ).rejects.toThrow(/src\/app\/AppFrame\.tsx exports no `frame`/);
+      await expect(
+        detect({
+          'src/app/AppFrame.tsx': FRAME,
+          'src/app/ClientLayout.tsx': `'use client';\nexport function ClientLayout({ children }) { return children; }`,
+        })
+      ).rejects.toThrow(/src\/app\/ClientLayout\.tsx does not forward `frame` \(ClientLayout v2\)/);
+    });
+  });
+});

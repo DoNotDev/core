@@ -955,6 +955,15 @@ export interface RoutesPluginConfig {
   }>;
 
   /**
+   * Lucide icons the routes declare (`PageMeta.icon`), keyed by name (`Home`). Imported by
+   * name at build time so navigation items render them statically (server-rendered, no
+   * lazy chunk).
+   *
+   * @since 0.3.2
+   */
+  icons?: Record<string, ComponentType<SVGProps<SVGSVGElement>>>;
+
+  /**
    * Discovery metadata and statistics
    * @description Information about the route discovery process
    */

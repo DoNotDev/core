@@ -71,8 +71,9 @@ function isRTL(lng: string): boolean {
 
 /**
  * Apply language-related DOM attributes and record the language in the language
- * cookie: a later first visit to an unprefixed URL goes to this language (proxy /
- * applyFirstVisitLanguage, see resolveLanguageRoute). Written by the browser only, so
+ * cookie: Vite starts the next visit in this language (getInitialLanguage); on Next a
+ * later first visit to an unprefixed URL goes to it (proxy, see resolveLanguageRoute).
+ * Written by the browser only, so
  * server responses carry no Set-Cookie and stay cacheable.
  * SameSite=Lax: the cookie must reach the server on arrival from another site too.
  * @internal
@@ -240,10 +241,10 @@ export const useLanguageStore = createDoNotDevStore<
       const i18nLanguage = getI18nHolder().instance?.language;
       const fallback = initData?.fallbackLanguage || 'en';
 
-      // The URL carries the language (the i18n instance starts in it, see
-      // getInitialLanguage): a persisted earlier choice must not override the page
-      // the visitor opened. Persisted/cookie choices only steer a first visit
-      // (proxy / applyFirstVisitLanguage).
+      // The i18n instance starts in the page's language (getInitialLanguage): Vite, the
+      // visitor's (cookie > persisted choice > browser languages, one URL per page);
+      // Next, the URL's, where a persisted earlier choice must not override the page
+      // the visitor opened (cookie choices only steer a first visit: the proxy).
       const targetLanguage =
         i18nLanguage && supportedCodes.includes(i18nLanguage)
           ? i18nLanguage

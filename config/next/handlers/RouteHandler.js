@@ -29,6 +29,8 @@ import {
 } from '../../constants.js';
 import { RouteDiscovery } from '../../discovery/RouteDiscovery.js';
 import { hasBlogFeed } from '../../utils/blogFeed.js';
+import { getRouteIconNames } from '../../utils/routeIcons.js';
+import { renderThemeIconImports, renderThemeIconMap } from '../../utils/themeIcons.js';
 
 export class NextRouteHandler extends BaseNextHandler {
   constructor(options = {}) {
@@ -57,6 +59,12 @@ export class NextRouteHandler extends BaseNextHandler {
      * @type {import('../../fonts/buildFontPlan.js').FontPlan | null}
      */
     this.fonts = null;
+    /**
+     * Whether the app has a server frame (`src/app/AppFrame.tsx`, set by detectAppFrame
+     * before generation): the generated layouts then render it, in the request language.
+     * @type {boolean}
+     */
+    this.appFrame = false;
   }
 
   // === HANDLER CONFIGURATION ===
@@ -326,10 +334,12 @@ export class NextRouteHandler extends BaseNextHandler {
       generatedAt: new Date().toISOString(),
     };
 
+    const iconNames = getRouteIconNames(routes, this.logger);
+
     return `// Auto-generated DnDev config by @donotdev/config
 // Generated at: ${new Date().toISOString()}
 // Populates _DNDEV_CONFIG_.routes with discovery results
-
+${renderThemeIconImports(iconNames)}
 const routeMapping = ${JSON.stringify(routes, null, 2)};
 
 const routeManifest = ${JSON.stringify(manifest, null, 2)};
@@ -348,6 +358,8 @@ if (typeof globalThis !== 'undefined') {
   globalThis._DNDEV_CONFIG_.${CONFIG_KEYS.routes} = {
     mapping: routeMapping,
     manifest: routeManifest,
+    // Route icons (PageMeta.icon), imported by name: server-rendered without the lucide namespace
+    icons: ${renderThemeIconMap(iconNames)},
   };
 }
 
@@ -362,6 +374,7 @@ export default { routes: routeMapping, manifest: routeManifest };
 
   async generateSpecificFiles(routeData) {
     await this.assertAppDocument();
+    await this.detectAppFrame();
 
     if (this.options.generateMiddleware) {
       await this.generateMiddleware(routeData);

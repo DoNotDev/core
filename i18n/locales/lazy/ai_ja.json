@@ -289,7 +289,38 @@
       "dismiss": "閉じる"
     },
     "issueAudience": "{{audience}}向け：{{issue}}",
-    "removeUnusedTexts": "未使用のテキストを削除"
+    "removeUnusedTexts": "未使用のテキストを削除",
+    "workshop": {
+      "legend": "カードの種類",
+      "canvasLabel": "ワークショップマップ",
+      "kind": {
+        "goto": "移動",
+        "fixed": "固定",
+        "llm": "AI",
+        "exit": "出口"
+      },
+      "hint": {
+        "goto": "階層または既存のカードへ移動",
+        "fixed": "固定の返答、モデルなし",
+        "llm": "検索とモデルによる回答",
+        "exit": "リンクカード、見積もり、問い合わせ、または担当者への引き継ぎ"
+      },
+      "choice": "選択肢",
+      "toFinish": "未完了",
+      "greeting": "こんにちは、{{business}}のボットです。ご用件をどうぞ。",
+      "untitled": "タイトルを入力",
+      "titleLabel": "カードのタイトル",
+      "keys": "Enter：次のカード · Tab：子カード · Esc：入力終了 · 1-4：種類 · Del：削除 · Ctrl+Z：元に戻す",
+      "undo": "元に戻す",
+      "redo": "やり直す",
+      "nothingToFinish": "未完了のカードはありません",
+      "noKind": "種類も子カードもなし",
+      "gotoTitle": "移動先：{{card}}",
+      "gotoSearch": "カードの文字を数文字入力",
+      "level": "階層 {{level}}",
+      "jumpsTo": "移動先：{{target}}",
+      "saved": "保存済み"
+    }
   },
   "chatbotEntities": {
     "fields": {
@@ -359,6 +390,10 @@
     "loading": "会話を読み込み中",
     "empty": "直近{{days}}日間の会話はありません。",
     "visitor": "訪問者",
+    "tabs": {
+      "conversations": "会話",
+      "stats": "統計"
+    },
     "input": {
       "choice": "ボタン {{id}}",
       "csat": "会話を評価：{{score}}",
@@ -386,14 +421,7 @@
       "csatComment": "{{score}}：{{comment}}",
       "costTotal": "${{usd}}",
       "detail": "会話 {{id}} のステップ",
-      "closeDetail": "閉じる",
-      "poor": {
-        "title": "低評価：問題点",
-        "hint": "選択すると会話を表示します。",
-        "empty": "この期間の低評価はありません。",
-        "comment": "問題点",
-        "noComment": "コメントなし"
-      }
+      "open": "会話を開く"
     },
     "stats": {
       "hint": "アシスタントの成果：会話、評価、答えられなかった質問、コスト。",
@@ -467,8 +495,6 @@
       "description": "アシスタントを編集・確認するには、アプリの設定 (src/config/app.ts) に ai.chatbot を追加してください。"
     },
     "pages": {
-      "conversations": "アシスタントの会話",
-      "stats": "アシスタントの統計",
       "editor": "アシスタントのエディター"
     },
     "unavailable": {
