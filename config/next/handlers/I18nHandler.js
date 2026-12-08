@@ -125,6 +125,7 @@ export class NextI18nHandler extends BaseNextHandler {
       eagerNamespaces,
       fallbackLanguage,
       timeZone,
+      moneyFormat,
       content,
     } = i18nData;
 
@@ -139,6 +140,8 @@ const i18nConfig = {
   fallback: '${fallbackLanguage}',
   // The app's time zone (i18n.timeZone): getAppTimeZone() reads it, server and browser
   timeZone: ${JSON.stringify(timeZone)},
+  // The app's money formats (i18n.moneyFormat): formatCurrency() reads them, server and browser
+  moneyFormat: ${JSON.stringify(moneyFormat)},
   content: ${JSON.stringify(content || {}, null, 2)},
   storage: {
     type: 'localStorage',

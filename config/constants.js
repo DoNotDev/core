@@ -342,16 +342,12 @@ export const BUNDLING = {
     '@donotdev/config',
   ],
 
-  // Dependencies bundled into @donotdev/components
-  componentsBundled: [
-    'class-variance-authority',
-    'clsx',
-    'lucide-react',
-    'react-day-picker',
-  ],
-
-  // Radix UI pattern - all @radix-ui/* packages are bundled
-  radixUIPattern: '@radix-ui/',
+  // Packages that locate their .wasm with `new URL('x.wasm', import.meta.url)`: excluded
+  // from Vite's dev dependency optimizer, which moves their JS to .vite/deps/ without the
+  // .wasm (the request then gets index.html). Production builds (Rollup, Turbopack,
+  // webpack) emit the .wasm as an asset and need nothing.
+  // @jsquash/webp: the WebP encoder of @donotdev/crud image uploads (imageProcessing.ts)
+  wasmPackages: ['@jsquash/webp'],
 
   // Build tools - not runtime dependencies, shouldn't be optimized
   buildTools: [

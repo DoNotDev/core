@@ -4,7 +4,7 @@
  * string per app, vercel.json generation (Vite host config), Next headers() merge.
  */
 
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -15,6 +15,7 @@ import {
   buildContentSecurityPolicy,
   captchaSiteKeySet,
   detectHeaderProviders,
+  detectImageUploads,
   resolveHeaderRules,
   syncVercelHeaders,
 } from '../headerPolicy.js';
@@ -135,6 +136,30 @@ describe('buildContentSecurityPolicy', () => {
         csp: { 'script-src': ["'unsafe-inline'"] },
       })
     ).toContain("script-src 'self' 'unsafe-inline';");
+  });
+
+  it("image uploads add 'wasm-unsafe-eval' to script-src (WebP encoder)", () => {
+    const script = (target: 'vite' | 'next' | 'next-export') =>
+      buildContentSecurityPolicy({
+        target,
+        providers: SUPABASE,
+        imageUploads: true,
+      })
+        .split('; ')
+        .find((d) => d.startsWith('script-src'));
+    expect(script('vite')).toBe("script-src 'self' 'wasm-unsafe-eval'");
+    expect(script('next')).toBe(
+      "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'"
+    );
+    expect(script('next-export')).toBe(
+      "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'"
+    );
+  });
+
+  it("without image uploads, no 'wasm-unsafe-eval'", () => {
+    expect(
+      buildContentSecurityPolicy({ providers: SUPABASE, target: 'vite' })
+    ).not.toContain('wasm-unsafe-eval');
   });
 
   it("drops 'none' when a directive gains sources, dedupes, keeps canonical order", () => {
@@ -340,9 +365,9 @@ describe('host config (vercel.json)', () => {
     afterEach(() => {
       vi.unstubAllEnvs();
     });
-    const writtenCsp = () => {
+    const writtenCsp = async () => {
       const plugin = createViteHostHeadersPlugin({ appConfig: ADMIN_APP });
-      (plugin.configResolved as (config: object) => void)({
+      await (plugin.configResolved as (config: object) => Promise<void>)({
         root: dir,
         mode: 'production',
       });
@@ -350,14 +375,14 @@ describe('host config (vercel.json)', () => {
       return json.headers[0].headers[0].value;
     };
 
-    it('VITE_TURNSTILE_SITE_KEY in .env: Turnstile sources written', () => {
+    it('VITE_TURNSTILE_SITE_KEY in .env: Turnstile sources written', async () => {
       writeFileSync(join(dir, '.env'), 'VITE_TURNSTILE_SITE_KEY=1x00000000000000000000AA\n');
-      expect(writtenCsp()).toBe(SUPABASE_CAPTCHA_CSP);
+      expect(await writtenCsp()).toBe(SUPABASE_CAPTCHA_CSP);
     });
 
-    it('no key (commented out): no Turnstile source', () => {
+    it('no key (commented out): no Turnstile source', async () => {
       writeFileSync(join(dir, '.env'), '# VITE_TURNSTILE_SITE_KEY=\n');
-      expect(writtenCsp()).toBe(SUPABASE_CSP);
+      expect(await writtenCsp()).toBe(SUPABASE_CSP);
     });
   });
 
@@ -369,6 +394,96 @@ describe('host config (vercel.json)', () => {
       })
     );
     expect(detectHeaderProviders(dir)).toEqual(['@donotdev/supabase']);
+  });
+
+  describe('detectImageUploads', () => {
+    /** The app's package.json and an installed `entities` package with one entity. */
+    const app = (deps: Record<string, string>, fields: string) => {
+      writeFileSync(join(dir, 'package.json'), JSON.stringify({ dependencies: deps }));
+      const pkg = join(dir, 'node_modules', 'entities');
+      mkdirSync(pkg, { recursive: true });
+      writeFileSync(join(pkg, 'package.json'), JSON.stringify({ name: 'entities', main: './index.ts' }));
+      writeFileSync(
+        join(pkg, 'index.ts'),
+        "import { defineEntity } from '@donotdev/core';\n" +
+          `export const flatEntity = defineEntity({ name: 'Flat', collection: 'flats', fields: { ${fields} } });\n`
+      );
+    };
+    const ADMIN = { '@donotdev/crud': '^0.3.0', '@donotdev/auth': '^0.3.0', entities: 'workspace:*' };
+
+    it('crud + auth + an image field: the app uploads images', async () => {
+      app(ADMIN, "pictures: { name: 'pictures', type: 'images' }");
+      expect(await detectImageUploads(dir)).toBe(true);
+      app(ADMIN, "cover: { name: 'cover', type: 'image' }");
+      expect(await detectImageUploads(dir)).toBe(true);
+    });
+
+    it('a visitor site sharing the entities without sign-in does not', async () => {
+      app(
+        { '@donotdev/crud': '^0.3.0', entities: 'workspace:*' },
+        "pictures: { name: 'pictures', type: 'images' }"
+      );
+      expect(await detectImageUploads(dir)).toBe(false);
+    });
+
+    it('entities without an image field do not', async () => {
+      app(ADMIN, "title: { name: 'title', type: 'text' }");
+      expect(await detectImageUploads(dir)).toBe(false);
+    });
+
+    it('an app without entities does not', async () => {
+      writeFileSync(
+        join(dir, 'package.json'),
+        JSON.stringify({ dependencies: { '@donotdev/crud': '^0.3.0', '@donotdev/auth': '^0.3.0' } })
+      );
+      expect(await detectImageUploads(dir)).toBe(false);
+    });
+  });
+
+  it('crud is no provider: detectHeaderProviders leaves it out', () => {
+    writeFileSync(
+      join(dir, 'package.json'),
+      JSON.stringify({
+        dependencies: { '@donotdev/crud': '^0.3.0', '@donotdev/supabase': '^0.3.0' },
+      })
+    );
+    expect(detectHeaderProviders(dir)).toEqual(['@donotdev/supabase']);
+  });
+
+  it('Vite plugin: an app that uploads images writes wasm-unsafe-eval into vercel.json', async () => {
+    vi.stubEnv('CI', '');
+    vi.stubEnv('VERCEL', '');
+    vi.stubEnv('VITE_TURNSTILE_SITE_KEY', undefined);
+    const pkg = join(dir, 'node_modules', 'entities');
+    mkdirSync(pkg, { recursive: true });
+    writeFileSync(join(pkg, 'package.json'), JSON.stringify({ name: 'entities', main: './index.ts' }));
+    writeFileSync(
+      join(pkg, 'index.ts'),
+      "import { defineEntity } from '@donotdev/core';\n" +
+        "export const flatEntity = defineEntity({ name: 'Flat', collection: 'flats', fields: { pictures: { name: 'pictures', type: 'images' } } });\n"
+    );
+    writeFileSync(
+      join(dir, 'package.json'),
+      JSON.stringify({
+        dependencies: {
+          '@donotdev/supabase': '^0.3.0',
+          '@donotdev/crud': '^0.3.0',
+          '@donotdev/auth': '^0.3.0',
+          entities: 'workspace:*',
+        },
+      })
+    );
+    writeFileSync(vercelJson(), '{}');
+    const plugin = createViteHostHeadersPlugin({ appConfig: ADMIN_APP });
+    await (plugin.configResolved as (config: object) => Promise<void>)({
+      root: dir,
+      mode: 'production',
+    });
+    vi.unstubAllEnvs();
+    const written = JSON.parse(readFileSync(vercelJson(), 'utf8'));
+    expect(written.headers[0].headers[0].value).toContain(
+      "script-src 'self' 'wasm-unsafe-eval';"
+    );
   });
 });
 

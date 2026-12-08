@@ -20,6 +20,7 @@ import {
   createOptimizeDepsConfig,
 } from './resolveConfig.js';
 import { createLogger } from '../utils/debugLog.js';
+import { resolveAppMoneyFormat } from '../utils/moneyFormat.js';
 import { resolveAppTimeZone } from '../utils/timeZone.js';
 
 /**
@@ -207,6 +208,8 @@ export function defineViteConfig(userOptions = {}) {
       const appI18nOptions = {
         ...i18nOptions,
         timeZone: resolveAppTimeZone(i18nOptions.timeZone),
+        // The app's money formats (i18n.moneyFormat, validated, default {}): formatCurrency()
+        moneyFormat: resolveAppMoneyFormat(i18nOptions.moneyFormat),
       };
 
       // Create logger with normalized debug/verbose values

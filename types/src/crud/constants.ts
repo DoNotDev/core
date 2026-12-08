@@ -183,6 +183,41 @@ export const BACKEND_GENERATED_FIELD_NAMES = [
 ] as const;
 
 /**
+ * Base fields the write check (`assertCanWrite`, the generated editable guard) leaves
+ * out: the ones the backend stamps ({@link BACKEND_GENERATED_FIELD_NAMES}: the audit
+ * trigger / server metadata overwrite whatever a client sends) and `status` (the status
+ * rules decide which status a write may set, `writeSchemaFor`) unless the entity declares
+ * its status rule (`fields.status.editable`: then status is checked like a field). Every other field of an
+ * entity follows its edit rule (`describeEntity(entity).fields[f].editRule`).
+ *
+ * @category Field Families
+ * @constant WRITE_CHECK_EXEMPT_FIELDS
+ *
+ * @version 0.1.0
+ * @since 0.3.16
+ * @author AMBROISE PARK Consulting
+ */
+export const WRITE_CHECK_EXEMPT_FIELDS = [
+  ...BACKEND_GENERATED_FIELD_NAMES,
+  'status',
+] as const;
+
+/**
+ * SQLSTATE the generated editable guard raises (`<table>_<column>_not_editable: ...`) when
+ * a caller writes a column its role may not write. The Supabase adapter maps it, by code,
+ * to `ERROR_CODES.PERMISSION_DENIED` with `details: { field, rule }`. Framework class `DN`
+ * (no standard SQLSTATE class uses it).
+ *
+ * @category Field Families
+ * @constant EDITABLE_GUARD_SQLSTATE
+ *
+ * @version 0.1.0
+ * @since 0.3.16
+ * @author AMBROISE PARK Consulting
+ */
+export const EDITABLE_GUARD_SQLSTATE = 'DN403';
+
+/**
  * Default visibility of the base fields `defineEntity` adds to every entity
  * (`baseFields` in the core schemas reads its visibilities from here). Lives in types so
  * `hasRestrictedVisibility` (utils, a layer below schemas) tells the framework's own

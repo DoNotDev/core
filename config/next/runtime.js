@@ -24,8 +24,10 @@ export { appBaseUrl } from './seo/baseUrl.js';
 // generateStaticParams of the generated entity pages (same records as the sitemap)
 export { listStaticParams } from '../utils/publicPages.js';
 
-// Read schemas of the record readers (sitemap, llms.txt, entity pages)
-export { entityReadSchemas } from '../utils/entityRecordSeo.js';
+// Read schemas and read rules of the record readers (sitemap, llms.txt, entity pages)
+export { entityReadRules, entityReadSchemas } from '../utils/entityRecordSeo.js';
+// A time-conditioned read lowers the cached route's revalidate to its next change
+export { expireRouteAt } from './seo/readExpiry.js';
 
 // Server identity of the generated entity pages (generateMetadata, JSON-LD, 404)
 export {

@@ -104,7 +104,7 @@ export function createOptimizeDepsConfig(options = {}) {
   const allIncludes = [...mergedInclude, ...BUNDLING.optionalFeatures];
   const dedupedInclude = [...new Set(allIncludes)];
 
-  // mergedExclude already contains static values from DEFAULT_OPTIONS (buildTools, VIRTUAL_MODULES)
+  // mergedExclude already contains static values from DEFAULT_OPTIONS (buildTools, wasmPackages, VIRTUAL_MODULES)
   // Plugins dynamically add their virtual module IDs via config hook
   // No need to append constants here - they're already in DEFAULT_OPTIONS
   const dedupedExcludes = [...new Set(mergedExclude)];

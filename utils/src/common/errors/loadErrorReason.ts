@@ -3,8 +3,7 @@
 /**
  * @fileoverview Reason of a failed read
  * @description The one mapping from a read's error code to the translated reason shown
- * in a load error (`dndev:messages.*`), shared by the web (`@donotdev/ui` CrudLoadError)
- * and native (`@donotdev/expo` CrudLoadError) load error boxes.
+ * in a load error (`dndev:messages.*`), used by the `@donotdev/ui` CrudLoadError box.
  *
  * @version 0.1.0
  * @since 0.3.8

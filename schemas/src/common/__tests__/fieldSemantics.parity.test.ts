@@ -48,7 +48,7 @@ import {
   type EntityDescriptor,
 } from '../fieldSemantics';
 import { writeSchemaFor, type WriteOperation } from '../crud/status';
-import { parityAddressSchema, parityAllTypesEntity as allTypes, parityListingEntity as listing, parityOfferEntity, parityRoomsSchema } from '@dndev/test-entities';
+import { parityAddressSchema, parityAllTypesEntity as allTypes, parityListingEntity as listing, parityOfferEntity, parityRoomsSchema, readNoticeEntity, readProductEntity } from '@dndev/test-entities';
 
 
 // ============================================================================
@@ -255,6 +255,67 @@ describe('descriptor parity: describeEntity = DescribeEntity', () => {
     expect(table('edit')).toEqual(EDITABLE_EDIT);
     expectTypeOf<EditableTable<typeof listing, 'create'>>().toEqualTypeOf<Simplify<ToRoleUnions<typeof EDITABLE_CREATE>>>();
     expectTypeOf<EditableTable<typeof listing, 'edit'>>().toEqualTypeOf<Simplify<ToRoleUnions<typeof EDITABLE_EDIT>>>();
+  });
+
+  it('editRule: the edit rule as data; editableFor derived from it', () => {
+    const { fields } = describeEntity(listing);
+    const open = { create: { role: 'guest' }, edit: { role: 'guest' } };
+    const locked = (lock: string) => ({ create: { locked: lock }, edit: { locked: lock } });
+    const createOnly = { create: { role: 'guest' }, edit: { locked: 'create-only' } };
+    const expected = {
+      ...Object.fromEntries(Object.keys(OPEN).map((name) => [name, open])),
+      total: { create: { role: 'admin', derived: true }, edit: { role: 'admin', derived: true } },
+      revision: locked('never'),
+      paidAt: locked('program'),
+      secret: locked('never'),
+      id: locked('never'),
+      createdAt: locked('never'),
+      updatedAt: locked('never'),
+      createdById: locked('never'),
+      updatedById: locked('never'),
+      status: { create: { role: 'admin' }, edit: { role: 'admin' } },
+      sku: createOnly,
+      margin: { create: { role: 'super' }, edit: { role: 'super' } },
+      companyId: createOnly,
+    };
+    expect(Object.fromEntries(Object.entries(fields).map(([name, field]) => [name, field.editRule]))).toEqual(expected);
+    type D = DescribeEntity<typeof listing>['fields'];
+    // Derived: whoever writes the row (listing: create and update admin)
+    expectTypeOf<D['total']['editRule']>().toEqualTypeOf<{ readonly create: { readonly role: 'admin'; readonly derived: true }; readonly edit: { readonly role: 'admin'; readonly derived: true } }>();
+    expectTypeOf<D['sku']['editRule']>().toEqualTypeOf<{ readonly create: { readonly role: 'guest' }; readonly edit: { readonly locked: 'create-only' } }>();
+    expectTypeOf<D['margin']['editRule']['edit']>().toEqualTypeOf<{ readonly role: 'super' }>();
+  });
+
+  it('access: roles per operation, owner fields, row rule, checked fields, read conditions', () => {
+    const { access, fields } = describeEntity(listing);
+    expect(access).toEqual({
+      roles: { create: 'admin', read: 'user', update: 'admin', delete: 'admin' },
+      owners: [],
+      rowAuth: null,
+      readWhen: [],
+      checked: Object.keys(fields).filter(
+        (name) => !['id', 'createdAt', 'updatedAt', 'createdById', 'updatedById', 'status'].includes(name)
+      ),
+    });
+    type A = DescribeEntity<typeof listing>['access'];
+    expectTypeOf<A['roles']>().toEqualTypeOf<{ readonly create: 'admin'; readonly read: 'user'; readonly update: 'admin'; readonly delete: 'admin' }>();
+    expectTypeOf<A['rowAuth']>().toEqualTypeOf<null>();
+    expectTypeOf<A['readWhen']>().toEqualTypeOf<readonly []>();
+  });
+
+  it('mirror field and read conditions: same data in both layers', () => {
+    const { fields, access } = describeEntity(readProductEntity);
+    expect(fields.brandStatus?.mirror).toEqual({ via: 'brandId', collection: 'read_brands', field: 'status' });
+    expect(fields.brandStatus?.write).toBe('never');
+    expect(fields.brandStatus?.editRule).toEqual({ create: { locked: 'never' }, edit: { locked: 'never' } });
+    expect(access.readWhen).toEqual([{ field: 'brandStatus', operator: '==', value: 'available' }]);
+    type D = DescribeEntity<typeof readProductEntity>;
+    expectTypeOf<D['fields']['brandStatus']['mirror']>().toEqualTypeOf<{ readonly via: 'brandId'; readonly collection: 'read_brands'; readonly field: 'status' }>();
+    expectTypeOf<D['fields']['brandStatus']['write']>().toEqualTypeOf<'never'>();
+    expectTypeOf<D['access']['readWhen']>().toEqualTypeOf<readonly [{ readonly field: 'brandStatus'; readonly operator: '=='; readonly value: 'available' }]>();
+    expect(describeEntity(readNoticeEntity).access.readWhen).toHaveLength(3);
+    // A mirror is never written by a caller: not in the create input
+    expectTypeOf<'brandStatus' extends keyof CreateInput<typeof readProductEntity> ? true : false>().toEqualTypeOf<false>();
   });
 
   it('validation.schema is the value schema in both layers', () => {

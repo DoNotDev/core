@@ -91,6 +91,47 @@ export function entityReadSchemas(entities, routes, createSchemas) {
 }
 
 /**
+ * Read rule of each record route's collection for a signed-out visitor, from the entity
+ * definition (the one rule of core/schemas `crud/read`): the query filter at a moment
+ * (`readFilterOf`: hidden statuses, read conditions `access.readWhen` resolved then), and
+ * when the answer for the rows read next changes without a write (`readExpiryOf`: the next
+ * midnight of a date condition's zone, a row's instant). The public readers
+ * (`listPublicPages`, `listStaticParams`, `readEntityPageRecord`) send the filter, then
+ * hand the expiry to `onExpiry` (Next: `expireRouteAt`, the cached page re-renders then).
+ *
+ * @param {Readonly<Record<string, unknown>>} entities - The app's `entities` package exports
+ * @param {ReadonlyArray<{ path: string, collection?: string }>} routes - Routes; each one with a collection gets its rule
+ * @param {{ describeEntity: (entity: Object) => Object, readFilterOf: Function, readExpiryOf: Function, hasTimeCondition: (descriptor: Object) => boolean }} core - The read functions of @donotdev/core/server
+ * @param {(expiry: Date, at: Date) => Promise<void> | void} [onExpiry] - Called with the next change of a read, when there is one (none: build-time readers)
+ * @returns {Readonly<Record<string, import('../next/index.js').PublicReadRule>>} Collection → read rule
+ * @throws {Error} When a route's collection has no entity definition
+ * @since 0.4.0
+ *
+ * @example
+ * const READ_RULES = entityReadRules(entities, ROUTES, { describeEntity, readFilterOf, readExpiryOf, hasTimeCondition }, expire);
+ * READ_RULES.notices.filter(new Date()); // [{ field: 'status', operator: 'not-in', ... }, { field: 'endsOn', operator: '>=', value: '2026-12-07' }]
+ */
+export function entityReadRules(entities, routes, core, onExpiry) {
+  const guest = { role: 'guest', uid: null };
+  // No prototype: any collection name (`__proto__` included) is an own key
+  const rules = Object.create(null);
+  for (const route of routes) {
+    if (!route.collection || Object.hasOwn(rules, route.collection)) continue;
+    const descriptor = core.describeEntity(entityOf(entities, route.collection, route.path));
+    rules[route.collection] = Object.freeze({
+      timed: core.hasTimeCondition(descriptor),
+      filter: (at) => core.readFilterOf(descriptor, guest, at),
+      expire: async (rows, at) => {
+        const expiry = core.readExpiryOf(descriptor, rows, at);
+        if (expiry && onExpiry) await onExpiry(expiry, at);
+        return expiry;
+      },
+    });
+  }
+  return Object.freeze(rules);
+}
+
+/**
  * Page identity of an entity record: title `<record title> | <site name>` (site name alone
  * without a record title), description, image (absolute: the record's first, else the
  * site's default `context.defaultImage`, `appConfig.seo.defaultImage` or `DEFAULT_OG_IMAGE`), og:type from the page's `seo.type`, the page URL in

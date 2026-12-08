@@ -184,6 +184,7 @@
     "saved": "已保存",
     "error": "出错 — 请重试",
     "saveFailed": "无法保存，请重试。",
+    "conflict": "此记录在您打开后已被修改。已显示当前值，您的更改已保留：请检查后重新保存。",
     "uploadFailed": "文件上传失败，请重试。",
     "reuploadFiles": "部分文件未上传。请重新上传后再保存。",
     "labelColon": "{{label}}：",

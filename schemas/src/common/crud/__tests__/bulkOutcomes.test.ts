@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as v from 'valibot';
 
-import { BulkOutcomeSchema, BulkResponseSchema, validateBulkOutcome } from '../bulk';
+import { BulkOutcomeSchema, BulkRequestSchema, BulkResponseSchema, validateBulkOutcome } from '../bulk';
 import type { BulkRequest } from '../bulk';
 
 const empty = { insertedIds: [], updatedIds: [], deletedIds: [], failed: [] };
@@ -117,5 +117,45 @@ describe('request-aware bulk outcomes', () => {
     });
     expect(v.parse(BulkOutcomeSchema, partial)).toEqual(partial);
     expect(() => validateBulkOutcome(ops, v.parse(BulkResponseSchema, partial))).toThrow();
+  });
+
+  it('passes stored rows through when aligned with their id arrays', () => {
+    const rows = {
+      insertedRows: [{ id: 'new-a', title: 'A' }, { id: 'new-c', title: 'C' }],
+      updatedRows: [{ id: 'u2', size: '50 ml' }],
+    };
+    expect(validateBulkOutcome(ops, { ...partial, ...rows })).toEqual({ ...partial, ...rows });
+    expect(validateBulkOutcome(ops, partial)).not.toHaveProperty('insertedRows');
+  });
+
+  it('keeps what a failed row tells beyond its identity (field, i18nKey, reason, code)', () => {
+    const detailed = {
+      ...partial,
+      failed: [
+        { op: 'insert', index: 1, error: 'bad', field: 'price', i18nKey: 'crud:childRows.invalidValue' },
+        { op: 'update', id: 'u1', error: 'stale', code: 'conflict', i18nKey: 'crud:form.conflict' },
+        { op: 'delete', id: 'd2', error: 'rule', reason: 'has_orders' },
+      ],
+    };
+    expect(validateBulkOutcome(ops, detailed)).toEqual(detailed);
+    const unknownCode = { ...partial, failed: [{ op: 'update', id: 'u1', error: 'x', code: 'nope' }] };
+    expect(() => validateBulkOutcome({ updates: [{ id: 'u1', patch: {} }] }, { ...empty, ...unknownCode })).toThrow();
+  });
+
+  it('accepts an update entry with the version it was read at (expectedUpdatedAt)', () => {
+    const request = { updates: [{ id: 'u', patch: {}, expectedUpdatedAt: '2026-12-04T10:11:12.123456+00:00' }] };
+    expect(v.parse(BulkRequestSchema, request)).toEqual(request);
+    expect(() => v.parse(BulkRequestSchema, { updates: [{ id: 'u', patch: {}, expectedUpdatedAt: 1 }] })).toThrow();
+    expect(validateBulkOutcome(request, { ...empty, updatedIds: ['u'] })).toEqual({ ...empty, updatedIds: ['u'] });
+  });
+
+  it.each([
+    ['short insertedRows', { insertedRows: [{ id: 'new-a' }] }],
+    ['misordered insertedRows', { insertedRows: [{ id: 'new-c' }, { id: 'new-a' }] }],
+    ['wrong updatedRows id', { updatedRows: [{ id: 'u1' }] }],
+    ['extra updatedRows', { updatedRows: [{ id: 'u2' }, { id: 'u2' }] }],
+    ['non-object row', { updatedRows: ['u2'] }],
+  ])('rejects %s', (_label, rows) => {
+    expect(() => validateBulkOutcome(ops, { ...partial, ...rows })).toThrow();
   });
 });

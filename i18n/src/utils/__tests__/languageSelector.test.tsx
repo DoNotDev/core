@@ -6,6 +6,7 @@ const env = vi.hoisted(() => ({
   routing: { languages: ['fr', 'en'], defaultLanguage: 'fr' },
   setLanguage: vi.fn(async () => {}),
   vite: false,
+  storeReady: true,
 }));
 
 vi.mock('@donotdev/utils', async (importOriginal) => ({
@@ -16,7 +17,9 @@ vi.mock('@donotdev/utils', async (importOriginal) => ({
 vi.mock('@donotdev/components', () => ({ isRTLLanguage: () => false }));
 vi.mock('@donotdev/stores', () => {
   const state = {
-    isReady: true,
+    get isReady() {
+      return env.storeReady;
+    },
     currentLanguage: 'fr',
     availableLanguages: [],
     isLoading: false,
@@ -28,7 +31,7 @@ vi.mock('@donotdev/stores', () => {
   return { useLanguageStore };
 });
 vi.mock('../../hooks/useTranslation', () => ({
-  useTranslation: () => ({ i18n: { language: 'fr' }, ready: true }),
+  useTranslation: () => ({ language: 'fr' }),
 }));
 vi.mock('../../instance.vite', () => ({ getI18nInstance: vi.fn() }));
 vi.mock('../languages', () => ({ getSupportedLanguages: () => [] }));
@@ -52,6 +55,7 @@ beforeEach(() => {
   env.setLanguage.mockClear();
   env.routing = { languages: ['fr', 'en'], defaultLanguage: 'fr' };
   env.vite = false;
+  env.storeReady = true;
   document.cookie = 'dndev-lang=; max-age=0; path=/';
   window.history.replaceState(null, '', '/');
 });
@@ -99,5 +103,15 @@ describe('useLanguageSelector().changeLanguage', () => {
 
     expect(navigate).not.toHaveBeenCalled();
     expect(env.setLanguage).toHaveBeenCalledWith('fr');
+  });
+});
+
+// Owner 2026-12-06: on a French page the server HTML offered "Français" (the selector fell back
+// to 'en' before the store was ready), then the browser swapped it for "English".
+describe('useLanguageSelector().currentLanguage', () => {
+  it('before the store is ready: the request language from useTranslation, never a default', () => {
+    env.storeReady = false;
+    const { result } = renderHook(() => useLanguageSelector(), { wrapper });
+    expect(result.current.currentLanguage).toBe('fr');
   });
 });

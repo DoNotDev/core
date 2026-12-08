@@ -74,7 +74,7 @@ export const myFunction = createFunction(schema, 'operation_name', async (data, 
 
 **Use `createBaseFunction` only when you need custom config** (memory, timeout, region override).
 
-**Deploy with `dndev deploy`** - not `firebase deploy`. Manual deploy causes CORS 403 on preflight because Cloud Run blocks unauthenticated OPTIONS by default.
+**Deploy with `dndev deploy`.**
 
 **Naming:** Export in camelCase (`getDashboardMetrics`), operation ID in snake_case (`get_dashboard_metrics`).
 

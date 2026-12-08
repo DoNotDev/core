@@ -2,7 +2,9 @@
 
 /**
  * @fileoverview Types package exports
- * @description Centralized type definitions for DoNotDev framework
+ * @description Centralized type definitions for DoNotDev framework. Never imports
+ * `@donotdev/components` or any UI package (these types ship in core's server entry);
+ * mirror a shared type instead. Why: docs/architecture/INDEX.md, rule 5.
  *
  * @version 0.1.0
  * @since 0.0.1

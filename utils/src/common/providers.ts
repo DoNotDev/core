@@ -34,7 +34,7 @@
  * configureProviders({
  *   crud: new SupabaseCrudAdapter(supabase),
  *   auth: new SupabaseAuth(supabase),
- *   storage: new SupabaseStorageAdapter(supabase, 'your-bucket'),
+ *   storage: new SupabaseStorageAdapter(supabase),
  * });
  * ```
  *

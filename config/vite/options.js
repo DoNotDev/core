@@ -154,6 +154,8 @@ export const DEFAULT_OPTIONS = {
     exclude: [
       // Build tools - not runtime dependencies, shouldn't be optimized (from BUNDLING.buildTools)
       ...BUNDLING.buildTools,
+      // Packages loading their own .wasm - dev optimizer breaks the URL (from BUNDLING.wasmPackages)
+      ...BUNDLING.wasmPackages,
       // Virtual modules - generated at build time, not real packages (from VIRTUAL_MODULES)
       ...Object.values(VIRTUAL_MODULES),
       // Note: Plugins dynamically add their virtual module IDs via config hook (PluginFactory.js)

@@ -307,6 +307,7 @@
     "saved": "Guardado",
     "error": "Error — inténtalo de nuevo",
     "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+    "conflict": "Este registro se modificó desde que lo abriste. Se muestran los valores actuales y se conservan tus cambios: revísalos y vuelve a guardar.",
     "uploadFailed": "Error al subir el archivo. Inténtalo de nuevo.",
     "reuploadFiles": "Algunos archivos no se subieron. Súbelos de nuevo y guarda.",
     "labelColon": "{{label}}:",

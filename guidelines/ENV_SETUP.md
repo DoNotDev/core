@@ -78,7 +78,7 @@ dndev emu start          # Firebase emulators
 
 Select services: Auth + Firestore + Functions. This starts Firebase emulators so you can develop without touching production.
 
-For Supabase, development runs against your Supabase project directly (or use `supabase start` for local Supabase if installed).
+For Supabase, development runs against your Supabase project directly.
 
 ---
 

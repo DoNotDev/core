@@ -270,52 +270,195 @@ describe('defineEntity', () => {
     });
   });
 
-  describe('validation — access.rowAudience', () => {
-    const audienceFields = {
-      audienceRole: { type: 'text', visibility: 'admin' },
-      audienceTier: { type: 'select', visibility: 'admin', validation: { options: [{ value: 'free', label: 'free' }] } },
+  describe('validation — access.rowAuth', () => {
+    const ruleFields = {
+      ruleRequired: { type: 'boolean', visibility: 'admin' },
+      ruleRole: { type: 'text', visibility: 'admin' },
+      ruleTier: { type: 'select', visibility: 'admin', validation: { options: [{ value: 'free', label: 'free' }] } },
       rank: { type: 'number', visibility: 'admin' },
     };
-    const withAudience = (rowAudience: unknown) =>
-      minimalEntity({ fields: audienceFields, access: { read: 'guest', rowAudience } });
+    const withRule = (rowAuth: unknown) =>
+      minimalEntity({ fields: ruleFields, access: { read: 'guest', rowAuth } });
 
-    it('keeps role and tier (with the merged role thresholds)', () => {
-      const result = defineEntity(withAudience({ role: 'audienceRole', tier: 'audienceTier' }));
+    it('keeps required, role and tier (with the merged role thresholds)', () => {
+      const result = defineEntity(withRule({ required: 'ruleRequired', role: 'ruleRole', tier: 'ruleTier' }));
       expect(result.access).toEqual({
         create: 'admin',
         read: 'guest',
         update: 'admin',
         delete: 'admin',
-        rowAudience: { role: 'audienceRole', tier: 'audienceTier' },
+        rowAuth: { required: 'ruleRequired', role: 'ruleRole', tier: 'ruleTier' },
       });
     });
 
-    it('accepts role only and tier only', () => {
-      expect(defineEntity(withAudience({ role: 'audienceRole' })).access.rowAudience).toEqual({ role: 'audienceRole' });
-      expect(defineEntity(withAudience({ tier: 'audienceTier' })).access.rowAudience).toEqual({ tier: 'audienceTier' });
+    it('accepts required alone', () => {
+      expect(defineEntity(withRule({ required: 'ruleRequired' })).access.rowAuth).toEqual({ required: 'ruleRequired' });
     });
 
-    it('leaves rowAudience out when not given', () => {
-      expect(defineEntity(minimalEntity()).access).not.toHaveProperty('rowAudience');
+    it('leaves rowAuth out when not given', () => {
+      expect(defineEntity(minimalEntity()).access).not.toHaveProperty('rowAuth');
     });
 
-    it('throws without role and tier', () => {
-      expect(() => defineEntity(withAudience({}))).toThrow('needs role and / or tier');
+    it('throws without required', () => {
+      expect(() => defineEntity(withRule({ role: 'ruleRole' }))).toThrow('needs required');
     });
 
     it('throws on a field that does not exist', () => {
-      expect(() => defineEntity(withAudience({ role: 'ghost' }))).toThrow("names 'ghost', which is not a field");
-      expect(() => defineEntity(withAudience({ tier: 'ghost' }))).toThrow("rowAudience.tier names 'ghost'");
+      expect(() => defineEntity(withRule({ required: 'ghost' }))).toThrow("names 'ghost', which is not a field");
+      expect(() => defineEntity(withRule({ required: 'ruleRequired', tier: 'ghost' }))).toThrow("rowAuth.tier names 'ghost'");
     });
 
-    it('throws on a field whose value is not text', () => {
-      expect(() => defineEntity(withAudience({ tier: 'rank' }))).toThrow('must hold text');
+    it('throws on a field of another kind', () => {
+      expect(() => defineEntity(withRule({ required: 'ruleRequired', tier: 'rank' }))).toThrow('must hold text');
+      expect(() => defineEntity(withRule({ required: 'ruleRole' }))).toThrow('must hold boolean');
     });
 
     it('throws on unknown keys, non-string names and non-objects', () => {
-      expect(() => defineEntity(withAudience({ role: 'audienceRole', plan: 'audienceTier' }))).toThrow('unknown keys: plan');
-      expect(() => defineEntity(withAudience({ role: 42 }))).toThrow('must be a field name');
-      expect(() => defineEntity(withAudience('audienceRole'))).toThrow('must be an object');
+      expect(() => defineEntity(withRule({ required: 'ruleRequired', plan: 'ruleTier' }))).toThrow('unknown keys: plan');
+      expect(() => defineEntity(withRule({ required: 42 }))).toThrow('must be a field name');
+      expect(() => defineEntity(withRule('ruleRequired'))).toThrow('must be an object');
+    });
+  });
+
+  describe('validation — access keys', () => {
+    it('throws on an unknown access key instead of ignoring it', () => {
+      expect(() => defineEntity(minimalEntity({ access: { read: 'guest', reed: 'admin' } }))).toThrow(
+        'access has unknown keys: reed (allowed: create, read, update, delete, rowAuth, readWhen)'
+      );
+    });
+
+    it('names rowAudience as renamed to rowAuth (rows would be public otherwise)', () => {
+      expect(() =>
+        defineEntity(minimalEntity({ access: { read: 'guest', rowAudience: { role: 'audienceRole' } } }))
+      ).toThrow('access has unknown keys: rowAudience (renamed rowAuth in @donotdev/core 0.3.16');
+    });
+
+    it('throws when access is not an object', () => {
+      expect(() => defineEntity(minimalEntity({ access: 'admin' }))).toThrow('access must be an object');
+    });
+  });
+
+  describe('validation — access.readWhen', () => {
+    const conditionFields = {
+      endsOn: { type: 'date', visibility: 'guest' },
+      publishedAt: { type: 'timestamp', visibility: 'guest' },
+      rank: { type: 'number', visibility: 'guest' },
+      label: { type: 'text', visibility: 'guest' },
+      secret: { type: 'text', visibility: 'admin' },
+      tags: { type: 'multiselect', visibility: 'guest', validation: { options: [{ value: 'a', label: 'a' }] } },
+    };
+    const withConditions = (readWhen: unknown, read = 'guest') =>
+      minimalEntity({ fields: conditionFields, access: { read, readWhen } });
+
+    it('keeps the conditions and describes them', () => {
+      const readWhen = [
+        { field: 'endsOn', operator: '>=', value: { now: 'date', timeZone: 'Europe/Paris' } },
+        { field: 'publishedAt', operator: '<=', value: { now: 'instant' } },
+        { field: 'rank', operator: '>', value: 2 },
+        { field: 'label', operator: '==', value: 'on' },
+        { field: 'status', operator: '==', value: 'available' },
+      ];
+      const result = defineEntity(withConditions(readWhen));
+      expect(result.access.readWhen).toEqual(readWhen);
+    });
+
+    it('throws on a field that does not exist, an operator outside the five, a misfit value', () => {
+      expect(() => defineEntity(withConditions([{ field: 'ghost', operator: '==', value: 'x' }]))).toThrow(
+        'access.readWhen[0].field names "ghost", which is not a field of the entity'
+      );
+      expect(() => defineEntity(withConditions([{ field: 'label', operator: '!=', value: 'x' }]))).toThrow(
+        'access.readWhen[0].operator is "!=": use one of ==, <, <=, >, >='
+      );
+      expect(() => defineEntity(withConditions([{ field: 'rank', operator: '==', value: '2' }]))).toThrow(
+        'the value must be a number (the field holds number)'
+      );
+      expect(() => defineEntity(withConditions([{ field: 'endsOn', operator: '>=', value: { now: 'instant' } }]))).toThrow(
+        "{ now: 'instant' } compares with a timestamp field, this one holds date"
+      );
+      expect(() =>
+        defineEntity(withConditions([{ field: 'endsOn', operator: '>=', value: { now: 'date', timeZone: 'Mars/Olympus' } }]))
+      ).toThrow('timeZone "Mars/Olympus" is not an IANA time zone');
+      expect(() => defineEntity(withConditions([{ field: 'endsOn', operator: '>=', value: '2026-01-01' }]))).toThrow(
+        'a date field compares with the time of the read'
+      );
+      expect(() => defineEntity(withConditions([{ field: 'tags', operator: '==', value: 'a' }]))).toThrow(
+        'a json field cannot be a read condition'
+      );
+    });
+
+    it('throws on a condition field the readers do not see, and on an admin-only entity', () => {
+      expect(() => defineEntity(withConditions([{ field: 'secret', operator: '==', value: 'x' }]))).toThrow(
+        "access.readWhen[0].field 'secret' has visibility 'admin', but every role that reads the entity (access.read 'guest') filters on it"
+      );
+      expect(() => defineEntity(withConditions([{ field: 'label', operator: '==', value: 'x' }], 'admin'))).toThrow(
+        'access.readWhen has no effect: only admins read the entity'
+      );
+    });
+
+    it('throws on a malformed list or condition', () => {
+      expect(() => defineEntity(withConditions({ field: 'label' }))).toThrow('access.readWhen must be a list');
+      expect(() => defineEntity(withConditions([{ field: 'label', operator: '==', value: 'x', or: [] }]))).toThrow(
+        'access.readWhen[0] has unknown keys: or'
+      );
+    });
+  });
+
+  describe('validation — mirror fields', () => {
+    const withMirror = (mirror: unknown, extra: Record<string, unknown> = {}) =>
+      minimalEntity({
+        fields: {
+          brandId: { type: 'reference', visibility: 'guest', validation: { reference: 'brands' } },
+          brandStatus: { type: 'text', visibility: 'guest', mirror, ...extra },
+        },
+      });
+
+    it('describes the mirror (reference field, its collection, the copied field) and never lets anyone write it', () => {
+      const result = defineEntity(withMirror({ of: 'brandId', field: 'status' }));
+      expect(result.fields.brandStatus.mirror).toEqual({ of: 'brandId', field: 'status' });
+    });
+
+    it('throws when of is not a reference field, on editable, on a malformed mirror', () => {
+      expect(() => defineEntity(withMirror({ of: 'title', field: 'status' }))).toThrow(
+        `field 'brandStatus' mirror.of names "title", which is not a reference field of the entity`
+      );
+      expect(() => defineEntity(withMirror({ of: 'brandId', field: 'status' }, { editable: 'admin' }))).toThrow(
+        'the backend writes a mirror, so it takes no editable'
+      );
+      expect(() => defineEntity(withMirror({ of: 'brandId' }))).toThrow('mirror.field must be the name of a field');
+      expect(() => defineEntity(withMirror({ of: 'brandId', field: 'status', via: 'x' }))).toThrow('mirror has unknown keys: via');
+      expect(() => defineEntity(withMirror('brandId'))).toThrow('mirror must be an object { of, field }');
+    });
+  });
+
+  describe('validation — ownership (rows a non-admin changes)', () => {
+    it.each(['update', 'delete'] as const)('throws when access.%s is below admin without owner fields, naming the fix', (op) => {
+      expect(() => defineEntity(minimalEntity({ access: { [op]: 'user' } }))).toThrow(
+        `access.${op} is 'user' but nothing says which rows a non-admin may ${op}`
+      );
+      expect(() => defineEntity(minimalEntity({ access: { [op]: 'guest' } }))).toThrow(
+        "Declare ownership: { ownerFields: ['createdById'] }"
+      );
+    });
+
+    it('a row rule does not say who changes a row', () => {
+      const fields = { ruleRequired: { type: 'boolean', visibility: 'admin' } };
+      expect(() =>
+        defineEntity(minimalEntity({ fields, access: { update: 'user', rowAuth: { required: 'ruleRequired' } } }))
+      ).toThrow('nothing says which rows');
+    });
+
+    it('accepts update / delete below admin with owner fields, and admin thresholds without them', () => {
+      const owned = defineEntity(
+        minimalEntity({ access: { update: 'user', delete: 'guest' }, ownership: { ownerFields: ['createdById'] } })
+      );
+      expect(owned.access.update).toBe('user');
+      expect(() => defineEntity(minimalEntity({ access: { update: 'super' } }))).not.toThrow();
+    });
+
+    it('throws on an owner field that does not exist', () => {
+      expect(() => defineEntity(minimalEntity({ ownership: { ownerFields: ['ghost'] } }))).toThrow(
+        "ownership.ownerFields names 'ghost', which is not a field"
+      );
     });
   });
 

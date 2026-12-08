@@ -1144,19 +1144,20 @@ export const inquiryEntity = defineEntity({
 });
 
 // =============================================================================
-// Access: rows per role and tier, guest creates, create rate limit
+// Access: rows per page-access rule, guest creates, create rate limit
 // (SQL generator row-level security, Supabase adapter guest writes)
 // =============================================================================
 
-/** Rows meant for one role and one tier (`access.rowAudience`); the audience fields are admin-only. */
-export const audienceTipEntity = defineEntity({
-  name: 'AudienceTip',
-  collection: 'audience_tips',
-  access: { read: 'guest', rowAudience: { role: 'audienceRole', tier: 'audienceTier' } },
+/** Rows each carrying their own page-access rule (`access.rowAuth`); the rule fields are admin-only. */
+export const ruleTipEntity = defineEntity({
+  name: 'RuleTip',
+  collection: 'rule_tips',
+  access: { read: 'guest', rowAuth: { required: 'ruleRequired', role: 'ruleRole', tier: 'ruleTier' } },
   fields: {
     body: { name: 'body', label: 'body', type: 'text', visibility: 'guest', validation: { required: true } },
-    audienceRole: { name: 'audienceRole', label: 'audienceRole', type: 'text', visibility: 'admin', validation: { required: true } },
-    audienceTier: { name: 'audienceTier', label: 'audienceTier', type: 'text', visibility: 'admin', validation: { required: true } },
+    ruleRequired: { name: 'ruleRequired', label: 'ruleRequired', type: 'boolean', visibility: 'admin', validation: { required: true } },
+    ruleRole: { name: 'ruleRole', label: 'ruleRole', type: 'text', visibility: 'admin' },
+    ruleTier: { name: 'ruleTier', label: 'ruleTier', type: 'text', visibility: 'admin' },
   },
 });
 
@@ -1187,6 +1188,17 @@ export const memberNoteEntity = defineEntity({
   },
 });
 
+/** Rows only admins read, except their creator (`ownership.ownerFields`: owner read). */
+export const ownedNoteEntity = defineEntity({
+  name: 'OwnedNote',
+  collection: 'owned_notes',
+  access: { create: 'guest', read: 'admin' },
+  ownership: { ownerFields: ['createdById'] },
+  fields: {
+    body: { name: 'body', label: 'body', type: 'text', visibility: 'user', validation: { required: true } },
+  },
+});
+
 /** A guest-created row only admins read, at most 3 creates per caller per minute (`rateLimit.create`). */
 export const guestSubmissionEntity = defineEntity({
   name: 'GuestSubmission',
@@ -1197,6 +1209,185 @@ export const guestSubmissionEntity = defineEntity({
     email: { name: 'email', label: 'email', type: 'email', visibility: 'admin', validation: { required: true } },
     message: { name: 'message', label: 'message', type: 'textarea', visibility: 'admin', i18n: true },
     reference: { name: 'reference', label: 'reference', type: 'text', visibility: 'admin', editable: 'generated' },
+  },
+});
+
+/**
+ * The write access contract entity (`accessContract.ts`): guests create, users read, owners
+ * (createdById) update and delete; one field per edit rule kind; its status rule declared
+ * (`editable: 'admin'`: only admins set a status, a removal stays the owner's delete).
+ */
+export const contractNoteEntity = defineEntity({
+  name: 'ContractNote',
+  collection: 'contract_notes',
+  access: { create: 'guest', read: 'user', update: 'user', delete: 'user' },
+  ownership: { ownerFields: ['createdById'] },
+  fields: {
+    body: { name: 'body', label: 'body', type: 'text', visibility: 'user' },
+    userNote: { name: 'userNote', label: 'userNote', type: 'text', visibility: 'user', editable: 'user' },
+    adminNote: { name: 'adminNote', label: 'adminNote', type: 'text', visibility: 'user', editable: 'admin' },
+    superNote: { name: 'superNote', label: 'superNote', type: 'text', visibility: 'user', editable: 'super' },
+    createOnly: { name: 'createOnly', label: 'createOnly', type: 'text', visibility: 'user', editable: 'create-only' },
+    program: { name: 'program', label: 'program', type: 'text', visibility: 'user', editable: false },
+    derived: { name: 'derived', label: 'derived', type: 'text', visibility: 'user', editable: 'computed' },
+    techNote: { name: 'techNote', label: 'techNote', type: 'text', visibility: 'technical' },
+    hiddenNote: { name: 'hiddenNote', label: 'hiddenNote', type: 'text', visibility: 'hidden' },
+    title: { name: 'title', label: 'title', type: 'text', visibility: 'user', editable: 'admin', i18n: true },
+    status: { name: 'status', label: 'status', type: 'select', visibility: 'user', editable: 'admin' },
+  },
+});
+
+/**
+ * The owner contract entity (`accessContract.ts`, `CONTRACT_OWNER`, `CONTRACT_STATUS`):
+ * signed-in users create rows they own through a custom owner field (`ownerId`, not the
+ * audit-stamped `createdById`), update their own and set their status (declared rule
+ * `editable: 'user'`, one custom status); deletes, a removal by status included, are admins'.
+ */
+export const ownedTaskEntity = defineEntity({
+  name: 'OwnedTask',
+  collection: 'owned_tasks',
+  access: { create: 'user', read: 'user', update: 'user', delete: 'admin' },
+  ownership: { ownerFields: ['ownerId'] },
+  fields: {
+    body: { name: 'body', label: 'body', type: 'text', visibility: 'user' },
+    ownerId: { name: 'ownerId', label: 'ownerId', type: 'text', visibility: 'user' },
+    status: {
+      name: 'status',
+      label: 'status',
+      type: 'select',
+      visibility: 'user',
+      editable: 'user',
+      validation: { options: [{ value: 'approved', label: 'approved' }] },
+    },
+  },
+});
+
+// =============================================================================
+// Read rules: read conditions (access.readWhen) and mirror fields (accessContract.ts
+// CONTRACT_READS, the Supabase database harness)
+// =============================================================================
+
+/**
+ * A notice shown between two dates in Paris and once published (`access.readWhen`: a date
+ * window with a time zone, an instant); its creator reads it outside the window (owner).
+ */
+export const readNoticeEntity = defineEntity({
+  name: 'ReadNotice',
+  collection: 'read_notices',
+  access: {
+    create: 'user',
+    read: 'guest',
+    readWhen: [
+      { field: 'startsOn', operator: '<=', value: { now: 'date', timeZone: 'Europe/Paris' } },
+      { field: 'endsOn', operator: '>=', value: { now: 'date', timeZone: 'Europe/Paris' } },
+      { field: 'publishedAt', operator: '<=', value: { now: 'instant' } },
+    ],
+  },
+  ownership: { ownerFields: ['createdById'] },
+  fields: {
+    body: { name: 'body', label: 'body', type: 'text', visibility: 'guest' },
+    startsOn: { name: 'startsOn', label: 'startsOn', type: 'date', visibility: 'guest' },
+    endsOn: { name: 'endsOn', label: 'endsOn', type: 'date', visibility: 'guest' },
+    publishedAt: { name: 'publishedAt', label: 'publishedAt', type: 'timestamp', visibility: 'guest' },
+  },
+});
+
+/** Mirror source: a brand whose owner (a user) sets its status; nobody else may change its products. */
+export const readBrandEntity = defineEntity({
+  name: 'ReadBrand',
+  collection: 'read_brands',
+  access: { create: 'user', read: 'guest', update: 'user' },
+  ownership: { ownerFields: ['createdById'] },
+  fields: {
+    name: { name: 'name', label: 'name', type: 'text', visibility: 'guest' },
+    status: { name: 'status', label: 'status', type: 'select', visibility: 'guest', editable: 'user' },
+  },
+});
+
+/** A product hidden with its brand: `brandStatus` mirrors the brand's status, `readWhen` pins it. */
+export const readProductEntity = defineEntity({
+  name: 'ReadProduct',
+  collection: 'read_products',
+  access: { create: 'user', read: 'guest', readWhen: [{ field: 'brandStatus', operator: '==', value: 'available' }] },
+  fields: {
+    name: { name: 'name', label: 'name', type: 'text', visibility: 'guest' },
+    brandId: { name: 'brandId', label: 'brandId', type: 'reference', visibility: 'guest', validation: { reference: 'read_brands' } },
+    brandStatus: { name: 'brandStatus', label: 'brandStatus', type: 'text', visibility: 'guest', mirror: { of: 'brandId', field: 'status' } },
+  },
+});
+
+/** Two mirrors on one entity (a routine's product): both parents must be available. */
+export const readPairingEntity = defineEntity({
+  name: 'ReadPairing',
+  collection: 'read_pairings',
+  access: {
+    read: 'guest',
+    readWhen: [
+      { field: 'brandStatus', operator: '==', value: 'available' },
+      { field: 'productStatus', operator: '==', value: 'available' },
+    ],
+  },
+  fields: {
+    brandId: { name: 'brandId', label: 'brandId', type: 'reference', visibility: 'guest', validation: { reference: 'read_brands' } },
+    productId: { name: 'productId', label: 'productId', type: 'reference', visibility: 'guest', validation: { reference: 'read_products' } },
+    brandStatus: { name: 'brandStatus', label: 'brandStatus', type: 'text', visibility: 'guest', mirror: { of: 'brandId', field: 'status' } },
+    productStatus: { name: 'productStatus', label: 'productStatus', type: 'text', visibility: 'guest', mirror: { of: 'productId', field: 'status' } },
+  },
+});
+
+/** Mirror source only admins read (a campaign). */
+export const readCampaignEntity = defineEntity({
+  name: 'ReadCampaign',
+  collection: 'read_campaigns',
+  access: { read: 'admin' },
+  fields: {
+    title: { name: 'title', label: 'title', type: 'text', visibility: 'admin' },
+  },
+});
+
+/**
+ * A campaign item signed-in users read when its row rule passes and its campaign is available:
+ * `rowAuth` and `readWhen` combine; the mirror of an admin-only status is pinned to one value.
+ */
+export const readCampaignItemEntity = defineEntity({
+  name: 'ReadCampaignItem',
+  collection: 'read_campaign_items',
+  access: {
+    read: 'user',
+    rowAuth: { required: 'ruleRequired', tier: 'ruleTier' },
+    readWhen: [{ field: 'campaignStatus', operator: '==', value: 'available' }],
+  },
+  fields: {
+    label: { name: 'label', label: 'label', type: 'text', visibility: 'user' },
+    campaignId: { name: 'campaignId', label: 'campaignId', type: 'reference', visibility: 'user', validation: { reference: 'read_campaigns' } },
+    campaignStatus: { name: 'campaignStatus', label: 'campaignStatus', type: 'text', visibility: 'user', mirror: { of: 'campaignId', field: 'status' } },
+    ruleRequired: { name: 'ruleRequired', label: 'ruleRequired', type: 'boolean', visibility: 'admin', validation: { required: true } },
+    ruleTier: { name: 'ruleTier', label: 'ruleTier', type: 'text', visibility: 'admin' },
+  },
+});
+
+/** Mirror source of an owner: an order whose `userId` (text, the auth uid) owns it. */
+export const readOrderEntity = defineEntity({
+  name: 'ReadOrder',
+  collection: 'read_orders',
+  access: { create: 'super', read: 'admin', delete: 'super' },
+  ownership: { ownerFields: ['userId'] },
+  fields: {
+    number: { name: 'number', label: 'number', type: 'text', visibility: 'user' },
+    userId: { name: 'userId', label: 'userId', type: 'text', visibility: 'technical', editable: false },
+  },
+});
+
+/** Order lines their order's customer reads: the owner field is a mirror of the order's owner. */
+export const readOrderLineEntity = defineEntity({
+  name: 'ReadOrderLine',
+  collection: 'read_order_lines',
+  access: { create: 'super', read: 'admin', update: 'super', delete: 'super' },
+  ownership: { ownerFields: ['orderUserId'] },
+  fields: {
+    orderId: { name: 'orderId', label: 'orderId', type: 'reference', visibility: 'user', validation: { reference: 'read_orders' } },
+    quantity: { name: 'quantity', label: 'quantity', type: 'number', visibility: 'user' },
+    orderUserId: { name: 'orderUserId', label: 'orderUserId', type: 'text', visibility: 'technical', mirror: { of: 'orderId', field: 'userId' } },
   },
 });
 

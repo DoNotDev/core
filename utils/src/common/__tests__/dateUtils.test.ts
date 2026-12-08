@@ -2,12 +2,10 @@ import { afterAll, beforeAll, describe, it, expect } from 'vitest';
 
 import {
   compactToISOString,
-  isoToCompactString,
   isCompactDateString,
   normalizeToISOString,
   getCurrentTimestamp,
   toISOString,
-  timestampToISOString,
   getWeekFromISOString,
   formatDate,
   parseDate,
@@ -27,24 +25,6 @@ describe('compactToISOString', () => {
   it('throws on invalid format', () => {
     expect(() => compactToISOString('invalid')).toThrow('Invalid compact date');
     expect(() => compactToISOString('2025-12-25')).toThrow();
-  });
-});
-
-describe('isoToCompactString', () => {
-  it('converts ISO string to compact format', () => {
-    const result = isoToCompactString('2025-12-25T00:00:00.000Z');
-
-    expect(result).toBe('20251225:0000');
-  });
-
-  it('preserves hours and minutes', () => {
-    const result = isoToCompactString('2025-06-15T14:30:00.000Z');
-
-    expect(result).toBe('20250615:1430');
-  });
-
-  it('throws on invalid ISO string', () => {
-    expect(() => isoToCompactString('not-a-date')).toThrow();
   });
 });
 
@@ -112,13 +92,6 @@ describe('toISOString', () => {
   it('converts Date to ISO string', () => {
     const date = new Date('2025-06-15T00:00:00.000Z');
     expect(toISOString(date)).toBe('2025-06-15T00:00:00.000Z');
-  });
-});
-
-describe('timestampToISOString', () => {
-  it('converts timestamp to ISO string', () => {
-    const ts = Date.UTC(2025, 0, 1);
-    expect(timestampToISOString(ts)).toBe('2025-01-01T00:00:00.000Z');
   });
 });
 

@@ -2,7 +2,7 @@
  * @fileoverview Entity page SEO (Next runtime)
  * @description Server-side identity of a generated entity page (`/produits/:slug`): the
  * record the URL names, read with the public reader the page's `generateStaticParams`
- * uses (signed-out visitor, `status` not hidden, the entity's read schema), then its Next `Metadata` and JSON-LD
+ * uses (signed-out visitor, the entity's read rule and read schema), then its Next `Metadata` and JSON-LD
  * from the entity definition (`entityRecordSeo`: `deriveEntitySeo`, `buildProductJsonLd`). The generated
  * page calls {@link readEntityPageRecord} once per request (React `cache`), its
  * `generateMetadata` and its component use the result; a missing record is a 404
@@ -15,30 +15,32 @@
  */
 
 import { entityRecordSeo } from '../../utils/entityRecordSeo.js';
-import { routeParams, routeReadSchema } from '../../utils/publicPages.js';
+import { routeParams, routeReadRule, routeReadSchema } from '../../utils/publicPages.js';
 
 /** og:type values Next's metadata API renders (`openGraph.type`); others go in the page. */
 const NEXT_OG_TYPES = new Set(['website', 'article']);
 
 /**
- * The public record an entity page URL names: `<param> == value` and `status` not in
- * `hiddenStatuses`, read with the public (anonymous) reader and the entity's read schema.
- * Same filter and schema as the page's `generateStaticParams` and sitemap URLs, so a URL
- * they list resolves and any other 404s.
+ * The public record an entity page URL names: `<param> == value` and the entity's read
+ * rule for a signed-out visitor (`readRules`: hidden statuses, read conditions now; the
+ * read's expiry goes to the rule's `onExpiry`, so the cached page re-renders when the
+ * record enters or leaves its window), read with the public (anonymous) reader and the
+ * entity's read schema. Same filter and schema as the page's `generateStaticParams` and
+ * sitemap URLs, so a URL they list resolves and any other 404s.
  *
  * @param {import('../index.js').PublicRoute} route - Route with one `:param` and a collection
  * @param {string} value - The URL's param value (decoded, as Next passes it)
  * @param {import('@donotdev/core/server').ICrudAdapter} crud - Public (anonymous) CRUD reader
- * @param {readonly string[]} hiddenStatuses - `HIDDEN_STATUSES` from @donotdev/core/server
+ * @param {Readonly<Record<string, import('../index.js').PublicReadRule>>} readRules - `entityReadRules` of the app's entities
  * @param {Readonly<Record<string, import('@donotdev/core/server').dndevSchema<unknown>>>} readSchemas - `entityReadSchemas` of the app's entities: the record comes back keyed by the entity's field names
  * @returns {Promise<Record<string, unknown> | null>} The record, null when none is public
- * @throws {Error} When the route has no collection or several params, no reader or read schema is given, or the read fails
+ * @throws {Error} When the route has no collection or several params, no reader, read rule or read schema is given, or the read fails
  * @since 0.3.2
  *
  * @example
- * const record = await readEntityPageRecord({ path: '/produits/:slug', collection: 'products' }, slug, CRUD, HIDDEN_STATUSES, READ_SCHEMAS);
+ * const record = await readEntityPageRecord({ path: '/produits/:slug', collection: 'products' }, slug, CRUD, READ_RULES, READ_SCHEMAS);
  */
-export async function readEntityPageRecord(route, value, crud, hiddenStatuses, readSchemas) {
+export async function readEntityPageRecord(route, value, crud, readRules, readSchemas) {
   const params = routeParams(route.path);
   const param = params[0];
   if (params.length !== 1 || !route.collection || !param) {
@@ -52,15 +54,14 @@ export async function readEntityPageRecord(route, value, crud, hiddenStatuses, r
     );
   }
   const schema = routeReadSchema(route, readSchemas);
+  const rule = routeReadRule(route, readRules);
+  const at = new Date();
   let result;
   try {
     result = await crud.query(
       route.collection,
       {
-        where: [
-          { field: param, operator: '==', value },
-          { field: 'status', operator: 'not-in', value: [...hiddenStatuses] },
-        ],
+        where: [{ field: param, operator: '==', value }, ...rule.filter(at)],
         limit: 1,
       },
       schema
@@ -74,6 +75,7 @@ export async function readEntityPageRecord(route, value, crud, hiddenStatuses, r
       { cause: error }
     );
   }
+  await rule.expire(result.items, at);
   return result.items[0] ?? null;
 }
 

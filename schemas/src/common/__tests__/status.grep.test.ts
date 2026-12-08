@@ -5,7 +5,7 @@
  * @description Design 2026-11-17 §6 "One status rule": every write site picks its
  * schema with `writeSchemaFor` (status module), so no source file outside that
  * module compares a status to `'draft'` itself. Grep-based: scans the `src` trees
- * of every framework package (tests, comments, build output and `expo` excluded).
+ * of every framework package (tests, comments and build output excluded).
  */
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -33,9 +33,6 @@ const DRAFT_COMPARISON =
 
 const SKIPPED_DIRS = new Set(['node_modules', 'dist', '__tests__', 'coverage']);
 
-/** Packages out of the rule's scope (`packages/<name>`): Expo is not covered by the design. */
-const EXCLUDED_PACKAGES = new Set(['expo']);
-
 function sourceFiles(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
     if (SKIPPED_DIRS.has(name)) continue;
@@ -52,7 +49,6 @@ function srcDirs(): string[] {
   const visit = (dir: string, depth: number) => {
     for (const name of readdirSync(dir)) {
       if (SKIPPED_DIRS.has(name) || name.startsWith('.')) continue;
-      if (depth === 0 && EXCLUDED_PACKAGES.has(name)) continue;
       const path = join(dir, name);
       if (!statSync(path).isDirectory()) continue;
       if (name === 'src') dirs.push(path);
@@ -79,7 +75,6 @@ describe('one status rule (grep)', () => {
     for (const pkg of ['features/crud/src/', 'functions/src/', 'ui/src/', 'templates/src/']) {
       expect(paths.some((path) => path.startsWith(pkg)), pkg).toBe(true);
     }
-    expect(paths.some((path) => path.startsWith('expo/'))).toBe(false);
   });
 
   it("no status compared to 'draft' outside the status module", () => {

@@ -186,6 +186,7 @@
     "saved": "Opgeslagen",
     "error": "Fout — probeer het opnieuw",
     "saveFailed": "Opslaan mislukt. Probeer het opnieuw.",
+    "conflict": "Dit record is gewijzigd sinds je het opende. De huidige waarden worden getoond en je wijzigingen blijven behouden: controleer ze en sla opnieuw op.",
     "uploadFailed": "Bestand uploaden mislukt. Probeer het opnieuw.",
     "reuploadFiles": "Sommige bestanden zijn niet geüpload. Upload ze opnieuw en sla daarna op.",
     "labelColon": "{{label}}:",

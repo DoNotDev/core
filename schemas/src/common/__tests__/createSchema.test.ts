@@ -1,7 +1,7 @@
 import * as v from 'valibot';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, expectTypeOf } from 'vitest';
 
-import { createSchemas } from '../createSchema';
+import { createSchemas, viewSchema } from '../createSchema';
 import { carEntity, contactEntity, piiSecretEntity, translatedNameEntity, untranslatableNumberEntity } from '@dndev/test-entities';
 
 describe('createSchemas metadata', () => {
@@ -71,5 +71,38 @@ describe('createSchemas required, update and draft rules', () => {
   it('draft: required fields may be empty, filled ones keep their format', () => {
     expect(ok('draft', { status: 'draft', name: null, phone: null })).toBe(true);
     expect(ok('draft', { status: 'draft', phone: 'TOTO' })).toBe(false);
+  });
+});
+
+describe('viewSchema', () => {
+  const schema = viewSchema('sales_by_month', {
+    month: { type: 'date', validation: { required: true } },
+    total: { type: 'number', visibility: 'admin', validation: { required: true } },
+    kind: { type: 'select', validation: { schema: v.picklist(['item', 'bundle']) } },
+    note: { type: 'text', visibility: 'hidden' },
+  });
+
+  it('names the view as the collection, nothing else', () => {
+    expect(schema.metadata).toEqual({ collection: 'sales_by_month' });
+  });
+
+  it('declares the columns, hidden ones left out; visibility only when given', () => {
+    const entries = (schema as unknown as v.ObjectSchema<v.ObjectEntries, undefined>).entries;
+    expect(Object.keys(entries)).toEqual(['month', 'total', 'kind']);
+    expect((entries.total as { visibility?: string }).visibility).toBe('admin');
+    expect(entries.month).not.toHaveProperty('visibility');
+  });
+
+  it('types the row: required columns filled in, others nullable', () => {
+    const row = v.parse(schema, { month: '2026-12-01', total: 12, kind: null });
+    expectTypeOf(row).toEqualTypeOf<{ month: string; total: number; kind: 'item' | 'bundle' | null }>();
+    expect(row).toEqual({ month: '2026-12-01', total: 12, kind: null });
+  });
+
+  it('fails loud on a missing column, a null required column or a wrong value', () => {
+    expect(v.safeParse(schema, { month: '2026-12-01', total: 12 }).success).toBe(false);
+    expect(v.safeParse(schema, { month: '2026-12-01', total: null, kind: null }).success).toBe(false);
+    expect(v.safeParse(schema, { month: '2026-12-01', total: 12, kind: 'other' }).success).toBe(false);
+    expect(v.safeParse(schema, { month: '2026-12-01', total: 'twelve', kind: null }).success).toBe(false);
   });
 });

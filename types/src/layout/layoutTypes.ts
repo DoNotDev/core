@@ -9,13 +9,23 @@
  * @author AMBROISE PARK Consulting
  */
 
-import type { ReactNode } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 
 import type { AIAppConfig } from '../ai/types';
 
 import type { PresetConfig } from './presetConfig';
 
 import type { FooterMode, LayoutPreset } from './layoutConstants';
+
+/**
+ * Icon component (a `lucide-react` icon or any component taking a `className`), passed by
+ * reference: `icon: CreditCard`. Mirror of `IconComponent` in `@donotdev/components`
+ * (`src/types.ts`): this package never imports UI packages (docs/architecture/INDEX.md, rule 5).
+ *
+ * @version 0.1.0
+ * @since 0.3.14
+ */
+export type IconComponent = ComponentType<{ className?: string }>;
 
 export {
   DEFAULT_LAYOUT_PRESET,
@@ -332,7 +342,7 @@ export interface AuthConfig {
    * authMenuItems: [
    *   { path: '/dashboard' }, // icon auto-resolved from route
    *   { path: '/settings', label: 'Settings' }, // override label, icon from route
-   *   { path: '/billing', icon: 'CreditCard' } // override icon
+   *   { path: '/billing', icon: CreditCard } // override icon (component from lucide-react)
    * ]
    * ```
    */
@@ -341,8 +351,8 @@ export interface AuthConfig {
     path: string;
     /** Optional label (falls back to navigation item label or path segment) */
     label?: string;
-    /** Optional Lucide icon name (string) - overrides route discovery icon */
-    icon?: string;
+    /** Optional icon component (imported from `lucide-react`) - overrides route discovery icon */
+    icon?: IconComponent;
   }>;
   /**
    * Optional function to handle custom data deletion before account removal

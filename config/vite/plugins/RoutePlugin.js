@@ -16,16 +16,12 @@ import {
 import { RouteDiscovery } from '../../discovery/RouteDiscovery.js';
 import { hasBlogFeed } from '../../utils/blogFeed.js';
 import { createMissingResourceError } from '../../utils/buildError.js';
-import { createLogger } from '../../utils/debugLog.js';
 import { PathResolver } from '../../utils/PathResolver.js';
 import { getRouteIconNames } from '../../utils/routeIcons.js';
 import {
   renderThemeIconImports,
   renderThemeIconMap,
 } from '../../utils/themeIcons.js';
-
-/** Reports route icon names that are not lucide-react icons. */
-const iconLogger = createLogger('route-plugin');
 
 // Route-specific templates
 const routeTemplates = {
@@ -67,7 +63,7 @@ const routeTemplates = {
       })
       .join(',\n');
 
-    const iconNames = getRouteIconNames(routeData.routes, iconLogger);
+    const iconNames = getRouteIconNames(routeData.routes);
 
     return `
 // ${VIRTUAL_MODULES.routes} - Generated route data

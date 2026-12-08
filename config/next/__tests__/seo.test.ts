@@ -10,7 +10,8 @@ import {
 } from '../../../utils/src/common/languagePath';
 import { createSchemas } from '../../../schemas/src/common/createSchema';
 import { appBaseUrl } from '../seo/baseUrl.js';
-import { entityReadSchemas } from '../../utils/entityRecordSeo.js';
+import { entityReadRules, entityReadSchemas } from '../../utils/entityRecordSeo.js';
+import { READ_CORE } from '../../utils/__tests__/readCore';
 import { buildLlmsTxt } from '../../utils/llmsTxt.js';
 import { listStaticParams } from '../../utils/publicPages.js';
 import { buildSitemap, formatSitemapXml } from '../../utils/sitemap.js';
@@ -24,16 +25,15 @@ import {
 const BASE = 'https://shop.example';
 const FR = { languages: ['fr'], defaultLanguage: 'fr' };
 
-/** Read schemas of the collections these tests list, as the generated routes build them. */
-const READ_SCHEMAS = entityReadSchemas(
-  { apartmentEntity, brandEntity, productEntity },
-  [
-    { path: '/apartments/:id', collection: 'apartments' },
-    { path: '/marques/:slug', collection: 'brands' },
-    { path: '/produits/:slug', collection: 'products' },
-  ],
-  createSchemas
-);
+/** Record routes these tests list. */
+const LISTED = [
+  { path: '/apartments/:id', collection: 'apartments' },
+  { path: '/marques/:slug', collection: 'brands' },
+  { path: '/produits/:slug', collection: 'products' },
+];
+/** Read schemas and read rules of the collections these tests list, as the generated routes build them. */
+const READ_SCHEMAS = entityReadSchemas({ apartmentEntity, brandEntity, productEntity }, LISTED, createSchemas);
+const READ_RULES = entityReadRules({ apartmentEntity, brandEntity, productEntity }, LISTED, READ_CORE);
 
 function mockCrud(rows: Record<string, Record<string, unknown>[]>) {
   // Applies `not-in` clauses like a real adapter, so tests see what the query keeps.
@@ -70,7 +70,7 @@ describe('buildSitemap', () => {
       crud,
       trailingSlash: false,
       languageUrls,
-      hiddenStatuses: HIDDEN_STATUSES,
+      readRules: READ_RULES,
     });
     expect(entries).toEqual([
       { url: `${BASE}/`, changeFrequency: 'weekly', priority: 1 },
@@ -89,7 +89,7 @@ describe('buildSitemap', () => {
 
     const entries = await buildSitemap(
       [{ path: '/produits/:slug', collection: 'products' }],
-      { baseUrl: BASE, routing: FR, crud, trailingSlash: false, languageUrls, hiddenStatuses: HIDDEN_STATUSES, readSchemas: READ_SCHEMAS }
+      { baseUrl: BASE, routing: FR, crud, trailingSlash: false, languageUrls, readRules: READ_RULES, readSchemas: READ_SCHEMAS }
     );
 
     // REGRESSION: queried with the entity's read schema (rows keyed by the entity's field
@@ -123,7 +123,7 @@ describe('buildSitemap', () => {
 
     const entries = await buildSitemap(
       [{ path: '/produits/:slug', collection: 'products' }],
-      { baseUrl: BASE, routing: FR, crud, trailingSlash: false, languageUrls, hiddenStatuses: HIDDEN_STATUSES, readSchemas: READ_SCHEMAS }
+      { baseUrl: BASE, routing: FR, crud, trailingSlash: false, languageUrls, readRules: READ_RULES, readSchemas: READ_SCHEMAS }
     );
 
     expect(entries.map((e) => e.url)).toEqual([
@@ -138,7 +138,7 @@ describe('buildSitemap', () => {
 
     const entries = await buildSitemap(
       [{ path: '/' }, { path: '/produits/:slug', collection: 'products' }],
-      { baseUrl: BASE, routing, crud, trailingSlash: false, languageUrls, hiddenStatuses: HIDDEN_STATUSES, readSchemas: READ_SCHEMAS }
+      { baseUrl: BASE, routing, crud, trailingSlash: false, languageUrls, readRules: READ_RULES, readSchemas: READ_SCHEMAS }
     );
 
     expect(entries.map((e) => e.url)).toEqual([
@@ -164,7 +164,7 @@ describe('buildSitemap', () => {
 
     const entries = await buildSitemap(
       [{ path: '/' }, { path: '/produits/:slug', collection: 'products' }],
-      { baseUrl: BASE, routing, crud, trailingSlash: true, languageUrls, hiddenStatuses: HIDDEN_STATUSES, readSchemas: READ_SCHEMAS }
+      { baseUrl: BASE, routing, crud, trailingSlash: true, languageUrls, readRules: READ_RULES, readSchemas: READ_SCHEMAS }
     );
 
     expect(entries.map((e) => e.url)).toEqual([
@@ -181,7 +181,7 @@ describe('buildSitemap', () => {
   it('fails loud on a dynamic route without a collection', async () => {
     const { crud } = mockCrud({});
     await expect(
-      buildSitemap([{ path: '/x/:id' }], { baseUrl: BASE, routing: FR, crud, trailingSlash: false, languageUrls, hiddenStatuses: HIDDEN_STATUSES, readSchemas: READ_SCHEMAS })
+      buildSitemap([{ path: '/x/:id' }], { baseUrl: BASE, routing: FR, crud, trailingSlash: false, languageUrls, readRules: READ_RULES, readSchemas: READ_SCHEMAS })
     ).rejects.toThrow(/noindex/);
   });
 
@@ -194,7 +194,7 @@ describe('buildSitemap', () => {
         crud,
         trailingSlash: false,
       languageUrls,
-        hiddenStatuses: HIDDEN_STATUSES,
+        readRules: READ_RULES,
       })
     ).rejects.toThrow(/single-param/);
   });
@@ -212,7 +212,7 @@ describe('listStaticParams', () => {
 
   it('returns raw params of the same records as the sitemap URLs', async () => {
     const { crud, query } = mockCrud({ products: PRODUCTS });
-    const params = await listStaticParams(ROUTE, crud, HIDDEN_STATUSES, READ_SCHEMAS);
+    const params = await listStaticParams(ROUTE, crud, READ_RULES, READ_SCHEMAS);
     // Raw values: Next encodes them into the URL
     expect(params).toEqual([{ slug: 'creme a' }, { slug: 'serum' }]);
 
@@ -222,7 +222,7 @@ describe('listStaticParams', () => {
       crud,
       trailingSlash: false,
       languageUrls,
-      hiddenStatuses: HIDDEN_STATUSES,
+      readRules: READ_RULES,
       readSchemas: READ_SCHEMAS,
     });
     expect(entries.map((e) => e.url)).toEqual(
@@ -236,24 +236,24 @@ describe('listStaticParams', () => {
   it('fills the route param name from the record field of that name', async () => {
     const { crud } = mockCrud({ apartments: [{ id: 42 }, { id: 'b-7' }] });
     expect(
-      await listStaticParams({ path: '/apartments/:id', collection: 'apartments' }, crud, HIDDEN_STATUSES, READ_SCHEMAS)
+      await listStaticParams({ path: '/apartments/:id', collection: 'apartments' }, crud, READ_RULES, READ_SCHEMAS)
     ).toEqual([{ id: '42' }, { id: 'b-7' }]);
   });
 
   it('fails loud without a reader, a collection, a read schema, or when the read fails', async () => {
     await expect(
-      listStaticParams(ROUTE, undefined as unknown as ICrudAdapter, HIDDEN_STATUSES, READ_SCHEMAS)
+      listStaticParams(ROUTE, undefined as unknown as ICrudAdapter, READ_RULES, READ_SCHEMAS)
     ).rejects.toThrow(/no server CRUD reader/);
     const { crud, query } = mockCrud({});
     await expect(
-      listStaticParams({ path: '/produits/:slug' }, crud, HIDDEN_STATUSES, READ_SCHEMAS)
+      listStaticParams({ path: '/produits/:slug' }, crud, READ_RULES, READ_SCHEMAS)
     ).rejects.toThrow(/Cannot list the public URLs/);
     await expect(
-      listStaticParams({ path: '/a/:x/:y', collection: 'products' }, crud, HIDDEN_STATUSES, READ_SCHEMAS)
+      listStaticParams({ path: '/a/:x/:y', collection: 'products' }, crud, READ_RULES, READ_SCHEMAS)
     ).rejects.toThrow(/Cannot list the public URLs/);
     // No read schema for the collection: never an unmapped read (Supabase camelCases columns)
     await expect(
-      listStaticParams({ path: '/commandes/:id', collection: 'orders' }, crud, HIDDEN_STATUSES, READ_SCHEMAS)
+      listStaticParams({ path: '/commandes/:id', collection: 'orders' }, crud, READ_RULES, READ_SCHEMAS)
     ).rejects.toThrow(/Route "\/commandes\/:id" reads "orders" records but no read schema was given/);
     expect(query).not.toHaveBeenCalled();
     const failing = {
@@ -261,7 +261,7 @@ describe('listStaticParams', () => {
         throw new Error('fetch failed');
       }),
     } as unknown as ICrudAdapter;
-    await expect(listStaticParams(ROUTE, failing, HIDDEN_STATUSES, READ_SCHEMAS)).rejects.toThrow(
+    await expect(listStaticParams(ROUTE, failing, READ_RULES, READ_SCHEMAS)).rejects.toThrow(
       /Route "\/produits\/:slug" could not read its public "products" records.*fetch failed/
     );
     // A CRUD error's generic message gives way to the provider's own (details.originalMessage).
@@ -272,7 +272,7 @@ describe('listStaticParams', () => {
         });
       }),
     } as unknown as ICrudAdapter;
-    await expect(listStaticParams(ROUTE, wrapped, HIDDEN_STATUSES, READ_SCHEMAS)).rejects.toThrow(
+    await expect(listStaticParams(ROUTE, wrapped, READ_RULES, READ_SCHEMAS)).rejects.toThrow(
       /records \(signed-out visitor: RLS \/ Security Rules must allow it\): Missing or insufficient permissions\./
     );
   });
@@ -363,7 +363,7 @@ describe('buildLlmsTxt', () => {
       crud: mockCrud(rows).crud,
       readSchemas: READ_SCHEMAS,
       deriveEntitySeo,
-      hiddenStatuses: HIDDEN_STATUSES,
+      readRules: READ_RULES,
       trailingSlash: false,
       formatTrailingSlash,
       language: 'fr',

@@ -13,7 +13,8 @@ import {
   readEntityPageRecord,
 } from '../seo/entityPage.js';
 import { createSchemas } from '../../../schemas/src/common/createSchema';
-import { entityReadSchemas } from '../../utils/entityRecordSeo.js';
+import { entityReadRules, entityReadSchemas } from '../../utils/entityRecordSeo.js';
+import { READ_CORE } from '../../utils/__tests__/readCore';
 import { productEntity } from '@dndev/test-entities';
 
 const BASE = 'https://shop.example';
@@ -21,6 +22,7 @@ const ROUTE = { path: '/produits/:slug', collection: 'products' };
 const FR_EN = { languages: ['fr', 'en'], defaultLanguage: 'fr' };
 /** The page's read schemas, as the generated page builds them. */
 const READ_SCHEMAS = entityReadSchemas({ productEntity }, [ROUTE], createSchemas);
+const READ_RULES = entityReadRules({ productEntity }, [ROUTE], READ_CORE);
 
 /** Public reader stub applying `==` and `not-in` like a real adapter. */
 function mockCrud(rows: Record<string, unknown>[]) {
@@ -72,7 +74,7 @@ const context = (overrides: Record<string, unknown> = {}) => ({
 describe('readEntityPageRecord', () => {
   it('reads the public record of the URL: param field and not-hidden status, one row, read schema', async () => {
     const { crud, query } = mockCrud([PRODUCT]);
-    expect(await readEntityPageRecord(ROUTE, 'serum', crud, HIDDEN_STATUSES, READ_SCHEMAS)).toEqual(PRODUCT);
+    expect(await readEntityPageRecord(ROUTE, 'serum', crud, READ_RULES, READ_SCHEMAS)).toEqual(PRODUCT);
     // REGRESSION: queried with the entity's read schema (rows keyed by the entity's field
     // names); without it Supabase camelCased snake_case fields and the page's
     // description, title and JSON-LD lost them
@@ -91,13 +93,13 @@ describe('readEntityPageRecord', () => {
 
   it('returns null for an unknown value or a hidden record (the page 404s)', async () => {
     const { crud } = mockCrud([{ ...PRODUCT, status: HIDDEN_STATUSES[0] }]);
-    expect(await readEntityPageRecord(ROUTE, 'serum', crud, HIDDEN_STATUSES, READ_SCHEMAS)).toBeNull();
-    expect(await readEntityPageRecord(ROUTE, 'other', crud, HIDDEN_STATUSES, READ_SCHEMAS)).toBeNull();
+    expect(await readEntityPageRecord(ROUTE, 'serum', crud, READ_RULES, READ_SCHEMAS)).toBeNull();
+    expect(await readEntityPageRecord(ROUTE, 'other', crud, READ_RULES, READ_SCHEMAS)).toBeNull();
   });
 
   it('fails without a read schema for the collection, before any read', async () => {
     const { crud, query } = mockCrud([PRODUCT]);
-    await expect(readEntityPageRecord(ROUTE, 'serum', crud, HIDDEN_STATUSES, {})).rejects.toThrow(
+    await expect(readEntityPageRecord(ROUTE, 'serum', crud, READ_RULES, {})).rejects.toThrow(
       /Route "\/produits\/:slug" reads "products" records but no read schema was given/
     );
     expect(query).not.toHaveBeenCalled();
@@ -111,14 +113,14 @@ describe('readEntityPageRecord', () => {
         });
       }),
     } as unknown as ICrudAdapter;
-    await expect(readEntityPageRecord(ROUTE, 'serum', crud, HIDDEN_STATUSES, READ_SCHEMAS)).rejects.toThrow(
+    await expect(readEntityPageRecord(ROUTE, 'serum', crud, READ_RULES, READ_SCHEMAS)).rejects.toThrow(
       /"\/produits\/:slug" could not read its public "products" record .*permission denied for table products/
     );
     await expect(
-      readEntityPageRecord({ path: '/a/:x/:y', collection: 'products' }, 'x', crud, HIDDEN_STATUSES, READ_SCHEMAS)
+      readEntityPageRecord({ path: '/a/:x/:y', collection: 'products' }, 'x', crud, READ_RULES, READ_SCHEMAS)
     ).rejects.toThrow(/only single-param routes/);
     await expect(
-      readEntityPageRecord(ROUTE, 'serum', undefined as unknown as ICrudAdapter, HIDDEN_STATUSES, READ_SCHEMAS)
+      readEntityPageRecord(ROUTE, 'serum', undefined as unknown as ICrudAdapter, READ_RULES, READ_SCHEMAS)
     ).rejects.toThrow(/no server CRUD reader/);
   });
 });

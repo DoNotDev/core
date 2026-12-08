@@ -54,6 +54,7 @@ describe('DEFAULT_ERROR_MESSAGES', () => {
   const ALL_ERROR_CODES: ErrorCode[] = [
     'already-exists',
     'cancelled',
+    'conflict',
     'deadline-exceeded',
     'DELETE_ACCOUNT_REQUIRES_SERVER',
     'internal',

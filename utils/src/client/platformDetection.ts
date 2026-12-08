@@ -95,7 +95,6 @@ export function detectPlatformInfo(): PlatformInfo {
   const strategies: DetectionStrategy[] = [];
   strategies.push(...getViteDetectionStrategies());
   strategies.push(...getNextjsDetectionStrategies());
-  strategies.push(...getExpoDetectionStrategies());
 
   const bestStrategy = strategies.sort(
     (a, b) => b.confidence - a.confidence
@@ -123,33 +122,6 @@ export function detectPlatformInfo(): PlatformInfo {
   };
 
   return cachedPlatformInfo;
-}
-
-/**
- * Check if running on a specific platform
- *
- * @version 0.1.0
- * @since 0.0.1
- * @author AMBROISE PARK Consulting
- * @param targetPlatform - Platform to check for
- * @returns True if running on the specified platform
- */
-/**
- * Check if current platform matches target platform
- *
- * @version 0.1.0
- * @since 0.0.1
- * @author AMBROISE PARK Consulting
- */
-/**
- * Check if current platform matches target
- *
- * @version 0.1.0
- * @since 0.0.1
- * @author AMBROISE PARK Consulting
- */
-export function isPlatform(targetPlatform: Platform): boolean {
-  return detectPlatform() === targetPlatform;
 }
 
 // Cached platform flags (set after first successful detection)
@@ -245,7 +217,6 @@ export function isVite(): boolean {
  * @returns True if running in browser/client environment
  */
 export function isClient(): boolean {
-  // React Native has window but no DOM - check for document instead
   return typeof window !== 'undefined' && typeof document !== 'undefined';
 }
 
@@ -307,77 +278,6 @@ export function initializePlatformDetection(): DndevFrameworkConfig {
 }
 
 // Internal Detection Functions
-
-/**
- * Check if running on Expo platform
- *
- * @version 0.1.0
- * @since 0.0.1
- * @author AMBROISE PARK Consulting
- * @returns True if running on Expo
- */
-export function isExpo(): boolean {
-  // Check for Expo Constants
-  try {
-    if (typeof globalThis !== 'undefined') {
-      // Expo Constants available at runtime
-      const expoGlobal = globalThis as typeof globalThis & {
-        expo?: { Constants?: { expoConfig?: unknown } };
-      };
-      const Constants = expoGlobal.expo?.Constants;
-      if (Constants?.expoConfig) {
-        return true;
-      }
-    }
-  } catch {
-    // Not Expo
-  }
-
-  // Check config
-  const config = getDndevConfig();
-  if (config?.platform === PLATFORMS.EXPO) {
-    return true;
-  }
-
-  return detectPlatform() === PLATFORMS.EXPO;
-}
-
-/**
- * Check if running on React Native platform
- *
- * @version 0.1.0
- * @since 0.0.1
- * @author AMBROISE PARK Consulting
- * @returns True if running on React Native
- */
-export function isReactNative(): boolean {
-  // Check for React Native Platform
-  try {
-    if (typeof globalThis !== 'undefined') {
-      const rnGlobal = globalThis as typeof globalThis & {
-        Platform?: { OS?: string };
-      };
-      const Platform = rnGlobal.Platform;
-      if (Platform?.OS) {
-        return true;
-      }
-    }
-  } catch {
-    // Not React Native
-  }
-
-  // Check config
-  const config = getDndevConfig();
-  if (
-    config?.platform === PLATFORMS.REACT_NATIVE ||
-    config?.platform === PLATFORMS.EXPO
-  ) {
-    return true;
-  }
-
-  const detected = detectPlatform();
-  return detected === PLATFORMS.REACT_NATIVE || detected === PLATFORMS.EXPO;
-}
 
 function getViteDetectionStrategies(): DetectionStrategy[] {
   const strategies: DetectionStrategy[] = [];
@@ -507,67 +407,6 @@ function getNextjsDetectionStrategies(): DetectionStrategy[] {
   return strategies;
 }
 
-function getExpoDetectionStrategies(): DetectionStrategy[] {
-  const strategies: DetectionStrategy[] = [];
-
-  // Check for Expo Constants
-  try {
-    if (typeof globalThis !== 'undefined') {
-      const expoGlobal = globalThis as typeof globalThis & {
-        expo?: { Constants?: { expoConfig?: unknown } };
-      };
-      const Constants = expoGlobal.expo?.Constants;
-      if (Constants?.expoConfig) {
-        strategies.push({
-          platform: PLATFORMS.EXPO,
-          confidence: CONFIDENCE_LEVELS.HIGH,
-          context: CONTEXTS.CLIENT,
-        });
-      }
-    }
-  } catch {
-    // Not Expo
-  }
-
-  // Check for React Native Platform
-  try {
-    if (typeof globalThis !== 'undefined') {
-      const rnGlobal = globalThis as typeof globalThis & {
-        Platform?: { OS?: string };
-      };
-      const Platform = rnGlobal.Platform;
-      if (Platform?.OS && !isClient()) {
-        // React Native but not Expo
-        strategies.push({
-          platform: PLATFORMS.REACT_NATIVE,
-          confidence: CONFIDENCE_LEVELS.MEDIUM,
-          context: CONTEXTS.CLIENT,
-        });
-      }
-    }
-  } catch {
-    // Not React Native
-  }
-
-  // Check config
-  const config = getDndevConfig();
-  if (config?.platform === PLATFORMS.EXPO) {
-    strategies.push({
-      platform: PLATFORMS.EXPO,
-      confidence: CONFIDENCE_LEVELS.HIGH,
-      context: CONTEXTS.CLIENT,
-    });
-  } else if (config?.platform === PLATFORMS.REACT_NATIVE) {
-    strategies.push({
-      platform: PLATFORMS.REACT_NATIVE,
-      confidence: CONFIDENCE_LEVELS.HIGH,
-      context: CONTEXTS.CLIENT,
-    });
-  }
-
-  return strategies;
-}
-
 function getEnvironmentMode(): EnvironmentMode {
   // Use proper environment detection via getPlatformEnvVar
   // Avoiding circular dependency by using inline implementation
@@ -630,26 +469,4 @@ function getVersionInfo(platform: Platform): string | undefined {
     process.env.VITE_APP_VERSION ||
     process.env.NEXT_PUBLIC_APP_VERSION
   );
-}
-
-/**
- * Debug platform detection
- * Development helper to log platform detection details
- *
- * @version 0.1.0
- * @since 0.0.1
- * @author AMBROISE PARK Consulting
- */
-export function debugPlatformDetection(): void {
-  if (getEnvironmentMode() !== 'development') return;
-
-  const info = detectPlatformInfo();
-  console.log('[PlatformDetection]', {
-    platform: info.platform,
-    mode: info.mode,
-    context: info.context,
-    version: info.version,
-    metadata: info.metadata,
-    unifiedConfig: getDndevConfig(),
-  });
 }

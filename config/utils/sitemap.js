@@ -39,11 +39,11 @@ function xmlEscape(value) {
  * @throws {Error} When a dynamic route has no collection or several params, no reader or read schema is given, or the read fails
  *
  * @example
- * await buildSitemap(ROUTES, { baseUrl, routing, trailingSlash, crud, readSchemas, languageUrls, hiddenStatuses });
+ * await buildSitemap(ROUTES, { baseUrl, routing, trailingSlash, crud, readSchemas, readRules, languageUrls });
  */
 export async function buildSitemap(
   routes,
-  { baseUrl, routing, trailingSlash, crud, readSchemas, languageUrls, hiddenStatuses }
+  { baseUrl, routing, trailingSlash, crud, readSchemas, readRules, languageUrls }
 ) {
   const entries = [];
   /** One entry per language URL of an app path (one entry, no alternates, with one language). */
@@ -59,7 +59,7 @@ export async function buildSitemap(
   for (const { route, path, record } of await listPublicPages(
     routes,
     crud,
-    hiddenStatuses,
+    readRules,
     readSchemas
   )) {
     if (!record) {

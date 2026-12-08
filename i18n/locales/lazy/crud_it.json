@@ -307,6 +307,7 @@
     "saved": "Salvato",
     "error": "Errore — riprova",
     "saveFailed": "Impossibile salvare. Riprova.",
+    "conflict": "Questo record è stato modificato da quando l'hai aperto. Sono mostrati i valori attuali e le tue modifiche sono conservate: controllale e salva di nuovo.",
     "uploadFailed": "Caricamento del file non riuscito. Riprova.",
     "reuploadFiles": "Alcuni file non sono stati caricati. Caricali di nuovo, poi salva.",
     "labelColon": "{{label}}:",

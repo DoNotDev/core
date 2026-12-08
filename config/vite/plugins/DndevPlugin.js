@@ -320,7 +320,6 @@ function handleTreeRead(req, res) {
     'dist',
     'build',
     '.next',
-    '.expo',
   ]);
 
   function walk(dir, relativePath) {

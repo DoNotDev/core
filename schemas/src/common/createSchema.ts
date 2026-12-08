@@ -19,6 +19,7 @@ import type {
   AnyEntity,
   EntityField,
   FieldType,
+  FieldValueOf,
   Visibility,
   dndevSchema,
 } from '@donotdev/types';
@@ -29,7 +30,7 @@ import {
 } from '@donotdev/utils/server';
 
 import { statusesThat } from './crud/status';
-import { describeEntity } from './fieldSemantics';
+import { describeEntity, resolveFieldValue } from './fieldSemantics';
 import { getSchemaType } from './validation/getSchemaType';
 import { baseFields } from './visibility';
 
@@ -47,6 +48,30 @@ export interface SchemaWithVisibility extends v.BaseSchema<
 > {
   visibility?: Visibility;
 }
+
+/**
+ * A column of a database view ({@link viewSchema}): an entity field's `type` and
+ * `validation` (its name is its key; a view has no form, so no label). `visibility` is
+ * optional: without it every role selects the column and the database's grants decide
+ * (a view is read-only); with it, a report read selects the column only for the roles
+ * that see it, like an entity field.
+ */
+export type ViewField = Pick<EntityField<FieldType>, 'type' | 'validation'> & {
+  visibility?: Visibility;
+};
+
+/**
+ * Row of a view declared with {@link viewSchema}: each column's stored value
+ * ({@link FieldValueOf}), `null` allowed unless `validation.required`; hidden columns
+ * left out.
+ */
+export type ViewRow<F extends Record<string, ViewField>> = {
+  [K in keyof F as F[K] extends { visibility: 'hidden' } ? never : K]: F[K] extends {
+    validation: { required: true };
+  }
+    ? FieldValueOf<F[K]>
+    : FieldValueOf<F[K]> | null;
+};
 
 /**
  * Operation-specific schemas generated from entity
@@ -345,4 +370,58 @@ export function createSchemas(entity: AnyEntity): OperationSchemas {
     listCard: listCardSchema,
     delete: deleteSchema,
   };
+}
+
+/**
+ * Read schema of a database view (a report, read with `useReport` /
+ * `CrudService.getReportQueryOptions`): its columns declared like entity fields (camelCase
+ * keys, same types and validation), typed ({@link ViewRow}) and strict: every column is
+ * present in a row; a `required` column is filled in, any other is its value or `null`.
+ * Parse the rows with it (`v.parse(v.array(schema), rows)`) and a column the view lacks
+ * or a wrong value fails loud. Hidden columns are left out. A view is never written: no
+ * entity, no write schemas, no table (`dn generate sql` never creates one; the view is SQL
+ * the app or a package writes).
+ *
+ * @param view - View name (the collection the report reads)
+ * @param fields - The view's columns keyed by camelCase name ({@link ViewField})
+ * @returns The view's read schema (`metadata.collection` = `view`), output {@link ViewRow}
+ * @throws When a field has a custom type and no value shape (`validation.schema` / `validation.reference`)
+ *
+ * @example
+ * ```typescript
+ * const salesByMonth = viewSchema('sales_by_month', {
+ *   month: { type: 'date', validation: { required: true } },
+ *   total: { type: 'number', validation: { required: true } },
+ *   note: { type: 'text' },
+ * });
+ * type SalesRow = v.InferOutput<typeof salesByMonth>; // { month: string; total: number; note: string | null }
+ * const { rows } = useReport<SalesRow>('sales_by_month', { schema: salesByMonth });
+ * ```
+ *
+ * @version 0.2.0
+ * @since 0.3.16
+ */
+export function viewSchema<const F extends Record<string, ViewField>>(
+  view: string,
+  fields: F
+): dndevSchema<ViewRow<F>> {
+  const shape: Record<string, SchemaWithVisibility> = {};
+  for (const [name, column] of Object.entries(fields)) {
+    if (column.visibility === 'hidden') continue;
+    // why: a column has no form label; the value schema reads only type, validation, name.
+    const field: EntityField<FieldType> = {
+      ...column,
+      name,
+      label: name,
+      visibility: column.visibility ?? 'guest',
+    };
+    const schema = field.validation?.required
+      ? getSchemaType(field)
+      : v.nullable(resolveFieldValue(field).schema);
+    shape[name] = column.visibility ? withVisibility(schema, column.visibility) : schema;
+  }
+  // why: the object's output is ViewRow<F> by construction (one schema per column, same rules).
+  return Object.assign(v.object(shape), {
+    metadata: { collection: view },
+  }) as unknown as dndevSchema<ViewRow<F>>;
 }

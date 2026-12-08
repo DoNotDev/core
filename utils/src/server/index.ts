@@ -23,3 +23,4 @@ export * from '../common';
 export * from './dateUtils';
 export * from './validation';
 export * from './cookieUtils';
+export * from './requestCaller';

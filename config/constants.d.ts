@@ -71,9 +71,8 @@ export const BUNDLING: {
 
   readonly coreBundled: readonly string[];
 
-  readonly componentsBundled: readonly string[];
-
-  readonly radixUIPattern: string;
+  /** Packages loading their own .wasm (`new URL(..., import.meta.url)`): excluded from Vite's dev optimizer */
+  readonly wasmPackages: readonly string[];
 
   readonly buildTools: readonly string[];
 

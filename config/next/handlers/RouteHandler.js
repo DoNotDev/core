@@ -334,7 +334,7 @@ export class NextRouteHandler extends BaseNextHandler {
       generatedAt: new Date().toISOString(),
     };
 
-    const iconNames = getRouteIconNames(routes, this.logger);
+    const iconNames = getRouteIconNames(routes);
 
     return `// Auto-generated DnDev config by @donotdev/config
 // Generated at: ${new Date().toISOString()}
@@ -723,7 +723,7 @@ export { ${names.join(', ')} } from '${sitePage}';
     const entitySeo = this.entityMetadataExport(route, reader, routes);
     // Framework imports, one line per module (after vendors, before the app's)
     const named = {
-      '@donotdev/core/server': reader.expr ? ['HIDDEN_STATUSES'] : [],
+      '@donotdev/core/server': [],
       '@donotdev/core/next': [],
       '@donotdev/core/rsc': [],
     };

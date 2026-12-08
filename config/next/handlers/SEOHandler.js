@@ -60,7 +60,7 @@ function describeRoutes(routes) {
  * @param {string} module - Framework module (`@donotdev/core/server`)
  * @param {string[]} names - Names the file itself uses
  * @param {{ named: Record<string, string[]> }} reader - The file's reader (`serverCrudReader`)
- * @returns {string} e.g. `import { HIDDEN_STATUSES, createSchemas } from '@donotdev/core/server';`
+ * @returns {string} e.g. `import { languageUrls, createSchemas } from '@donotdev/core/server';`
  */
 function importLine(module, names, reader) {
   return `import { ${[...names, ...(reader.named[module] ?? [])].join(', ')} } from '${module}';`;
@@ -370,7 +370,7 @@ export class SEOHandler extends BaseNextHandler {
 // Public routes + one URL per published record of each dynamic route's entity
 // (read with the public role). Keep a page out with \`seo: { noindex: true }\`.
 
-${importLine('@donotdev/core/server', ['HIDDEN_STATUSES', 'languageUrls'], reader)}
+${importLine('@donotdev/core/server', ['languageUrls'], reader)}
 import type { LanguageRouting } from '@donotdev/core/server';
 ${importLine('@donotdev/core/next', ['appBaseUrl', 'buildSitemap', 'formatSitemapXml'], reader)}
 import type { SitemapRoute } from '@donotdev/core/next';
@@ -392,8 +392,7 @@ export async function GET(): Promise<Response> {
     baseUrl: BASE_URL,
     routing: LANGUAGE_ROUTING,
     trailingSlash: TRAILING_SLASH,
-    languageUrls,
-    hiddenStatuses: HIDDEN_STATUSES,${reader.expr ? `\n    crud: ${reader.expr},\n    readSchemas: ${reader.schemas},` : ''}
+    languageUrls,${reader.expr ? `\n    crud: ${reader.expr},\n    readSchemas: ${reader.schemas},\n    readRules: ${reader.rules},` : ''}
   });
   return new Response(formatSitemapXml(entries), {
     headers: { 'Content-Type': 'application/xml; charset=utf-8' },
@@ -465,7 +464,7 @@ export async function GET(): Promise<Response> {
 // Same URLs as app/sitemap.xml: public pages + one link per published record of each
 // dynamic route's entity. Keep a page out with \`seo: { noindex: true }\`.
 
-${importLine('@donotdev/core/server', ['HIDDEN_STATUSES', 'deriveEntitySeo', 'formatTrailingSlash'], reader)}
+${importLine('@donotdev/core/server', ['deriveEntitySeo', 'formatTrailingSlash'], reader)}
 ${importLine('@donotdev/core/next', ['appBaseUrl', 'buildLlmsTxt'], reader)}
 import type { LlmsTxtSource } from '@donotdev/core/next';
 ${reader.imports}
@@ -486,8 +485,7 @@ export async function GET(): Promise<Response> {
     trailingSlash: TRAILING_SLASH,
     formatTrailingSlash,
     entities: ${reader.expr ? 'entities' : '{}'},
-    deriveEntitySeo,
-    hiddenStatuses: HIDDEN_STATUSES,${reader.expr ? `\n    crud: ${reader.expr},\n    readSchemas: ${reader.schemas},` : ''}
+    deriveEntitySeo,${reader.expr ? `\n    crud: ${reader.expr},\n    readSchemas: ${reader.schemas},\n    readRules: ${reader.rules},` : ''}
   });
   return new Response(body, {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' },

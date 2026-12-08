@@ -451,6 +451,8 @@ export class I18nDiscovery extends BaseDiscovery {
       fallbackLanguage: this.options.fallbackLanguage,
       // The app's time zone (build option i18n.timeZone, validated by define*Config)
       timeZone: this.options.timeZone,
+      // The app's money formats (build option i18n.moneyFormat, validated by define*Config)
+      moneyFormat: this.options.moneyFormat,
       flagCodes,
       files: result.files,
     };
@@ -465,6 +467,7 @@ export class I18nDiscovery extends BaseDiscovery {
       supportedLanguages: [this.options.fallbackLanguage],
       fallbackLanguage: this.options.fallbackLanguage,
       timeZone: this.options.timeZone,
+      moneyFormat: this.options.moneyFormat,
       flagCodes: [languageFlagCode(this.options.fallbackLanguage)],
       files: [],
 

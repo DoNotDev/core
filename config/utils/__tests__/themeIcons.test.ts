@@ -1,6 +1,6 @@
 // packages/core/config/utils/__tests__/themeIcons.test.ts
 
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import {
   getThemeIconNames,
@@ -12,7 +12,6 @@ const theme = (name: string, icon?: string) => ({ name, meta: { icon } });
 
 describe('theme icon registry', () => {
   it('keeps unique lucide export names, sorted, CSS quotes stripped', () => {
-    const logger = { warn: vi.fn() };
     const names = getThemeIconNames(
       [
         theme('light', 'Sun'),
@@ -20,19 +19,16 @@ describe('theme icon registry', () => {
         theme('gold', '"Gem"'),
         theme('sun2', 'Sun'),
         theme('none'),
-      ],
-      logger
+      ]
     );
     expect(names).toEqual(['Gem', 'Moon', 'Sun']);
-    expect(logger.warn).not.toHaveBeenCalled();
   });
 
-  it('reports and drops names that are not lucide-react icons', () => {
-    const logger = { warn: vi.fn() };
-    expect(
-      getThemeIconNames([theme('x', 'NotAnIcon'), theme('y', 'not valid')], logger)
-    ).toEqual([]);
-    expect(logger.warn).toHaveBeenCalledTimes(2);
+  it('fails the build on a name that is not a lucide-react icon, naming theme and value', () => {
+    expect(() => getThemeIconNames([theme('x', 'NotAnIcon')])).toThrow(
+      /Theme "x": --theme-icon 'NotAnIcon' is not a lucide-react icon name/
+    );
+    expect(() => getThemeIconNames([theme('y', 'not valid')])).toThrow(/Theme "y"/);
   });
 
   it('renders aliased named imports and the name to component map', () => {

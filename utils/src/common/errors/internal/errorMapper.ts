@@ -36,6 +36,7 @@ import type { ErrorHandlerFunction } from './serviceErrorHandler';
 export const DEFAULT_ERROR_MESSAGES: Record<ErrorCode, string> = {
   'already-exists': 'The resource already exists.',
   cancelled: 'The operation was cancelled.',
+  conflict: 'The record was changed since it was read.',
   'deadline-exceeded': 'The operation timed out.',
   DELETE_ACCOUNT_REQUIRES_SERVER:
     'Account deletion requires a server endpoint. Configure a callable provider or deploy a delete-account Edge Function.',

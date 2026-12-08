@@ -61,7 +61,7 @@ describe('FAQSection items mode', () => {
 
 describe('FAQSection keys mode', () => {
   it('keeps wrapping questions and answers in Text, with item-N values', () => {
-    const keys = renderToString(<FAQSection t={t} keyPrefix="faq" maxIndex={4} />);
+    const keys = renderToString(<FAQSection t={t} keyPrefix="faq" maxIndex={4} jsonLd={false} />);
     const items = renderToString(
       <FAQSection
         items={[
@@ -81,5 +81,64 @@ describe('FAQSection itemClassName', () => {
       <FAQSection items={[{ question: 'Q1', answer: 'A1' }, { question: 'Q2', answer: 'A2' }]} itemClassName="faq-item" />
     );
     expect(html.match(/class="dndev-accordion-item faq-item"/g)).toHaveLength(2);
+  });
+});
+
+const ldOf = (html: string) => {
+  const m = html.match(/<script type="application\/ld\+json">(.*?)<\/script>/);
+  return m ? JSON.parse(m[1]) : null;
+};
+
+describe('FAQSection layout list', () => {
+  it('shows every answer, no accordion, in a 1/1/2/2 grid', () => {
+    const html = renderToString(<FAQSection t={t} keyPrefix="faq" maxIndex={4} layout="list" />);
+    expect(html).not.toContain('dndev-accordion');
+    expect(html).toContain('--grid-cols-laptop:2');
+    expect(html).toContain('<h3');
+    expect(html).toContain('Answer A');
+    expect(html).toContain('Answer B');
+    expect(html.indexOf('Question A')).toBeLessThan(html.indexOf('Answer A'));
+    expect(html.indexOf('Answer A')).toBeLessThan(html.indexOf('Question B'));
+  });
+});
+
+describe('FAQSection JSON-LD', () => {
+  it('contains exactly the shown string items', () => {
+    const html = renderToString(
+      <FAQSection
+        items={[
+          { question: 'Q1', answer: 'A1' },
+          { question: <b>Q2</b>, answer: 'A2' },
+          { question: 'Q3', answer: <i>A3</i> },
+          { question: 'Q4', answer: 'A4' },
+        ]}
+      />
+    );
+    expect(ldOf(html)).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: [
+        { '@type': 'Question', name: 'Q1', acceptedAnswer: { '@type': 'Answer', text: 'A1' } },
+        { '@type': 'Question', name: 'Q4', acceptedAnswer: { '@type': 'Answer', text: 'A4' } },
+      ],
+    });
+  });
+
+  it('keys mode emits every item, in list layout too', () => {
+    const ld = ldOf(renderToString(<FAQSection t={t} keyPrefix="faq" maxIndex={4} layout="list" />));
+    expect(ld.mainEntity.map((e: { name: string }) => e.name)).toEqual(['Question A', 'Question B']);
+  });
+
+  it('escapes <', () => {
+    const html = renderToString(<FAQSection items={[{ question: 'Q</script>', answer: 'A' }]} />);
+    const script = html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)![1];
+    expect(script).not.toContain('<');
+    expect(script).toContain('\\u003c');
+    expect(ldOf(html).mainEntity[0].name).toBe('Q</script>');
+  });
+
+  it('jsonLd={false} emits nothing', () => {
+    const html = renderToString(<FAQSection t={t} keyPrefix="faq" maxIndex={4} jsonLd={false} />);
+    expect(html).not.toContain('ld+json');
   });
 });

@@ -24,26 +24,9 @@ import type { ReactElement } from 'react';
 import { Trans as I18nTrans } from 'react-i18next';
 import type { TransProps } from 'react-i18next';
 
-// CSS for Trans components (to override gradient text)
-const transStyles = `
-  .dndev-trans-accent { color: var(--accent) !important; -webkit-text-fill-color: var(--accent) !important; }
-  .dndev-trans-primary { color: var(--primary) !important; -webkit-text-fill-color: var(--primary) !important; }
-  .dndev-trans-muted { color: var(--muted-foreground) !important; -webkit-text-fill-color: var(--muted-foreground) !important; }
-  .dndev-trans-success { color: var(--success) !important; -webkit-text-fill-color: var(--success) !important; }
-  .dndev-trans-warning { color: var(--warning) !important; -webkit-text-fill-color: var(--warning) !important; }
-  .dndev-trans-error { color: var(--destructive) !important; -webkit-text-fill-color: var(--destructive) !important; }
-`;
-
-// Inject styles if not already present
-if (
-  typeof document !== 'undefined' &&
-  !document.querySelector('#dndev-trans-styles')
-) {
-  const style = document.createElement('style');
-  style.id = 'dndev-trans-styles';
-  style.textContent = transStyles;
-  document.head.appendChild(style);
-}
+// The tags' colours (.dndev-trans-*) are in the stylesheet every app loads (@donotdev/ui styles/index.css), so the
+// server HTML paints them on the first frame. They were injected from JavaScript: the accents
+// only appeared after hydration (owner 2026-12-06, APC colours shifting).
 
 /**
  * Predefined styling components for use in translation strings.

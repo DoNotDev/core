@@ -30,7 +30,7 @@
  */
 
 import { DEFAULT_OG_IMAGE, SPA_SHELL_FILE } from '../constants.js';
-import { entityReadSchemas, entityRecordSeo } from '../utils/entityRecordSeo.js';
+import { entityReadRules, entityReadSchemas, entityRecordSeo } from '../utils/entityRecordSeo.js';
 import { getLlmsTxtSource } from '../utils/LlmsTxtGenerator.js';
 import { buildLlmsTxt } from '../utils/llmsTxt.js';
 import { pageFilePath, renderPrerenderedPage } from '../utils/PrerenderEngine.js';
@@ -143,6 +143,27 @@ export function recordBaseUrl(raw, logger, env = process.env) {
 }
 
 /**
+ * Refuses prerendered record pages whose entity has a time read condition
+ * (`access.readWhen` with `{ now }`): who may read a record changes without a write, and a
+ * static file cannot expire (Next pages expire instead, `expireRouteAt`).
+ *
+ * @param {ReadonlyArray<{ route: { path: string, collection: string } }>} records - Record routes that get pages
+ * @param {Readonly<Record<string, { timed: boolean }>>} readRules - `entityReadRules` of the entity routes
+ * @throws {Error} Naming every such route and how to opt out
+ * @since 0.4.0
+ */
+export function assertPrerenderable(records, readRules) {
+  const timed = records.filter(({ route }) => readRules[route.collection].timed);
+  if (timed.length === 0) return;
+  throw new Error(
+    `[dndev] ${timed.map(({ route }) => `${route.path} (${route.collection})`).join(', ')}: the entity's read ` +
+      'conditions compare a field with the time (access.readWhen with { now }), so who may read a record changes ' +
+      'without a write; a prerendered page cannot expire. Set appConfig.prerenderRecords: false, or mark the page ' +
+      '`seo: { noindex: true }`.'
+  );
+}
+
+/**
  * A reader that runs each distinct query once: the record pages, sitemap.xml and
  * llms.txt list the same records from one read. The read schema is passed through; a
  * build has one per collection (`entityReadSchemas`), so collection and options key the
@@ -175,6 +196,7 @@ function onceReader(crud) {
  * @param {Array<{ path: string, meta?: Object }>} options.routes - Manifest routes: the record pages' BreadcrumbList ancestors (`routeAncestors`)
  * @param {import('@donotdev/core/server').ICrudAdapter | undefined} options.crud - Public reader (required with records)
  * @param {Readonly<Record<string, Object>> | undefined} options.readSchemas - `entityReadSchemas` of the entity routes (required with records)
+ * @param {Readonly<Record<string, Object>> | undefined} options.readRules - `entityReadRules` of the entity routes (required with records)
  * @param {Object} options.core - `@donotdev/core/server` exports
  * @param {Readonly<Record<string, unknown>>} options.entities - The app's `entities` exports (records only)
  * @param {(namespaces: string[], language: string) => Function} options.translate - `t` of namespaces in a language
@@ -196,6 +218,7 @@ export async function buildPrerenderedPages({
   routes,
   crud,
   readSchemas,
+  readRules,
   core,
   entities,
   translate,
@@ -270,7 +293,7 @@ export async function buildPrerenderedPages({
     const listed = await listPublicPages(
       records.map(({ route }) => route),
       crud,
-      core.HIDDEN_STATUSES,
+      readRules,
       readSchemas
     );
     for (const { route, path, record } of listed) {
@@ -312,6 +335,7 @@ export async function buildPrerenderedPages({
  * @param {SEOGenerator} options.generator - The app's SEO generator (sitemap routes)
  * @param {import('@donotdev/core/server').ICrudAdapter | undefined} options.crud - Public reader (required with entity routes)
  * @param {Readonly<Record<string, Object>> | undefined} options.readSchemas - `entityReadSchemas` of the entity routes (required with entity routes)
+ * @param {Readonly<Record<string, Object>> | undefined} options.readRules - `entityReadRules` of the entity routes (required with entity routes)
  * @param {Object} options.core - `@donotdev/core/server` exports
  * @param {Readonly<Record<string, unknown>>} options.entities - The app's `entities` exports
  * @param {string} options.language - The app's default language (llms.txt labels)
@@ -331,6 +355,7 @@ export async function buildUrlListings({
   generator,
   crud,
   readSchemas,
+  readRules,
   core,
   entities,
   language,
@@ -351,8 +376,8 @@ export async function buildUrlListings({
       trailingSlash: TRAILING_SLASH,
       crud,
       readSchemas,
+      readRules,
       languageUrls: core.languageUrls,
-      hiddenStatuses: core.HIDDEN_STATUSES,
     });
     files.push({ file: '/sitemap.xml', content: formatSitemapXml(entries) });
   }
@@ -378,8 +403,8 @@ export async function buildUrlListings({
         entities,
         crud,
         readSchemas,
+        readRules,
         deriveEntitySeo: core.deriveEntitySeo,
-        hiddenStatuses: core.HIDDEN_STATUSES,
       }),
     });
   }
@@ -406,7 +431,9 @@ async function importModule(runner, id, purpose) {
 
 /**
  * Write the build's pages and URL listings (Vite build, after the bundle). Missing env,
- * a failed read or a missing `entities` package fails the build.
+ * a failed read, a missing `entities` package, or a prerendered record route whose entity
+ * has a time read condition (`access.readWhen` with `{ now }`: a static file cannot expire)
+ * fails the build. Records are read with their entity's read rule (`entityReadRules`).
  *
  * @param {Object} options
  * @param {string} options.appRoot - App root
@@ -518,6 +545,7 @@ export async function writeBuildPages({
       eager: i18n.eagerNamespaces,
       fallback: i18n.fallbackLanguage,
       timeZone: i18n.timeZone,
+      moneyFormat: i18n.moneyFormat,
       content: i18n.content,
     },
   };
@@ -528,6 +556,7 @@ export async function writeBuildPages({
     let entities = {};
     let crud;
     let readSchemas;
+    let readRules;
     if (reader) {
       entities = await importModule(runner, 'entities', 'the entity definitions');
       const provider = await importModule(runner, reader.module, 'the public reader');
@@ -537,6 +566,9 @@ export async function writeBuildPages({
         entityRoutes.map(({ route }) => route),
         core.createSchemas
       );
+      // Build time: no expiry hook, a static file cannot expire
+      readRules = entityReadRules(entities, entityRoutes.map(({ route }) => route), core);
+      assertPrerenderable(pageRecords, readRules);
     }
     const translate = (namespaces, language) =>
       rsc.useTranslation(namespaces, { language }).t;
@@ -547,6 +579,7 @@ export async function writeBuildPages({
       routes: manifestRoutes,
       crud,
       readSchemas,
+      readRules,
       core,
       entities,
       translate,
@@ -571,6 +604,7 @@ export async function writeBuildPages({
           generator: new SEOGenerator({ baseUrl: listingBaseUrl, siteName, appRoot }),
           crud,
           readSchemas,
+          readRules,
           core,
           entities,
           language: i18n.fallbackLanguage,

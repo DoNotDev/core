@@ -83,15 +83,12 @@ export function useLanguageSelector() {
   const storeLanguages = useLanguageStore((s) => s.availableLanguages);
   const storeLoading = useLanguageStore((s) => s.isLoading);
 
-  // Fallback: direct i18next access (always called — hooks can't be conditional)
-  const { i18n, ready: i18nReady } = useTranslation('dndev');
+  // Before the store is ready: useTranslation's language, the request language on the server
+  // and in the hydration pass, i18next's after. It was 'en' there, so a French page's server
+  // HTML offered "Français" and the browser then swapped it for "English" (owner 2026-12-06).
+  const { language } = useTranslation('dndev');
 
-  // Resolve current language: store when ready, i18next otherwise
-  const currentLanguage = storeReady
-    ? storeLanguage
-    : i18nReady
-      ? i18n?.language || 'en'
-      : 'en';
+  const currentLanguage = storeReady ? storeLanguage : language;
 
   // Use store languages if populated, otherwise fall back to config
   const languages: LanguageData[] =

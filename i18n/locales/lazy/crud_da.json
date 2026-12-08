@@ -186,6 +186,7 @@
     "saved": "Gemt",
     "error": "Fejl — prøv igen",
     "saveFailed": "Kunne ikke gemme. Prøv igen.",
+    "conflict": "Denne post er ændret, siden du åbnede den. De aktuelle værdier vises, og dine ændringer er bevaret: kontrollér dem, og gem igen.",
     "uploadFailed": "Upload af fil mislykkedes. Prøv igen.",
     "reuploadFiles": "Nogle filer blev ikke uploadet. Upload dem igen, og gem derefter.",
     "labelColon": "{{label}}:",

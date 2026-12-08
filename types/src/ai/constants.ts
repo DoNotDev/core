@@ -2,33 +2,12 @@
 
 /**
  * @fileoverview AI Constants
- * @description Provider IDs, roles, tier ids, defaults for AI feature. Model ids and prices are app configuration, never shipped here.
+ * @description Error codes and tier ids for the AI feature. Model ids are app configuration, never shipped here.
  *
  * @version 0.1.0
  * @since 0.1.0
  * @author AMBROISE PARK Consulting
  */
-
-/** Supported AI providers */
-export const AI_PROVIDERS = {
-  ANTHROPIC: 'anthropic',
-  OPENAI: 'openai',
-  GOOGLE: 'google',
-} as const;
-
-/** Message roles */
-export const AI_ROLES = {
-  USER: 'user',
-  ASSISTANT: 'assistant',
-  SYSTEM: 'system',
-} as const;
-
-/** Default AI configuration */
-export const DEFAULT_AI_CONFIG = {
-  maxTokens: 4096,
-  temperature: 0.7,
-  stream: true,
-} as const;
 
 /** AI error codes */
 export const AI_ERROR_CODES = {
@@ -63,5 +42,15 @@ export type AITierId = (typeof AI_TIERS)[keyof typeof AI_TIERS]['id'];
  */
 export type AITierModels = Readonly<Partial<Record<AITierId, string>>>;
 
-/** Default markup multiplier (provider cost x 4 = billed cost) */
-export const DEFAULT_AI_MARKUP = 4.0;
+/** A model's price, in USD per 1M tokens. */
+export interface AIModelPrice {
+  inputUsdPer1M: number;
+  outputUsdPer1M: number;
+}
+
+/**
+ * App-owned prices per model id (`AIAppConfig.prices`): what a call's cost is computed with
+ * (e.g. the chatbot's `generate` replies). A function that needs a model's price fails loud
+ * without it.
+ */
+export type AIModelPrices = Readonly<Record<string, AIModelPrice>>;

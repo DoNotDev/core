@@ -74,7 +74,11 @@ export interface EntityListProps extends EntityBrowseBaseProps {
    * - `'server'` — forces server-side (cursor pagination, one page at a time).
    */
   pagination?: 'auto' | 'client' | 'server';
-  /** Page size - passed to DataTable. If not provided, DataTable uses its default (12) */
+  /**
+   * Rows per page the table starts with (default `DEFAULT_TABLE_PAGE_SIZE`, 25).
+   * `0` shows every row on one page (the selector's "all"). The visitor's pick in the
+   * rows-per-page selector wins until reload. Server pagination needs a size above 0.
+   */
   pageSize?: number;
   /**
    * Enable export to CSV functionality

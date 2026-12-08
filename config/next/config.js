@@ -20,6 +20,7 @@ import {
   assertNoVercelHeaders,
   captchaSiteKeySet,
   detectHeaderProviders,
+  detectImageUploads,
   resolveHeaderRules,
   syncVercelHeaders,
 } from '../headerPolicy.js';
@@ -28,6 +29,7 @@ import { createLogger } from '../utils/debugLog.js';
 import { detectMissingOptionalDeps } from '../utils/detectOptionalDeps.js';
 import { PathResolver } from '../utils/PathResolver.js';
 import { isDeployBuild } from '../utils/SEOGenerator.js';
+import { resolveAppMoneyFormat } from '../utils/moneyFormat.js';
 import { resolveAppTimeZone } from '../utils/timeZone.js';
 
 /**
@@ -144,6 +146,8 @@ function defineNextConfig(userOptions = {}) {
   const appI18nOptions = {
     ...i18nOptions,
     timeZone: resolveAppTimeZone(i18nOptions.timeZone),
+    // The app's money formats (i18n.moneyFormat, validated, default {}): formatCurrency()
+    moneyFormat: resolveAppMoneyFormat(i18nOptions.moneyFormat),
   };
 
   const logger = createLogger('next-config', debug, verbose);
@@ -300,6 +304,7 @@ function defineNextConfig(userOptions = {}) {
           appConfig,
           target: isStaticExport ? 'next-export' : 'next',
           providers: detectHeaderProviders(pathResolver.getAppRoot()),
+          imageUploads: await detectImageUploads(pathResolver.getAppRoot()),
           // Next loaded the app's .env files into process.env (as the client env config)
           captcha: captchaSiteKeySet(process.env, 'NEXT_PUBLIC_'),
           pwa: pwaOptions?.enabled === true,

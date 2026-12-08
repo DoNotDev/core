@@ -2,13 +2,13 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { ICrudAdapter, QueryOptions } from '@donotdev/types';
 
-import { HIDDEN_STATUSES } from '../../../schemas/src/common/visibility';
 import { buildProductJsonLd, deriveEntitySeo } from '../../../utils/src/common/entitySeo';
 import * as headTags from '../../../utils/src/common/headTags';
 import * as languagePath from '../../../utils/src/common/languagePath';
 import { createSchemas } from '../../../schemas/src/common/createSchema';
 import { SPA_SHELL_FILE } from '../../constants.js';
-import { entityReadSchemas } from '../../utils/entityRecordSeo.js';
+import { entityReadRules, entityReadSchemas } from '../../utils/entityRecordSeo.js';
+import { READ_CORE } from '../../utils/__tests__/readCore';
 import {
   PrerenderEngine,
   pageFilePath,
@@ -16,6 +16,7 @@ import {
 } from '../../utils/PrerenderEngine.js';
 import { SEOGenerator } from '../../utils/SEOGenerator.js';
 import {
+  assertPrerenderable,
   buildPrerenderedPages,
   buildUrlListings,
   publicReader,
@@ -23,7 +24,7 @@ import {
   recordRoutes,
   writeBuildPages,
 } from '../buildPages.js';
-import { productEntity } from '@dndev/test-entities';
+import { productEntity, readNoticeEntity } from '@dndev/test-entities';
 
 const BASE = 'https://shop.example';
 const SHELL = `<!DOCTYPE html>
@@ -40,7 +41,7 @@ const CORE = {
   ...languagePath,
   deriveEntitySeo,
   buildProductJsonLd,
-  HIDDEN_STATUSES,
+  ...READ_CORE,
 };
 
 const PRODUCT = {
@@ -91,6 +92,11 @@ const READ_SCHEMAS = entityReadSchemas(
   recordRoutes([PRODUCT_ROUTE]).map(({ route }) => route),
   createSchemas
 );
+const READ_RULES = entityReadRules(
+  { productEntity },
+  recordRoutes([PRODUCT_ROUTE]).map(({ route }) => route),
+  CORE
+);
 
 /** buildPrerenderedPages options for a fr/en app (default language fr). */
 const options = (overrides: Record<string, unknown> = {}) => ({
@@ -99,6 +105,7 @@ const options = (overrides: Record<string, unknown> = {}) => ({
   routes: MANIFEST_ROUTES,
   crud: mockCrud([PRODUCT]).crud,
   readSchemas: READ_SCHEMAS,
+  readRules: READ_RULES,
   core: CORE,
   entities: { productEntity },
   translate,
@@ -377,6 +384,18 @@ describe('buildPrerenderedPages: entity records', () => {
   });
 });
 
+describe('assertPrerenderable', () => {
+  it('refuses a prerendered record route whose entity reads by the time', () => {
+    const route = { path: '/annonces/:id', collection: 'read_notices' };
+    const rules = entityReadRules({ readNoticeEntity, productEntity }, [route, { path: '/produits/:slug', collection: 'products' }], CORE);
+    expect(rules.read_notices?.timed).toBe(true);
+    expect(() => assertPrerenderable([{ route }], rules)).toThrow(
+      /\/annonces\/:id \(read_notices\): .*a prerendered page cannot expire/
+    );
+    expect(() => assertPrerenderable(recordRoutes([PRODUCT_ROUTE]), rules)).not.toThrow();
+  });
+});
+
 describe('buildUrlListings (sitemap.xml, llms.txt)', () => {
   it('lists one URL per page, records included, with no language alternates', async () => {
     const { crud, query } = mockCrud([PRODUCT]);
@@ -387,6 +406,7 @@ describe('buildUrlListings (sitemap.xml, llms.txt)', () => {
       generator,
       crud,
       readSchemas: READ_SCHEMAS,
+      readRules: READ_RULES,
       core: CORE,
       entities: { productEntity },
       language: 'fr',

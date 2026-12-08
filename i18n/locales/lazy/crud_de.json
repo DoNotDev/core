@@ -306,6 +306,7 @@
     "saved": "Gespeichert",
     "error": "Fehler — bitte erneut versuchen",
     "saveFailed": "Speichern nicht möglich. Bitte erneut versuchen.",
+    "conflict": "Dieser Datensatz wurde seit dem Öffnen geändert. Die aktuellen Werte werden angezeigt und Ihre Änderungen bleiben erhalten: Prüfen Sie sie und speichern Sie erneut.",
     "uploadFailed": "Datei-Upload fehlgeschlagen. Bitte erneut versuchen.",
     "reuploadFiles": "Einige Dateien wurden nicht hochgeladen. Laden Sie sie erneut hoch und speichern Sie dann.",
     "labelColon": "{{label}}:",

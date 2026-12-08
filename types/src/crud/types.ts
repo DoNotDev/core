@@ -189,8 +189,16 @@ export interface ColumnDef<T extends FieldValues> {
 export interface BulkOperations<T extends Record<string, unknown>> {
   /** New rows to insert. IDs are server-assigned and returned in {@link BulkResult.insertedIds}. */
   inserts?: CrudCreateInput<T>[];
-  /** Partial updates keyed by id. `patch` is a shallow merge on top of the stored row. */
-  updates?: Array<{ id: string; patch: Partial<T> }>;
+  /**
+   * Partial updates keyed by id. `patch` is a shallow merge on top of the stored row.
+   * `expectedUpdatedAt` (optimistic locking, as HTTP `If-Match`): the stored row's
+   * `updatedAt` the patch was made from, exactly as read (Supabase keeps microseconds:
+   * never round it through `Date`). When the stored row's version differs, the row is not
+   * written: it fails with `code: 'conflict'` (`i18nKey: 'crud:form.conflict'`).
+   * Supabase, Firestore (transaction) and demo check it; REST, GraphQL and the functions
+   * adapter ignore it. Without it, the update is written as before.
+   */
+  updates?: Array<{ id: string; patch: Partial<T>; expectedUpdatedAt?: string }>;
   /** IDs to delete. */
   deletes?: string[];
 }
@@ -226,8 +234,9 @@ export interface BulkFailure {
   /**
    * Framework error code, when the adapter maps the backend's one (Supabase:
    * `permission-denied` for a write the database refused, `rate-limit-exceeded` for the
-   * entity's create rate limit, `already-exists` for a duplicate unique key). Detect failures
-   * by code, never by `error` text.
+   * entity's create rate limit, `already-exists` for a duplicate unique key; every
+   * version-checking adapter: `conflict` for an update whose `expectedUpdatedAt` no longer
+   * matches the stored row, nothing written). Detect failures by code, never by `error` text.
    */
   code?: ErrorCode;
 }
@@ -257,6 +266,18 @@ export interface BulkResult {
   deletedIds: string[];
   /** Rows that were not written, with the reason. Empty when everything succeeded. */
   failed: BulkFailure[];
+  /**
+   * Stored rows of the inserts, aligned index by index with `insertedIds` (each row's `id`
+   * is the id at the same index), as `get()` returns them: backend defaults, `updatedAt` and
+   * generated columns included. Present only when the backend returns the rows in the same
+   * request; absent means the caller uses the values it wrote.
+   */
+  insertedRows?: Record<string, unknown>[];
+  /**
+   * Stored rows of the updates, aligned index by index with `updatedIds`. Same contract as
+   * `insertedRows`: present only when the backend returns the rows in the same request.
+   */
+  updatedRows?: Record<string, unknown>[];
 }
 
 // =============================================================================
@@ -385,10 +406,39 @@ export interface CrudOperationOptions {
   /** AbortSignal to cancel the operation */
   signal?: AbortSignal;
   /**
-   * Writes (`add`, `set`, `update`): the collection's read schema (the one `get`
-   * takes). The returned stored row is filtered with it for the requester's role,
+   * Writes (`add`, `set`, `update`, `bulk`): the collection's read schema (the one `get`
+   * takes). The returned stored rows are filtered with it for the requester's role,
    * so the cache never holds a field the requester cannot read.
    * @since 0.3.0
    */
   readSchema?: dndevSchema<unknown>;
+  /**
+   * `update`: the stored row as the caller last read it (entity field names; the CRUD
+   * service passes the row it holds). The adapter's write check (`assertCanWrite`) then
+   * counts only the values that differ from it, so a locked field sent unchanged passes as
+   * it does in the database and the CRUD functions, and checks the owner fields it carries.
+   * Without it every sent locked field counts as a change.
+   * @since 0.3.16
+   */
+  stored?: Readonly<Record<string, unknown>> | null;
+}
+
+/**
+ * Options of `ICrudAdapter.query`: the {@link CrudOperationOptions} plus the kind of read.
+ *
+ * @version 0.1.0
+ * @since 0.3.14
+ */
+export interface QueryOperationOptions extends CrudOperationOptions {
+  /**
+   * A report read (`useReport`): a read-only view, not a collection of records. The rows
+   * are returned as the view gives them: the adapter adds no key (`id`) nor framework
+   * column (`status`) to the select or the rows, and no default order (the backend's
+   * order unless `orderBy` is given); a cursor (`startAfter`) needs an `orderBy`.
+   * Columns are still the schema's fields visible to the requester's role.
+   * Supabase reads views this way; adapters without views (Firestore, functions, demo,
+   * REST, GraphQL) read the collection as an ordinary query.
+   * @since 0.3.14
+   */
+  report?: boolean;
 }

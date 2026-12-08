@@ -724,7 +724,7 @@ describe('RouteHandler render trees (cached pages, per-request pages)', () => {
     it('lists every published record at build with the public reader', () => {
       const code = entityPage(supabase);
       expect(transpile(code).diagnostics ?? []).toEqual([]);
-      expect(code).toMatch(/^import \{ HIDDEN_STATUSES\b[^}]*\} from '@donotdev\/core\/server';$/m);
+      expect(code).toMatch(/^import \{ [^}]*\breadFilterOf\b[^}]*\} from '@donotdev\/core\/server';$/m);
       expect(code).toMatch(/^import \{ listStaticParams\b[^}]*\} from '@donotdev\/core\/next';$/m);
       expect(code).toContain(
         "import { createPublicServerClient, SupabasePublicReader } from '@donotdev/supabase/server';"
@@ -734,7 +734,7 @@ describe('RouteHandler render trees (cached pages, per-request pages)', () => {
       );
       expect(code).toContain(
         'export async function generateStaticParams() {\n' +
-          '  return listStaticParams({"path":"/produits/:slug","collection":"products"}, CRUD, HIDDEN_STATUSES, READ_SCHEMAS);\n}'
+          '  return listStaticParams({"path":"/produits/:slug","collection":"products"}, CRUD, READ_RULES, READ_SCHEMAS);\n}'
       );
       // REGRESSION: records read with the entity's read schema (rows keyed by the entity's
       // field names); without it Supabase camelCased snake_case fields
@@ -742,8 +742,8 @@ describe('RouteHandler render trees (cached pages, per-request pages)', () => {
       expect(code).toContain(
         'const READ_SCHEMAS = entityReadSchemas(entities, [{"path":"/produits/:slug","collection":"products"}], createSchemas);'
       );
-      expect(code).toMatch(/^import \{ HIDDEN_STATUSES\b[^}]*\bcreateSchemas \} from '@donotdev\/core\/server';$/m);
-      expect(code).toMatch(/^import \{ listStaticParams\b[^}]*\bentityReadSchemas \} from '@donotdev\/core\/next';$/m);
+      expect(code).toMatch(/^import \{ [^}]*\bcreateSchemas, describeEntity, hasTimeCondition, readExpiryOf, readFilterOf \} from '@donotdev\/core\/server';$/m);
+      expect(code).toMatch(/^import \{ listStaticParams\b[^}]*\bentityReadRules, entityReadSchemas, expireRouteAt \} from '@donotdev\/core\/next';$/m);
       // Anonymous key only; dynamicParams default (records published later render on demand)
       expect(code).not.toMatch(/SERVICE_ROLE|SECRET_KEY|service_role/i);
       expect(code).not.toContain('dynamicParams');
@@ -785,7 +785,7 @@ describe('RouteHandler render trees (cached pages, per-request pages)', () => {
       expect(off).toContain('export function generateStaticParams() {\n  return [];\n}');
       expect(off).not.toContain('listStaticParams');
       // The page still reads its record per request (metadata, 404): same public reader
-      expect(off).toContain('readEntityPageRecord(ROUTE, value, CRUD, HIDDEN_STATUSES, READ_SCHEMAS)');
+      expect(off).toContain('readEntityPageRecord(ROUTE, value, CRUD, READ_RULES, READ_SCHEMAS)');
       expect(transpile(off).diagnostics ?? []).toEqual([]);
       expect(() => entityPage(app(['@donotdev/supabase', 'entities'], { prerenderRecords: 'yes' }))).toThrow(
         'appConfig.prerenderRecords must be true or false'
@@ -807,7 +807,7 @@ describe('RouteHandler render trees (cached pages, per-request pages)', () => {
       );
       expect(code).toContain(
         'export async function generateStaticParams() {\n' +
-          '  return listStaticParams({"path":"/produits/:slug","collection":"products"}, CRUD, HIDDEN_STATUSES, READ_SCHEMAS);\n}'
+          '  return listStaticParams({"path":"/produits/:slug","collection":"products"}, CRUD, READ_RULES, READ_SCHEMAS);\n}'
       );
       // Public web config only: never the Admin SDK entry or a service account
       expect(code).not.toContain('@donotdev/firebase/server');
@@ -1233,10 +1233,11 @@ describe('RouteHandler entity pages: server identity (generateMetadata, JSON-LD,
     expect(code).toContain("import * as entities from 'entities';");
     // The server graph loads the translations (one language: app/(site)/produits/[slug])
     expect(code).toContain("import '../../../../config/dndev-config-i18n.js';");
-    // Same public reader as generateStaticParams, HIDDEN_STATUSES imported once
+    // Same public reader and read rules as generateStaticParams, imported once
     expect(code).toContain('const pageSeo = cache(async (language: string, value: string) => {');
-    expect(code).toContain('readEntityPageRecord(ROUTE, value, CRUD, HIDDEN_STATUSES, READ_SCHEMAS)');
-    expect(code.match(/import \{[^}]*HIDDEN_STATUSES/g)).toHaveLength(1);
+    expect(code).toContain('readEntityPageRecord(ROUTE, value, CRUD, READ_RULES, READ_SCHEMAS)');
+    expect(code.match(/import \{[^}]*readFilterOf/g)).toHaveLength(1);
+    expect(code.match(/const READ_RULES = /g)).toHaveLength(1);
     // One `entities` import (read schemas and the identity), one READ_SCHEMAS
     expect(code.match(/from 'entities'/g)).toHaveLength(1);
     expect(code.match(/const READ_SCHEMAS = /g)).toHaveLength(1);

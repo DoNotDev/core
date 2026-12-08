@@ -68,7 +68,7 @@ export type FieldRequirement = 'always' | 'conditional' | 'never';
 
 /**
  * Who writes a field.
- * - `never`: `visibility: 'hidden'`, `editable: 'generated'`, backend names
+ * - `never`: `visibility: 'hidden'`, `editable: 'generated'`, a mirror (`mirror`), backend names
  *   (`id`, `createdAt`, `updatedAt`, `createdById`, `updatedById`): excluded from write schemas
  * - `program`: `editable: false`: in write schemas, written by app code, never a form input
  * - `derived`: `editable: 'computed'`: in write schemas, computed from other fields
@@ -100,6 +100,158 @@ export type EditableForCheck = (
   role: string | undefined,
   op: FieldOperation
 ) => boolean;
+
+/**
+ * Why no role below admin writes a field in one operation ({@link FieldEditRule}):
+ * - `never`, `program`: the field's write class ({@link FieldWriteClass})
+ * - `technical`: a `user` field with `visibility: 'technical'` and `editable` omitted / `true`
+ * - `create-only`: `editable: 'create-only'`, on edit
+ *
+ * @version 0.1.0
+ * @since 0.3.16
+ * @author AMBROISE PARK Consulting
+ */
+export type FieldLock = 'never' | 'program' | 'technical' | 'create-only';
+
+/**
+ * Who writes a field in one operation, as data: `{ role }` the lowest role that edits it
+ * (`'guest'`: anyone), or `{ locked }` no role below admin does (the write check lets admin
+ * and above through, like server code). `editableFor(role, op)` is derived from it: true
+ * only for `{ role }` reached by `role`.
+ *
+ * @version 0.1.0
+ * @since 0.3.16
+ * @author AMBROISE PARK Consulting
+ */
+export type FieldEditRule =
+  | { readonly role: string; readonly derived?: true }
+  | { readonly locked: FieldLock };
+
+/**
+ * Edit rule of a field per operation ({@link FieldEditRule}).
+ *
+ * @version 0.1.0
+ * @since 0.3.16
+ * @author AMBROISE PARK Consulting
+ */
+export interface FieldEditRules {
+  /** Rule of a create */
+  readonly create: FieldEditRule;
+  /** Rule of an edit (update) */
+  readonly edit: FieldEditRule;
+}
+
+/**
+ * Entity-level access of a descriptor: who does each operation and on which rows.
+ * Every enforcement point (generated SQL, CRUD functions, the Supabase client adapter)
+ * translates it; none re-reads `access` / `ownership`.
+ *
+ * @version 0.1.0
+ * @since 0.3.16
+ * @author AMBROISE PARK Consulting
+ */
+export interface EntityAccessDescriptor {
+  /** Lowest role per operation (`access`, `DEFAULT_ENTITY_ACCESS` applied) */
+  readonly roles: {
+    readonly create: string;
+    readonly read: string;
+    readonly update: string;
+    readonly delete: string;
+  };
+  /**
+   * Fields holding the ids of a row's owners (`ownership.ownerFields`, empty: none).
+   * Owners read their rows; below admin, update and delete need them (a caller changes
+   * only the rows one of these fields names).
+   */
+  readonly owners: readonly string[];
+  /** Fields holding each row's page-access rule (`access.rowAuth`), or null. A read rule only. */
+  readonly rowAuth: Readonly<{ required: string; role?: string; tier?: string }> | null;
+  /**
+   * Fields the write check covers, in entity order: every field but the base fields
+   * the backend stamps (`BACKEND_GENERATED_FIELD_NAMES`) and `status` (the status rules
+   * govern it), i.e. `WRITE_CHECK_EXEMPT_FIELDS` left out. `status` is covered when the
+   * entity declares its rule (its own `fields.status` sets `editable`): its default status
+   * on create and a change to the removed status (a delete, `access.delete`) are not
+   * writes of that rule.
+   */
+  readonly checked: readonly string[];
+  /**
+   * Conditions a caller below admin must pass to read a row, all of them (`access.readWhen`;
+   * empty: none). Like the hidden statuses and `rowAuth`: admins read every row, owners
+   * (`owners`) read their own outside the conditions. A row whose condition field is empty
+   * is not read (fail closed).
+   */
+  readonly readWhen: readonly RowCondition[];
+}
+
+/**
+ * Operator of a read condition ({@link RowCondition}): the comparisons of the CRUD query
+ * vocabulary (`CrudOperator`) every backend filters a list with next to the hidden-status
+ * `not-in` (no `!=`, `in`, `not-in`: Firestore refuses them beside `not-in`).
+ *
+ * @version 0.1.0
+ * @since 0.3.16
+ * @author AMBROISE PARK Consulting
+ */
+export type RowConditionOperator = '==' | '<' | '<=' | '>' | '>=';
+
+/**
+ * Right side of a read condition: a literal of the field's kind (text, number, boolean), or
+ * the time of the read: `{ now: 'instant' }` (a `timestamp` field) or `{ now: 'date',
+ * timeZone }` (a `date` field: today's calendar day in that IANA zone).
+ *
+ * @version 0.1.0
+ * @since 0.3.16
+ * @author AMBROISE PARK Consulting
+ */
+export type RowOperand =
+  | string
+  | number
+  | boolean
+  | { readonly now: 'instant' }
+  | { readonly now: 'date'; readonly timeZone: string };
+
+/**
+ * One read condition of `access.readWhen`: a field of the row compared with a value, the
+ * shape of a query where clause. Plain data (no SQL, no function): every backend translates
+ * it (Postgres row security, server query filters, build-time readers).
+ *
+ * @example
+ * ```typescript
+ * { field: 'endsOn', operator: '>=', value: { now: 'date', timeZone: 'Europe/Paris' } }
+ * { field: 'brandStatus', operator: '==', value: 'available' }
+ * ```
+ *
+ * @version 0.1.0
+ * @since 0.3.16
+ * @author AMBROISE PARK Consulting
+ */
+export interface RowCondition {
+  /** Field of the entity (a mirror field for a condition on another entity) */
+  readonly field: string;
+  /** Comparison: field `operator` value */
+  readonly operator: RowConditionOperator;
+  /** Literal or time of the read */
+  readonly value: RowOperand;
+}
+
+/**
+ * Mirror of a field as the descriptor states it: the value of `field` in the row of
+ * `collection` that the reference field `via` points to, copied and kept in sync by the
+ * backend (`EntityField.mirror`).
+ *
+ * @version 0.1.0
+ * @since 0.3.16
+ * @author AMBROISE PARK Consulting
+ */
+export interface FieldMirrorDescriptor {
+  /** Reference field of this entity (`mirror.of`) */
+  readonly via: string;
+  /** Collection it references (`validation.reference` of `via`) */
+  readonly collection: string;
+  /** Field of the referenced entity whose value is copied (`mirror.field`) */
+  readonly field: string;
+}
 
 /**
  * Presence-free Valibot schema of a value `V` (type of `FieldValue.schema` for
@@ -529,7 +681,8 @@ export type FieldRequirementOf<F> = F extends { validation: { required: true } }
     : 'never';
 
 /**
- * Write class of field `K` ({@link FieldWriteClass}).
+ * Write class of field `K` ({@link FieldWriteClass}); a mirror field (`mirror`) is `never`:
+ * the backend writes it.
  *
  * @version 0.1.0
  * @since 0.2.5
@@ -537,15 +690,17 @@ export type FieldRequirementOf<F> = F extends { validation: { required: true } }
  */
 export type FieldWriteClassOf<K, F> = F extends { visibility: 'hidden' }
   ? 'never'
-  : F extends { editable: 'generated' }
+  : F extends { mirror: object }
     ? 'never'
-    : K extends BackendGeneratedName
+    : F extends { editable: 'generated' }
       ? 'never'
-      : F extends { editable: false }
-        ? 'program'
-        : F extends { editable: 'computed' }
-          ? 'derived'
-          : 'user';
+      : K extends BackendGeneratedName
+        ? 'never'
+        : F extends { editable: false }
+          ? 'program'
+          : F extends { editable: 'computed' }
+            ? 'derived'
+            : 'user';
 
 /** Roles each role requirement admits (`hasRoleAccess`: guest < user < admin < super) */
 type RolesAdmittedBy = {
@@ -598,6 +753,51 @@ export type EditableForOf<
   : false;
 
 /** `{ ref }` when the field references a collection */
+/** Role per operation of an entity's access (`access` as `defineEntity` resolves it) */
+type AccessRoles = { readonly create: string; readonly update: string };
+
+/** Default access of {@link EditRuleOf} / {@link DescribeField} outside an entity (`DEFAULT_ENTITY_ACCESS`) */
+type DefaultAccessRoles = { readonly create: 'admin'; readonly update: 'admin' };
+
+/** Edit rule of field `K` for one operation, before the write class (see {@link EditRuleOf}) */
+type UserEditRuleOf<F, Op extends FieldOperation> = EditableOf<F> extends undefined | true
+  ? VisibilityOf<F> extends 'technical'
+    ? { readonly locked: 'technical' }
+    : { readonly role: 'guest' }
+  : EditableOf<F> extends 'create-only'
+    ? Op extends 'create'
+      ? { readonly role: 'guest' }
+      : { readonly locked: 'create-only' }
+    : EditableOf<F> extends string
+      ? { readonly role: EditableOf<F> }
+      : { readonly locked: 'program' };
+
+/**
+ * Type twin of a descriptor's `editRule[op]` ({@link FieldEditRule}): a `derived` field
+ * (`editable: 'computed'`) is written by whoever writes the row, `{ role: access.create,
+ * derived: true }` on create, `{ role: access.update, derived: true }` on edit (the owner
+ * rule of the row applies); `never` / `program` are locked by their class; a `user` field:
+ * `editable` omitted / `true` → `{ role: 'guest' }` (technical: locked), `'create-only'` →
+ * `{ role: 'guest' }` on create, locked on edit, a role → `{ role }`.
+ *
+ * @template K - Field name
+ * @template F - Field definition (literal)
+ * @template Op - Form operation (`create` → `editRule.create`, `edit` → `editRule.edit`)
+ * @template A - The entity's access roles (`E['access']`; default: admin, as `DEFAULT_ENTITY_ACCESS`)
+ *
+ * @version 0.1.0
+ * @since 0.3.16
+ * @author AMBROISE PARK Consulting
+ */
+export type EditRuleOf<K, F, Op extends FieldOperation, A extends AccessRoles = DefaultAccessRoles> =
+  FieldWriteClassOf<K, F> extends infer W
+    ? W extends 'user'
+      ? UserEditRuleOf<F, Op>
+      : W extends 'derived'
+        ? { readonly role: Op extends 'create' ? A['create'] : A['update']; readonly derived: true }
+        : { readonly locked: W }
+    : never;
+
 type RefPart<F> = ReferenceOf<F> extends string
   ? { readonly ref: ReferenceOf<F> }
   : unknown;
@@ -605,6 +805,17 @@ type RefPart<F> = ReferenceOf<F> extends string
 /** `{ companion }` when the field is translated */
 type CompanionPart<K extends string, F> = F extends { i18n: true }
   ? { readonly companion: `${K}I18n` }
+  : unknown;
+
+/** `{ mirror }` when the field mirrors a field of the entity its reference field `of` points to */
+type MirrorPart<F, M> = F extends { mirror: { of: infer O extends string; field: infer P extends string } }
+  ? {
+      readonly mirror: {
+        readonly via: O;
+        readonly collection: O extends keyof M ? (ReferenceOf<M[O]> extends string ? ReferenceOf<M[O]> : string) : string;
+        readonly field: P;
+      };
+    }
   : unknown;
 
 // ============================================================================
@@ -616,12 +827,14 @@ type CompanionPart<K extends string, F> = F extends { i18n: true }
  *
  * @template K - Field name
  * @template F - Field definition (literal, as `defineEntity` returns it)
+ * @template A - The entity's access roles (derived fields' `editRule`; default: admin)
+ * @template M - The entity's field map (a mirror field's `collection`, read from its `of` field)
  *
  * @version 0.1.0
  * @since 0.2.5
  * @author AMBROISE PARK Consulting
  */
-export type DescribeField<K extends string, F> = Simplify<
+export type DescribeField<K extends string, F, A extends AccessRoles = DefaultAccessRoles, M = {}> = Simplify<
   {
     readonly value: Simplify<
       {
@@ -631,9 +844,13 @@ export type DescribeField<K extends string, F> = Simplify<
     >;
     readonly required: FieldRequirementOf<F>;
     readonly write: FieldWriteClassOf<K, F>;
+    readonly editRule: {
+      readonly create: EditRuleOf<K, F, 'create', A>;
+      readonly edit: EditRuleOf<K, F, 'edit', A>;
+    };
     readonly editableFor: EditableForCheck;
     readonly visibleAt: VisibilityOf<F>;
-  } & CompanionPart<K, F>
+  } & CompanionPart<K, F> & MirrorPart<F, M>
 >;
 
 /**
@@ -643,8 +860,8 @@ export type DescribeField<K extends string, F> = Simplify<
  * @since 0.2.5
  * @author AMBROISE PARK Consulting
  */
-export type DescribeFields<F> = {
-  readonly [K in keyof F & string]: DescribeField<K, F[K]>;
+export type DescribeFields<F, A extends AccessRoles = DefaultAccessRoles> = {
+  readonly [K in keyof F & string]: DescribeField<K, F[K], A, F>;
 };
 
 /**
@@ -666,7 +883,34 @@ export type DescribeFields<F> = {
 export type DescribeEntity<E extends AnyEntity> = {
   readonly name: E['name'];
   readonly collection: E['collection'];
-  readonly fields: DescribeFields<E['fields']>;
+  readonly fields: DescribeFields<E['fields'], E['access']>;
+  readonly access: DescribeAccess<E>;
+};
+
+/**
+ * Type twin of a descriptor's `access` ({@link EntityAccessDescriptor}): roles per
+ * operation as `defineEntity` resolved them, owner fields, row rule; `checked` stays
+ * `readonly string[]`.
+ *
+ * @template E - Entity from `defineEntity()`
+ *
+ * @version 0.1.0
+ * @since 0.3.16
+ * @author AMBROISE PARK Consulting
+ */
+export type DescribeAccess<E extends AnyEntity> = {
+  readonly roles: {
+    readonly create: E['access']['create'];
+    readonly read: E['access']['read'];
+    readonly update: E['access']['update'];
+    readonly delete: E['access']['delete'];
+  };
+  readonly owners: E extends { ownership: { ownerFields: infer O extends readonly string[] } }
+    ? O
+    : readonly [];
+  readonly rowAuth: E['access'] extends { rowAuth: infer R extends object } ? R : null;
+  readonly checked: readonly string[];
+  readonly readWhen: E['access'] extends { readWhen: infer W extends readonly RowCondition[] } ? W : readonly [];
 };
 
 // ============================================================================

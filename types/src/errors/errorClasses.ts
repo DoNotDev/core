@@ -21,6 +21,8 @@
 export const ERROR_CODES = {
   ALREADY_EXISTS: 'already-exists',
   CANCELLED: 'cancelled',
+  /** The row changed since it was read: a write sent with an expected version was refused (HTTP 412). */
+  CONFLICT: 'conflict',
   DEADLINE_EXCEEDED: 'deadline-exceeded',
   DELETE_ACCOUNT_REQUIRES_SERVER: 'DELETE_ACCOUNT_REQUIRES_SERVER',
   INTERNAL: 'internal',

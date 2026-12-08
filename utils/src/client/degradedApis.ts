@@ -17,7 +17,6 @@
  */
 
 import type {
-  AIAPI,
   AuthAPI,
   ChatbotAPI,
   PageAuth,
@@ -33,48 +32,6 @@ import {
   SUBSCRIPTION_TIERS,
   FEATURE_STATUS,
 } from '@donotdev/types';
-
-/**
- * Auth store keys - keys that come from Zustand store (reactive state)
- */
-export const AUTH_STORE_KEYS: Set<keyof AuthAPI> = new Set([
-  'user',
-  'loading',
-  'error',
-  'status',
-  'userProfile',
-  'userSubscription',
-  'emailVerification',
-  'partnerError',
-  'getPartnerState',
-  'setPartnerState',
-]);
-
-/**
- * Auth computed keys - keys that are computed from store state
- */
-export const AUTH_COMPUTED_KEYS: Set<keyof AuthAPI> = new Set([
-  'isAuthenticated',
-  'userRole',
-  'userTier',
-  'can',
-]);
-
-/**
- * Billing store keys - keys that come from local state (useState, not Zustand)
- * Note: `status` is computed, not stored
- */
-export const BILLING_STORE_KEYS: Set<keyof BillingAPI> = new Set(['error']);
-
-/**
- * OAuth store keys - keys that come from Zustand store (reactive state)
- */
-export const OAUTH_STORE_KEYS: Set<keyof OAuthAPI> = new Set([
-  'status',
-  'error',
-  'partners',
-  'connectedPartners',
-]);
 
 /**
  * Degraded Auth API - returned when @donotdev/auth is not installed or not available
@@ -183,38 +140,6 @@ export const DEGRADED_BILLING_API: BillingAPI = {
 } as const;
 
 /**
- * Degraded AI API - returned when @donotdev/ai is not installed or not available
- */
-export const DEGRADED_AI_API: AIAPI = {
-  messages: [],
-  append: () => {},
-  stop: () => {},
-  isLoading: false,
-  error: undefined,
-  clearMessages: () => {},
-  isAvailable: false,
-  input: '',
-  setInput: () => {},
-  handleSubmit: () => {},
-  cost: {
-    lastCost: null,
-    sessionCost: {
-      providerCost: 0,
-      billedCost: 0,
-      markup: 4.0,
-      breakdown: {
-        promptTokens: 0,
-        completionTokens: 0,
-        promptCost: 0,
-        completionCost: 0,
-      },
-    },
-    formattedBilledCost: '$0.00',
-  },
-  toolCalls: [],
-};
-
-/**
  * Degraded chatbot API - returned by `useChatbotSafe` when `@donotdev/ai` is not installed (or the
  * app config has no `ai.chatbot`): nothing runs, nothing is rendered, every action is a no-op.
  *
@@ -230,22 +155,24 @@ export const DEGRADED_CHATBOT_API: ChatbotAPI = {
   conversation: 'idle',
   messages: [],
   choices: [],
-  form: null,
   canType: false,
   typingLimitReached: false,
-  atEnd: false,
-  csat: null,
-  csatComment: null,
+  ratings: {},
   conversationId: null,
+  opening: false,
+  busy: false,
+  activeMessageId: null,
+  currentNode: null,
+  disabledChoices: {},
+  history: null,
   open: () => {},
   close: () => {},
   toggle: () => {},
   start: async () => {},
   choose: async () => {},
-  submit: async () => {},
   send: async () => {},
-  rateConversation: () => {},
-  skipCsatComment: () => {},
+  rate: () => {},
+  rateStored: () => {},
   restart: async () => {},
   translate: () => '',
 };

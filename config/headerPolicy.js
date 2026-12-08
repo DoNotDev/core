@@ -29,6 +29,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { DIR_PATHS } from './constants.js';
+import { createEntityResolver } from './utils/pageEntity.js';
 
 /** Every path (Next and Vercel `source` syntax; also matches `/`). */
 const ALL_PATHS = '/(.*)';
@@ -99,6 +100,19 @@ export const PROVIDER_CSP = Object.freeze({
     'frame-src': ['https://accounts.google.com'],
   },
 });
+
+/**
+ * CSP sources of image uploads: crud encodes WebP with a WebAssembly encoder
+ * (`@jsquash/webp`, crud `imageProcessing.ts`); browsers compile WebAssembly only when
+ * `script-src` has `'wasm-unsafe-eval'`, which allows WebAssembly compilation, not
+ * JavaScript `eval`. Added only to apps that upload images (`detectImageUploads`).
+ */
+export const IMAGE_UPLOAD_CSP = Object.freeze({
+  'script-src': ["'wasm-unsafe-eval'"],
+});
+
+/** Packages an app needs to upload entity images: the forms (crud) and a sign-in (auth). */
+const IMAGE_UPLOAD_PACKAGES = Object.freeze(['@donotdev/crud', '@donotdev/auth']);
 
 /**
  * CSP sources of Cloudflare Turnstile (the framework CAPTCHA of Supabase Auth): its script
@@ -298,14 +312,16 @@ function readHeadersConfig(config) {
 }
 
 /**
- * Build the Content-Security-Policy value: framework baseline + provider sources + CAPTCHA
- * sources (Turnstile, when on) + app sources, deduplicated, in canonical directive order.
+ * Build the Content-Security-Policy value: framework baseline + package sources (providers,
+ * features) + CAPTCHA sources (Turnstile, when on) + app sources, deduplicated, in canonical
+ * directive order.
  * A directive that gains sources drops its `'none'` (CSP forbids mixing them).
  *
  * @param {Object} [options]
  * @param {Record<string, readonly string[]>} [options.csp] - App sources per directive (`appConfig.headers.csp`)
- * @param {readonly string[]} [options.providers] - Provider packages the app depends on (keys of PROVIDER_CSP)
+ * @param {readonly string[]} [options.providers] - Packages the app depends on with CSP sources (keys of PROVIDER_CSP, `detectHeaderProviders`)
  * @param {boolean} [options.captcha] - The app sets a Turnstile site key (`captchaSiteKeySet`): adds CAPTCHA_CSP
+ * @param {boolean} [options.imageUploads] - The app uploads entity images (`detectImageUploads`): adds IMAGE_UPLOAD_CSP
  * @param {'next' | 'next-export' | 'vite'} options.target - Who serves the build (sets the `script-src` baseline)
  * @returns {string}
  */
@@ -313,6 +329,7 @@ export function buildContentSecurityPolicy({
   csp = {},
   providers = [],
   captcha = false,
+  imageUploads = false,
   target,
 }) {
   if (!(target in SCRIPT_SRC_BASELINE)) {
@@ -327,6 +344,7 @@ export function buildContentSecurityPolicy({
         : (BASE_CSP[directive] ?? [])),
       ...providers.flatMap((pkg) => PROVIDER_CSP[pkg]?.[directive] ?? []),
       ...(captcha ? (CAPTCHA_CSP[directive] ?? []) : []),
+      ...(imageUploads ? (IMAGE_UPLOAD_CSP[directive] ?? []) : []),
       ...(csp[directive] ?? []),
     ];
     const unique = [...new Set(sources)];
@@ -350,8 +368,9 @@ export function buildContentSecurityPolicy({
  * @param {Object} options
  * @param {Object} options.appConfig - App config (`headers`, `seo`)
  * @param {'next' | 'next-export' | 'vite'} options.target - Who serves the build
- * @param {readonly string[]} [options.providers] - Provider packages the app depends on
+ * @param {readonly string[]} [options.providers] - Packages the app depends on with CSP sources (`detectHeaderProviders`)
  * @param {boolean} [options.captcha] - The app sets a Turnstile site key (`captchaSiteKeySet`)
+ * @param {boolean} [options.imageUploads] - The app uploads entity images (`detectImageUploads`)
  * @param {boolean} [options.pwa] - PWA enabled
  * @returns {Array<{ source: string, headers: Array<{ key: string, value: string }> }>}
  */
@@ -360,6 +379,7 @@ export function resolveHeaderRules({
   target,
   providers = [],
   captcha = false,
+  imageUploads = false,
   pwa = false,
 }) {
   if (!(target in IMMUTABLE_BUILD_ASSETS)) {
@@ -372,7 +392,13 @@ export function resolveHeaderRules({
   const security = [
     {
       key: 'Content-Security-Policy',
-      value: buildContentSecurityPolicy({ csp, providers, captcha, target }),
+      value: buildContentSecurityPolicy({
+        csp,
+        providers,
+        captcha,
+        imageUploads,
+        target,
+      }),
     },
     ...(appConfig?.seo === false ? [NOINDEX_HEADER] : []),
     ...SECURITY_HEADERS,
@@ -405,17 +431,46 @@ export function resolveHeaderRules({
   ];
 }
 
+/** The app's package.json dependencies and devDependencies (none without the file). */
+function appDependencies(appRoot) {
+  const pkgPath = join(appRoot, 'package.json');
+  if (!existsSync(pkgPath)) return {};
+  const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
+  return { ...pkg.dependencies, ...pkg.devDependencies };
+}
+
 /**
- * Provider packages (keys of PROVIDER_CSP) in the app's package.json dependencies.
+ * Provider packages with CSP sources (keys of PROVIDER_CSP) in the app's package.json
+ * dependencies.
  * @param {string} appRoot
  * @returns {string[]}
  */
 export function detectHeaderProviders(appRoot) {
-  const pkgPath = join(appRoot, 'package.json');
-  if (!existsSync(pkgPath)) return [];
-  const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
-  const deps = { ...pkg.dependencies, ...pkg.devDependencies };
+  const deps = appDependencies(appRoot);
   return Object.keys(PROVIDER_CSP).filter((name) => Boolean(deps[name]));
+}
+
+/**
+ * Whether the app uploads entity images, so its CSP needs IMAGE_UPLOAD_CSP: it depends on
+ * `@donotdev/crud` (the forms that encode the images) and `@donotdev/auth` (image uploads
+ * need a signed-in writer: the generated storage rules never let guests write), and a
+ * `defineEntity` of its `entities` package has an `image` or `images` field (read
+ * statically, `createEntityResolver`). A visitor site sharing the entities but without
+ * sign-in gets no `'wasm-unsafe-eval'`. Known imprecision: a storefront with customer
+ * sign-in and image entities gets it too (APP_CONFIG guideline, HTTP Response Headers).
+ *
+ * @param {string} appRoot - Absolute app directory
+ * @returns {Promise<boolean>}
+ * @throws Build error when the app lists `entities` but the package is not installed or does not parse
+ */
+export async function detectImageUploads(appRoot) {
+  const deps = appDependencies(appRoot);
+  if (!IMAGE_UPLOAD_PACKAGES.every((name) => Boolean(deps[name]))) return false;
+  const entities = createEntityResolver(appRoot);
+  return (
+    (await entities.usesFieldType('image')) ||
+    (await entities.usesFieldType('images'))
+  );
 }
 
 /**

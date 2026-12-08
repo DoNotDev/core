@@ -225,6 +225,21 @@ export interface I18nOptions extends BaseDiscoveryOptions {
    * @since 0.3.8
    */
   timeZone?: string;
+  /**
+   * The app's money formats: per base language code (`ko` covers `ko-KR`), a template
+   * placing the amount and the currency symbol, `{{amount}}` and `{{symbol}}` once each,
+   * e.g. `{ ko: '{{amount}}{{symbol}}' }` reads `1,000€` where the standard Korean
+   * format reads `€1,000`; `{{amount_no_decimals}}` in place of `{{amount}}` drops the
+   * cents (`1,300€` for a rent, Shopify's placeholder). Not set (default `{}`): every language keeps the standard
+   * (CLDR) format. The amount keeps the language's digits and separators. Applied by
+   * `formatCurrency()` (`@donotdev/core`) in the browser and the server render; edge
+   * functions and Expo load no app config and keep the standard format. A key that is
+   * not a base language code or a template without `{{symbol}}` and one amount placeholder fails the build
+   * and the dev server (`[dndev-i18n] i18n.moneyFormat ...`).
+   * @default {}
+   * @since 0.3.15
+   */
+  moneyFormat?: Record<string, string>;
   useVirtualMapping?: boolean;
   fallbackLanguage?: string;
   namespaces?: string[];

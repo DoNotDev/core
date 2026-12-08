@@ -4,8 +4,9 @@
  * generated theme modules (Vite `virtual:themes`, Next `src/config/dndev-config-theme.js`)
  * import exactly these icons by name and publish them as `_DNDEV_CONFIG_.themes.icons`, so
  * the theme toggle renders them statically (server-rendered on Next) instead of pulling the
- * whole lucide-react namespace. Any other icon name string is loaded per icon at runtime
- * (`@donotdev/ui` `Icon`). Route icons use the same import/map renderers (`routeIcons.js`).
+ * whole lucide-react namespace. Any other icon name string throws at render (`@donotdev/ui`
+ * `iconByName`): no runtime loading, no fallback icon. A `--theme-icon` that is not a lucide-react
+ * export fails the build. Route icons use the same import/map renderers (`routeIcons.js`).
  *
  * @version 0.1.0
  * @since 0.3.1
@@ -13,6 +14,8 @@
  */
 
 import { createRequire } from 'node:module';
+
+import { createBuildError } from './buildError.js';
 
 const require = createRequire(import.meta.url);
 
@@ -42,15 +45,14 @@ export function isLucideExport(name) {
 }
 
 /**
- * Icon names declared by the themes (`meta.icon`, from `--theme-icon`), kept when they
- * are lucide-react exports. Unknown names are reported: the theme toggle shows the
- * Palette icon for them.
+ * Icon names declared by the themes (`meta.icon`, from `--theme-icon`). Each must be a
+ * lucide-react export: anything else fails the build.
  *
  * @param {Array<{ name: string, meta?: { icon?: string } }>} themes - Discovered themes
- * @param {{ warn: (message: string) => void }} logger - Discovery logger
  * @returns {string[]} Sorted, unique lucide-react export names
+ * @throws {Error} When a theme's `--theme-icon` is not a lucide-react export
  */
-export function getThemeIconNames(themes, logger) {
+export function getThemeIconNames(themes) {
   const lucide = getLucideExportNames();
   const names = new Set();
   for (const theme of themes) {
@@ -60,8 +62,10 @@ export function getThemeIconNames(themes, logger) {
     if (/^[A-Za-z][A-Za-z0-9]*$/.test(name) && lucide.has(name)) {
       names.add(name);
     } else {
-      logger.warn(
-        `🎨 Theme "${theme.name}": --theme-icon '${name}' is not a lucide-react icon name (theme toggle shows the Palette icon)`
+      throw createBuildError(
+        'dndev-theme',
+        `Theme "${theme.name}": --theme-icon '${name}' is not a lucide-react icon name. Use an exact lucide-react export name (for example 'Sun', 'Moon', 'Gem') or remove --theme-icon.`,
+        'invalid-theme-icon'
       );
     }
   }

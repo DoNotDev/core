@@ -197,6 +197,7 @@
     "saved": "Zapisano",
     "error": "Błąd — spróbuj ponownie",
     "saveFailed": "Nie udało się zapisać. Spróbuj ponownie.",
+    "conflict": "Ten rekord został zmieniony od chwili jego otwarcia. Wyświetlane są bieżące wartości, a Twoje zmiany zostały zachowane: sprawdź je i zapisz ponownie.",
     "uploadFailed": "Nie udało się przesłać pliku. Spróbuj ponownie.",
     "reuploadFiles": "Niektóre pliki nie zostały przesłane. Prześlij je ponownie, a następnie zapisz.",
     "labelColon": "{{label}}:",

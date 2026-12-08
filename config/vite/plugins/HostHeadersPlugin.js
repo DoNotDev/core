@@ -18,6 +18,7 @@ import { loadEnv } from 'vite';
 import {
   captchaSiteKeySet,
   detectHeaderProviders,
+  detectImageUploads,
   resolveHeaderRules,
   syncVercelHeaders,
 } from '../../headerPolicy.js';
@@ -35,13 +36,14 @@ export function createViteHostHeadersPlugin({ appConfig, pwa, debug, verbose }) 
   const logger = createLogger('host-headers', debug, verbose);
   return {
     name: 'dndev-host-headers',
-    configResolved(config) {
+    async configResolved(config) {
       syncVercelHeaders({
         appRoot: config.root,
         rules: resolveHeaderRules({
           appConfig,
           target: 'vite',
           providers: detectHeaderProviders(config.root),
+          imageUploads: await detectImageUploads(config.root),
           captcha: captchaSiteKeySet(
             loadEnv(config.mode, config.root, 'VITE_'),
             'VITE_'

@@ -1,63 +1,15 @@
 {
-  "errors": {
-    "not_available": "L'IA non è disponibile.",
-    "unauthenticated": "Accedi per usare le funzionalità di IA.",
-    "send_failed": "Invio del messaggio non riuscito. Riprova.",
-    "conversation_truncated": "La conversazione è stata troncata per rispettare il limite di contesto del modello."
-  },
-  "chat": {
-    "empty": "Inizia una conversazione",
-    "you": "Tu",
-    "assistant": "Assistente",
-    "thinking": "Sto pensando...",
-    "placeholder": "Scrivi un messaggio...",
-    "input_label": "Campo di inserimento del messaggio della chat",
-    "send": "Invia",
-    "abort": "Interrompi",
-    "tokens": "token",
-    "last_usage": "Ultimo",
-    "total": "Totale",
-    "unavailable": "La chat IA non è disponibile.",
-    "tool_call": "Chiamata a strumento"
-  },
-  "cost": {
-    "tokens": "token"
-  },
   "chatbot": {
-    "newConversation": "Nuova conversazione",
     "busy": "Caricamento…",
     "close": "Chiudi",
+    "newConversation": "Nuova conversazione",
     "you": "Tu",
-    "required": "obbligatorio",
     "characterCount": "{{count}}/{{max}}",
     "newMessage": "{{title}} dice: {{text}}",
     "typePlaceholder": "Scrivi il tuo messaggio",
     "typeClosed": "Scegli una risposta qui sopra",
-    "typeEnded": "Conversazione terminata",
     "send": "Invia",
     "dismissTeaser": "Nascondi",
-    "image": {
-      "choose": "Aggiungi una foto",
-      "remove": "Rimuovi la foto",
-      "uploading": "Invio della foto…",
-      "limits": "{{types}} · max {{size}}",
-      "badType": "Questo tipo di file non è accettato: scegli un file {{types}}.",
-      "tooLarge": "Questa foto è troppo pesante: max {{size}}.",
-      "failed": "Non è stato possibile inviare la foto. Riprova."
-    },
-    "csat": {
-      "question": "Com'è andata questa conversazione?",
-      "thanks": "Grazie!",
-      "commentThanks": "Grazie per il tuo feedback.",
-      "scores": {
-        "1": "😞 Male",
-        "2": "😐 Così così",
-        "3": "😊 Ottimo"
-      },
-      "comment": "Il tuo commento",
-      "commentQuestion": "Ci dispiace. Cosa non è andato?",
-      "skip": "Salta"
-    },
     "transcript": {
       "download": "Scarica la conversazione",
       "results_one": "{{count}} risultato",
@@ -75,6 +27,31 @@
       "text": "Qui non posso andare oltre.",
       "contact": "Contattaci"
     },
+    "intents": {
+      "greeting": "Un saluto o due chiacchiere per iniziare: ciao, buongiorno, salve, come va",
+      "goodbye": "Salutare o chiudere la conversazione: arrivederci, a presto, è tutto",
+      "thanks": "Ringraziare l'assistente: grazie, ottimo, perfetto",
+      "isAI": "Chiedere se si parla con un robot, un'IA o una persona vera, o che cos'è l'assistente",
+      "joke": "Chiedere una barzelletta, o raccontare una barzelletta o qualcosa di divertente",
+      "contact": "Chiedere di parlare con una persona o un essere umano, di essere messi in contatto, o essere infastiditi dall'assistente",
+      "faq": "Una domanda a cui le FAQ del sito possono rispondere: informazioni pratiche sull'azienda, la sua offerta, la consegna, il pagamento, le condizioni"
+    },
+    "replies": {
+      "outOfScope": "Questo va oltre ciò che so fare. Posso aiutarti a:",
+      "unclear": "Credo ci sia stato un problema di comunicazione: non riesco a capire questo messaggio.",
+      "goodbye": "Grazie a te, a presto!",
+      "thanks": "Con piacere! Dimmi se ti serve altro.",
+      "isAI": "Sì, sono l'assistente IA di {{app}}.",
+      "joke": "Qual è il colmo per un elettricista? Non essere al corrente.",
+      "jokeScope": "Per il resto, posso aiutarti a:",
+      "contact": "Vuoi che ti metta in contatto con il nostro team?"
+    },
+    "abuse": {
+      "text": "Per favore, mantieni un tono cortese."
+    },
+    "blocked": {
+      "text": "Questa conversazione è bloccata. Per continuare, contattaci."
+    },
     "defaults": {
       "title": "Assistente",
       "launcher": "Apri l'assistente"
@@ -87,11 +64,26 @@
     "yesterday": "Ieri",
     "options": "Vedi opzioni",
     "scrollDown": "Vai all'ultimo messaggio",
-    "attach": "Allega una foto",
     "ticks": {
       "pending": "Invio in corso",
       "saved": "Salvato",
       "answered": "Risposto"
+    },
+    "rating": {
+      "label": "Valuta questa risposta",
+      "up": "Utile",
+      "down": "Non utile"
+    },
+    "picked": "(la tua scelta)",
+    "changeAnswer": "Cambia risposta",
+    "history": {
+      "unavailable": "(questo messaggio non è più disponibile)",
+      "open": "Conversazioni precedenti",
+      "back": "Torna alla conversazione",
+      "title": "Conversazioni precedenti",
+      "empty": "Ancora nessuna conversazione precedente",
+      "failed": "Impossibile caricare le conversazioni precedenti",
+      "readOnly": "Conversazione precedente (sola lettura)"
     }
   },
   "chatbotEditor": {
@@ -119,7 +111,6 @@
     "droppedPlaceholders": "Non salvato: il testo deve contenere {{names}}.",
     "liveValues": "Valori in tempo reale",
     "insertValue": "Inserisci {{label}}",
-    "awaitsTyping": "Attende che il visitatore scriva",
     "lineAudience": "Chi vede questa riga",
     "shownTo": "Mostrata a: {{audience}}",
     "onError": "In caso di errore",
@@ -138,9 +129,10 @@
       "message": "Messaggio",
       "menu": "Pulsanti",
       "action": "Azione",
-      "ask": "Modulo",
       "prompt": "Domanda",
-      "resolve": "Ricerca"
+      "resolve": "Ricerca",
+      "propose": "Proposte",
+      "generate": "Risposta libera"
     },
     "level": {
       "L1": "L1 · risposta preparata",
@@ -152,10 +144,14 @@
       "label": "Etichetta del pulsante",
       "intent": "Significato (per il testo scritto)",
       "pending": "Mostrato durante l’attesa",
-      "submit": "Pulsante di invio",
       "placeholder": "Esempio di risposta",
-      "field": "Domanda {{name}}",
-      "option": "Scelta {{name}}"
+      "alt": "Altra formulazione",
+      "groupText": "Frase prima del gruppo migliore",
+      "results": "Frase prima degli articoli",
+      "followUp": "Frase dopo gli articoli",
+      "none": "Nulla è adatto",
+      "instructions": "Istruzione (ruolo, tono, limiti)",
+      "source": "Fonte (unica conoscenza)"
     },
     "node": {
       "texts": "Testi",
@@ -169,11 +165,24 @@
       "resolverIs": "Ricerca: {{name}} ({{level}})",
       "level": "Livello",
       "answer": "Chiave della risposta",
-      "maxLength": "Lunghezza massima",
+      "addIntent": "Aggiungi un significato (per il testo scritto)",
       "remove": "Rimuovi questo passaggio",
       "removeReferenced": "Altre parti rimandano a questo passaggio:",
       "removeAndClear": "Rimuovilo e cancella questi collegamenti",
-      "cancel": "Annulla"
+      "cancel": "Annulla",
+      "source": "Fonte degli articoli",
+      "sourceIs": "Fonte: {{name}}",
+      "cut": "Adeguatezza minima (0-4)",
+      "max": "Articoli mostrati, al massimo",
+      "noneNext": "Passo se nulla è adatto",
+      "addLabel": "Aggiungi un titolo del pulsante",
+      "addInstruction": "Aggiungi un’istruzione",
+      "removeInstruction": "Rimuovi l’istruzione",
+      "addSource": "Aggiungi una fonte",
+      "removeSource": "Rimuovi la fonte",
+      "tier": "Modello",
+      "maxTokens": "Risposta più lunga (token)",
+      "tierIs": "Modello: {{tier}}"
     },
     "choices": {
       "title": "Pulsanti",
@@ -185,15 +194,31 @@
       "moveUp": "Sposta su",
       "moveDown": "Sposta giù"
     },
-    "roots": {
-      "title": "Punti di partenza",
-      "hint": "Il primo punto di partenza la cui condizione è soddisfatta avvia la conversazione: metta per ultimo quello valido per tutti.",
-      "position": "Partenza {{position}}",
-      "audience": "Si applica a",
-      "add": "Avvia la conversazione da qui",
-      "remove": "Rimuovi questo punto di partenza",
-      "moveUp": "Sposta su",
-      "moveDown": "Sposta giù"
+    "scope": {
+      "title": "Cosa fa l'assistente",
+      "hint": "Detto dopo « Sei un robot? » e dopo una barzelletta: una riga per ogni cosa in cui l'assistente aiuta, ognuna mostrata ai visitatori a cui si applica. Obbligatorio appena i visitatori possono scrivere.",
+      "line": "Riga {{position}}",
+      "add": "Aggiungi una riga",
+      "remove": "Rimuovi questa riga"
+    },
+    "replies": {
+      "title": "Risposte dell'assistente",
+      "hint": "Cosa risponde l'assistente ai messaggi a cui risponde da sola. Ognuna usa il testo del framework finché non scrivi il tuo, in ogni lingua.",
+      "own": "Scrivi il nostro testo",
+      "framework": "Usa il testo del framework",
+      "outOfScope": "Una domanda a cui non sa rispondere",
+      "unclear": "Un messaggio che non capisce",
+      "goodbye": "Saluto",
+      "thanks": "Ringraziamento",
+      "isAI": "« Sei un robot? »",
+      "joke": "Una barzelletta",
+      "contact": "Una richiesta di parlare con una persona",
+      "contactButton": "Titolo del pulsante di passaggio"
+    },
+    "welcome": {
+      "title": "Benvenuto per livello",
+      "hint": "Ogni livello inizia dal proprio passo di benvenuto, altrimenti da quello del livello inferiore più vicino. Per varianti dentro un livello, dai a quel passo righe con una condizione.",
+      "below": "Come il livello inferiore"
     },
     "add": {
       "title": "Aggiungi un passaggio",
@@ -242,33 +267,27 @@
     "fact": {
       "channel": "Canale",
       "visited": "Ha già visto «{{node}}»",
-      "role": "Ruolo",
-      "tier": "Livello di abbonamento",
-      "signedIn": "Accesso effettuato"
+      "audience": "Pubblico"
     },
     "references": {
-      "root": "Partenza {{position}}",
       "node": "Passaggio «{{node}}»",
       "intent": "Intento scritto «{{id}}»",
-      "freeText": "Risposta di riserva per il testo scritto"
+      "fallback": "Il ripiego dell’albero",
+      "welcome": "Benvenuto di {{level}}"
     },
     "issue": {
       "version": "Il formato dell’albero {{version}} non è supportato (previsto: {{expected}}).",
-      "noRoots": "La conversazione non ha un punto di partenza.",
+      "noWelcome": "La conversazione non ha un passo di benvenuto.",
       "missingTarget": "Un collegamento rimanda a un passaggio mancante «{{target}}».",
       "missingNode": "L’app usa il passaggio «{{node}}», che la conversazione non ha più: ricrealo con questo identificativo.",
+      "deadEnd": "Il passaggio «{{node}}» è un vicolo cieco: dopo, il visitatore non ha niente a cui rispondere e non può scrivere. Aggiungi un passaggio successivo o dei pulsanti, oppure lascia scrivere questi visitatori.",
       "noTarget": "Un collegamento non ha ancora un passaggio.",
       "duplicateChoice": "Due pulsanti hanno l’ID «{{id}}».",
-      "duplicateField": "Due domande hanno l’ID «{{id}}».",
       "unregisteredAction": "Azione sconosciuta «{{name}}».",
       "unregisteredResolver": "Ricerca sconosciuta «{{name}}».",
-      "textFieldMaxLength": "La domanda «{{id}}» richiede una lunghezza massima.",
-      "imageFieldAccept": "La domanda con immagine «{{id}}» richiede i tipi di file accettati.",
-      "imageFieldMaxBytes": "La domanda con immagine «{{id}}» richiede una dimensione massima.",
       "promptAnswer": "La domanda richiede una chiave di risposta.",
-      "promptMaxLength": "La domanda richiede una lunghezza massima.",
+      "promptIntent": "La domanda richiede un significato (com’è una risposta): senza, un messaggio su altro viene preso come risposta.",
       "resolveLevel": "Una ricerca non può essere di livello L0.",
-      "freeTextMaxLength": "Il testo scritto richiede una lunghezza massima.",
       "freeTextMaxMessages": "Il limite di messaggi scritti deve essere maggiore di zero.",
       "missingText": "Il testo «{{key}}» manca in {{language}}.",
       "noLanguage": "La conversazione non ha una lingua.",
@@ -277,10 +296,32 @@
       "undeclaredFact": "Una condizione usa «{{fact}}», che l’app non dichiara.",
       "contractDuplicate": "L’app dichiara «{{name}}» due volte (o un nome vuoto) in {{part}}.",
       "contractReserved": "L’app non può dichiarare «{{name}}»: lo imposta l’assistente stesso.",
+      "contractAudience": "Il pubblico «{{audience}}» non è configurato correttamente nel contratto dell'assistente dell'app: un pubblico è customer, pro o staff, e la sua regola chiede un accesso, un ruolo o un livello di abbonamento esistente.",
       "noContract": "La conversazione non ha un contratto dell’app.",
       "unreferencedText": "Il testo «{{key}}» non è usato da nessun passaggio né da nessuna ricerca: rimuovilo o dichiaralo nei testi della ricerca che lo mostra.",
       "menuRows": "Questo passaggio ha {{count}} pulsanti: al massimo {{max}} (elenco WhatsApp).",
-      "buttonTitle": "Il pulsante «{{id}}» ha {{length}} caratteri in {{language}}: al massimo {{max}}."
+      "buttonTitle": "Il pulsante «{{id}}» ha {{length}} caratteri in {{language}}: al massimo {{max}}.",
+      "altNotAllowed": "Il testo «{{key}}» è l'etichetta di un pulsante, un significato o un esempio: le altre formulazioni valgono solo per le frasi di un passaggio.",
+      "tooManyWordings": "Il testo «{{key}}» ha troppe formulazioni: al massimo {{max}}.",
+      "unregisteredSource": "Fonte «{{name}}» sconosciuta.",
+      "proposeCut": "L’adeguatezza minima deve essere un numero intero da 0 a {{max}}.",
+      "proposeMax": "Gli articoli mostrati devono essere un numero intero da 1 a {{max}}.",
+      "proposeLevel": "Un passo di proposte deve essere di livello L3.",
+      "contractSourceCard": "La fonte «{{name}}» dell’app mostra la scheda «{{card}}», che l’app non dichiara.",
+      "noScope": "I visitatori possono scrivere: indica cosa fa l'assistente (scope). Viene detto dopo « Sei un robot? » e dopo una barzelletta.",
+      "noHandoff": "I visitatori possono scrivere: l'app ha bisogno di un'azione di passaggio (a una persona) per « parlare con un umano » e le domande a cui l'assistente non sa rispondere.",
+      "reservedIntent": "L'intento “{{id}}” usa un nome che l'assistente riserva a sé: rinominalo.",
+      "reply": "La risposta “{{id}}” non è una risposta dell'assistente, o non ha alcuna riga.",
+      "contactChoiceLabel": "Una risposta verso @contact non ha un'etichetta propria: mostra il titolo del pulsante di passaggio (Risposte dell'assistente).",
+      "choiceLabel": "Ogni risposta ha bisogno di un'etichetta.",
+      "handoffNode": "Il passaggio è dell'assistente: porta una risposta a @contact invece di un passaggio che esegue « {{name}} ».",
+      "generateInstructions": "Una risposta libera ha bisogno di almeno un’istruzione.",
+      "generateTier": "Modello «{{tier}}» sconosciuto.",
+      "generateSource": "La fonte «{{key}}» non è un testo del bot.",
+      "generateParam": "Il testo \"{{key}}\" della risposta libera usa \"{{name}}\", un valore impostato dal browser: non può entrare nel prompt.",
+      "generateFromButton": "Solo un significato di testo digitato può portare alla risposta libera «{{target}}»: i pulsanti portano ad azioni e risposte preparate.",
+      "fallbackAction": "Il ripiego «{{target}}» è un passaggio di azione: verrebbe eseguito senza un tocco.",
+      "knowledgeTyping": "Le conoscenze sono attive ma i visitatori non possono scrivere: attiva la scrittura (testo libero, una domanda, una proposta o una risposta generata)."
     },
     "error": {
       "load": "Impossibile caricare la conversazione. Ricarichi la pagina per riprovare.",
@@ -322,6 +363,20 @@
       "level": "Livello {{level}}",
       "jumpsTo": "Va a: {{target}}",
       "saved": "Salvato"
+    },
+    "wording": {
+      "add": "Aggiungi una formulazione",
+      "remove": "Rimuovi questa formulazione"
+    },
+    "chooseSource": "Scegli una fonte",
+    "tier": {
+      "fast": "Veloce",
+      "standard": "Standard",
+      "premium": "Premium"
+    },
+    "fallback": {
+      "label": "Quando non c’è dove andare",
+      "handover": "Il passaggio a una persona (predefinito)"
     }
   },
   "chatbotEntities": {
@@ -350,8 +405,17 @@
       "ended": "Arrivata a una fine",
       "entry": "Aperta da",
       "device": "Dispositivo",
-      "role": "Ruolo",
-      "tier": "Livello di abbonamento"
+      "audience": "Pubblico",
+      "ruleRequired": "Accesso richiesto",
+      "ruleRole": "Ruolo minimo",
+      "ruleTier": "Livello di abbonamento minimo",
+      "kind": "Tipo",
+      "key": "Chiave",
+      "question": "Domanda",
+      "answer": "Risposta",
+      "source": "Fonte",
+      "hash": "Impronta",
+      "fetchedAt": "Letto il"
     },
     "options": {
       "actor": {
@@ -381,6 +445,15 @@
         "answered": "Risposta",
         "action": "Azione",
         "abandoned": "Abbandonata"
+      },
+      "audience": {
+        "public": "Tutti",
+        "customer": "Clienti",
+        "pro": "Professionisti",
+        "staff": "Staff"
+      },
+      "kind": {
+        "faq": "FAQ"
       }
     }
   },
@@ -394,12 +467,19 @@
     "visitor": "Visitatore",
     "tabs": {
       "conversations": "Conversazioni",
-      "stats": "Statistiche"
+      "stats": "Statistiche",
+      "knowledge": "Conoscenze"
     },
     "input": {
-      "choice": "Pulsante {{id}}",
-      "csat": "Ha valutato la conversazione: {{score}}",
-      "csatComment": "Ha valutato la conversazione: {{score}} · {{comment}}"
+      "choice": "Pulsante «{{label}}»",
+      "csat": "Ha valutato la conversazione {{score}}/3",
+      "csatComment": "Ha valutato la conversazione {{score}}/3 · {{comment}}",
+      "rating": {
+        "up": "Ha valutato la risposta 👍",
+        "down": "Ha valutato la risposta 👎",
+        "cleared": "Ha tolto la valutazione"
+      },
+      "refused": "Risposta rifiutata (non mostrata): {{text}}"
     },
     "conversations": {
       "hint": "Tutte le conversazioni dell'assistente, le più recenti per prime. Seleziona una conversazione per vederne i passaggi.",
@@ -410,20 +490,20 @@
         "user": "Chi",
         "actor": "Interlocutore",
         "node": "Passaggio",
-        "input": "Input del visitatore",
+        "message": "Messaggio",
         "version": "Versione",
         "cost": "Costo",
         "audience": "Pubblico",
         "device": "Dispositivo",
         "entry": "Aperta da",
         "outcome": "Esito",
-        "csat": "Soddisfazione",
-        "turns": "Passaggi"
+        "turns": "Passaggi",
+        "ratings": "Valutazioni"
       },
-      "csatComment": "{{score}}: {{comment}}",
       "costTotal": "{{usd}} $",
       "detail": "Passaggi della conversazione {{id}}",
-      "open": "Apri la conversazione"
+      "open": "Apri la conversazione",
+      "ratings": "👍 {{up}} · 👎 {{down}}"
     },
     "stats": {
       "hint": "Come se la cava l’assistente: conversazioni, valutazioni, domande senza risposta, costo.",
@@ -438,11 +518,11 @@
         "cost": "Costo del modello",
         "costValue": "${{usd}}",
         "modelCalls": "Chiamate al modello",
-        "csat": "Soddisfazione",
-        "csatValue": "{{average}}/3 ({{count}} valutazioni)",
         "answered": "Risposte",
         "actions": "Hanno portato a un'azione",
-        "abandoned": "Abbandonate"
+        "abandoned": "Abbandonate",
+        "ratings": "Valutazioni delle risposte",
+        "ratingsValue": "👍 {{up}} · 👎 {{down}}"
       },
       "unmatched": {
         "title": "Domande che l’assistente non ha capito",
@@ -468,18 +548,13 @@
         "date": "Data",
         "conversation": "Conversazione",
         "level": "Livello",
-        "comment": "Commento",
-        "score": "Voto",
         "conversations": "Conversazioni",
         "answered": "Risposte",
         "handoff": "Passate a una persona",
         "action": "Azione",
-        "abandoned": "Abbandonate"
-      },
-      "comments": {
-        "title": "Cosa non è andato (valutazioni negative)",
-        "hint": "Cosa hanno scritto i visitatori dopo una valutazione negativa. Apri la conversazione per vedere cosa è successo.",
-        "empty": "Nessun commento dopo una valutazione negativa."
+        "abandoned": "Abbandonate",
+        "up": "👍",
+        "down": "👎"
       },
       "by": {
         "audience": "Per pubblico",
@@ -490,6 +565,11 @@
         "deviceColumn": "Dispositivo",
         "entryColumn": "Aperta da",
         "versionColumn": "Versione"
+      },
+      "downs": {
+        "title": "Risposte valutate 👎",
+        "hint": "Conversazioni con una risposta valutata 👎. Aprine una: il messaggio successivo del visitatore di solito dice cosa non andava.",
+        "empty": "Nessuna risposta valutata 👎."
       }
     },
     "notConfigured": {
@@ -502,6 +582,20 @@
     "unavailable": {
       "feature": "Assistente",
       "description": "L'assistente non è installato in questa app."
+    },
+    "knowledge": {
+      "hint": "Ciò da cui l'assistente risponde parola per parola quando un visitatore fa una domanda pratica. Aggiorna dopo aver modificato le FAQ.",
+      "refresh": "Aggiorna le conoscenze",
+      "refreshFailed": "Impossibile aggiornare le conoscenze",
+      "refreshed": "Conoscenze aggiornate: {{written}} scritte, {{unchanged}} invariate, {{deleted}} eliminate",
+      "empty": "Ancora nessuna conoscenza. Aggiorna le conoscenze.",
+      "columns": {
+        "audience": "Livello",
+        "language": "Lingua",
+        "question": "Domanda",
+        "source": "Fonte",
+        "fetchedAt": "Letto il"
+      }
     }
   }
 }

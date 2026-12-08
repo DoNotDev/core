@@ -157,7 +157,7 @@ export const serverMetadataMethods = {
    * @param {Object} route - Route object (`path` in React Router syntax)
    * @param {'site'|'session'} tree - Render tree (per-request pages prerender nothing)
    * @returns {{ imports: string, setup: string, expr: string | null, schemas: string | null,
-   *   named: Record<string, string[]> }} Empty when the page reads no record
+   *   rules: string | null, named: Record<string, string[]> }} Empty when the page reads no record
    * @throws {Error} When the page reads records and the app's provider has no server reader,
    *   or the app has no `entities` package
    * @since 0.3.2
@@ -166,7 +166,7 @@ export const serverMetadataMethods = {
     const recordsRoute = tree === 'site' ? this.prerenderedRecordsRoute(route) : null;
     const metadataRoute = this.entityMetadataRoute(route);
     const readRoute = metadataRoute ?? recordsRoute;
-    if (!readRoute) return { imports: '', setup: '', expr: null, schemas: null, named: {} };
+    if (!readRoute) return { imports: '', setup: '', expr: null, schemas: null, rules: null, named: {} };
     const purpose = [
       metadataRoute && 'entity pages read their record on the server (metadata, JSON-LD, 404)',
       recordsRoute && 'entity pages prerender their published records at build',
@@ -190,7 +190,7 @@ export const serverMetadataMethods = {
    * - Any other dynamic route: an empty list, every URL renders on its first request.
    *
    * @param {Object} route - Route object (`path` in React Router syntax)
-   * @param {{ expr: string | null, schemas: string | null }} reader - The page's reader ({@link entityPageReader})
+   * @param {{ expr: string | null, schemas: string | null, rules: string | null }} reader - The page's reader ({@link entityPageReader})
    * @returns {{ named: Record<string, string[]>, code: string }} Named imports by module and
    *   the export, empty for a static path
    * @since 0.2.3
@@ -218,7 +218,7 @@ export function generateStaticParams() {
 // public reader). A record published later renders on its first request. All are cached
 // like the static pages (ISR). Opt out: appConfig.prerenderRecords = false.
 export async function generateStaticParams() {
-  return listStaticParams(${JSON.stringify(recordsRoute)}, ${reader.expr}, HIDDEN_STATUSES, ${reader.schemas});
+  return listStaticParams(${JSON.stringify(recordsRoute)}, ${reader.expr}, ${reader.rules}, ${reader.schemas});
 }
 `,
     };
@@ -245,7 +245,7 @@ export async function generateStaticParams() {
    * page) with the public reader and read schemas of generateStaticParams.
    *
    * @param {Object} route - Route object (`path`, `meta`, `relativePath`)
-   * @param {{ expr: string | null, schemas: string | null }} reader - The page's reader ({@link entityPageReader})
+   * @param {{ expr: string | null, schemas: string | null, rules: string | null }} reader - The page's reader ({@link entityPageReader})
    * @param {ReadonlyArray<{ path: string, meta?: Object }>} routes - Discovered routes: the
    *   BreadcrumbList's ancestors ({@link breadcrumbRoutes}, embedded as `BREADCRUMB_ROUTES`)
    * @returns {{ vendorImports: string, named: Record<string, string[]>, typeImports: string,
@@ -321,7 +321,7 @@ type Params = Promise<{ ${multilingual ? 'lang: string; ' : ''}${param}: string 
 
 // One read per request: generateMetadata and the page share it (React cache)
 const pageSeo = cache(async (language: string, value: string) => {
-  const record = await readEntityPageRecord(ROUTE, value, ${reader.expr}, HIDDEN_STATUSES, ${reader.schemas});
+  const record = await readEntityPageRecord(ROUTE, value, ${reader.expr}, ${reader.rules}, ${reader.schemas});
   if (!record) return null;
   return entityPageSeo(record, {
     route: ROUTE,

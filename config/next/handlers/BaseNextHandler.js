@@ -139,15 +139,19 @@ export class BaseNextHandler {
    * With the reader, the read schemas its records are queried with (`READ_SCHEMAS`:
    * `entityReadSchemas` of the app's `entities` package, `createSchemas(entity).get` per
    * listed collection, as the client lists query): rows keep the entity's field names, with
-   * everything the database returns to a signed-out visitor (the public reader filters
-   * nothing). The generated file imports `entities`.
+   * everything the database returns to a signed-out visitor; and the read rules they are
+   * filtered with (`READ_RULES`: `entityReadRules`, hidden statuses and read conditions for a
+   * signed-out visitor), whose next change lowers the route's revalidate (`expireRouteAt`
+   * with `unstable_cache`, never above `appConfig.revalidate`). The generated file imports
+   * `entities`.
    *
    * @param {Array<{ path: string, collection?: string }>} routes - Routes of the generated file
    * @param {string} [purpose] - What the file reads records for, in the missing-env error
    * @param {string} [optOut] - How to keep these routes from reading records, in the no-reader error
    * @returns {{ imports: string, setup: string, expr: string | null, schemas: string | null,
-   *   named: Record<string, string[]> }} Code to insert: import lines (provider module,
-   *   `entities`), setup (`CRUD`, `READ_SCHEMAS`), the reader and schemas expressions, and
+   *   rules: string | null, named: Record<string, string[]> }} Code to insert: import lines
+   *   (provider module, `entities`, `unstable_cache`), setup (`CRUD`, `READ_SCHEMAS`,
+   *   `READ_RULES`), the reader, schemas and rules expressions, and
    *   the framework names the setup uses, by module (merged into the file's import lines)
    * @throws {Error} When a route lists records and the app depends on neither provider, or
    *   on no `entities` package
@@ -160,7 +164,7 @@ export class BaseNextHandler {
   ) {
     const listing = routes.filter((route) => route.collection);
     if (listing.length === 0) {
-      return { imports: '', setup: '', expr: null, schemas: null, named: {} };
+      return { imports: '', setup: '', expr: null, schemas: null, rules: null, named: {} };
     }
     const paths = listing.map((route) => route.path).join(', ');
     const reader = publicReaderProvider((dependency) => this.appDependsOn(dependency));
@@ -188,7 +192,7 @@ export class BaseNextHandler {
     const names = reader.env;
     const schemaRoutes = listing.map(({ path, collection }) => ({ path, collection }));
     return {
-      imports: `import { ${exports} } from '${reader.module}';\nimport * as entities from 'entities';\n`,
+      imports: `import { unstable_cache } from 'next/cache';\nimport { ${exports} } from '${reader.module}';\nimport * as entities from 'entities';\n`,
       setup: `
 // Public (anonymous) reader: ${comment}
 ${names.map((name) => `const ${name} = process.env.NEXT_PUBLIC_${name};`).join('\n')}
@@ -202,12 +206,22 @@ const CRUD = ${construct};
 // Records are read with their entity's read schema: keyed by the entity's field names
 // (RLS / Security Rules decide what a signed-out visitor reads)
 const READ_SCHEMAS = entityReadSchemas(entities, ${JSON.stringify(schemaRoutes)}, createSchemas);
+
+// Records a signed-out visitor reads (hidden statuses, the entities' read conditions, now);
+// a read whose answer changes with time re-renders this route then (${this.revalidateLabel()} otherwise)
+const READ_RULES = entityReadRules(
+  entities,
+  ${JSON.stringify(schemaRoutes)},
+  { describeEntity, readFilterOf, readExpiryOf, hasTimeCondition },
+  (expiry, at) => expireRouteAt(expiry, at, ${JSON.stringify(this.revalidate())}, unstable_cache)
+);
 `,
       expr: 'CRUD',
       schemas: 'READ_SCHEMAS',
+      rules: 'READ_RULES',
       named: {
-        '@donotdev/core/server': ['createSchemas'],
-        '@donotdev/core/next': ['entityReadSchemas'],
+        '@donotdev/core/server': ['createSchemas', 'describeEntity', 'hasTimeCondition', 'readExpiryOf', 'readFilterOf'],
+        '@donotdev/core/next': ['entityReadRules', 'entityReadSchemas', 'expireRouteAt'],
       },
     };
   }

@@ -308,6 +308,7 @@
     "saved": "Enregistré",
     "error": "Erreur — réessayez",
     "saveFailed": "Enregistrement impossible. Réessayez.",
+    "conflict": "Cet enregistrement a été modifié depuis son ouverture. Les valeurs actuelles sont affichées et vos modifications sont conservées : vérifiez-les et enregistrez à nouveau.",
     "uploadFailed": "Échec de l’envoi du fichier. Réessayez.",
     "reuploadFiles": "Certains fichiers n’ont pas été envoyés. Ajoutez-les à nouveau, puis enregistrez.",
     "labelColon": "{{label}} :",

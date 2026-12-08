@@ -58,6 +58,7 @@ const i18nTemplates = {
       supportedLanguages,
       fallbackLanguage,
       timeZone,
+      moneyFormat,
       stats,
       content = {},
       files = [],
@@ -88,6 +89,8 @@ const i18nTemplates = {
       fallback: fallbackLanguage,
       // The app's time zone: getAppTimeZone() (@donotdev/core) reads it
       timeZone,
+      // The app's money formats: formatCurrency() (@donotdev/core) reads them
+      moneyFormat,
       content: eagerContent,
       storage: {
         type: 'localStorage',
@@ -276,6 +279,7 @@ export default {
       eager: [],
       fallback: fallbackLang,
       timeZone: discoveryOptions.timeZone,
+      moneyFormat: discoveryOptions.moneyFormat,
       content: {},
       storage: {
         type: 'localStorage',

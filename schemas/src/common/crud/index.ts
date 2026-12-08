@@ -3,8 +3,8 @@
 /**
  * @fileoverview CRUD barrel
  * @description CRUD wire schemas (bulk) and the CRUD rules: one module per operation
- * (`create`, `update` with the logical delete `remove`), their result (`prepared`) and
- * the shared status rule (`status`). Every CRUD site applies the rules through these
+ * (`create`, `update` with the logical delete `remove`, `read`), their result (`prepared`),
+ * the write access rule (`access`) and the shared status rule (`status`). Every CRUD site applies the rules through these
  * functions only.
  *
  * @version 0.2.0
@@ -15,9 +15,28 @@
 export * from './bulk';
 export { createStatus, prepareCreate } from './create';
 export { prepareRemove, prepareUpdate, updateCheck, updateNeedsStored } from './update';
-export { hiddenStatusesFor, isReadableBy } from './read';
+export {
+  assertCanRead,
+  hasTimeCondition,
+  hiddenStatusesFor,
+  isReadableBy,
+  operandFits,
+  passesCondition,
+  readAccessRefusal,
+  readExpiryOf,
+  readFilterOf,
+  resolveOperand,
+  ROW_CONDITION_OPERATORS,
+} from './read';
+export type { ReadAccessCheck, ReadAccessRefusal, ReadCaller } from './read';
 export type { UpdateInput } from './update';
 export { assertWrite } from './prepared';
+export { assertCanWrite, writeAccessRefusal } from './access';
+export type {
+  WriteAccessCheck,
+  WriteAccessOperation,
+  WriteAccessRefusal,
+} from './access';
 export type {
   CreateSchemas,
   PreparedWrite,

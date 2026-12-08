@@ -16,9 +16,6 @@ import {
   OAUTH_PARTNERS,
   type AuthPartnerId,
   type OAuthPartnerId,
-  type PartnerId,
-  isAuthPartnerId,
-  isOAuthPartnerId,
 } from '@donotdev/types';
 
 import { getPlatformEnvVar, getOAuthRedirectUrl, isDev } from '../appConfig';
@@ -261,21 +258,6 @@ export function getOAuthPartnerConfig(partnerId: OAuthPartnerId) {
 }
 
 /**
- * Check if a partner is enabled for authentication
- *
- * @param partnerId Partner identifier
- * @returns True if the partner is enabled for authentication
- *
- * @version 0.1.0
- * @since 0.0.1
- * @author AMBROISE PARK Consulting
- */
-export function isAuthPartnerEnabled(partnerId: AuthPartnerId): boolean {
-  const enabledPartners = getEnabledAuthPartners();
-  return enabledPartners.includes(partnerId);
-}
-
-/**
  * Check if a partner is enabled for OAuth API access
  *
  * @param partnerId Partner identifier
@@ -288,25 +270,6 @@ export function isAuthPartnerEnabled(partnerId: AuthPartnerId): boolean {
 export function isOAuthPartnerEnabled(partnerId: OAuthPartnerId): boolean {
   const enabledPartners = getEnabledOAuthPartners();
   return enabledPartners.includes(partnerId);
-}
-
-/**
- * Get partner configuration based on ID, regardless of type
- *
- * @param partnerId Partner identifier (auth or OAuth)
- * @returns Partner configuration or undefined if not found
- *
- * @version 0.1.0
- * @since 0.0.1
- * @author AMBROISE PARK Consulting
- */
-export function getPartnerConfig(partnerId: PartnerId) {
-  if (isAuthPartnerId(partnerId)) {
-    return getAuthPartnerConfig(partnerId);
-  } else if (isOAuthPartnerId(partnerId)) {
-    return getOAuthPartnerConfig(partnerId);
-  }
-  return undefined;
 }
 
 /**
@@ -348,34 +311,6 @@ export function getOAuthRedirectUri(partnerId: OAuthPartnerId): string {
 
   // 2. Framework default: normalized app URL + standard callback path
   return getOAuthRedirectUrl();
-}
-
-/**
- * Clear partner cache (useful for testing or when environment variables change)
- *
- * @version 0.1.0
- * @since 0.0.1
- * @author AMBROISE PARK Consulting
- */
-export function clearPartnerCache(): void {
-  cachedEnabledAuthPartners = null;
-  cachedEnabledOAuthPartners = null;
-}
-
-/**
- * Get cache status for debugging
- *
- * @version 0.1.0
- * @since 0.0.1
- * @author AMBROISE PARK Consulting
- */
-export function getPartnerCacheStatus() {
-  return {
-    authPartnersCached: cachedEnabledAuthPartners !== null,
-    oauthPartnersCached: cachedEnabledOAuthPartners !== null,
-    authPartners: cachedEnabledAuthPartners,
-    oauthPartners: cachedEnabledOAuthPartners,
-  };
 }
 
 /**

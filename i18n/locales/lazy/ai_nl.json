@@ -1,63 +1,15 @@
 {
-  "errors": {
-    "not_available": "AI is niet beschikbaar.",
-    "unauthenticated": "Log in om AI-functies te gebruiken.",
-    "send_failed": "Het bericht kon niet worden verzonden. Probeer het opnieuw.",
-    "conversation_truncated": "Het gesprek is ingekort om binnen de contextlimiet van het model te blijven."
-  },
-  "chat": {
-    "empty": "Start een gesprek",
-    "you": "Jij",
-    "assistant": "Assistent",
-    "thinking": "Aan het denken...",
-    "placeholder": "Typ een bericht...",
-    "input_label": "Invoerveld voor chatbericht",
-    "send": "Verzenden",
-    "abort": "Stoppen",
-    "tokens": "tokens",
-    "last_usage": "Laatste",
-    "total": "Totaal",
-    "unavailable": "AI-chat is niet beschikbaar.",
-    "tool_call": "Toolaanroep"
-  },
-  "cost": {
-    "tokens": "tokens"
-  },
   "chatbot": {
-    "newConversation": "Nieuw gesprek",
     "busy": "Laden…",
     "close": "Sluiten",
+    "newConversation": "Nieuw gesprek",
     "you": "Jij",
-    "required": "verplicht",
     "characterCount": "{{count}}/{{max}}",
     "newMessage": "{{title}} zegt: {{text}}",
     "typePlaceholder": "Typ je bericht",
     "typeClosed": "Kies hierboven een antwoord",
-    "typeEnded": "Gesprek beëindigd",
     "send": "Verzenden",
     "dismissTeaser": "Verbergen",
-    "image": {
-      "choose": "Foto toevoegen",
-      "remove": "Foto verwijderen",
-      "uploading": "Foto wordt verstuurd…",
-      "limits": "{{types}} · max. {{size}}",
-      "badType": "Dit bestandstype wordt niet geaccepteerd: kies een {{types}}-bestand.",
-      "tooLarge": "Deze foto is te groot: max. {{size}}.",
-      "failed": "De foto kon niet worden verstuurd. Probeer het opnieuw."
-    },
-    "csat": {
-      "question": "Hoe was dit gesprek?",
-      "thanks": "Bedankt!",
-      "commentThanks": "Bedankt voor je feedback.",
-      "scores": {
-        "1": "😞 Slecht",
-        "2": "😐 Gaat wel",
-        "3": "😊 Top"
-      },
-      "comment": "Je opmerking",
-      "commentQuestion": "Wat vervelend. Wat ging er mis?",
-      "skip": "Overslaan"
-    },
     "transcript": {
       "download": "Gesprek downloaden",
       "results_one": "{{count}} resultaat",
@@ -75,6 +27,31 @@
       "text": "Hier kan ik niet verder helpen.",
       "contact": "Contact opnemen"
     },
+    "intents": {
+      "greeting": "Een begroeting of een praatje om te beginnen: hallo, hoi, goedemorgen, hoe gaat het",
+      "goodbye": "Afscheid nemen of het gesprek beëindigen: doei, tot ziens, dat was het",
+      "thanks": "De assistent bedanken: dank je, bedankt, top, perfect",
+      "isAI": "Vragen of je met een robot, een AI of een echt persoon praat, of wat de assistent is",
+      "joke": "Om een grap vragen, of een grap of iets grappigs vertellen",
+      "contact": "Vragen om met een persoon of een mens te praten, in contact gebracht te worden, of geïrriteerd zijn door de assistent",
+      "faq": "Een vraag die de FAQ van de site kan beantwoorden: praktische informatie over het bedrijf, het aanbod, levering, betaling, voorwaarden"
+    },
+    "replies": {
+      "outOfScope": "Dat valt buiten wat ik kan. Ik kan je helpen met:",
+      "unclear": "Ik denk dat er iets misging in de communicatie: ik begrijp dit bericht niet.",
+      "goodbye": "Bedankt, tot snel!",
+      "thanks": "Graag gedaan! Laat het me weten als je nog iets nodig hebt.",
+      "isAI": "Ja, ik ben de AI-assistent van {{app}}.",
+      "joke": "Wat is groen en rijdt op de weg? Een bromkommer.",
+      "jokeScope": "Verder kan ik je helpen met:",
+      "contact": "Zal ik je in contact brengen met ons team?"
+    },
+    "abuse": {
+      "text": "Blijf alsjeblieft beleefd."
+    },
+    "blocked": {
+      "text": "Dit gesprek is geblokkeerd. Neem contact met ons op om verder te gaan."
+    },
     "defaults": {
       "title": "Assistent",
       "launcher": "Assistent openen"
@@ -87,11 +64,26 @@
     "yesterday": "Gisteren",
     "options": "Opties bekijken",
     "scrollDown": "Naar het laatste bericht",
-    "attach": "Foto bijvoegen",
     "ticks": {
       "pending": "Wordt verzonden",
       "saved": "Opgeslagen",
       "answered": "Beantwoord"
+    },
+    "rating": {
+      "label": "Beoordeel dit antwoord",
+      "up": "Nuttig",
+      "down": "Niet nuttig"
+    },
+    "picked": "(uw keuze)",
+    "changeAnswer": "Antwoord wijzigen",
+    "history": {
+      "unavailable": "(dit bericht is niet meer beschikbaar)",
+      "open": "Eerdere gesprekken",
+      "back": "Terug naar het gesprek",
+      "title": "Eerdere gesprekken",
+      "empty": "Nog geen eerdere gesprekken",
+      "failed": "Eerdere gesprekken konden niet worden geladen",
+      "readOnly": "Eerder gesprek (alleen lezen)"
     }
   },
   "chatbotEditor": {
@@ -119,7 +111,6 @@
     "droppedPlaceholders": "Niet opgeslagen: de tekst moet {{names}} behouden.",
     "liveValues": "Live waarden",
     "insertValue": "{{label}} invoegen",
-    "awaitsTyping": "Wacht tot de bezoeker typt",
     "lineAudience": "Wie deze regel ziet",
     "shownTo": "Getoond aan: {{audience}}",
     "onError": "Bij een fout",
@@ -138,9 +129,10 @@
       "message": "Bericht",
       "menu": "Knoppen",
       "action": "Actie",
-      "ask": "Formulier",
       "prompt": "Vraag",
-      "resolve": "Opzoeking"
+      "resolve": "Opzoeking",
+      "propose": "Voorstellen",
+      "generate": "Vrij antwoord"
     },
     "level": {
       "L1": "L1 · voorbereid antwoord",
@@ -152,10 +144,14 @@
       "label": "Knoplabel",
       "intent": "Betekenis (voor getypte tekst)",
       "pending": "Getoond tijdens het wachten",
-      "submit": "Verzendknop",
       "placeholder": "Voorbeeldantwoord",
-      "field": "Vraag {{name}}",
-      "option": "Keuze {{name}}"
+      "alt": "Andere formulering",
+      "groupText": "Zin voor de beste groep",
+      "results": "Zin voor de artikelen",
+      "followUp": "Zin na de artikelen",
+      "none": "Niets past",
+      "instructions": "Instructie (rol, toon, grenzen)",
+      "source": "Bron (enige kennis)"
     },
     "node": {
       "texts": "Teksten",
@@ -169,11 +165,24 @@
       "resolverIs": "Opzoeking: {{name}} ({{level}})",
       "level": "Niveau",
       "answer": "Antwoordsleutel",
-      "maxLength": "Maximale lengte",
+      "addIntent": "Een betekenis toevoegen (voor getypte tekst)",
       "remove": "Deze stap verwijderen",
       "removeReferenced": "Andere onderdelen verwijzen naar deze stap:",
       "removeAndClear": "Verwijderen en deze koppelingen wissen",
-      "cancel": "Annuleren"
+      "cancel": "Annuleren",
+      "source": "Artikelbron",
+      "sourceIs": "Bron: {{name}}",
+      "cut": "Minimale geschiktheid (0-4)",
+      "max": "Getoonde artikelen, hoogstens",
+      "noneNext": "Stap als niets past",
+      "addLabel": "Een knoptitel toevoegen",
+      "addInstruction": "Instructie toevoegen",
+      "removeInstruction": "Instructie verwijderen",
+      "addSource": "Bron toevoegen",
+      "removeSource": "Bron verwijderen",
+      "tier": "Model",
+      "maxTokens": "Langste antwoord (tokens)",
+      "tierIs": "Model: {{tier}}"
     },
     "choices": {
       "title": "Knoppen",
@@ -185,15 +194,31 @@
       "moveUp": "Omhoog",
       "moveDown": "Omlaag"
     },
-    "roots": {
-      "title": "Startpunten",
-      "hint": "Het eerste startpunt waarvan de voorwaarde klopt, start het gesprek: zet het startpunt voor iedereen als laatste.",
-      "position": "Start {{position}}",
-      "audience": "Geldt voor",
-      "add": "Gesprek hier starten",
-      "remove": "Dit startpunt verwijderen",
-      "moveUp": "Omhoog",
-      "moveDown": "Omlaag"
+    "scope": {
+      "title": "Wat de assistent doet",
+      "hint": "Gezegd na « Ben je een robot? » en na een grap: één regel per ding waarmee de assistent helpt, elk getoond aan de bezoekers voor wie het geldt. Verplicht zodra bezoekers kunnen typen.",
+      "line": "Regel {{position}}",
+      "add": "Regel toevoegen",
+      "remove": "Deze regel verwijderen"
+    },
+    "replies": {
+      "title": "Antwoorden van de assistent",
+      "hint": "Wat de assistent zegt op getypte berichten die hij zelf beantwoordt. Elk zegt de tekst van het framework tot je je eigen tekst schrijft, in elke taal.",
+      "own": "Onze eigen tekst schrijven",
+      "framework": "De tekst van het framework gebruiken",
+      "outOfScope": "Een vraag die hij niet kan beantwoorden",
+      "unclear": "Een bericht dat hij niet begrijpt",
+      "goodbye": "Afscheid",
+      "thanks": "Bedankje",
+      "isAI": "« Ben je een robot? »",
+      "joke": "Een grap",
+      "contact": "Een verzoek om iemand te spreken",
+      "contactButton": "Titel van de overdrachtsknop"
+    },
+    "welcome": {
+      "title": "Welkom per niveau",
+      "hint": "Elk niveau begint bij zijn eigen welkomststap, anders bij die van het dichtstbijzijnde lagere niveau. Voor varianten binnen een niveau geef je die stap regels met een voorwaarde.",
+      "below": "Zoals het niveau eronder"
     },
     "add": {
       "title": "Stap toevoegen",
@@ -242,33 +267,27 @@
     "fact": {
       "channel": "Kanaal",
       "visited": "Heeft ‘{{node}}’ al gezien",
-      "role": "Rol",
-      "tier": "Abonnementsniveau",
-      "signedIn": "Aangemeld"
+      "audience": "Doelgroep"
     },
     "references": {
-      "root": "Start {{position}}",
       "node": "Stap ‘{{node}}’",
       "intent": "Getypte bedoeling ‘{{id}}’",
-      "freeText": "Terugvaloptie voor getypte tekst"
+      "fallback": "De terugval van de boom",
+      "welcome": "Welkom van {{level}}"
     },
     "issue": {
       "version": "Boomformaat {{version}} wordt niet ondersteund (verwacht: {{expected}}).",
-      "noRoots": "Het gesprek heeft geen startpunt.",
+      "noWelcome": "Het gesprek heeft geen welkomststap.",
       "missingTarget": "Een koppeling verwijst naar een ontbrekende stap ‘{{target}}’.",
       "missingNode": "De app gebruikt stap ‘{{node}}’, die het gesprek niet meer heeft: maak hem opnieuw aan met deze id.",
+      "deadEnd": "Stap ‘{{node}}’ is een doodlopend punt: daarna kan de bezoeker niets antwoorden en niet typen. Geef hem een volgende stap of knoppen, of laat deze bezoekers typen.",
       "noTarget": "Een koppeling heeft nog geen stap.",
       "duplicateChoice": "Twee knoppen hebben het id ‘{{id}}’.",
-      "duplicateField": "Twee vragen hebben het id ‘{{id}}’.",
       "unregisteredAction": "Onbekende actie ‘{{name}}’.",
       "unregisteredResolver": "Onbekende opzoeking ‘{{name}}’.",
-      "textFieldMaxLength": "Vraag ‘{{id}}’ heeft een maximale lengte nodig.",
-      "imageFieldAccept": "Fotovraag ‘{{id}}’ heeft toegestane bestandstypen nodig.",
-      "imageFieldMaxBytes": "Fotovraag ‘{{id}}’ heeft een maximale grootte nodig.",
       "promptAnswer": "De vraag heeft een antwoordsleutel nodig.",
-      "promptMaxLength": "De vraag heeft een maximale lengte nodig.",
+      "promptIntent": "De vraag heeft een betekenis nodig (hoe een antwoord eruitziet): zonder die wordt een bericht over iets anders als antwoord genomen.",
       "resolveLevel": "Een opzoeking kan niet niveau L0 hebben.",
-      "freeTextMaxLength": "Getypte tekst heeft een maximale lengte nodig.",
       "freeTextMaxMessages": "De limiet voor getypte berichten moet hoger zijn dan nul.",
       "missingText": "Tekst ‘{{key}}’ ontbreekt in {{language}}.",
       "noLanguage": "Het gesprek heeft geen taal.",
@@ -277,10 +296,32 @@
       "undeclaredFact": "Een voorwaarde gebruikt ‘{{fact}}’, dat de app niet declareert.",
       "contractDuplicate": "De app declareert ‘{{name}}’ twee keer (of een lege naam) in {{part}}.",
       "contractReserved": "De app mag ‘{{name}}’ niet declareren: de assistent stelt dit zelf in.",
+      "contractAudience": "Doelgroep \"{{audience}}\" is niet goed ingesteld in het assistentcontract van de app: een doelgroep is customer, pro of staff, en de regel ervan vraagt om aanmelding, een rol of een bestaand abonnementsniveau.",
       "noContract": "Het gesprek heeft geen app-contract.",
       "unreferencedText": "Tekst \"{{key}}\" wordt door geen stap en geen opzoeking gebruikt: verwijder hem of declareer hem in de teksten van de opzoeking die hem toont.",
       "menuRows": "Deze stap heeft {{count}} knoppen: hoogstens {{max}} (WhatsApp-lijst).",
-      "buttonTitle": "Knop ‘{{id}}’ heeft {{length}} tekens in {{language}}: hoogstens {{max}}."
+      "buttonTitle": "Knop ‘{{id}}’ heeft {{length}} tekens in {{language}}: hoogstens {{max}}.",
+      "altNotAllowed": "Tekst \"{{key}}\" is een knoplabel, een betekenis of een voorbeeld: andere formuleringen gelden alleen voor de zinnen van een stap.",
+      "tooManyWordings": "Tekst \"{{key}}\" heeft te veel formuleringen: hoogstens {{max}}.",
+      "unregisteredSource": "Onbekende bron \"{{name}}\".",
+      "proposeCut": "De minimale geschiktheid moet een geheel getal van 0 tot {{max}} zijn.",
+      "proposeMax": "Het aantal getoonde artikelen moet een geheel getal van 1 tot {{max}} zijn.",
+      "proposeLevel": "Een voorstelstap moet niveau L3 hebben.",
+      "contractSourceCard": "De bron \"{{name}}\" van de app toont kaart \"{{card}}\", die de app niet declareert.",
+      "noScope": "Bezoekers kunnen typen: schrijf wat de assistent doet (scope). Het wordt gezegd na « Ben je een robot? » en na een grap.",
+      "noHandoff": "Bezoekers kunnen typen: de app heeft een overdrachtsactie (naar een persoon) nodig voor « met een mens praten » en de vragen die de assistent niet kan beantwoorden.",
+      "reservedIntent": "Intentie “{{id}}” gebruikt een naam die de assistent voor zichzelf houdt: hernoem hem.",
+      "reply": "Antwoord “{{id}}” is geen antwoord van de assistent, of heeft geen regel.",
+      "contactChoiceLabel": "Een antwoord naar @contact heeft geen eigen label: het toont de titel van de overdrachtsknop (Antwoorden van de assistent).",
+      "choiceLabel": "Elk antwoord heeft een label nodig.",
+      "handoffNode": "De overdracht is van de assistent: leid een antwoord naar @contact in plaats van een stap die « {{name}} » uitvoert.",
+      "generateInstructions": "Een vrij antwoord heeft minstens één instructie nodig.",
+      "generateTier": "Onbekend model ‘{{tier}}’.",
+      "generateSource": "Bron ‘{{key}}’ is geen tekst van de bot.",
+      "generateParam": "De tekst \"{{key}}\" van het vrije antwoord gebruikt \"{{name}}\", een waarde die de browser instelt: die mag niet in de prompt.",
+      "generateFromButton": "Alleen een betekenis van getypte tekst mag naar het vrije antwoord ‘{{target}}’ leiden: knoppen leiden naar acties en voorbereide antwoorden.",
+      "fallbackAction": "De terugval ‘{{target}}’ is een actiestap: die zou zonder tik worden uitgevoerd.",
+      "knowledgeTyping": "Kennis staat aan maar bezoekers kunnen niet typen: zet typen aan (vrije tekst, een vraag, een voorstel- of antwoordstap)."
     },
     "error": {
       "load": "Het gesprek kon niet worden geladen. Laad de pagina opnieuw om het nogmaals te proberen.",
@@ -322,6 +363,20 @@
       "level": "Niveau {{level}}",
       "jumpsTo": "Gaat naar: {{target}}",
       "saved": "Opgeslagen"
+    },
+    "wording": {
+      "add": "Formulering toevoegen",
+      "remove": "Deze formulering verwijderen"
+    },
+    "chooseSource": "Kies een bron",
+    "tier": {
+      "fast": "Snel",
+      "standard": "Standaard",
+      "premium": "Premium"
+    },
+    "fallback": {
+      "label": "Als er geen weg verder is",
+      "handover": "De overdracht (standaard)"
     }
   },
   "chatbotEntities": {
@@ -350,8 +405,17 @@
       "ended": "Einde bereikt",
       "entry": "Geopend via",
       "device": "Apparaat",
-      "role": "Rol",
-      "tier": "Abonnementsniveau"
+      "audience": "Doelgroep",
+      "ruleRequired": "Aanmelding vereist",
+      "ruleRole": "Minimale rol",
+      "ruleTier": "Minimaal abonnementsniveau",
+      "kind": "Soort",
+      "key": "Sleutel",
+      "question": "Vraag",
+      "answer": "Antwoord",
+      "source": "Bron",
+      "hash": "Hash",
+      "fetchedAt": "Gelezen op"
     },
     "options": {
       "actor": {
@@ -381,6 +445,15 @@
         "answered": "Beantwoord",
         "action": "Actie",
         "abandoned": "Afgebroken"
+      },
+      "audience": {
+        "public": "Iedereen",
+        "customer": "Klanten",
+        "pro": "Professionals",
+        "staff": "Team"
+      },
+      "kind": {
+        "faq": "FAQ"
       }
     }
   },
@@ -394,12 +467,19 @@
     "visitor": "Bezoeker",
     "tabs": {
       "conversations": "Gesprekken",
-      "stats": "Statistieken"
+      "stats": "Statistieken",
+      "knowledge": "Kennis"
     },
     "input": {
-      "choice": "Knop {{id}}",
-      "csat": "Heeft het gesprek beoordeeld: {{score}}",
-      "csatComment": "Heeft het gesprek beoordeeld: {{score}} · {{comment}}"
+      "choice": "Knop ‘{{label}}’",
+      "csat": "Beoordeelde het gesprek {{score}}/3",
+      "csatComment": "Beoordeelde het gesprek {{score}}/3 · {{comment}}",
+      "rating": {
+        "up": "Beoordeelde het antwoord 👍",
+        "down": "Beoordeelde het antwoord 👎",
+        "cleared": "Verwijderde de beoordeling"
+      },
+      "refused": "Geweigerd antwoord (niet getoond): {{text}}"
     },
     "conversations": {
       "hint": "Alle gesprekken van de assistent, nieuwste eerst. Kies er een om de stappen te zien.",
@@ -410,20 +490,20 @@
         "user": "Wie",
         "actor": "Spreker",
         "node": "Stap",
-        "input": "Invoer van de bezoeker",
+        "message": "Bericht",
         "version": "Versie",
         "cost": "Kosten",
         "audience": "Doelgroep",
         "device": "Apparaat",
         "entry": "Geopend via",
         "outcome": "Afloop",
-        "csat": "Tevredenheid",
-        "turns": "Stappen"
+        "turns": "Stappen",
+        "ratings": "Beoordelingen"
       },
-      "csatComment": "{{score}}: {{comment}}",
       "costTotal": "{{usd}} $",
       "detail": "Stappen van gesprek {{id}}",
-      "open": "Gesprek openen"
+      "open": "Gesprek openen",
+      "ratings": "👍 {{up}} · 👎 {{down}}"
     },
     "stats": {
       "hint": "Hoe de assistent presteert: gesprekken, beoordelingen, vragen zonder antwoord, kosten.",
@@ -438,11 +518,11 @@
         "cost": "Modelkosten",
         "costValue": "${{usd}}",
         "modelCalls": "Modelaanroepen",
-        "csat": "Tevredenheid",
-        "csatValue": "{{average}}/3 ({{count}} beoordelingen)",
         "answered": "Beantwoord",
         "actions": "Leidde tot een actie",
-        "abandoned": "Afgebroken"
+        "abandoned": "Afgebroken",
+        "ratings": "Beoordelingen van antwoorden",
+        "ratingsValue": "👍 {{up}} · 👎 {{down}}"
       },
       "unmatched": {
         "title": "Vragen die de assistent niet begreep",
@@ -468,18 +548,13 @@
         "date": "Datum",
         "conversation": "Gesprek",
         "level": "Niveau",
-        "comment": "Opmerking",
-        "score": "Beoordeling",
         "conversations": "Gesprekken",
         "answered": "Beantwoord",
         "handoff": "Doorgezet naar een persoon",
         "action": "Actie",
-        "abandoned": "Afgebroken"
-      },
-      "comments": {
-        "title": "Wat ging er mis (slechte beoordelingen)",
-        "hint": "Wat bezoekers schreven na een slechte beoordeling. Open het gesprek om te zien wat er gebeurde.",
-        "empty": "Geen opmerking na een slechte beoordeling."
+        "abandoned": "Afgebroken",
+        "up": "👍",
+        "down": "👎"
       },
       "by": {
         "audience": "Per doelgroep",
@@ -490,6 +565,11 @@
         "deviceColumn": "Apparaat",
         "entryColumn": "Geopend via",
         "versionColumn": "Versie"
+      },
+      "downs": {
+        "title": "Antwoorden beoordeeld met 👎",
+        "hint": "Gesprekken met een antwoord beoordeeld met 👎. Open er een: het volgende bericht van de bezoeker zegt meestal wat er mis was.",
+        "empty": "Geen antwoord beoordeeld met 👎."
       }
     },
     "notConfigured": {
@@ -502,6 +582,20 @@
     "unavailable": {
       "feature": "Assistent",
       "description": "De assistent is niet geïnstalleerd in deze app."
+    },
+    "knowledge": {
+      "hint": "Waaruit de assistent woordelijk antwoordt als een bezoeker een praktische vraag stelt. Vernieuw na een wijziging van de FAQ.",
+      "refresh": "Kennis vernieuwen",
+      "refreshFailed": "De kennis kon niet worden vernieuwd",
+      "refreshed": "Kennis vernieuwd: {{written}} geschreven, {{unchanged}} ongewijzigd, {{deleted}} verwijderd",
+      "empty": "Nog geen kennis. Vernieuw de kennis.",
+      "columns": {
+        "audience": "Niveau",
+        "language": "Taal",
+        "question": "Vraag",
+        "source": "Bron",
+        "fetchedAt": "Gelezen op"
+      }
     }
   }
 }

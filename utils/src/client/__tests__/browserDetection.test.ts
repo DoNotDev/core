@@ -3,7 +3,6 @@ import { describe, it, expect } from 'vitest';
 import {
   detectBrowser,
   detectFeatures,
-  generateCompatibilityReport,
 } from '../browserDetection';
 
 describe('detectBrowser', () => {
@@ -58,24 +57,5 @@ describe('detectFeatures', () => {
   it('detects ES6 support in test env', () => {
     const features = detectFeatures();
     expect(features.es6).toBe(true);
-  });
-});
-
-describe('generateCompatibilityReport', () => {
-  it('returns report with all sections', () => {
-    const report = generateCompatibilityReport();
-
-    expect(report.browser).toBeDefined();
-    expect(report.features).toBeDefined();
-    expect(Array.isArray(report.issues)).toBe(true);
-    expect(Array.isArray(report.warnings)).toBe(true);
-    expect(Array.isArray(report.recommendations)).toBe(true);
-    expect(typeof report.score).toBe('number');
-  });
-
-  it('score is between 0 and 100', () => {
-    const report = generateCompatibilityReport();
-    expect(report.score).toBeGreaterThanOrEqual(0);
-    expect(report.score).toBeLessThanOrEqual(100);
   });
 });

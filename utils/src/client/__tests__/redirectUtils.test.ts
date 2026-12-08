@@ -11,11 +11,7 @@ vi.mock('../errors', () => ({
 }));
 
 import { isClient } from '../platformDetection';
-import {
-  redirectToExternalUrl,
-  canRedirectExternally,
-  getCurrentOrigin,
-} from '../redirectUtils';
+import { redirectToExternalUrl } from '../redirectUtils';
 
 const mockIsClient = vi.mocked(isClient);
 
@@ -28,24 +24,6 @@ describe('redirectUtils', () => {
     vi.restoreAllMocks();
     // Re-apply mock after restoreAllMocks
     mockIsClient.mockReturnValue(true);
-  });
-
-  describe('canRedirectExternally', () => {
-    it('returns true when window is defined', () => {
-      expect(canRedirectExternally()).toBe(true);
-    });
-  });
-
-  describe('getCurrentOrigin', () => {
-    it('returns window.location.origin on client', () => {
-      const origin = getCurrentOrigin();
-      expect(typeof origin).toBe('string');
-    });
-
-    it('returns null when not client', () => {
-      mockIsClient.mockReturnValue(false);
-      expect(getCurrentOrigin()).toBeNull();
-    });
   });
 
   describe('redirectToExternalUrl', () => {

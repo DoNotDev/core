@@ -1,63 +1,15 @@
 {
-  "errors": {
-    "not_available": "AI is not available.",
-    "unauthenticated": "Please sign in to use AI features.",
-    "send_failed": "Failed to send message. Please try again.",
-    "conversation_truncated": "Conversation was truncated to fit within the model's context limit."
-  },
-  "chat": {
-    "empty": "Start a conversation",
-    "you": "You",
-    "assistant": "Assistant",
-    "thinking": "Thinking...",
-    "placeholder": "Type a message...",
-    "input_label": "Chat message input",
-    "send": "Send",
-    "abort": "Stop",
-    "tokens": "tokens",
-    "last_usage": "Last",
-    "total": "Total",
-    "unavailable": "AI chat is not available.",
-    "tool_call": "Tool call"
-  },
-  "cost": {
-    "tokens": "tokens"
-  },
   "chatbot": {
-    "newConversation": "New conversation",
     "busy": "Loading…",
     "close": "Close",
+    "newConversation": "New conversation",
     "you": "You",
-    "required": "required",
     "characterCount": "{{count}}/{{max}}",
     "newMessage": "{{title}} says: {{text}}",
     "typePlaceholder": "Type your message",
     "typeClosed": "Choose an answer above",
-    "typeEnded": "Conversation ended",
     "send": "Send",
     "dismissTeaser": "Dismiss",
-    "image": {
-      "choose": "Add a photo",
-      "remove": "Remove the photo",
-      "uploading": "Sending the photo…",
-      "limits": "{{types}} · {{size}} max",
-      "badType": "This file type is not accepted: choose a {{types}} file.",
-      "tooLarge": "This photo is too large: {{size}} max.",
-      "failed": "The photo could not be sent. Try again."
-    },
-    "csat": {
-      "question": "How was this conversation?",
-      "thanks": "Thanks!",
-      "commentThanks": "Thanks for your feedback.",
-      "scores": {
-        "1": "😞 Bad",
-        "2": "😐 Okay",
-        "3": "😊 Great"
-      },
-      "comment": "Your comment",
-      "commentQuestion": "Sorry about that. What went wrong?",
-      "skip": "Skip"
-    },
     "transcript": {
       "download": "Download the conversation",
       "results_one": "{{count}} result",
@@ -75,6 +27,31 @@
       "text": "I can't go further here.",
       "contact": "Contact us"
     },
+    "intents": {
+      "greeting": "A greeting or small talk to start: hello, hi, good morning, how are you",
+      "goodbye": "Saying goodbye or ending the conversation: bye, see you, that's all",
+      "thanks": "Thanking the assistant: thank you, thanks, great, perfect",
+      "isAI": "Asking whether they are talking to a robot, an AI or a real person, or what the assistant is",
+      "joke": "Asking for a joke, or telling a joke or a funny message",
+      "contact": "Asking to talk to a person or a human, to be put in touch, or being annoyed with the assistant",
+      "faq": "A question the site's FAQ may answer: practical information about the business, its offer, delivery, payment, policies"
+    },
+    "replies": {
+      "outOfScope": "That's outside what I can do. I can help you with:",
+      "unclear": "I think there was a communication problem: I can't understand this message.",
+      "goodbye": "Thank you, see you soon!",
+      "thanks": "My pleasure! Let me know if you need anything else.",
+      "isAI": "Yes, I'm {{app}}'s AI assistant.",
+      "joke": "I'm reading a book about anti-gravity. It's impossible to put down.",
+      "jokeScope": "Otherwise, I can help you with:",
+      "contact": "Would you like me to put you in touch with our team?"
+    },
+    "abuse": {
+      "text": "Please stay courteous."
+    },
+    "blocked": {
+      "text": "This conversation is blocked. To continue, please contact us."
+    },
     "defaults": {
       "title": "Assistant",
       "launcher": "Open the assistant"
@@ -87,11 +64,26 @@
     "yesterday": "Yesterday",
     "options": "See options",
     "scrollDown": "Go to the latest message",
-    "attach": "Attach a photo",
     "ticks": {
       "pending": "Sending",
       "saved": "Saved",
       "answered": "Answered"
+    },
+    "rating": {
+      "label": "Rate this answer",
+      "up": "Helpful",
+      "down": "Not helpful"
+    },
+    "picked": "(your choice)",
+    "changeAnswer": "Change answer",
+    "history": {
+      "unavailable": "(this message is no longer available)",
+      "open": "Past conversations",
+      "back": "Back to the conversation",
+      "title": "Past conversations",
+      "empty": "No past conversations yet",
+      "failed": "Past conversations could not be loaded",
+      "readOnly": "Past conversation (read only)"
     }
   },
   "chatbotEditor": {
@@ -119,7 +111,6 @@
     "droppedPlaceholders": "Not saved: the text must keep {{names}}.",
     "liveValues": "Live values",
     "insertValue": "Insert {{label}}",
-    "awaitsTyping": "Waits for the visitor to type",
     "lineAudience": "Who sees this line",
     "shownTo": "Shown to: {{audience}}",
     "onError": "On error",
@@ -138,9 +129,10 @@
       "message": "Message",
       "menu": "Buttons",
       "action": "Action",
-      "ask": "Form",
       "prompt": "Question",
-      "resolve": "Lookup"
+      "resolve": "Lookup",
+      "propose": "Proposals",
+      "generate": "Free answer"
     },
     "level": {
       "L1": "L1 · prepared answer",
@@ -152,10 +144,14 @@
       "label": "Button label",
       "intent": "Meaning (for typed text)",
       "pending": "Shown while waiting",
-      "submit": "Submit button",
       "placeholder": "Example answer",
-      "field": "Question {{name}}",
-      "option": "Choice {{name}}"
+      "alt": "Other wording",
+      "groupText": "Line before the best group",
+      "results": "Line before the items",
+      "followUp": "Line after the items",
+      "none": "Nothing fits",
+      "instructions": "Instruction (role, tone, limits)",
+      "source": "Source (the only knowledge)"
     },
     "node": {
       "texts": "Texts",
@@ -169,11 +165,24 @@
       "resolverIs": "Lookup: {{name}} ({{level}})",
       "level": "Level",
       "answer": "Answer key",
-      "maxLength": "Maximum length",
+      "addIntent": "Add a meaning (for typed text)",
       "remove": "Remove this step",
       "removeReferenced": "Other parts point to this step:",
       "removeAndClear": "Remove it and clear these links",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "source": "Item source",
+      "sourceIs": "Source: {{name}}",
+      "cut": "Minimum fit (0-4)",
+      "max": "Items shown, at most",
+      "noneNext": "Step when nothing fits",
+      "addLabel": "Add a button title",
+      "addInstruction": "Add an instruction",
+      "removeInstruction": "Remove the instruction",
+      "addSource": "Add a source",
+      "removeSource": "Remove the source",
+      "tier": "Model",
+      "maxTokens": "Longest answer (tokens)",
+      "tierIs": "Model: {{tier}}"
     },
     "choices": {
       "title": "Buttons",
@@ -185,15 +194,31 @@
       "moveUp": "Move up",
       "moveDown": "Move down"
     },
-    "roots": {
-      "title": "Start points",
-      "hint": "The first start point whose condition holds starts the conversation: put the one for everyone last.",
-      "position": "Start {{position}}",
-      "audience": "Applies to",
-      "add": "Start the conversation here",
-      "remove": "Remove this start point",
-      "moveUp": "Move up",
-      "moveDown": "Move down"
+    "scope": {
+      "title": "What the assistant does",
+      "hint": "Said after « Are you a robot? » and after a joke: one line per thing the assistant helps with, each shown to the visitors it applies to. Required once visitors can type.",
+      "line": "Line {{position}}",
+      "add": "Add a line",
+      "remove": "Remove this line"
+    },
+    "replies": {
+      "title": "Assistant replies",
+      "hint": "What the assistant says to the typed messages it answers itself. Each says the framework's wording until you write your own, in every language.",
+      "own": "Write our own wording",
+      "framework": "Use the framework's wording",
+      "outOfScope": "A question it cannot answer",
+      "unclear": "A message it cannot understand",
+      "goodbye": "Goodbye",
+      "thanks": "Thanks",
+      "isAI": "« Are you a robot? »",
+      "joke": "A joke",
+      "contact": "A request to talk to a person",
+      "contactButton": "Hand-over button title"
+    },
+    "welcome": {
+      "title": "Welcome per level",
+      "hint": "Each level starts on its own welcome step, else on the nearest lower level's. For variants within a level, give that step lines with a condition.",
+      "below": "Same as the level below"
     },
     "add": {
       "title": "Add a step",
@@ -242,33 +267,27 @@
     "fact": {
       "channel": "Channel",
       "visited": "Already saw \"{{node}}\"",
-      "role": "Role",
-      "tier": "Subscription tier",
-      "signedIn": "Signed in"
+      "audience": "Audience"
     },
     "references": {
-      "root": "Start {{position}}",
       "node": "Step \"{{node}}\"",
       "intent": "Typed intent \"{{id}}\"",
-      "freeText": "Fallback for typed text"
+      "fallback": "The tree's fallback",
+      "welcome": "Welcome of {{level}}"
     },
     "issue": {
       "version": "Tree format {{version}} is not supported (expected {{expected}}).",
-      "noRoots": "The conversation has no start point.",
+      "noWelcome": "The conversation has no welcome step.",
       "missingTarget": "A link points to a missing step \"{{target}}\".",
       "missingNode": "The app uses step \"{{node}}\", which the conversation no longer has: add it back with this id.",
+      "deadEnd": "Step \"{{node}}\" is a dead end: after it the visitor has nothing to answer and cannot type. Give it a next step or buttons, or let these visitors type.",
       "noTarget": "A link has no step yet.",
       "duplicateChoice": "Two buttons have the id \"{{id}}\".",
-      "duplicateField": "Two questions have the id \"{{id}}\".",
       "unregisteredAction": "Unknown action \"{{name}}\".",
       "unregisteredResolver": "Unknown lookup \"{{name}}\".",
-      "textFieldMaxLength": "Question \"{{id}}\" needs a maximum length.",
-      "imageFieldAccept": "Picture question \"{{id}}\" needs accepted file types.",
-      "imageFieldMaxBytes": "Picture question \"{{id}}\" needs a maximum size.",
       "promptAnswer": "The question needs an answer key.",
-      "promptMaxLength": "The question needs a maximum length.",
+      "promptIntent": "The question needs a meaning (what an answer looks like): without it, a message about something else is taken as the answer.",
       "resolveLevel": "A lookup cannot be level L0.",
-      "freeTextMaxLength": "Typed text needs a maximum length.",
       "freeTextMaxMessages": "The typed-message limit must be above zero.",
       "missingText": "Text \"{{key}}\" is missing in {{language}}.",
       "noLanguage": "The conversation has no language.",
@@ -277,10 +296,32 @@
       "undeclaredFact": "A condition uses \"{{fact}}\", which the app does not declare.",
       "contractDuplicate": "The app declares \"{{name}}\" twice (or an empty name) in {{part}}.",
       "contractReserved": "The app may not declare \"{{name}}\": the assistant sets it itself.",
+      "contractAudience": "Audience \"{{audience}}\" is not set up correctly in the app's assistant contract: an audience is customer, pro or staff, and its rule asks for a sign-in, a role or a subscription tier that exists.",
       "noContract": "The conversation has no app contract.",
       "unreferencedText": "Text \"{{key}}\" is used by no step and no lookup: remove it, or declare it in the texts of the lookup that shows it.",
       "menuRows": "This step has {{count}} buttons: {{max}} at most (WhatsApp list).",
-      "buttonTitle": "Button \"{{id}}\" has {{length}} characters in {{language}}: {{max}} at most."
+      "buttonTitle": "Button \"{{id}}\" has {{length}} characters in {{language}}: {{max}} at most.",
+      "altNotAllowed": "Text \"{{key}}\" is a button label, a meaning or a placeholder: other wordings apply only to the lines a step says.",
+      "tooManyWordings": "Text \"{{key}}\" has too many wordings: {{max}} at most.",
+      "unregisteredSource": "Unknown source \"{{name}}\".",
+      "proposeCut": "The minimum fit must be a whole number from 0 to {{max}}.",
+      "proposeMax": "Items shown must be a whole number from 1 to {{max}}.",
+      "proposeLevel": "A proposals step must be level L3.",
+      "contractSourceCard": "The app's source \"{{name}}\" shows card \"{{card}}\", which the app does not declare.",
+      "noScope": "Visitors can type: write what the assistant does (scope). It is said after « Are you a robot? » and after a joke.",
+      "noHandoff": "Visitors can type: the app needs a hand-over action (to a person) for « talk to a human » and the questions the assistant cannot answer.",
+      "reservedIntent": "Typed intent “{{id}}” takes a name the assistant keeps for itself: rename it.",
+      "reply": "Reply “{{id}}” is not one of the assistant's replies, or has no line.",
+      "contactChoiceLabel": "A reply to @contact has no label of its own: it shows the hand-over button's title (Assistant replies).",
+      "choiceLabel": "Every reply needs a label.",
+      "handoffNode": "The hand-over is the assistant's: lead a reply to @contact instead of a step running « {{name}} ».",
+      "generateInstructions": "A free answer needs at least one instruction.",
+      "generateTier": "Unknown model \"{{tier}}\".",
+      "generateSource": "Source \"{{key}}\" is not a text of the bot.",
+      "generateParam": "The free answer's text \"{{key}}\" uses \"{{name}}\", a value the browser sets: it cannot go into the prompt.",
+      "generateFromButton": "Only a typed-text meaning may lead to the free answer \"{{target}}\": buttons lead to actions and prepared answers.",
+      "fallbackAction": "The fallback \"{{target}}\" is an action step: it would run without a press.",
+      "knowledgeTyping": "Knowledge is on but visitors cannot type: turn typing on (free text, a prompt, propose or generate step)."
     },
     "error": {
       "load": "The conversation could not be loaded. Reload the page to try again.",
@@ -322,6 +363,20 @@
       "level": "Level {{level}}",
       "jumpsTo": "Goes to: {{target}}",
       "saved": "Saved"
+    },
+    "wording": {
+      "add": "Add a wording",
+      "remove": "Remove this wording"
+    },
+    "chooseSource": "Choose a source",
+    "tier": {
+      "fast": "Fast",
+      "standard": "Standard",
+      "premium": "Premium"
+    },
+    "fallback": {
+      "label": "When there is nowhere to go",
+      "handover": "The hand-over (default)"
     }
   },
   "chatbotEntities": {
@@ -350,8 +405,17 @@
       "ended": "Reached an end",
       "entry": "Opened from",
       "device": "Device",
-      "role": "Role",
-      "tier": "Subscription tier"
+      "audience": "Audience",
+      "ruleRequired": "Sign-in required",
+      "ruleRole": "Minimum role",
+      "ruleTier": "Minimum subscription tier",
+      "kind": "Kind",
+      "key": "Key",
+      "question": "Question",
+      "answer": "Answer",
+      "source": "Source",
+      "hash": "Hash",
+      "fetchedAt": "Read at"
     },
     "options": {
       "actor": {
@@ -381,6 +445,15 @@
         "answered": "Answered",
         "action": "Action",
         "abandoned": "Abandoned"
+      },
+      "audience": {
+        "public": "Everyone",
+        "customer": "Customers",
+        "pro": "Professionals",
+        "staff": "Staff"
+      },
+      "kind": {
+        "faq": "FAQ"
       }
     }
   },
@@ -394,12 +467,19 @@
     "visitor": "Visitor",
     "tabs": {
       "conversations": "Conversations",
-      "stats": "Statistics"
+      "stats": "Statistics",
+      "knowledge": "Knowledge"
     },
     "input": {
-      "choice": "Button {{id}}",
-      "csat": "Rated the conversation: {{score}}",
-      "csatComment": "Rated the conversation: {{score}} · {{comment}}"
+      "choice": "Button “{{label}}”",
+      "csat": "Rated the conversation {{score}}/3",
+      "csatComment": "Rated the conversation {{score}}/3 · {{comment}}",
+      "rating": {
+        "up": "Rated the answer 👍",
+        "down": "Rated the answer 👎",
+        "cleared": "Removed the rating"
+      },
+      "refused": "Refused answer (not shown): {{text}}"
     },
     "conversations": {
       "hint": "Every conversation of the assistant, newest first. Select one to see its steps.",
@@ -410,20 +490,20 @@
         "user": "Who",
         "actor": "Speaker",
         "node": "Step",
-        "input": "Visitor input",
+        "message": "Message",
         "version": "Version",
         "cost": "Cost",
         "audience": "Audience",
         "device": "Device",
         "entry": "Opened from",
         "outcome": "Outcome",
-        "csat": "Satisfaction",
-        "turns": "Steps"
+        "turns": "Steps",
+        "ratings": "Ratings"
       },
-      "csatComment": "{{score}}: {{comment}}",
       "costTotal": "${{usd}}",
       "detail": "Steps of conversation {{id}}",
-      "open": "Open the conversation"
+      "open": "Open the conversation",
+      "ratings": "👍 {{up}} · 👎 {{down}}"
     },
     "stats": {
       "hint": "How the assistant performs: conversations, ratings, questions it could not answer, cost.",
@@ -438,11 +518,11 @@
         "cost": "Model cost",
         "costValue": "${{usd}}",
         "modelCalls": "Model calls",
-        "csat": "Satisfaction",
-        "csatValue": "{{average}}/3 ({{count}} ratings)",
         "answered": "Answered",
         "actions": "Led to an action",
-        "abandoned": "Abandoned"
+        "abandoned": "Abandoned",
+        "ratings": "Answer ratings",
+        "ratingsValue": "👍 {{up}} · 👎 {{down}}"
       },
       "unmatched": {
         "title": "Questions the assistant did not understand",
@@ -468,18 +548,13 @@
         "date": "Date",
         "conversation": "Conversation",
         "level": "Level",
-        "comment": "Comment",
-        "score": "Rating",
         "conversations": "Conversations",
         "answered": "Answered",
         "handoff": "Handed to a person",
         "action": "Action",
-        "abandoned": "Abandoned"
-      },
-      "comments": {
-        "title": "What went wrong (poor ratings)",
-        "hint": "What visitors wrote after a poor rating. Open the conversation to see what happened.",
-        "empty": "No comment after a poor rating."
+        "abandoned": "Abandoned",
+        "up": "👍",
+        "down": "👎"
       },
       "by": {
         "audience": "By audience",
@@ -490,6 +565,11 @@
         "deviceColumn": "Device",
         "entryColumn": "Opened from",
         "versionColumn": "Version"
+      },
+      "downs": {
+        "title": "Answers rated 👎",
+        "hint": "Conversations with an answer rated 👎. Open one: the visitor's next message usually says what was wrong.",
+        "empty": "No answer rated 👎."
       }
     },
     "notConfigured": {
@@ -502,6 +582,20 @@
     "unavailable": {
       "feature": "Assistant",
       "description": "The assistant is not installed in this app."
+    },
+    "knowledge": {
+      "hint": "What the assistant answers from, word for word, when a visitor asks a practical question. Refresh after changing the FAQ.",
+      "refresh": "Refresh knowledge",
+      "refreshFailed": "The knowledge could not be refreshed",
+      "refreshed": "Knowledge refreshed: {{written}} written, {{unchanged}} unchanged, {{deleted}} deleted",
+      "empty": "No knowledge entry yet. Refresh the knowledge.",
+      "columns": {
+        "audience": "Level",
+        "language": "Language",
+        "question": "Question",
+        "source": "Source",
+        "fetchedAt": "Read at"
+      }
     }
   }
 }

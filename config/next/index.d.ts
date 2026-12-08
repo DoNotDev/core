@@ -95,12 +95,15 @@ import type { Metadata } from 'next';
 import type {
   AnyEntity,
   BreadcrumbRoute,
+  EntityDescriptor,
   EntitySeo,
   EntitySeoOptions,
   EntitySeoRecord,
   ICrudAdapter,
   LanguageRouting,
   OperationSchemas,
+  QueryWhereClause,
+  ReadCaller,
   buildBreadcrumbJsonLd,
   dndevSchema,
   formatTrailingSlash,
@@ -156,8 +159,8 @@ export interface SitemapContext {
   readSchemas?: EntityReadSchemas;
   /** `languageUrls` from @donotdev/core/server */
   languageUrls: typeof languageUrls;
-  /** `HIDDEN_STATUSES` from @donotdev/core/server: records with these statuses are not listed */
-  hiddenStatuses: readonly string[];
+  /** {@link entityReadRules} of the app's entities; required when a route lists records */
+  readRules?: EntityReadRules;
 }
 
 /**
@@ -232,8 +235,8 @@ export interface LlmsTxtContext {
     data: EntitySeoRecord,
     options: EntitySeoOptions
   ) => EntitySeo;
-  /** `HIDDEN_STATUSES` from @donotdev/core/server: records with these statuses are not listed */
-  hiddenStatuses: readonly string[];
+  /** {@link entityReadRules} of the app's entities; required when a route lists records */
+  readRules?: EntityReadRules;
 }
 
 /**
@@ -250,19 +253,84 @@ export function buildLlmsTxt(
 
 /**
  * `generateStaticParams` of a generated entity page (`/produits/:slug`): one params object
- * per public record of the route's collection (`status` not in `hiddenStatuses`), the same
- * records as the route's sitemap and llms.txt URLs. Values are raw (Next encodes them).
+ * per public record of the route's collection (its read rule, {@link entityReadRules}), the
+ * same records as the route's sitemap and llms.txt URLs. Values are raw (Next encodes them).
  *
- * @throws When the route has no collection or several params, no read schema is given for
- *   its collection, or the read fails
+ * @throws When the route has no collection or several params, no read rule or read schema
+ *   is given for its collection, or the read fails
  * @since 0.3.1
  */
 export function listStaticParams(
   route: PublicRoute,
   crud: ICrudAdapter,
-  hiddenStatuses: readonly string[],
+  readRules: EntityReadRules,
   readSchemas: EntityReadSchemas
 ): Promise<Array<Record<string, string>>>;
+
+/**
+ * Read rule of a collection for a signed-out visitor ({@link entityReadRules}).
+ *
+ * @since 0.4.0
+ */
+export interface PublicReadRule {
+  /** Whether a read condition compares a field with the time (the answer changes without a write) */
+  readonly timed: boolean;
+  /** Query filter at `at`: hidden statuses, the read conditions resolved then (`readFilterOf`) */
+  filter(at: Date): QueryWhereClause[];
+  /** Next change of the answer for these rows (`readExpiryOf`), handed to the rule's `onExpiry`; null when none */
+  expire(rows: readonly Record<string, unknown>[], at: Date): Promise<Date | null>;
+}
+
+/** Collection → read rule, from {@link entityReadRules}. */
+export type EntityReadRules = Readonly<Record<string, PublicReadRule>>;
+
+/** The read functions of @donotdev/core/server {@link entityReadRules} builds the rules with. */
+export interface EntityReadCore {
+  describeEntity: (entity: AnyEntity) => EntityDescriptor;
+  readFilterOf: (descriptor: EntityDescriptor, caller: ReadCaller, at: Date) => QueryWhereClause[];
+  readExpiryOf: (descriptor: EntityDescriptor, rows: readonly Record<string, unknown>[], at: Date) => Date | null;
+  hasTimeCondition: (descriptor: EntityDescriptor) => boolean;
+}
+
+/**
+ * Read rule of each record route's collection for a signed-out visitor, from the entity
+ * definition: the query filter (hidden statuses, read conditions `access.readWhen` at the
+ * time of the read) and the next change of a read, handed to `onExpiry`.
+ *
+ * @param entities - The app's entity definitions (`import * as entities from 'entities'`)
+ * @param routes - Routes; each one with a collection gets its rule
+ * @param core - `describeEntity`, `readFilterOf`, `readExpiryOf`, `hasTimeCondition` from @donotdev/core/server
+ * @param onExpiry - Called with the next change of a read (Next: {@link expireRouteAt})
+ * @throws When a route's collection has no entity definition
+ * @since 0.4.0
+ */
+export function entityReadRules(
+  entities: Readonly<Record<string, unknown>>,
+  routes: readonly PublicRoute[],
+  core: EntityReadCore,
+  onExpiry?: (expiry: Date, at: Date) => Promise<void> | void
+): EntityReadRules;
+
+/**
+ * Re-render the current cached route at `expiry` at the latest (an `unstable_cache` entry
+ * with the seconds left lowers the route's revalidate), never above the app's `revalidate`.
+ *
+ * @param expiry - Next change of a read (`readExpiryOf`)
+ * @param at - When the read ran
+ * @param revalidate - The app's revalidate (`appConfig.revalidate`)
+ * @param unstableCache - `unstable_cache` from next/cache
+ * @since 0.4.0
+ */
+export function expireRouteAt(
+  expiry: Date,
+  at: Date,
+  revalidate: number | false,
+  unstableCache: <T>(
+    fn: () => Promise<T>,
+    keyParts: string[],
+    options: { revalidate: number }
+  ) => () => Promise<T>
+): Promise<void>;
 
 /** Collection → read schema (`createSchemas(entity).get`), from {@link entityReadSchemas}. */
 export type EntityReadSchemas = Readonly<Record<string, dndevSchema<unknown>>>;
@@ -291,22 +359,22 @@ export function entityReadSchemas(
 // ---------------------------------------------------------------------------
 
 /**
- * The public record an entity page URL names: `<param> == value` and `status` not in
- * `hiddenStatuses`, read with the public (anonymous) reader and the collection's read
- * schema (same filter and schema as {@link listStaticParams} and the sitemap). The
- * generated page wraps it in React `cache`: its `generateMetadata` and component read it
- * once per request.
+ * The public record an entity page URL names: `<param> == value` and the collection's read
+ * rule ({@link entityReadRules}; the read's expiry goes to its `onExpiry`), read with the
+ * public (anonymous) reader and the collection's read schema (same filter and schema as
+ * {@link listStaticParams} and the sitemap). The generated page wraps it in React `cache`:
+ * its `generateMetadata` and component read it once per request.
  *
  * @returns The record, null when no public record has that value (the page 404s)
- * @throws When the route has no collection or several params, no read schema is given for
- *   its collection, or the read fails
+ * @throws When the route has no collection or several params, no read rule or read schema
+ *   is given for its collection, or the read fails
  * @since 0.3.2
  */
 export function readEntityPageRecord(
   route: PublicRoute,
   value: string,
   crud: ICrudAdapter,
-  hiddenStatuses: readonly string[],
+  readRules: EntityReadRules,
   readSchemas: EntityReadSchemas
 ): Promise<Record<string, unknown> | null>;
 

@@ -100,9 +100,13 @@ describe('generated SEO routes', () => {
       expect(code).toContain(
         'const READ_SCHEMAS = entityReadSchemas(entities, [{"path":"/produits/:slug","collection":"products"}], createSchemas);'
       );
-      expect(code).toMatch(/^import \{ HIDDEN_STATUSES, [^}]*\bcreateSchemas \} from '@donotdev\/core\/server';$/m);
-      expect(code).toMatch(/^import \{ appBaseUrl, [^}]*\bentityReadSchemas \} from '@donotdev\/core\/next';$/m);
-      expect(code).toContain('crud: CRUD,\n    readSchemas: READ_SCHEMAS,');
+      expect(code).toMatch(/^import \{ [^}]*\bcreateSchemas, describeEntity, hasTimeCondition, readExpiryOf, readFilterOf \} from '@donotdev\/core\/server';$/m);
+      expect(code).toMatch(/^import \{ appBaseUrl, [^}]*\bentityReadRules, entityReadSchemas, expireRouteAt \} from '@donotdev\/core\/next';$/m);
+      expect(code).not.toContain('HIDDEN_STATUSES');
+      // Records filtered by the entities' read rules; a time-conditioned read lowers the route's revalidate
+      expect(code).toContain("import { unstable_cache } from 'next/cache';");
+      expect(code).toContain('(expiry, at) => expireRouteAt(expiry, at, 3600, unstable_cache)');
+      expect(code).toContain('crud: CRUD,\n    readSchemas: READ_SCHEMAS,\n    readRules: READ_RULES,');
       expect(code.match(/from 'entities'/g)).toHaveLength(1);
     }
     // noindex / auth routes never reach the generated file

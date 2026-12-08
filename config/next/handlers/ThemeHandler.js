@@ -130,7 +130,7 @@ export class NextThemeHandler extends BaseNextHandler {
 
   generateConfigContent(themeData) {
     const { themes, variables } = themeData;
-    const iconNames = getThemeIconNames(themes, this.logger);
+    const iconNames = getThemeIconNames(themes);
 
     return `// Auto-generated DnDev config by @donotdev/config
 // Generated at: ${new Date().toISOString()}

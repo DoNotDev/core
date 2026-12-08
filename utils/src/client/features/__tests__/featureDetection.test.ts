@@ -1,15 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-import { getPlatformEnvVar } from '../../appConfig';
-import { getEnabledAuthPartners } from '../../partners';
-import {
-  FRAMEWORK_FEATURES,
-  isFeatureAvailable,
-  getAvailableFeatures,
-  areFeaturesAvailable,
-  getFeatureSummary,
-  clearFeatureCache,
-} from '../featureDetection';
+import type * as AppConfig from '../../appConfig';
+import type * as Partners from '../../partners';
+import { FRAMEWORK_FEATURES } from '../featureDetection';
+import type * as FeatureDetection from '../featureDetection';
 
 // Mock dependencies (hoisted by vitest automatically)
 vi.mock('../../appConfig', () => ({
@@ -20,12 +14,23 @@ vi.mock('../../partners', () => ({
   getEnabledAuthPartners: vi.fn(() => []),
 }));
 
-const mockedGetPlatformEnvVar = vi.mocked(getPlatformEnvVar);
-const mockedGetEnabledAuthPartners = vi.mocked(getEnabledAuthPartners);
+// The module caches detector results for its lifetime: fresh modules (and
+// their mocks) per test
+let mockedGetPlatformEnvVar: ReturnType<
+  typeof vi.mocked<typeof AppConfig.getPlatformEnvVar>
+>;
+let mockedGetEnabledAuthPartners: ReturnType<
+  typeof vi.mocked<typeof Partners.getEnabledAuthPartners>
+>;
+let isFeatureAvailable: typeof FeatureDetection.isFeatureAvailable;
 
-beforeEach(() => {
-  clearFeatureCache();
-  vi.clearAllMocks();
+beforeEach(async () => {
+  vi.resetModules();
+  mockedGetPlatformEnvVar = vi.mocked((await import('../../appConfig')).getPlatformEnvVar);
+  mockedGetEnabledAuthPartners = vi.mocked(
+    (await import('../../partners')).getEnabledAuthPartners
+  );
+  ({ isFeatureAvailable } = await import('../featureDetection'));
 });
 
 // ---------------------------------------------------------------------------
@@ -233,104 +238,6 @@ describe('feature cache', () => {
 
     expect(mockedGetEnabledAuthPartners).toHaveBeenCalledTimes(1);
   });
-
-  it('clearFeatureCache resets the cache', () => {
-    mockedGetEnabledAuthPartners.mockReturnValue(['firebase' as any]);
-    isFeatureAvailable(FRAMEWORK_FEATURES.AUTH);
-
-    clearFeatureCache();
-    mockedGetEnabledAuthPartners.mockReturnValue([]);
-    expect(isFeatureAvailable(FRAMEWORK_FEATURES.AUTH)).toBe(false);
-    expect(mockedGetEnabledAuthPartners).toHaveBeenCalledTimes(2);
-  });
-});
-
-// ---------------------------------------------------------------------------
-// getAvailableFeatures
-// ---------------------------------------------------------------------------
-describe('getAvailableFeatures', () => {
-  it('returns always-on features when nothing is configured', () => {
-    const features = getAvailableFeatures();
-
-    expect(features).toContain(FRAMEWORK_FEATURES.I18N);
-    expect(features).toContain(FRAMEWORK_FEATURES.ROUTES);
-    expect(features).toContain(FRAMEWORK_FEATURES.THEMES);
-    expect(features).toContain(FRAMEWORK_FEATURES.COMPONENTS);
-    expect(features).toContain(FRAMEWORK_FEATURES.CRUD);
-    expect(features).toContain(FRAMEWORK_FEATURES.FORMS);
-  });
-
-  it('does not include env-dependent features when not configured', () => {
-    const features = getAvailableFeatures();
-
-    expect(features).not.toContain(FRAMEWORK_FEATURES.AUTH);
-    expect(features).not.toContain(FRAMEWORK_FEATURES.OAUTH);
-    expect(features).not.toContain(FRAMEWORK_FEATURES.BILLING);
-    expect(features).not.toContain(FRAMEWORK_FEATURES.REALTIME);
-    expect(features).not.toContain(FRAMEWORK_FEATURES.STORAGE);
-  });
-
-  it('includes AUTH when auth partners are configured', () => {
-    mockedGetEnabledAuthPartners.mockReturnValue(['firebase' as any]);
-    const features = getAvailableFeatures();
-    expect(features).toContain(FRAMEWORK_FEATURES.AUTH);
-  });
-});
-
-// ---------------------------------------------------------------------------
-// areFeaturesAvailable
-// ---------------------------------------------------------------------------
-describe('areFeaturesAvailable', () => {
-  it('returns true when all requested features are available', () => {
-    expect(
-      areFeaturesAvailable([
-        FRAMEWORK_FEATURES.I18N,
-        FRAMEWORK_FEATURES.ROUTES,
-        FRAMEWORK_FEATURES.THEMES,
-      ])
-    ).toBe(true);
-  });
-
-  it('returns false when any requested feature is unavailable', () => {
-    expect(
-      areFeaturesAvailable([
-        FRAMEWORK_FEATURES.I18N,
-        FRAMEWORK_FEATURES.BILLING,
-      ])
-    ).toBe(false);
-  });
-
-  it('returns true for empty array', () => {
-    expect(areFeaturesAvailable([])).toBe(true);
-  });
-});
-
-// ---------------------------------------------------------------------------
-// getFeatureSummary
-// ---------------------------------------------------------------------------
-describe('getFeatureSummary', () => {
-  it('returns a record with all framework features', () => {
-    const summary = getFeatureSummary();
-    const allFeatures = Object.values(FRAMEWORK_FEATURES);
-
-    for (const feature of allFeatures) {
-      expect(typeof summary[feature]).toBe('boolean');
-    }
-  });
-
-  it('reflects current config state', () => {
-    mockedGetEnabledAuthPartners.mockReturnValue(['firebase' as any]);
-    mockedGetPlatformEnvVar.mockImplementation((name: string) =>
-      name === 'STRIPE_PUBLISHABLE_KEY' ? 'pk_test_123' : undefined
-    );
-
-    const summary = getFeatureSummary();
-
-    expect(summary[FRAMEWORK_FEATURES.AUTH]).toBe(true);
-    expect(summary[FRAMEWORK_FEATURES.BILLING]).toBe(true);
-    expect(summary[FRAMEWORK_FEATURES.REALTIME]).toBe(false);
-    expect(summary[FRAMEWORK_FEATURES.I18N]).toBe(true);
-  });
 });
 
 // ---------------------------------------------------------------------------
@@ -354,13 +261,5 @@ describe('edge cases', () => {
   it('handles whitespace-only env var values', () => {
     mockedGetPlatformEnvVar.mockReturnValue('   ');
     expect(isFeatureAvailable(FRAMEWORK_FEATURES.OAUTH)).toBe(false);
-  });
-
-  it('getAvailableFeatures returns only FrameworkFeature values', () => {
-    const features = getAvailableFeatures();
-    const validValues = Object.values(FRAMEWORK_FEATURES);
-    for (const f of features) {
-      expect(validValues).toContain(f);
-    }
   });
 });

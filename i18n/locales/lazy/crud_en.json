@@ -187,6 +187,7 @@
     "saved": "Saved",
     "error": "Error — try again",
     "saveFailed": "Could not save. Try again.",
+    "conflict": "This record was changed since you opened it. The current values are shown and your changes are kept: check them and save again.",
     "uploadFailed": "File upload failed. Try again.",
     "reuploadFiles": "Some files were not uploaded. Upload them again, then save.",
     "labelColon": "{{label}}:",

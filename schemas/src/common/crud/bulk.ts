@@ -15,6 +15,8 @@
 
 import * as v from 'valibot';
 
+import { ERROR_CODES } from '@donotdev/types';
+
 // ============================================================================
 // Row shapes (opaque — per-entity validation happens in the CRUD service)
 // ============================================================================
@@ -35,7 +37,8 @@ import * as v from 'valibot';
 export const BulkInsertSchema = v.record(v.string(), v.unknown());
 
 /**
- * Opaque update row schema: `{ id, patch }`.
+ * Opaque update row schema: `{ id, patch, expectedUpdatedAt? }` (the version the patch was
+ * made from: a version-checking adapter refuses the row with `conflict` when it differs).
  *
  * `patch` keeps field-level validation deferred to the entity's `update`
  * schema, mirroring how single-row `update()` accepts a partial payload.
@@ -49,6 +52,8 @@ export const BulkInsertSchema = v.record(v.string(), v.unknown());
 export const BulkUpdateSchema = v.object({
   id: v.string(),
   patch: v.record(v.string(), v.unknown()),
+  /** Optimistic locking: the stored `updatedAt` the patch was made from (`BulkOperations.updates`). */
+  expectedUpdatedAt: v.optional(v.string()),
 });
 
 /**
@@ -145,25 +150,38 @@ export type BulkResponse = v.InferOutput<typeof BulkResponseSchema>;
 // Validated service outcomes (additive; the atomic wire schema stays unchanged)
 // ============================================================================
 
+/**
+ * What a failed row tells the client beyond its identity (`BulkFailure`): the field, the
+ * i18n key of its message, the app rule's code, the framework error code. Kept by the
+ * validation (an object schema drops the keys it does not list).
+ */
+const BULK_FAILURE_DETAIL = {
+  error: v.string(),
+  field: v.optional(v.string()),
+  i18nKey: v.optional(v.string()),
+  reason: v.optional(v.string()),
+  code: v.optional(v.picklist(Object.values(ERROR_CODES))),
+};
+
 /** Operation-appropriate failure identity for validated bulk acknowledgements. */
 export const BulkOutcomeFailureSchema = v.variant('op', [
   v.object({
     op: v.literal('insert'),
     index: v.pipe(v.number(), v.integer(), v.minValue(0)),
     id: v.optional(v.string()),
-    error: v.string(),
+    ...BULK_FAILURE_DETAIL,
   }),
   v.object({
     op: v.literal('update'),
     id: v.string(),
     index: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0))),
-    error: v.string(),
+    ...BULK_FAILURE_DETAIL,
   }),
   v.object({
     op: v.literal('delete'),
     id: v.string(),
     index: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0))),
-    error: v.string(),
+    ...BULK_FAILURE_DETAIL,
   }),
 ]);
 
@@ -172,6 +190,9 @@ export const BulkOutcomeSchema = v.object({
   ...BulkResponseSchema.entries,
   // Legacy atomic replies omit failures; request-aware validation still proves completeness.
   failed: v.optional(v.array(BulkOutcomeFailureSchema), () => []),
+  // Stored rows, aligned with insertedIds / updatedIds; present only when the backend returns them.
+  insertedRows: v.optional(v.array(v.record(v.string(), v.unknown()))),
+  updatedRows: v.optional(v.array(v.record(v.string(), v.unknown()))),
 });
 
 /**
@@ -184,6 +205,9 @@ export const BulkOutcomeSchema = v.object({
  * Repeated update/delete IDs remain valid when every occurrence has the same
  * outcome and the response preserves multiplicity. Mixed outcomes for a repeated
  * ID are ambiguous and rejected. Allowed insert/delete overlap is unchanged.
+ *
+ * Optional `insertedRows` / `updatedRows` (stored rows returned by the backend) must
+ * have the length of their id array, each row's `id` equal to the id at the same index.
  *
  * Transport callers must preserve `failed` using {@link BulkOutcomeSchema};
  * {@link BulkResponseSchema} intentionally strips it for legacy atomic consumers.
@@ -260,6 +284,15 @@ export function validateBulkOutcome(ops: BulkRequest, response: unknown) {
       remaining.some((id, index) => successes[index] !== id)
     ) {
       invalid(`missing, duplicate, unknown or contradictory ${op} outcomes`);
+    }
+  }
+  for (const [rows, ids, label] of [
+    [result.insertedRows, result.insertedIds, 'inserted'],
+    [result.updatedRows, result.updatedIds, 'updated'],
+  ] as const) {
+    if (rows === undefined) continue;
+    if (rows.length !== ids.length || rows.some((row, index) => row.id !== ids[index])) {
+      invalid(`${label} rows do not match ${label} IDs`);
     }
   }
   return result;

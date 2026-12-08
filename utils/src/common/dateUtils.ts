@@ -55,32 +55,6 @@ export function compactToISOString(compactDate: string): string {
 }
 
 /**
- * Convert ISO string to compact date format (YYYYMMDD:HHMM)
- * Format: 2025-12-25T00:00:00.000Z → 20251225:0000
- *
- * @version 0.1.0
- * @since 0.0.1
- * @author AMBROISE PARK Consulting
- * @param isoString - ISO date string
- * @returns Compact date string in YYYYMMDD:HHMM format
- * @throws Error if ISO string is invalid
- */
-export function isoToCompactString(isoString: string): string {
-  const date = new Date(isoString);
-  if (isNaN(date.getTime())) {
-    throw new Error(`Invalid ISO date string: ${isoString}`);
-  }
-
-  const year = date.getUTCFullYear();
-  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
-  const day = String(date.getUTCDate()).padStart(2, '0');
-  const hour = String(date.getUTCHours()).padStart(2, '0');
-  const minute = String(date.getUTCMinutes()).padStart(2, '0');
-
-  return `${year}${month}${day}:${hour}${minute}`;
-}
-
-/**
  * Check if a string is in compact date format (YYYYMMDD:HHMM)
  *
  * @version 0.1.0
@@ -173,19 +147,6 @@ export function toISOString(date: Date): string {
 }
 
 /**
- * Convert timestamp (number) to ISO string
- *
- * @version 0.1.0
- * @since 0.0.1
- * @author AMBROISE PARK Consulting
- * @param timestamp - Timestamp in milliseconds
- * @returns ISO string representation
- */
-export function timestampToISOString(timestamp: number): string {
-  return new Date(timestamp).toISOString();
-}
-
-/**
  * Calculate week number from ISO date string
  *
  * @version 0.1.0
@@ -238,6 +199,13 @@ const TIME_CONSTANTS = {
  * @param options.numeric - "always" | "auto". Defaults to "auto" (allows "yesterday" instead of "1 day ago")
  * @param options.fallbackThreshold - Seconds after which to fall back to formatDate. Defaults to 1 week
  * @returns Localized relative time string or formatted date for old dates
+ *
+ * @example
+ * ```ts
+ * formatRelativeTime(Date.now() - 5 * 60 * 1000); // "5 minutes ago"
+ * formatRelativeTime(Date.now() + 2 * 3600 * 1000, 'fr'); // "dans 2 heures"
+ * formatRelativeTime(Date.now() - 30 * 86400 * 1000, 'en'); // older than 1 week: falls back to formatDate
+ * ```
  */
 export function formatRelativeTime(
   date: DateValue | number | null | undefined,

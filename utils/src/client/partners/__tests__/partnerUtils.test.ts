@@ -11,33 +11,50 @@ vi.mock('../../platformDetection', () => ({
   isClient: vi.fn(() => true),
 }));
 
-import { getPlatformEnvVar, getOAuthRedirectUrl } from '../../appConfig';
-import {
-  getValidAuthPartnerIds,
-  getValidOAuthPartnerIds,
-  getValidAuthPartnerConfig,
-  getValidOAuthPartnerConfig,
-  getEnabledAuthPartners,
-  getEnabledOAuthPartners,
-  getAuthPartnerConfig,
-  getOAuthPartnerConfig,
-  isAuthPartnerEnabled,
-  isOAuthPartnerEnabled,
-  getPartnerConfig,
-  getOAuthClientId,
-  getOAuthRedirectUri,
-  clearPartnerCache,
-  getPartnerCacheStatus,
-  getAuthPartnerIdByFirebaseId,
-} from '../partnerUtils';
+import type * as AppConfig from '../../appConfig';
+import type * as PartnerUtils from '../partnerUtils';
 
-const mockGetPlatformEnvVar = vi.mocked(getPlatformEnvVar);
-const mockGetOAuthRedirectUrl = vi.mocked(getOAuthRedirectUrl);
+// The module caches the enabled partners for its lifetime: fresh modules (and
+// their mocks) per test
+let mockGetPlatformEnvVar: ReturnType<
+  typeof vi.mocked<typeof AppConfig.getPlatformEnvVar>
+>;
+let mockGetOAuthRedirectUrl: ReturnType<
+  typeof vi.mocked<typeof AppConfig.getOAuthRedirectUrl>
+>;
+let getValidAuthPartnerIds: typeof PartnerUtils.getValidAuthPartnerIds;
+let getValidOAuthPartnerIds: typeof PartnerUtils.getValidOAuthPartnerIds;
+let getValidAuthPartnerConfig: typeof PartnerUtils.getValidAuthPartnerConfig;
+let getValidOAuthPartnerConfig: typeof PartnerUtils.getValidOAuthPartnerConfig;
+let getEnabledAuthPartners: typeof PartnerUtils.getEnabledAuthPartners;
+let getEnabledOAuthPartners: typeof PartnerUtils.getEnabledOAuthPartners;
+let getAuthPartnerConfig: typeof PartnerUtils.getAuthPartnerConfig;
+let getOAuthPartnerConfig: typeof PartnerUtils.getOAuthPartnerConfig;
+let isOAuthPartnerEnabled: typeof PartnerUtils.isOAuthPartnerEnabled;
+let getOAuthClientId: typeof PartnerUtils.getOAuthClientId;
+let getOAuthRedirectUri: typeof PartnerUtils.getOAuthRedirectUri;
+let getAuthPartnerIdByFirebaseId: typeof PartnerUtils.getAuthPartnerIdByFirebaseId;
 
 describe('partnerUtils', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    clearPartnerCache();
+  beforeEach(async () => {
+    vi.resetModules();
+    const appConfig = await import('../../appConfig');
+    mockGetPlatformEnvVar = vi.mocked(appConfig.getPlatformEnvVar);
+    mockGetOAuthRedirectUrl = vi.mocked(appConfig.getOAuthRedirectUrl);
+    ({
+      getValidAuthPartnerIds,
+      getValidOAuthPartnerIds,
+      getValidAuthPartnerConfig,
+      getValidOAuthPartnerConfig,
+      getEnabledAuthPartners,
+      getEnabledOAuthPartners,
+      getAuthPartnerConfig,
+      getOAuthPartnerConfig,
+      isOAuthPartnerEnabled,
+      getOAuthClientId,
+      getOAuthRedirectUri,
+      getAuthPartnerIdByFirebaseId,
+    } = await import('../partnerUtils'));
     mockGetOAuthRedirectUrl.mockReturnValue(
       'http://localhost:3000/api/oauth/callback'
     );
@@ -183,16 +200,6 @@ describe('partnerUtils', () => {
       expect(first).toContain('google');
     });
 
-    it('returns fresh result after cache clear', () => {
-      mockGetPlatformEnvVar.mockReturnValue('google');
-      getEnabledAuthPartners();
-      clearPartnerCache();
-      mockGetPlatformEnvVar.mockReturnValue('github');
-      const result = getEnabledAuthPartners();
-      expect(result).toContain('github');
-      expect(result).not.toContain('google');
-    });
-
     it('returns empty array for empty env var string', () => {
       mockGetPlatformEnvVar.mockReturnValue('');
       const partners = getEnabledAuthPartners();
@@ -259,24 +266,7 @@ describe('partnerUtils', () => {
     });
   });
 
-  // ── isAuthPartnerEnabled / isOAuthPartnerEnabled ────────────────────
-
-  describe('isAuthPartnerEnabled', () => {
-    it('returns true for an enabled auth partner', () => {
-      mockGetPlatformEnvVar.mockReturnValue('google,github');
-      expect(isAuthPartnerEnabled('google')).toBe(true);
-    });
-
-    it('returns false for a disabled auth partner', () => {
-      mockGetPlatformEnvVar.mockReturnValue('google');
-      expect(isAuthPartnerEnabled('github')).toBe(false);
-    });
-
-    it('returns false when no partners are enabled', () => {
-      mockGetPlatformEnvVar.mockReturnValue(undefined);
-      expect(isAuthPartnerEnabled('google')).toBe(false);
-    });
-  });
+  // ── isOAuthPartnerEnabled ───────────────────────────────────────────
 
   describe('isOAuthPartnerEnabled', () => {
     it('returns true for an enabled OAuth partner', () => {
@@ -294,34 +284,6 @@ describe('partnerUtils', () => {
       expect(isOAuthPartnerEnabled('google')).toBe(false);
     });
   });
-
-  // ── getPartnerConfig ────────────────────────────────────────────────
-
-  describe('getPartnerConfig', () => {
-    it('returns auth config for an auth partner ID', () => {
-      const config = getPartnerConfig('password');
-      expect(config).toBeDefined();
-      expect(config?.name).toBe('Email & Password');
-    });
-
-    it('returns OAuth config for an OAuth partner ID', () => {
-      const config = getPartnerConfig('slack');
-      expect(config).toBeDefined();
-      expect(config?.name).toBe('Slack');
-    });
-
-    it('returns config for partner that exists in both', () => {
-      const config = getPartnerConfig('google');
-      expect(config).toBeDefined();
-      expect(config?.name).toBe('Google');
-    });
-
-    it('returns undefined for unknown partner', () => {
-      expect(getPartnerConfig('nonexistent' as any)).toBeUndefined();
-    });
-  });
-
-  // ── getOAuthClientId ────────────────────────────────────────────────
 
   describe('getOAuthClientId', () => {
     it('returns partner-specific client ID from env', () => {
@@ -373,48 +335,6 @@ describe('partnerUtils', () => {
       expect(mockGetPlatformEnvVar).toHaveBeenCalledWith(
         'DISCORD_REDIRECT_URI'
       );
-    });
-  });
-
-  // ── clearPartnerCache / getPartnerCacheStatus ───────────────────────
-
-  describe('clearPartnerCache', () => {
-    it('clears both auth and OAuth caches', () => {
-      mockGetPlatformEnvVar.mockReturnValue('google');
-      getEnabledAuthPartners();
-      clearPartnerCache();
-      getEnabledOAuthPartners();
-      clearPartnerCache();
-
-      const status = getPartnerCacheStatus();
-      expect(status.authPartnersCached).toBe(false);
-      expect(status.oauthPartnersCached).toBe(false);
-      expect(status.authPartners).toBeNull();
-      expect(status.oauthPartners).toBeNull();
-    });
-  });
-
-  describe('getPartnerCacheStatus', () => {
-    it('reports uncached state initially', () => {
-      const status = getPartnerCacheStatus();
-      expect(status.authPartnersCached).toBe(false);
-      expect(status.oauthPartnersCached).toBe(false);
-    });
-
-    it('reports cached state after getEnabledAuthPartners', () => {
-      mockGetPlatformEnvVar.mockReturnValue('google');
-      getEnabledAuthPartners();
-      const status = getPartnerCacheStatus();
-      expect(status.authPartnersCached).toBe(true);
-      expect(status.authPartners).toContain('google');
-    });
-
-    it('reports cached state after getEnabledOAuthPartners', () => {
-      mockGetPlatformEnvVar.mockReturnValue('google');
-      getEnabledOAuthPartners();
-      const status = getPartnerCacheStatus();
-      expect(status.oauthPartnersCached).toBe(true);
-      expect(status.oauthPartners).toContain('google');
     });
   });
 

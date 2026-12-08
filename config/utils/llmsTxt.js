@@ -66,14 +66,14 @@ function entityTranslators(language, translations) {
  *   reader or read schema is given, or the read fails
  *
  * @example
- * await buildLlmsTxt({ ...SOURCE, trailingSlash, formatTrailingSlash, entities, crud, readSchemas, deriveEntitySeo, hiddenStatuses });
+ * await buildLlmsTxt({ ...SOURCE, trailingSlash, formatTrailingSlash, entities, crud, readSchemas, readRules, deriveEntitySeo });
  */
 export async function buildLlmsTxt(source) {
   const {
     crud,
     readSchemas,
+    readRules,
     deriveEntitySeo,
-    hiddenStatuses,
     formatTrailingSlash,
     trailingSlash,
   } = source;
@@ -94,7 +94,7 @@ export async function buildLlmsTxt(source) {
   for (const { route, path, record } of await listPublicPages(
     source.routes,
     crud,
-    hiddenStatuses,
+    readRules,
     readSchemas
   )) {
     const url = `${source.baseUrl}${formatTrailingSlash(path, trailingSlash)}`;

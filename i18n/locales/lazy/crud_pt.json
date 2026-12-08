@@ -191,6 +191,7 @@
     "saved": "Salvo",
     "error": "Erro — tente novamente",
     "saveFailed": "Não foi possível salvar. Tente novamente.",
+    "conflict": "Este registro foi alterado desde que você o abriu. Os valores atuais são exibidos e suas alterações são mantidas: confira-as e salve novamente.",
     "uploadFailed": "Falha no envio do arquivo. Tente novamente.",
     "reuploadFiles": "Alguns arquivos não foram enviados. Envie-os novamente e salve.",
     "labelColon": "{{label}}:",

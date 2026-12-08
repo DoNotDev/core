@@ -21,6 +21,12 @@ export type UploadProgressCallback = (percent: number) => void;
 export interface UploadOptions {
   /** Folder path within the storage bucket (e.g. 'photos/2024'). Omit to upload to bucket root. */
   storagePath?: string;
+  /**
+   * Bucket of the upload (the field's `fieldSpecific.bucket`). Omit for the adapter's
+   * default (Supabase: `DEFAULT_UPLOAD_BUCKET` for `upload`, `DEFAULT_PRIVATE_UPLOAD_BUCKET`
+   * for `uploadPrivate`). Adapters with a single store (Firebase) reject it.
+   */
+  bucket?: string;
   /** Custom filename override */
   filename?: string;
   /** Progress callback */
@@ -39,14 +45,14 @@ export interface UploadResult {
 
 /**
  * Result of a private upload ({@link IStorageAdapter.uploadPrivate}): the storage path
- * only. A private file has no permanent URL; it is read through a short-lived signed
+ * within the bucket only (the bucket is the field's, never stored with the file). A private file has no permanent URL; it is read through a short-lived signed
  * URL ({@link IStorageAdapter.getSignedUrl}).
  *
  * @version 0.1.0
  * @since 0.3.10
  */
 export interface PrivateUploadResult {
-  /** Storage path of the uploaded file, in the adapter's private store */
+  /** Storage path of the uploaded file within its private bucket (no bucket prefix) */
   path: string;
 }
 
@@ -61,12 +67,13 @@ export interface PrivateUploadResult {
  * anyone who has it) and private files (`uploadPrivate` / `deletePrivate` /
  * `getSignedUrl`: no permanent URL, read through a short-lived signed URL that the
  * backend issues only to authorized users). File fields with
- * `options.fieldSpecific.private: true` use the private store. An adapter that cannot
+ * `options.fieldSpecific.private: true` use private buckets. An adapter that cannot
  * keep private files rejects the three private methods with an error (never stores
  * them publicly).
  *
  * Implementations:
- * - `SupabaseStorageAdapter` (Supabase Storage; private store = `privateBucket` option)
+ * - `SupabaseStorageAdapter` (Supabase Storage; private files in private buckets named by
+ *   the field, `fieldSpecific.bucket`, default `DEFAULT_PRIVATE_UPLOAD_BUCKET`)
  * - `FirebaseStorageAdapter` (Firebase Storage; private files rejected)
  * - `DemoStorageAdapter` (in-browser Data URLs)
  *
@@ -77,25 +84,32 @@ export interface IStorageAdapter {
   /** Upload a file or blob to storage. Returns the public URL and storage path. */
   upload(file: File | Blob, options?: UploadOptions): Promise<UploadResult>;
 
-  /** Delete a file by its URL or storage path. */
-  delete(urlOrPath: string, options?: { signal?: AbortSignal }): Promise<void>;
+  /**
+   * Delete a file by its URL or storage path. A URL names its bucket; a path is in
+   * `options.bucket` (default: the adapter's default bucket).
+   */
+  delete(
+    urlOrPath: string,
+    options?: { signal?: AbortSignal; bucket?: string }
+  ): Promise<void>;
 
-  /** Get the public download URL for a storage path. */
-  getUrl(path: string): Promise<string>;
+  /** Get the public download URL for a storage path (in `options.bucket`, default: the adapter's). */
+  getUrl(path: string, options?: { bucket?: string }): Promise<string>;
 
   /**
-   * Upload a file or blob to the private store. Returns its storage path only (no URL).
-   * Throws when the adapter has no private store configured.
+   * Upload a file or blob to a private bucket (`options.bucket`, default: the adapter's
+   * private bucket). Returns its storage path only (no URL). Throws when the adapter
+   * cannot keep private files.
    */
   uploadPrivate(
     file: File | Blob,
     options?: UploadOptions
   ): Promise<PrivateUploadResult>;
 
-  /** Delete a file of the private store by its storage path. */
+  /** Delete a private file by its storage path, in `options.bucket` (default: the adapter's private bucket). */
   deletePrivate(
     path: string,
-    options?: { signal?: AbortSignal }
+    options?: { signal?: AbortSignal; bucket?: string }
   ): Promise<void>;
 
   /**
@@ -104,6 +118,11 @@ export interface IStorageAdapter {
    *
    * @param path - Storage path returned by `uploadPrivate`
    * @param expiresInSeconds - Lifetime of the URL in seconds
+   * @param options - `bucket`: the file's private bucket (default: the adapter's private bucket)
    */
-  getSignedUrl(path: string, expiresInSeconds: number): Promise<string>;
+  getSignedUrl(
+    path: string,
+    expiresInSeconds: number,
+    options?: { bucket?: string }
+  ): Promise<string>;
 }

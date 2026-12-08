@@ -106,6 +106,13 @@ export function getCurrencySymbol(currencyCode: string): string {
  * "€15.50" in English. Without `locale`, the currency's own locale
  * ({@link getCurrencyLocale}): pass the UI language wherever a person reads the amount.
  *
+ * The app's money format for that language (build option `i18n.moneyFormat`, e.g.
+ * `{ ko: '{{amount}}{{symbol}}' }`, on `_DNDEV_CONFIG_.i18n.moneyFormat`) places the
+ * amount and the symbol instead of the standard (CLDR) order: `€1,000` reads `1,000€`.
+ * The amount keeps the language's digits and separators; `{{amount_no_decimals}}` drops the
+ * cents (`1,300€` for a rent). Where no app config is loaded
+ * (edge functions, Expo) or the language has no template: the standard format.
+ *
  * @param value - Numeric value to format
  * @param currencyCode - ISO 4217 currency code
  * @param options - Additional Intl.NumberFormat options (override the fraction digits)
@@ -118,9 +125,13 @@ export function getCurrencySymbol(currencyCode: string): string {
  * formatCurrency(15.5, 'EUR', {}, 'en') // → "€15.50"
  * formatCurrency(15000, 'KRW', {}, 'en') // → "₩15,000"
  * formatCurrency(15.5, 'EUR') // → "15,50 €" (EUR's locale, fr-FR)
+ * // i18n.moneyFormat: { ko: '{{amount}}{{symbol}}' }
+ * formatCurrency(1000, 'EUR', { maximumFractionDigits: 0 }, 'ko') // → "1,000€"
+ * // i18n.moneyFormat: { ko: '{{amount_no_decimals}}{{symbol}}' }
+ * formatCurrency(1300, 'EUR', {}, 'ko') // → "1,300€"
  * ```
  *
- * @version 0.2.0
+ * @version 0.3.0
  * @since 0.0.1
  */
 export function formatCurrency(
@@ -133,10 +144,32 @@ export function formatCurrency(
     return '';
   }
 
-  return new Intl.NumberFormat(locale ?? getCurrencyLocale(currencyCode), {
+  const language = locale ?? getCurrencyLocale(currencyCode);
+  const template =
+    globalThis._DNDEV_CONFIG_?.i18n?.moneyFormat?.[
+      language.split('-')[0]!.toLowerCase()
+    ];
+  const noDecimals = template?.includes('{{amount_no_decimals}}') === true;
+  const format = new Intl.NumberFormat(language, {
     style: 'currency',
     currency: currencyCode,
     currencyDisplay: 'symbol',
     ...options,
-  }).format(value);
+    // The app's template drops the cents (Shopify's {{amount_no_decimals}})
+    ...(noDecimals && { minimumFractionDigits: 0, maximumFractionDigits: 0 }),
+  });
+  if (!template) return format.format(value);
+
+  // The app's order: the amount as the language writes it (digits, separators, sign),
+  // without the symbol and the space next to it, then the template places both
+  const parts = format.formatToParts(value);
+  const symbol = parts.find((part) => part.type === 'currency')!.value;
+  const amount = parts
+    .filter((part) => part.type !== 'currency')
+    .map((part) => part.value)
+    .join('')
+    .trim();
+  return template
+    .replace(noDecimals ? '{{amount_no_decimals}}' : '{{amount}}', amount)
+    .replace('{{symbol}}', symbol);
 }

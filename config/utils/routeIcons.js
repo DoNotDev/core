@@ -12,18 +12,19 @@
  * @author AMBROISE PARK Consulting
  */
 
+import { createBuildError } from './buildError.js';
 import { isLucideExport } from './themeIcons.js';
 
 /**
- * Icon names declared by the routes (`meta.icon`), kept when they are lucide-react exports.
- * Identifier-shaped names that are not lucide-react exports are reported (the navigation
- * shows its fallback icon for them); other strings (emoji) are not icon names.
+ * Icon names declared by the routes (`meta.icon`). Identifier-shaped names must be
+ * lucide-react exports: anything else fails the build. Other strings (emoji) are not
+ * icon names and are skipped.
  *
  * @param {Array<{ path?: string, meta?: { icon?: unknown } }>} routes - Discovered routes
- * @param {{ warn: (message: string) => void }} logger - Discovery logger
  * @returns {string[]} Sorted, unique lucide-react export names
+ * @throws {Error} When a route's icon name is not a lucide-react export
  */
-export function getRouteIconNames(routes, logger) {
+export function getRouteIconNames(routes) {
   const names = new Set();
   for (const route of routes) {
     const raw = route.meta?.icon;
@@ -33,8 +34,10 @@ export function getRouteIconNames(routes, logger) {
     if (isLucideExport(name)) {
       names.add(name);
     } else {
-      logger.warn(
-        `Route "${route.path}": icon '${name}' is not a lucide-react icon name (navigation shows its fallback icon)`
+      throw createBuildError(
+        'dndev-routes',
+        `Route "${route.path}": icon '${name}' is not a lucide-react icon name. Use an exact lucide-react export name (for example <Home /> imported from 'lucide-react').`,
+        'invalid-route-icon'
       );
     }
   }

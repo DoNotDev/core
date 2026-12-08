@@ -23,12 +23,19 @@
 import * as v from 'valibot';
 
 import {
+  DEFAULT_ENTITY_ACCESS,
   EDITABLE,
   FIELD_TYPES,
+  WRITE_CHECK_EXEMPT_FIELDS,
   type AnyEntity,
   type BuiltInFieldType,
   type EditableForCheck,
+  type EntityAccessDescriptor,
   type EntityField,
+  type FieldEditRule,
+  type FieldEditRules,
+  type FieldLock,
+  type FieldMirrorDescriptor,
   type FieldOperation,
   type FieldRequirement,
   type FieldType,
@@ -51,6 +58,11 @@ export type AnyValueSchema = v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>
 // definition, re-exported here for `@donotdev/schemas` imports.
 export type {
   EditableForCheck,
+  EntityAccessDescriptor,
+  FieldEditRule,
+  FieldEditRules,
+  FieldLock,
+  FieldMirrorDescriptor,
   FieldOperation,
   FieldRequirement,
   FieldWriteClass,
@@ -76,14 +88,30 @@ export interface FieldDescriptor {
   /** Write class */
   write: FieldWriteClass;
   /**
-   * Whether `role` edits the field as an input for `op`. Only the `user` write class
-   * can be edited; technical fields are read-only unless `editable` says otherwise.
+   * Who writes the field, per operation, as data ({@link FieldEditRule}): the lowest role
+   * (`{ role }`, `'guest'`: anyone; a derived field, `editable: 'computed'`: `{ role, derived:
+   * true }` with the entity's create / update role, the row's owner rule applying) or the
+   * lock that keeps every role below admin out (`{ locked }`). The source of `editableFor`
+   * and of every write check (generated editable guard, `assertCanWrite`).
+   */
+  editRule: FieldEditRules;
+  /**
+   * Whether `role` edits the field as an input for `op`, derived from `editRule`
+   * ({@link reachesEditRule}): true only for a `{ role }` rule the role reaches, never for
+   * a derived field (written, not an input). Only the `user` write class can be edited;
+   * technical fields are read-only unless `editable` says otherwise.
    */
   editableFor: EditableForCheck;
   /** Lowest visibility level that sees the field (`field.visibility`) */
   visibleAt: Visibility;
   /** Companion field holding the other languages (`<name>I18n`) when `i18n: true` */
   companion?: string;
+  /**
+   * The field of another entity this one copies (`mirror: { of, field }`): `via` the reference
+   * field, `collection` the collection it references, `field` the copied field. The backend
+   * writes it (write class `never`).
+   */
+  mirror?: FieldMirrorDescriptor;
 }
 
 /** Descriptor of a whole entity, field by field (merged fields of `defineEntity`). */
@@ -94,6 +122,8 @@ export interface EntityDescriptor {
   collection: string;
   /** Descriptor of every field, keyed by field name */
   fields: Readonly<Record<string, FieldDescriptor>>;
+  /** Who does each operation and on which rows ({@link EntityAccessDescriptor}) */
+  access: EntityAccessDescriptor;
 }
 
 /** Built-in value: presence-free schema generator and storage kind. */
@@ -204,7 +234,7 @@ const fileAssetMetaEntries = {
 
 /**
  * FileAsset object (single and array file/document values): public (`url`) or private
- * (`private: true` + `path` in the storage adapter's private store, field option
+ * (`private: true` + `path` within the field's private bucket, field option
  * `fieldSpecific.private`). Both shapes are accepted for every file field, so rows
  * uploaded before a field became private stay valid.
  */
@@ -679,6 +709,7 @@ function writeClassOf(
 ): FieldWriteClass {
   if (
     field.visibility === 'hidden' ||
+    field.mirror !== undefined ||
     field.editable === EDITABLE.GENERATED ||
     isBackendGeneratedField(name)
   ) {
@@ -689,20 +720,60 @@ function writeClassOf(
   return 'user';
 }
 
-function editableForOf(
+/** Role of an edit rule anyone passes (`editable` omitted / `true`, `'create-only'` on create). */
+const OPEN_EDIT_ROLE = 'guest';
+
+/** Roles of the entity's create and update (`access`, defaults merged): who writes a derived field. */
+type RowWriteRoles = Readonly<Pick<EntityAccessDescriptor['roles'], 'create' | 'update'>>;
+
+function editRuleOf(
   field: EntityField<FieldType>,
-  write: FieldWriteClass
-): FieldDescriptor['editableFor'] {
+  write: FieldWriteClass,
+  op: FieldOperation,
+  rowRoles: RowWriteRoles
+): FieldEditRule {
+  // The app computes a derived value and writes it with the row: whoever writes the row
+  if (write === 'derived') {
+    return { role: op === 'create' ? rowRoles.create : rowRoles.update, derived: true };
+  }
+  if (write !== 'user') return { locked: write };
+  const editable = field.editable;
+  if (editable === undefined || editable === EDITABLE.TRUE) {
+    // Technical fields are read-only unless `editable` says otherwise
+    return field.visibility === 'technical'
+      ? { locked: 'technical' }
+      : { role: OPEN_EDIT_ROLE };
+  }
+  if (editable === EDITABLE.CREATE_ONLY) {
+    return op === 'create' ? { role: OPEN_EDIT_ROLE } : { locked: 'create-only' };
+  }
+  if (typeof editable === 'string') return { role: editable };
+  return { locked: 'program' };
+}
+
+/**
+ * Whether `role` reaches an edit rule's role: `'guest'` admits any role (none included),
+ * another role `hasRoleAccess`. A locked rule admits no role here (the write check,
+ * `assertCanWrite`, lets admin and above through a lock).
+ *
+ * @param rule - Edit rule of one operation (`descriptor.fields[f].editRule.create | edit`)
+ * @param role - Caller role (`undefined`: unknown)
+ * @returns True when the rule names a role the caller reaches
+ *
+ * @version 0.1.0
+ * @since 0.3.16
+ * @author AMBROISE PARK Consulting
+ */
+export function reachesEditRule(rule: FieldEditRule, role: string | undefined): boolean {
+  if (!('role' in rule)) return false;
+  return rule.role === OPEN_EDIT_ROLE || hasRoleAccess(role, rule.role);
+}
+
+function editableForOf(rules: FieldEditRules): FieldDescriptor['editableFor'] {
   return (role, op) => {
-    if (write !== 'user') return false;
-    const editable = field.editable;
-    if (editable === undefined || editable === EDITABLE.TRUE) {
-      // Technical fields are read-only unless `editable` says otherwise
-      return field.visibility !== 'technical';
-    }
-    if (editable === EDITABLE.CREATE_ONLY) return op === 'create';
-    if (typeof editable === 'string') return hasRoleAccess(role, editable);
-    return false;
+    const rule = op === 'create' ? rules.create : rules.edit;
+    // A derived field is written, never an input (shown read-only, from form state)
+    return !('derived' in rule) && reachesEditRule(rule, role);
   };
 }
 
@@ -712,6 +783,8 @@ function editableForOf(
  * @param name - Field name (key in `entity.fields`)
  * @param field - Field definition
  * @param entityName - Entity name, named in errors
+ * @param rowRoles - The entity's create and update roles (a derived field's `editRule`);
+ *   default: `DEFAULT_ENTITY_ACCESS` (admin), as `defineEntity` merges it
  * @returns Field descriptor
  * @throws When the field has no value shape (see {@link resolveFieldValue})
  *
@@ -722,14 +795,20 @@ function editableForOf(
 export function describeField(
   name: string,
   field: EntityField<FieldType>,
-  entityName: string
+  entityName: string,
+  rowRoles: RowWriteRoles = DEFAULT_ENTITY_ACCESS
 ): FieldDescriptor {
   const write = writeClassOf(name, field);
+  const editRule: FieldEditRules = {
+    create: editRuleOf(field, write, 'create', rowRoles),
+    edit: editRuleOf(field, write, 'edit', rowRoles),
+  };
   return {
     value: resolveFieldValue(field, `${entityName}.${name}`),
     required: requirementOf(field),
     write,
-    editableFor: editableForOf(field, write),
+    editRule,
+    editableFor: editableForOf(editRule),
     visibleAt: field.visibility,
     ...(field.i18n === true && { companion: i18nFieldName(name) }),
   };
@@ -737,22 +816,83 @@ export function describeField(
 
 const descriptorCache = new WeakMap<AnyEntity, EntityDescriptor>();
 
+const WRITE_CHECK_EXEMPT: ReadonlySet<string> = new Set(WRITE_CHECK_EXEMPT_FIELDS);
+
 /**
- * Describes every field of an entity: value, presence, write class, editability,
- * visibility, i18n companion. Memoized per entity object (WeakMap): describe the
+ * Whether the entity declares its status rule: its own `fields.status` sets `editable`
+ * (`defineEntity` marks the merged field `editableDeclared`). Then the write check covers
+ * `status` like any field; otherwise the CRUD status rules alone govern it.
+ */
+function declaresStatusRule(entity: AnyEntity): boolean {
+  const status = entity.fields['status'] as { editableDeclared?: unknown } | undefined;
+  return status?.editableDeclared === true;
+}
+
+/**
+ * Access of an entity: `access` over `DEFAULT_ENTITY_ACCESS` (the merge `defineEntity`
+ * makes), `ownership.ownerFields`, `access.rowAuth`, the fields the write check covers
+ * (`status` too when the entity declares its rule).
+ */
+function describeAccess(
+  entity: AnyEntity,
+  fieldNames: readonly string[]
+): EntityAccessDescriptor {
+  const access = { ...DEFAULT_ENTITY_ACCESS, ...entity.access };
+  return {
+    roles: {
+      create: access.create,
+      read: access.read,
+      update: access.update,
+      delete: access.delete,
+    },
+    owners: [...(entity.ownership?.ownerFields ?? [])],
+    rowAuth: access.rowAuth ? { ...access.rowAuth } : null,
+    checked: fieldNames.filter(
+      (name) => !WRITE_CHECK_EXEMPT.has(name) || (name === 'status' && declaresStatusRule(entity))
+    ),
+    readWhen: (access.readWhen ?? []).map((condition) => ({ ...condition })),
+  };
+}
+
+/**
+ * Mirror of a field: its `of` reference field and the collection that field references.
+ *
+ * @throws When `of` is not a reference field of the entity
+ */
+function mirrorOf(
+  entityName: string,
+  name: string,
+  mirror: NonNullable<EntityField<FieldType>['mirror']>,
+  fields: Readonly<Record<string, FieldDescriptor>>
+): FieldMirrorDescriptor {
+  const collection = fields[mirror.of]?.value.ref;
+  if (collection === undefined) {
+    throw new Error(
+      `${entityName}.${name}: mirror.of names '${mirror.of}', which is not a reference field of the entity (validation.reference)`
+    );
+  }
+  return { via: mirror.of, collection, field: mirror.field };
+}
+
+/**
+ * Describes an entity: every field (value, presence, write class, edit rule,
+ * editability, visibility, i18n companion, mirror) and its access (roles per operation, owner
+ * fields, row rule, fields the write check covers, read conditions). Memoized per entity object (WeakMap): describe the
  * entity returned by `defineEntity`, never mutate it afterwards.
  *
  * @param entity - Entity definition (merged fields of `defineEntity`)
  * @returns Entity descriptor
  * @throws When a field has a custom type and no value shape (`validation.schema` or
- *   `validation.reference`), naming `entity.field`
+ *   `validation.reference`), naming `entity.field`; when a mirror's `of` is not a reference field
  *
  * @example
  * ```typescript
- * const { fields } = describeEntity(productEntity);
+ * const { fields, access } = describeEntity(productEntity);
  * fields.price.value.kind;                 // 'number'
  * fields.createdAt.write;                  // 'never'
  * fields.name.editableFor('user', 'edit'); // true
+ * fields.name.editRule.edit;               // { role: 'guest' }
+ * access.roles.update;                     // 'admin'
  * ```
  *
  * @version 0.1.0
@@ -763,14 +903,20 @@ export function describeEntity(entity: AnyEntity): EntityDescriptor {
   const cached = descriptorCache.get(entity);
   if (cached) return cached;
 
+  const access = describeAccess(entity, Object.keys(entity.fields));
   const fields: Record<string, FieldDescriptor> = {};
   for (const [name, field] of Object.entries(entity.fields)) {
-    fields[name] = describeField(name, field, entity.name);
+    fields[name] = describeField(name, field, entity.name, access.roles);
+  }
+  for (const [name, field] of Object.entries(entity.fields)) {
+    if (field.mirror === undefined) continue;
+    fields[name] = { ...fields[name]!, mirror: mirrorOf(entity.name, name, field.mirror, fields) };
   }
   const descriptor: EntityDescriptor = {
     name: entity.name,
     collection: entity.collection,
     fields,
+    access,
   };
   descriptorCache.set(entity, descriptor);
   return descriptor;

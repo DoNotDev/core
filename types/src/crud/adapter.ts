@@ -19,6 +19,7 @@ import type {
   CrudOperationOptions,
   DocumentSubscriptionCallback,
   PaginatedQueryResult,
+  QueryOperationOptions,
   QueryOptions,
 } from './types';
 
@@ -97,6 +98,9 @@ export interface ICrudAdapter {
    * Execute a bulk operation: many rows in as few round-trips as the backend allows.
    * - Partial success: rows that are written stay written; rows that fail are
    *   returned in `BulkResult.failed` with the reason (no rollback).
+   * - Backends that return the stored rows in the same request fill
+   *   `BulkResult.insertedRows` / `updatedRows` (aligned with the id arrays); the
+   *   others leave them absent and the caller uses the values it wrote.
    * - Empty ops returns a zeroed BulkResult without wire contact.
    * - Throws only when the batch cannot be attempted at all (invalid input,
    *   id collision, no session).
@@ -152,13 +156,18 @@ export interface ICrudAdapter {
     options?: CrudOperationOptions
   ): Promise<void>;
 
-  /** Query a collection with filters, ordering, and pagination. schemaType accepts 'list' | 'listCard' or string. */
+  /**
+   * Query a collection with filters, ordering, and pagination. schemaType accepts
+   * 'list' | 'listCard' or string. `operationOptions.report`: a read-only view read as a
+   * report (rows as the view gives them, no `id` / `status` added, no default order);
+   * see {@link QueryOperationOptions}.
+   */
   query<T>(
     collection: string,
     options: QueryOptions,
     schema?: dndevSchema<unknown>,
     schemaType?: ListSchemaType | string,
-    operationOptions?: CrudOperationOptions
+    operationOptions?: QueryOperationOptions
   ): Promise<PaginatedQueryResult<T>>;
 
   /**

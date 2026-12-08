@@ -6,7 +6,8 @@ import { createSchemas } from '../../../schemas/src/common/createSchema';
 import { HIDDEN_STATUSES } from '../../../schemas/src/common/visibility';
 import { deriveEntitySeo } from '../../../utils/src/common/entitySeo';
 import { formatTrailingSlash } from '../../../utils/src/common/languagePath';
-import { entityReadSchemas } from '../entityRecordSeo.js';
+import { entityReadRules, entityReadSchemas } from '../entityRecordSeo.js';
+import { READ_CORE } from './readCore';
 import { buildLlmsTxt } from '../llmsTxt.js';
 import {
   generateLlmsFullTxt,
@@ -245,7 +246,6 @@ describe('getLlmsTxtSource', () => {
       entities: {},
       crud: undefined,
       deriveEntitySeo,
-      hiddenStatuses: HIDDEN_STATUSES,
     });
     expect(text).toBe(
       [
@@ -284,13 +284,14 @@ describe('llms.txt route (Next): build source → runtime buildLlmsTxt', () => {
     const entities = { productEntity: PRODUCT_ENTITY, SLUG_PATTERN: /x/ };
     // As the generated route builds them
     const readSchemas = entityReadSchemas(entities, source.routes, createSchemas);
+    const readRules = entityReadRules(entities, source.routes, READ_CORE);
     const text = await buildLlmsTxt({
       ...source,
       entities,
       crud,
       readSchemas,
+      readRules,
       deriveEntitySeo,
-      hiddenStatuses: HIDDEN_STATUSES,
       trailingSlash: false,
       formatTrailingSlash,
     });

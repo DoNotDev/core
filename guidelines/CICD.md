@@ -51,7 +51,7 @@ dndev setup-cicd --dry-run       # Preview without uploading or writing
 
 | Secret | Source | When |
 |--------|--------|------|
-| `GH_PAT` | `.dndev.secrets` | Always (private dndev checkout) |
+| `GH_PAT` | `.dndev.secrets` | Always (private framework checkout) |
 | `FIREBASE_SERVICE_ACCOUNT` | `service-account-key.json` (base64) | Firebase projects |
 | `VERCEL_TOKEN` | `.dndev.secrets` | Vercel projects |
 | `VERCEL_ORG_ID` | `.env` | Vercel projects |

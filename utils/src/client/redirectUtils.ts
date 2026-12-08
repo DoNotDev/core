@@ -142,37 +142,3 @@ export async function redirectToExternalUrlWithErrorHandling(
     throw error; // Re-throw so caller knows redirect failed
   }
 }
-
-/**
- * Check if external redirects are available
- *
- * Useful for conditional rendering or fallback behavior.
- *
- * @returns True if external redirects are available (client-side)
- *
- * @version 0.1.0
- * @since 0.0.1
- * @author AMBROISE PARK Consulting
- */
-export function canRedirectExternally(): boolean {
-  return typeof window !== 'undefined';
-}
-
-/**
- * Get current origin for redirect URL construction
- *
- * SSR-safe way to get the current origin for building redirect URLs.
- *
- * @returns Current origin or null if not available
- *
- * @version 0.1.0
- * @since 0.0.1
- * @author AMBROISE PARK Consulting
- */
-export function getCurrentOrigin(): string | null {
-  if (!isClient()) {
-    return null;
-  }
-
-  return window.location.origin;
-}

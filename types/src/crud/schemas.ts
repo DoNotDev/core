@@ -20,7 +20,7 @@ import {
 } from './constants';
 import type { UserRole } from '../auth/constants';
 import type { ConditionalBehavior } from './conditions';
-import type { EntityRowFromFields } from './fieldSemantics';
+import type { EntityRowFromFields, RowCondition } from './fieldSemantics';
 
 // Re-export DEFAULT_ENTITY_ACCESS for consumers (constants.ts not exported directly)
 export { DEFAULT_ENTITY_ACCESS };
@@ -95,54 +95,82 @@ export interface EntityAccessConfig {
   /** Minimum role required to delete entities */
   delete?: UserRole;
   /**
-   * Rows meant for one role and/or one subscription tier ({@link EntityRowAudience}):
-   * a visitor below admin reads only the rows of their own role and tier, on top of
-   * `read` and the draft / deleted hiding. Validated by `defineEntity`.
+   * Rows each carrying their own page-access rule ({@link EntityRowAuth}): a visitor below
+   * admin reads a row only when they pass its rule, on top of `read` and the draft / deleted
+   * hiding. Validated by `defineEntity`.
    */
-  rowAudience?: EntityRowAudience;
+  rowAuth?: EntityRowAuth;
+  /**
+   * Conditions a visitor below admin must pass to read a row, all of them (AND), on top of
+   * `read`, the draft / deleted hiding and `rowAuth`. Each names a field of the entity, one
+   * of `==`, `<`, `<=`, `>`, `>=`, and a literal of the field's kind or the time of the read
+   * (`{ now: 'instant' }` on a timestamp field, `{ now: 'date', timeZone }` on a date field).
+   * A condition on another entity goes through a mirror field ({@link EntityField.mirror}).
+   * Admins read every row; owners (`ownership.ownerFields`) read their own outside the
+   * conditions; a row whose condition field is empty is read by nobody below admin. Validated
+   * by `defineEntity`. Enforced by the database on Supabase (the generated select policy) and
+   * applied by every framework reader (`readFilterOf`, `assertCanRead`); refused on Firebase.
+   *
+   * @example
+   * ```typescript
+   * readWhen: [
+   *   { field: 'startsOn', operator: '<=', value: { now: 'date', timeZone: 'Europe/Paris' } },
+   *   { field: 'endsOn', operator: '>=', value: { now: 'date', timeZone: 'Europe/Paris' } },
+   * ]
+   * ```
+   *
+   * @since 0.3.16
+   */
+  readWhen?: readonly RowCondition[];
 }
 
 /**
- * Row audience of an entity: names of the entity's own text fields holding, per row,
- * the role and / or the subscription tier the row is meant for. At least one key.
+ * Row access rule of an entity: names of the entity's own fields holding, per row, the
+ * object form of a page-access rule (`PageAuth` without `validate`): `required` (a boolean
+ * field, mandatory), `role` and `tier` (text fields, optional).
  *
- * Read rule: a visitor reads a row only when `row[role] = visitor role` (when `role` is
- * given) and `row[tier] = visitor tier` (when `tier` is given). Exact match, no
- * hierarchy. Visitor role: `USER_ROLES.GUEST` without a session, else the session's
- * `app_metadata.role` (default `USER_ROLES.USER`). Visitor tier: the declared tier of the
- * session's subscription claims (`app_metadata.subscription`, `SubscriptionClaimsSchema`):
- * no session or no claims → `SUBSCRIPTION_TIERS.FREE`; malformed claims → no row.
- * Admins and above read every row (like draft / deleted rows), so they can manage them.
+ * Read rule, the one `can.navigate(PageAuth)` applies to pages: a visitor reads a row when
+ * `row[required]` is false or they are signed in, `row[role]` is empty or their role is that
+ * role or above (`hasRoleAccess`; a visitor without a session passes no role), and `row[tier]`
+ * is empty or their tier is that tier or above (`hasTierAccess`, levels of
+ * `COMMON_TIER_CONFIGS`). Visitor role: the session's `app_metadata.role` (default
+ * `USER_ROLES.USER`). Visitor tier: the declared tier of the session's subscription claims
+ * (`app_metadata.subscription`, `SubscriptionClaimsSchema`): no session or no claims →
+ * `SUBSCRIPTION_TIERS.FREE`; malformed claims → no tier rule passes. A row whose `required` is
+ * empty (no rule written) is read by nobody below admin (fail closed). Admins and above read
+ * every row (like draft / deleted rows), so they can manage them.
  *
  * Enforced by the database on Supabase (generated row-level security). Firestore: not
- * enforced (rules are hand-written; see CRUD_AND_ENTITIES.md, "Row audience").
+ * enforced (rules are hand-written; see CRUD_AND_ENTITIES.md, "Row access rule").
  *
  * @example
  * ```typescript
- * access: { read: 'guest', rowAudience: { role: 'audienceRole', tier: 'audienceTier' } }
+ * access: { read: 'guest', rowAuth: { required: 'ruleRequired', role: 'ruleRole', tier: 'ruleTier' } }
  * ```
  *
- * @version 0.1.0
+ * @version 0.2.0
  * @since 0.3.11
  * @author AMBROISE PARK Consulting
  */
-export interface EntityRowAudience {
-  /** Field holding the role a row is meant for (compared with the visitor's role) */
+export interface EntityRowAuth {
+  /** Boolean field: the row is read only by signed-in visitors when true */
+  required: string;
+  /** Text field: the lowest role that reads the row; empty = any role */
   role?: string;
-  /** Field holding the subscription tier a row is meant for (compared with the visitor's tier) */
+  /** Text field: the lowest subscription tier that reads the row; empty = any tier */
   tier?: string;
 }
 
 /**
  * Access of a defined entity: every role threshold set (defaults applied by
- * `defineEntity`), the row audience kept when given.
+ * `defineEntity`), the row access rule kept when given.
  *
  * @version 0.1.0
  * @since 0.3.11
  * @author AMBROISE PARK Consulting
  */
-export type ResolvedEntityAccess = Required<Omit<EntityAccessConfig, 'rowAudience'>> &
-  Pick<EntityAccessConfig, 'rowAudience'>;
+export type ResolvedEntityAccess = Required<Omit<EntityAccessConfig, 'rowAuth' | 'readWhen'>> &
+  Pick<EntityAccessConfig, 'rowAuth' | 'readWhen'>;
 
 /**
  * Create rate limit of an entity: at most `max` rows created per caller per
@@ -337,17 +365,28 @@ export interface UIFieldOptions<T extends string = FieldType> {
     : T extends 'file' | 'files' | 'document' | 'documents'
       ? UploadFieldSpecific & {
           /**
-           * Keep the files private: stored in the storage adapter's private store and
-           * read only through short-lived signed URLs (stored value: {@link PrivateFileAsset},
-           * no permanent URL). Default: public (permanent URL readable by anyone who has it).
-           * The adapter must have a private store (`SupabaseStorageAdapter`: `privateBucket`
-           * option) or the upload fails. Who may read is the backend's rule (Supabase:
-           * storage.objects SELECT policy on the private bucket).
+           * Keep the files private: stored in a private bucket (`bucket`, default
+           * `DEFAULT_PRIVATE_UPLOAD_BUCKET` 'private') and read only through short-lived
+           * signed URLs (stored value: {@link PrivateFileAsset}, no permanent URL). Default:
+           * public (permanent URL readable by anyone who has it). Supabase: `dn generate sql`
+           * creates the bucket (`public = false`) with SELECT for the field's `visibility`
+           * role (the reader signs the URL) and writes for its `editable` role. A bucket is
+           * public or private: fields sharing it must agree. Required for every upload field
+           * not visible to guests (generation fails otherwise). Firebase: rejected.
            */
           private?: boolean;
         }
       : T extends 'image' | 'images'
-        ? UploadFieldSpecific
+        ? UploadFieldSpecific & {
+            /**
+             * Largest stored image file in bytes (the bucket's size limit in the generated
+             * storage rules). Default: `WEBP_MAX_BYTES_PER_PIXEL` x the full image box
+             * (`image.maxWidth` x `image.maxHeight`): 3,317,760 bytes for 1920x1440, above
+             * the worst WebP the encoder writes at any quality. `maxSize` is the limit of the
+             * picked original, before processing.
+             */
+            storedMaxSize?: number;
+          }
       : T extends 'geopoint'
         ? {
             /** Default zoom level for map */
@@ -499,6 +538,14 @@ export interface UploadFieldSpecific {
   multiple?: boolean;
   /** Storage path prefix for uploads (e.g., 'apartments') */
   storagePath?: string;
+  /**
+   * Bucket of the field's files (Supabase). Default: `DEFAULT_UPLOAD_BUCKET` ('uploads'),
+   * or `DEFAULT_PRIVATE_UPLOAD_BUCKET` ('private') for private files. The upload goes there
+   * and `dn generate sql` writes that bucket (public or private), its limits and its storage
+   * policies from the field: the entity is the one place that names it. Firebase Storage
+   * has one bucket per project: setting it there throws.
+   */
+  bucket?: string;
 }
 
 /** Metadata shared by public and private file assets */
@@ -529,7 +576,8 @@ export interface PublicFileAsset extends FileAssetMeta {
 
 /**
  * Private uploaded file (field `options.fieldSpecific.private: true`): the storage path
- * in the adapter's private store, no URL. Read through a short-lived signed URL
+ * within the field's private bucket, no URL and no bucket (the field names it,
+ * `fieldSpecific.bucket`). Read through a short-lived signed URL
  * (`IStorageAdapter.getSignedUrl`), issued by the backend to authorized users only.
  *
  * @version 0.1.0
@@ -537,9 +585,9 @@ export interface PublicFileAsset extends FileAssetMeta {
  * @author AMBROISE PARK Consulting
  */
 export interface PrivateFileAsset extends FileAssetMeta {
-  /** Marks the file as private (stored in the private store) */
+  /** Marks the file as private (stored in a private bucket) */
   private: true;
-  /** Storage path in the private store */
+  /** Storage path within the field's private bucket (`storagePath/name`, no bucket prefix) */
   path: string;
   /** Discriminant: a private file has no permanent URL */
   url?: never;
@@ -1123,6 +1171,26 @@ export interface EntityField<T extends string = FieldType> {
   options?: UIFieldOptions<T>;
 
   /**
+   * The value of a field of another entity, copied into this one and kept in sync by the
+   * backend: `of` names a reference field of this entity, `field` a field of the entity it
+   * references (one hop). Read conditions (`access.readWhen`) and owner fields
+   * (`ownership.ownerFields`) may name it, so a rule on the parent is a rule on the row's own
+   * fields. Nobody writes it (write class `never`: the backend refuses a client value below
+   * admin and overwrites any other); give it the source's type, no `editable`, and a
+   * visibility no wider than the source's. A missing parent leaves it empty. Supabase keeps it
+   * in the same transaction as the parent write (generated triggers); refused on Firebase.
+   *
+   * @example
+   * ```typescript
+   * brandStatus: { name: 'brandStatus', label: 'fields.brandStatus', type: 'text', visibility: 'guest',
+   *   mirror: { of: 'brandId', field: 'status' } },
+   * ```
+   *
+   * @since 0.3.16
+   */
+  mirror?: EntityFieldMirror;
+
+  /**
    * Filter behaviour of the field (`EntityFilters`, `applyFilters`, `matchesFilter`).
    *
    * @example
@@ -1134,6 +1202,21 @@ export interface EntityField<T extends string = FieldType> {
    * @since 0.3.0
    */
   filter?: FieldFilterConfig;
+}
+
+/**
+ * Mirror of an entity field ({@link EntityField.mirror}): the value of `field` in the row the
+ * reference field `of` points to.
+ *
+ * @version 0.1.0
+ * @since 0.3.16
+ * @author AMBROISE PARK Consulting
+ */
+export interface EntityFieldMirror {
+  /** Reference field of this entity (its `validation.reference` names the source collection) */
+  of: string;
+  /** Field of the referenced entity whose value is copied */
+  field: string;
 }
 
 /**
@@ -1547,8 +1630,8 @@ export interface BusinessEntity<
    * // Members-only content
    * access: { read: 'user' }
    *
-   * // Rows per role and tier (each visitor reads their own)
-   * access: { read: 'guest', rowAudience: { role: 'audienceRole', tier: 'audienceTier' } }
+   * // Rows each carrying their own page-access rule
+   * access: { read: 'guest', rowAuth: { required: 'ruleRequired', role: 'ruleRole', tier: 'ruleTier' } }
    * ```
    */
   access?: EntityAccessConfig;

@@ -7,7 +7,9 @@
  * ({@link listStaticParams}) and the Vite record prerender ({@link listPublicPages}, at
  * build), so the crawlers' URLs and the pages prerendered at build are the same set.
  * Records are read with their entity's read schema (`entityReadSchemas`): keyed by the
- * entity's field names, everything the database returns to a signed-out visitor.
+ * entity's field names, everything the database returns to a signed-out visitor; and
+ * filtered by their entity's read rule (`entityReadRules`: hidden statuses, read conditions
+ * at the time of the read), whose next change goes to the rule's `onExpiry`.
  * Platform-neutral, no imports. Server only (request time and build).
  *
  * @version 0.4.0
@@ -54,21 +56,44 @@ export function routeReadSchema(route, readSchemas) {
 }
 
 /**
+ * The read rule of a record route's collection, from the readers' `readRules`.
+ *
+ * @param {{ path: string, collection: string }} route - Route reading records
+ * @param {Readonly<Record<string, import('../next/index.js').PublicReadRule>> | undefined} readRules - `entityReadRules` of the app's entities
+ * @returns {import('../next/index.js').PublicReadRule}
+ * @throws {Error} When the collection has no read rule
+ * @since 0.4.0
+ */
+export function routeReadRule(route, readRules) {
+  const rule =
+    readRules && Object.hasOwn(readRules, route.collection) ? readRules[route.collection] : undefined;
+  if (!rule) {
+    throw new Error(
+      `[dndev] Route "${route.path}" reads "${route.collection}" records but no read rule was given ` +
+        "for that collection (entityReadRules of the app's entities)."
+    );
+  }
+  return rule;
+}
+
+/**
  * Public records of a single-param route, with the param value each one fills:
- * `status` not in `hiddenStatuses` (the framework's definition of publicly readable),
+ * the entity's read rule for a signed-out visitor (`readRules`: hidden statuses, read
+ * conditions now; its expiry handed to the rule's `onExpiry`),
  * read with the collection's read schema (rows keyed by the entity's field names), the
  * param read from the record field of the same name; records
  * without a string/number value are skipped.
  *
  * @param {import('../next/index.js').PublicRoute} route - Route with one `:param` and a collection
  * @param {import('@donotdev/core/server').ICrudAdapter | undefined} crud - Public (anonymous) CRUD reader
- * @param {readonly string[]} hiddenStatuses - `HIDDEN_STATUSES` from @donotdev/core/server
+ * @param {Readonly<Record<string, import('../next/index.js').PublicReadRule>> | undefined} readRules - `entityReadRules` of the app's entities
  * @param {Readonly<Record<string, import('@donotdev/core/server').dndevSchema<unknown>>> | undefined} readSchemas - `entityReadSchemas` of the app's entities
+ * @param {boolean} expire - Hand the read's expiry to the rule (`false`: build-time params)
  * @returns {Promise<Array<{ param: string, value: string, record: Record<string, unknown> }>>}
- * @throws {Error} When the route has no collection or several params, no reader or read schema is given, or the read fails
+ * @throws {Error} When the route has no collection or several params, no reader, read rule or read schema is given, or the read fails
  * @since 0.3.1
  */
-async function listPublicRecords(route, crud, hiddenStatuses, readSchemas) {
+async function listPublicRecords(route, crud, readRules, readSchemas, expire) {
   const params = routeParams(route.path);
   const param = params[0];
   if (params.length !== 1 || !route.collection || !param) {
@@ -83,14 +108,14 @@ async function listPublicRecords(route, crud, hiddenStatuses, readSchemas) {
     );
   }
   const schema = routeReadSchema(route, readSchemas);
+  const rule = routeReadRule(route, readRules);
+  const at = new Date();
   let result;
   try {
     result = await crud.query(
       route.collection,
       {
-        where: [
-          { field: 'status', operator: 'not-in', value: [...hiddenStatuses] },
-        ],
+        where: rule.filter(at),
         limit: MAX_RECORDS_PER_ROUTE,
       },
       schema
@@ -105,6 +130,7 @@ async function listPublicRecords(route, crud, hiddenStatuses, readSchemas) {
     );
   }
 
+  if (expire) await rule.expire(result.items, at);
   const records = [];
   for (const record of result.items) {
     const value = record[param];
@@ -124,12 +150,12 @@ async function listPublicRecords(route, crud, hiddenStatuses, readSchemas) {
  * @template {import('../next/index.js').PublicRoute} R
  * @param {readonly R[]} routes - Public routes (auth-only and `seo.noindex` routes already excluded by the build)
  * @param {import('@donotdev/core/server').ICrudAdapter | undefined} crud - Public (anonymous) CRUD reader; required when a route lists records
- * @param {readonly string[]} hiddenStatuses - `HIDDEN_STATUSES` from @donotdev/core/server (statuses never public)
+ * @param {Readonly<Record<string, import('../next/index.js').PublicReadRule>>} [readRules] - `entityReadRules` of the app's entities; required when a route lists records
  * @param {Readonly<Record<string, import('@donotdev/core/server').dndevSchema<unknown>>>} [readSchemas] - `entityReadSchemas` of the app's entities; required when a route lists records
  * @returns {Promise<Array<{ route: R, path: string, record?: Record<string, unknown> }>>} Pages, never a `:param` template
- * @throws {Error} When a dynamic route has no collection or several params, no reader or read schema is given, or the read fails
+ * @throws {Error} When a dynamic route has no collection or several params, no reader, read rule or read schema is given, or the read fails
  */
-export async function listPublicPages(routes, crud, hiddenStatuses, readSchemas) {
+export async function listPublicPages(routes, crud, readRules, readSchemas) {
   const pages = [];
 
   for (const route of routes) {
@@ -140,8 +166,9 @@ export async function listPublicPages(routes, crud, hiddenStatuses, readSchemas)
     for (const { param, value, record } of await listPublicRecords(
       route,
       crud,
-      hiddenStatuses,
-      readSchemas
+      readRules,
+      readSchemas,
+      true
     )) {
       pages.push({
         route,
@@ -161,19 +188,20 @@ export async function listPublicPages(routes, crud, hiddenStatuses, readSchemas)
  *
  * @param {import('../next/index.js').PublicRoute} route - Route with one `:param` and a collection
  * @param {import('@donotdev/core/server').ICrudAdapter} crud - Public (anonymous) CRUD reader
- * @param {readonly string[]} hiddenStatuses - `HIDDEN_STATUSES` from @donotdev/core/server
+ * @param {Readonly<Record<string, import('../next/index.js').PublicReadRule>>} readRules - `entityReadRules` of the app's entities
  * @param {Readonly<Record<string, import('@donotdev/core/server').dndevSchema<unknown>>>} readSchemas - `entityReadSchemas` of the app's entities
  * @returns {Promise<Array<Record<string, string>>>} e.g. `[{ slug: 'cleanser' }]`
- * @throws {Error} When the route has no collection or several params, no reader or read schema is given, or the read fails
+ * @throws {Error} When the route has no collection or several params, no reader, read rule or read schema is given, or the read fails
  * @since 0.3.1
  *
  * @example
  * export async function generateStaticParams() {
- *   return listStaticParams({ path: '/produits/:slug', collection: 'products' }, CRUD, HIDDEN_STATUSES, READ_SCHEMAS);
+ *   return listStaticParams({ path: '/produits/:slug', collection: 'products' }, CRUD, READ_RULES, READ_SCHEMAS);
  * }
  */
-export async function listStaticParams(route, crud, hiddenStatuses, readSchemas) {
-  return (await listPublicRecords(route, crud, hiddenStatuses, readSchemas)).map(
+export async function listStaticParams(route, crud, readRules, readSchemas) {
+  // Build time: the pages expire by their own reads (readEntityPageRecord)
+  return (await listPublicRecords(route, crud, readRules, readSchemas, false)).map(
     ({ param, value }) => ({ [param]: value })
   );
 }
