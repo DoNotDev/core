@@ -9,7 +9,7 @@
  * @author AMBROISE PARK Consulting
  */
 
-import type { AIChatbotConfig } from './chatbotHost';
+import type { AIChatbotConfig } from './chat';
 import type { AIModelPrices, AITierModels } from './constants';
 
 /** AI error code type (derived from AI_ERROR_CODES constant) */
@@ -29,16 +29,16 @@ export interface AIAppConfig {
   tiers?: AITierModels;
   /**
    * Price of each model the tiers map to (USD per 1M input and output tokens), for the cost of
-   * the calls (`createChatGenerateFunction` fails at creation without a tier model's price).
+   * the model calls.
    */
   prices?: AIModelPrices;
   /**
-   * Jev (TypeSafe) judgement model the app's functions use, e.g. the chatbot's typed-text router
-   * (`createChatRouteFunction`). Required by those functions (they fail loud without it).
+   * Jev (TypeSafe) judgement model the app's functions use, e.g. the `ai` function's typed-text
+   * router (`ai/route`). Required by those functions (they fail loud without it).
    */
   jev?: { model: string };
   /**
-   * The decision-tree bot ({@link AIChatbotConfig}): set it and the framework mounts the bot
+   * The chatbot ({@link AIChatbotConfig}): set it and the framework mounts the bot
    * (`@donotdev/ai` installed); remove it and the bot is gone. Read by the client.
    */
   chatbot?: AIChatbotConfig;

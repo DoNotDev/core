@@ -355,6 +355,7 @@
     "open": "Otwórz nawigację",
     "breadcrumb": "Ścieżka nawigacji",
     "headerMenu": "Menu",
+    "new": "Nowe",
     "loadingProgress": "Postęp wczytywania strony"
   },
   "pwa": {
@@ -659,6 +660,16 @@
       "description": "Zaloguj się na swoje konto",
       "authNotAvailable": "Uwierzytelnianie jest niedostępne. Jeśli uważasz, że to błąd, skontaktuj się z pomocą techniczną.",
       "loading": "Ładowanie uwierzytelniania..."
+    },
+    "oauthConsent": {
+      "title": "Zezwolić aplikacji {{client}} na dostęp?",
+      "description": "Aplikacja {{client}} prosi o działanie w Twoim imieniu na tym koncie.",
+      "rights": "Ta aplikacja będzie mogła zrobić tutaj wszystko, co Ty możesz, w Twoim imieniu.",
+      "redirect": "Twoja odpowiedź zostanie wysłana do: {{host}}",
+      "approve": "Zezwól",
+      "deny": "Odmów",
+      "loading": "Wczytywanie żądania...",
+      "invalid": "To żądanie autoryzacji jest brakujące, nieznane lub wygasło. Zacznij od nowa w aplikacji, która Cię tu skierowała."
     }
   },
   "canvas": {

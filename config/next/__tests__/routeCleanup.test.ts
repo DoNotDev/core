@@ -90,4 +90,25 @@ describe('RouteHandler.findAppRouteSegments', () => {
       'webhook',
     ]);
   });
+
+  it("adds the literal first segment of the app's own rewrite sources", async () => {
+    put('src/app/auth/callback/route.next.ts', 'export function GET() {}\n');
+    const appRewrites = async () => ({
+      beforeFiles: [
+        { source: '/mcp', destination: 'https://x.supabase.co/functions/v1/ai/mcp' },
+        { source: '/mcp/:path*', destination: 'https://x.supabase.co/functions/v1/ai/mcp/:path*' },
+        { source: '/.well-known/oauth-protected-resource/mcp', destination: 'https://x.supabase.co/m' },
+      ],
+      afterFiles: [{ source: '/:slug', destination: '/elsewhere/:slug' }],
+    });
+
+    expect(await new NextRouteHandler({ appRewrites }).findAppRouteSegments()).toEqual([
+      '.well-known',
+      'auth',
+      'mcp',
+    ]);
+    expect(
+      await new NextRouteHandler({ appRewrites: async () => [{ source: '/feed', destination: '/api/feed' }] }).findAppRouteSegments()
+    ).toEqual(['auth', 'feed']);
+  });
 });

@@ -23,34 +23,9 @@
     "unread_one": "{{count}} ny besked",
     "unread_other": "{{count}} nye beskeder",
     "typingLimit": "Beskedgrænsen for denne samtale er nået: brug knapperne, eller start en ny samtale.",
-    "recovery": {
-      "text": "Her kan jeg ikke hjælpe videre.",
-      "contact": "Kontakt os"
-    },
-    "intents": {
-      "greeting": "En hilsen eller lidt småsnak for at starte: hej, hejsa, godmorgen, hvordan går det",
-      "goodbye": "At sige farvel eller afslutte samtalen: farvel, vi ses, det var det",
-      "thanks": "At takke assistenten: tak, tusind tak, super, perfekt",
-      "isAI": "At spørge, om man taler med en robot, en AI eller et rigtigt menneske, eller hvad assistenten er",
-      "joke": "At bede om en vittighed, eller at fortælle en vittighed eller noget sjovt",
-      "contact": "At bede om at tale med en person eller et menneske, at blive sat i kontakt, eller at være irriteret på assistenten",
-      "faq": "Et spørgsmål, som sidens FAQ kan besvare: praktiske oplysninger om virksomheden, dens tilbud, levering, betaling, betingelser"
-    },
-    "replies": {
-      "outOfScope": "Det ligger uden for, hvad jeg kan. Jeg kan hjælpe dig med:",
-      "unclear": "Jeg tror, der er sket en misforståelse: Jeg kan ikke forstå denne besked.",
-      "goodbye": "Tak skal du have, vi ses!",
-      "thanks": "Det var så lidt! Sig til, hvis du har brug for andet.",
-      "isAI": "Ja, jeg er AI-assistenten hos {{app}}.",
-      "joke": "Hvorfor er solbær røde? Fordi de er grønne.",
-      "jokeScope": "Ellers kan jeg hjælpe dig med:",
-      "contact": "Skal jeg sætte dig i kontakt med vores team?"
-    },
-    "abuse": {
-      "text": "Vær venligst høflig."
-    },
-    "blocked": {
-      "text": "Denne samtale er blokeret. Kontakt os for at fortsætte."
+    "handoff": {
+      "subject": "Spørgsmål fra assistenten",
+      "body": "Hej,\n\n\n\nSamtalens reference: {{ref}}"
     },
     "defaults": {
       "title": "Assistent",
@@ -62,7 +37,6 @@
     },
     "today": "I dag",
     "yesterday": "I går",
-    "options": "Se muligheder",
     "scrollDown": "Gå til seneste besked",
     "ticks": {
       "pending": "Sender",
@@ -77,505 +51,49 @@
     "picked": "(dit valg)",
     "changeAnswer": "Skift svar",
     "history": {
-      "unavailable": "(denne besked er ikke længere tilgængelig)",
       "open": "Tidligere samtaler",
       "back": "Tilbage til samtalen",
       "title": "Tidligere samtaler",
       "empty": "Ingen tidligere samtaler endnu",
       "failed": "Tidligere samtaler kunne ikke indlæses",
       "readOnly": "Tidligere samtale (skrivebeskyttet)"
-    }
-  },
-  "chatbotEditor": {
-    "canvasLabel": "Samtaletræ",
-    "panel": "Redigeringspanel",
-    "closePanel": "Tilbage til hele træet",
-    "language": "Vist sprog",
-    "selectNode": "Trin der skal redigeres",
-    "chooseTarget": "Vælg et trin",
-    "chooseAction": "Vælg en handling",
-    "chooseResolver": "Vælg et opslag",
-    "loading": "Indlæser samtalen…",
-    "version": "Udgivet version {{version}}",
-    "unpublished": "Endnu ikke udgivet",
-    "unsaved": "Ugemte ændringer",
-    "save": "Gem kladde",
-    "publish": "Udgiv",
-    "publishBlocked": "Problemer, der skal løses før udgivelse: {{count}}",
-    "noIssues": "Ingen problemer",
-    "treeIssues": "Problemer i hele træet",
-    "noSelection": "Vælg et trin på lærredet eller i listen for at redigere det.",
-    "missingText": "Ingen tekst endnu",
-    "quoted": "Hentet fra teksterne „{{namespace}}“: Rediger den dér.",
-    "placeholders": "Behold disse dynamiske værdier: {{names}}",
-    "droppedPlaceholders": "Ikke gemt: Teksten skal indeholde {{names}}.",
-    "liveValues": "Live-værdier",
-    "insertValue": "Indsæt {{label}}",
-    "lineAudience": "Hvem ser denne linje",
-    "shownTo": "Vises for: {{audience}}",
-    "onError": "Ved fejl",
-    "noNext": "Slut her",
-    "zoomIn": "Zoom ind",
-    "zoomOut": "Zoom ud",
-    "fitView": "Vis hele træet",
-    "flow": {
-      "nodeDescription": "Tryk på Enter eller mellemrumstasten for at redigere dette trin.",
-      "edgeDescription": "Forbindelse mellem to trin.",
-      "controls": "Lærredskontroller",
-      "minimap": "Oversigt",
-      "handle": "Forbindelsespunkt"
     },
-    "kind": {
-      "message": "Besked",
-      "menu": "Knapper",
-      "action": "Handling",
-      "prompt": "Spørgsmål",
-      "resolve": "Opslag",
-      "propose": "Forslag",
-      "generate": "Frit svar"
-    },
-    "level": {
-      "L1": "L1 · forberedt svar",
-      "L2": "L2 · dataopslag",
-      "L3": "L3 · modelkald"
-    },
-    "role": {
-      "text": "Tekst",
-      "label": "Knaptekst",
-      "intent": "Betydning (for indtastet tekst)",
-      "pending": "Vises under ventetid",
-      "placeholder": "Eksempel på svar",
-      "alt": "Anden formulering",
-      "groupText": "Linje før den bedste gruppe",
-      "results": "Linje før varerne",
-      "followUp": "Linje efter varerne",
-      "none": "Intet passer",
-      "instructions": "Instruktion (rolle, tone, grænser)",
-      "source": "Kilde (eneste viden)"
-    },
-    "node": {
-      "texts": "Tekster",
-      "noTexts": "Dette trin har ingen tekst.",
-      "settings": "Indstillinger",
-      "next": "Næste trin",
-      "onError": "Trin ved fejl",
-      "action": "Handling",
-      "actionIs": "Handling: {{name}}",
-      "resolver": "Opslag",
-      "resolverIs": "Opslag: {{name}} ({{level}})",
-      "level": "Niveau",
-      "answer": "Svarnøgle",
-      "addIntent": "Tilføj en betydning (for indtastet tekst)",
-      "remove": "Fjern dette trin",
-      "removeReferenced": "Andre dele peger på dette trin:",
-      "removeAndClear": "Fjern det og ryd disse links",
+    "task": "Din anmodning venter på godkendelse.",
+    "followUp": "Er der andet, jeg kan hjælpe med?",
+    "step": {
+      "yes": "Ja",
+      "no": "Nej",
+      "confirm": "Bekræft",
+      "skip": "Spring over",
       "cancel": "Annuller",
-      "source": "Varekilde",
-      "sourceIs": "Kilde: {{name}}",
-      "cut": "Mindste egnethed (0-4)",
-      "max": "Viste varer, højst",
-      "noneNext": "Trin når intet passer",
-      "addLabel": "Tilføj en knaptekst",
-      "addInstruction": "Tilføj en instruktion",
-      "removeInstruction": "Fjern instruktionen",
-      "addSource": "Tilføj en kilde",
-      "removeSource": "Fjern kilden",
-      "tier": "Model",
-      "maxTokens": "Længste svar (tokens)",
-      "tierIs": "Model: {{tier}}"
+      "submit": "Send",
+      "summary": "Her er dine svar. Tjek dem, og send dem så:"
     },
-    "choices": {
-      "title": "Knapper",
-      "item": "Knap {{id}}",
-      "target": "Går til",
-      "audience": "Hvem der ser den",
-      "add": "Tilføj en knap",
-      "remove": "Fjern denne knap",
-      "moveUp": "Flyt op",
-      "moveDown": "Flyt ned"
-    },
-    "scope": {
-      "title": "Hvad assistenten gør",
-      "hint": "Siges efter « Er du en robot? » og efter en vittighed: én linje pr. ting, assistenten hjælper med, hver vist for de besøgende, den gælder for. Påkrævet, så snart besøgende kan skrive.",
-      "line": "Linje {{position}}",
-      "add": "Tilføj en linje",
-      "remove": "Fjern denne linje"
-    },
-    "replies": {
-      "title": "Assistentens svar",
-      "hint": "Hvad assistenten siger til de skrevne beskeder, den selv svarer på. Hvert svar bruger frameworkets ordlyd, indtil du skriver din egen, på hvert sprog.",
-      "own": "Skriv vores egen ordlyd",
-      "framework": "Brug frameworkets ordlyd",
-      "outOfScope": "Et spørgsmål, den ikke kan svare på",
-      "unclear": "En besked, den ikke forstår",
-      "goodbye": "Farvel",
-      "thanks": "Tak",
-      "isAI": "« Er du en robot? »",
-      "joke": "En vittighed",
-      "contact": "En anmodning om at tale med en person",
-      "contactButton": "Titel på overdragelsesknappen"
-    },
-    "welcome": {
-      "title": "Velkomst pr. niveau",
-      "hint": "Hvert niveau starter på sit eget velkomsttrin, ellers på det nærmeste lavere niveaus. Til varianter inden for et niveau giver du det trin linjer med en betingelse.",
-      "below": "Som niveauet under"
-    },
-    "add": {
-      "title": "Tilføj et trin",
-      "id": "Trin-id",
-      "kind": "Type",
-      "submit": "Tilføj trinnet",
-      "invalidId": "Begynd med et bogstav, og brug derefter bogstaver, cifre, - eller _.",
-      "takenId": "Et trin har allerede dette id."
-    },
-    "condition": {
-      "everyone": "Alle",
-      "truthy": "{{fact}}: ja",
-      "falsy": "{{fact}}: nej",
-      "eq": "{{fact}} er {{value}}",
-      "neq": "{{fact}} er ikke {{value}}",
-      "gt": "{{fact}} over {{value}}",
-      "gte": "{{fact}} mindst {{value}}",
-      "lt": "{{fact}} under {{value}}",
-      "lte": "{{fact}} højst {{value}}",
-      "in": "{{fact}} er {{value}}",
-      "not": "Ikke ({{condition}})",
-      "complex": "Avanceret betingelse, vist ovenfor.",
-      "replace": "Erstat den",
-      "mode": "Kombiner",
-      "all": "Alle disse",
-      "any": "En af disse",
-      "clause": "Betingelse {{position}}",
-      "fact": "Oplysning",
-      "op": "Test",
-      "value": "Værdi",
-      "incomplete": "Ufuldstændig: ignoreres, indtil der angives en værdi.",
-      "addClause": "Tilføj en betingelse",
-      "removeClause": "Fjern denne betingelse"
-    },
-    "op": {
-      "truthy": "er ja",
-      "falsy": "er nej",
-      "eq": "er",
-      "neq": "er ikke",
-      "gt": "over",
-      "gte": "mindst",
-      "lt": "under",
-      "lte": "højst",
-      "in": "er en af (adskilt med komma)"
-    },
-    "fact": {
-      "channel": "Kanal",
-      "visited": "Har allerede set „{{node}}“",
-      "audience": "Målgruppe"
-    },
-    "references": {
-      "node": "Trin „{{node}}“",
-      "intent": "Indtastet hensigt „{{id}}“",
-      "fallback": "Træets reserve",
-      "welcome": "Velkomst for {{level}}"
-    },
-    "issue": {
-      "version": "Træformat {{version}} understøttes ikke (forventet: {{expected}}).",
-      "noWelcome": "Samtalen har intet velkomsttrin.",
-      "missingTarget": "Et link peger på et manglende trin „{{target}}“.",
-      "missingNode": "Appen bruger trinnet „{{node}}“, som samtalen ikke længere har: opret det igen med dette id.",
-      "deadEnd": "Trinnet „{{node}}“ er en blindgyde: bagefter har den besøgende intet at svare på og kan ikke skrive. Giv det et næste trin eller knapper, eller lad disse besøgende skrive.",
-      "noTarget": "Et link har endnu intet trin.",
-      "duplicateChoice": "To knapper har id’et „{{id}}“.",
-      "unregisteredAction": "Ukendt handling „{{name}}“.",
-      "unregisteredResolver": "Ukendt opslag „{{name}}“.",
-      "promptAnswer": "Spørgsmålet skal have en svarnøgle.",
-      "promptIntent": "Spørgsmålet skal have en betydning (hvordan et svar ser ud): uden den bliver en besked om noget andet taget som svaret.",
-      "resolveLevel": "Et opslag kan ikke have niveau L0.",
-      "freeTextMaxMessages": "Grænsen for indtastede beskeder skal være over nul.",
-      "missingText": "Teksten „{{key}}“ mangler på {{language}}.",
-      "noLanguage": "Samtalen har intet sprog.",
-      "invalidCondition": "En betingelse er ugyldig: angiv den igen i panelet.",
-      "unknownPlaceholder": "Teksten “{{key}}” på {{language}} bruger “{{name}}”, som ikke er en live-værdi i appen.",
-      "undeclaredFact": "En betingelse bruger „{{fact}}“, som appen ikke erklærer.",
-      "contractDuplicate": "Appen erklærer „{{name}}“ to gange (eller et tomt navn) i {{part}}.",
-      "contractReserved": "Appen må ikke erklære „{{name}}“: assistenten sætter den selv.",
-      "contractAudience": "Målgruppen \"{{audience}}\" er ikke sat korrekt op i appens assistentkontrakt: en målgruppe er customer, pro eller staff, og dens regel kræver login, en rolle eller et abonnementsniveau, der findes.",
-      "noContract": "Samtalen har ingen app-kontrakt.",
-      "unreferencedText": "Teksten \"{{key}}\" bruges af intet trin og intet opslag: fjern den, eller angiv den i teksterne for det opslag, der viser den.",
-      "menuRows": "Dette trin har {{count}} knapper: højst {{max}} (WhatsApp-liste).",
-      "buttonTitle": "Knappen „{{id}}“ har {{length}} tegn på {{language}}: højst {{max}}.",
-      "altNotAllowed": "Teksten \"{{key}}\" er en knaptekst, en betydning eller et eksempel: andre formuleringer gælder kun for et trins sætninger.",
-      "tooManyWordings": "Teksten \"{{key}}\" har for mange formuleringer: højst {{max}}.",
-      "unregisteredSource": "Ukendt kilde \"{{name}}\".",
-      "proposeCut": "Mindste egnethed skal være et heltal fra 0 til {{max}}.",
-      "proposeMax": "Antal viste varer skal være et heltal fra 1 til {{max}}.",
-      "proposeLevel": "Et forslagstrin skal være niveau L3.",
-      "contractSourceCard": "Appens kilde \"{{name}}\" viser kortet \"{{card}}\", som appen ikke erklærer.",
-      "noScope": "Besøgende kan skrive: skriv, hvad assistenten gør (scope). Det siges efter « Er du en robot? » og efter en vittighed.",
-      "noHandoff": "Besøgende kan skrive: appen skal have en overdragelseshandling (til en person) til « tale med et menneske » og de spørgsmål, assistenten ikke kan svare på.",
-      "reservedIntent": "Hensigten “{{id}}” bruger et navn, som assistenten holder for sig selv: omdøb den.",
-      "reply": "Svaret “{{id}}” er ikke et af assistentens svar eller har ingen linje.",
-      "contactChoiceLabel": "Et svar til @contact har ingen egen tekst: det viser overdragelsesknappens titel (Assistentens svar).",
-      "choiceLabel": "Hvert svar skal have en tekst.",
-      "handoffNode": "Overdragelsen er assistentens: før et svar til @contact i stedet for et trin, der kører « {{name}} ».",
-      "generateInstructions": "Et frit svar kræver mindst én instruktion.",
-      "generateTier": "Ukendt model »{{tier}}«.",
-      "generateSource": "Kilden »{{key}}« er ikke en tekst i botten.",
-      "generateParam": "Teksten \"{{key}}\" i det frie svar bruger \"{{name}}\", en værdi browseren sætter: den må ikke komme i prompten.",
-      "generateFromButton": "Kun en betydning af skrevet tekst må føre til det frie svar »{{target}}«: knapper fører til handlinger og forberedte svar.",
-      "fallbackAction": "Reserven »{{target}}« er et handlingstrin: det ville køre uden et tryk.",
-      "knowledgeTyping": "Viden er slået til, men besøgende kan ikke skrive: slå skrivning til (fri tekst, et spørgsmål, et forslags- eller svartrin)."
+    "invalid": {
+      "required": "Dette svar er påkrævet.",
+      "format": "Formatet er forkert: tjek det, du har skrevet.",
+      "pattern": "Dette svar stemmer ikke med det forventede.",
+      "range": "Dette tal ligger uden for det tilladte interval.",
+      "length": "Dette svar er for kort eller for langt.",
+      "option": "Vælg et af svarene nedenfor."
     },
     "error": {
-      "load": "Samtalen kunne ikke indlæses. Genindlæs siden for at prøve igen.",
-      "save": "Kladden kunne ikke gemmes. Dine ændringer bevares her: Prøv igen.",
-      "publish": "Udgivelsen mislykkedes. Dine ændringer bevares her: Prøv igen.",
-      "invalid": "Ret de viste problemer før udgivelse.",
-      "edit": "Denne ændring kunne ikke udføres.",
-      "dismiss": "Luk"
-    },
-    "issueAudience": "Til {{audience}}: {{issue}}",
-    "removeUnusedTexts": "Fjern ubrugte tekster",
-    "workshop": {
-      "legend": "Korttyper",
-      "canvasLabel": "Workshopkort",
-      "kind": {
-        "goto": "Gå til",
-        "fixed": "Fast",
-        "llm": "AI",
-        "exit": "Udgang"
-      },
-      "hint": {
-        "goto": "Spring til et niveau eller et eksisterende kort",
-        "fixed": "Fast svar, uden model",
-        "llm": "Svar fra søgning og model",
-        "exit": "Linkkort, tilbud, kontakt eller overdragelse"
-      },
-      "choice": "Valg",
-      "toFinish": "Mangler",
-      "greeting": "Hej, jeg er {{business}}s bot. Hvad kan jeg gøre for dig?",
-      "untitled": "Skriv en titel",
-      "titleLabel": "Korttitel",
-      "keys": "Enter: næste kort · Tab: underkort · Esc: stop indtastning · 1-4: type · Del: fjern · Ctrl+Z: fortryd",
-      "undo": "Fortryd",
-      "redo": "Annuller fortryd",
-      "nothingToFinish": "Intet mangler",
-      "noKind": "Ingen type og intet underkort",
-      "gotoTitle": "Gå til: {{card}}",
-      "gotoSearch": "Skriv et par bogstaver fra et kort",
-      "level": "Niveau {{level}}",
-      "jumpsTo": "Går til: {{target}}",
-      "saved": "Gemt"
-    },
-    "wording": {
-      "add": "Tilføj en formulering",
-      "remove": "Fjern denne formulering"
-    },
-    "chooseSource": "Vælg en kilde",
-    "tier": {
-      "fast": "Hurtig",
-      "standard": "Standard",
-      "premium": "Premium"
-    },
-    "fallback": {
-      "label": "Når der ikke er nogen vej videre",
-      "handover": "Overdragelsen (standard)"
-    }
-  },
-  "chatbotEntities": {
-    "fields": {
-      "tenantId": "Assistent",
-      "version": "Version",
-      "document": "Dokument",
-      "language": "Sprog",
-      "namespace": "Navnerum for tekster",
-      "tree": "Samtale",
-      "messages": "Tekster",
-      "contract": "App-kontrakt",
-      "config": "Indstillinger",
-      "conversationId": "Samtale",
-      "treeVersion": "Samtalens version",
-      "seq": "Trinnummer",
-      "at": "Dato",
-      "channel": "Kanal",
-      "actor": "Taler",
-      "nodeId": "Trin",
-      "level": "Niveau",
-      "input": "Besøgendes input",
-      "outputs": "Assistentens svar",
-      "cost": "Pris",
-      "page": "Side",
-      "ended": "Nåede en slutning",
-      "entry": "Åbnet fra",
-      "device": "Enhed",
-      "audience": "Målgruppe",
-      "ruleRequired": "Login påkrævet",
-      "ruleRole": "Mindste rolle",
-      "ruleTier": "Mindste abonnementsniveau",
-      "kind": "Type",
-      "key": "Nøgle",
-      "question": "Spørgsmål",
-      "answer": "Svar",
-      "source": "Kilde",
-      "hash": "Hash",
-      "fetchedAt": "Læst"
-    },
-    "options": {
-      "actor": {
-        "user": "Besøgende",
-        "bot": "Assistent"
-      },
-      "level": {
-        "L0": "Fast manuskript",
-        "L1": "Forberedt svar",
-        "L2": "Opslag",
-        "L3": "Model"
-      },
-      "channel": {
-        "web": "Web",
-        "voice": "Stemme"
-      },
-      "device": {
-        "phone": "Telefon",
-        "desktop": "Computer"
-      },
-      "entry": {
-        "launcher": "Chatknap",
-        "teaser": "Teaser",
-        "link": "Link eller knap på siden"
-      },
-      "outcome": {
-        "answered": "Besvaret",
-        "action": "Handling",
-        "abandoned": "Afbrudt"
-      },
-      "audience": {
-        "public": "Alle",
-        "customer": "Kunder",
-        "pro": "Professionelle",
-        "staff": "Personale"
-      },
-      "kind": {
-        "faq": "FAQ"
-      }
+      "forbidden": "Her kan jeg ikke hjælpe videre.",
+      "in-progress": "Din anmodning behandles stadig. Vent et øjeblik.",
+      "key-reused": "Denne anmodning er allerede sendt med andre svar. Start forfra.",
+      "network": "Et øjeblik: prøv igen om et minut.",
+      "server": "Her kan jeg ikke hjælpe videre.",
+      "invalid-limit": "Jeg har svært ved at forstå. Du kan kontakte os i stedet."
     }
   },
   "chatbotAdmin": {
-    "period": "Seneste {{days}} dage",
-    "none": "Ingen",
-    "error": "Samtalerne kunne ikke indlæses.",
+    "error": "Det kunne ikke indlæses.",
     "retry": "Prøv igen",
-    "loading": "Indlæser samtalerne",
-    "empty": "Ingen samtaler de seneste {{days}} dage.",
-    "visitor": "Besøgende",
-    "tabs": {
-      "conversations": "Samtaler",
-      "stats": "Statistik",
-      "knowledge": "Viden"
-    },
-    "input": {
-      "choice": "Knap »{{label}}«",
-      "csat": "Bedømte samtalen {{score}}/3",
-      "csatComment": "Bedømte samtalen {{score}}/3 · {{comment}}",
-      "rating": {
-        "up": "Bedømte svaret 👍",
-        "down": "Bedømte svaret 👎",
-        "cleared": "Fjernede bedømmelsen"
-      },
-      "refused": "Afvist svar (ikke vist): {{text}}"
-    },
-    "conversations": {
-      "hint": "Alle assistentens samtaler, nyeste først. Vælg en for at se dens trin.",
-      "costValue": "${{usd}} · {{tokens}} tokens",
-      "columns": {
-        "at": "Dato",
-        "conversation": "Samtale",
-        "user": "Hvem",
-        "actor": "Taler",
-        "node": "Trin",
-        "message": "Besked",
-        "version": "Version",
-        "cost": "Pris",
-        "audience": "Målgruppe",
-        "device": "Enhed",
-        "entry": "Åbnet fra",
-        "outcome": "Udfald",
-        "turns": "Trin",
-        "ratings": "Bedømmelser"
-      },
-      "costTotal": "{{usd}} $",
-      "detail": "Trin i samtale {{id}}",
-      "open": "Åbn samtalen",
-      "ratings": "👍 {{up}} · 👎 {{down}}"
-    },
-    "stats": {
-      "hint": "Sådan klarer assistenten sig: samtaler, bedømmelser, spørgsmål uden svar, pris.",
-      "codeTree": "Før udgivelse",
-      "version": "Version {{version}}",
-      "kpi": {
-        "conversations": "Samtaler",
-        "percent": "{{percent}} %",
-        "handoffs": "Givet videre til en person",
-        "unmatched": "Skrevne spørgsmål, der ikke blev forstået",
-        "unmatchedValue": "{{unmatched}} af {{total}}",
-        "cost": "Modelpris",
-        "costValue": "${{usd}}",
-        "modelCalls": "Modelkald",
-        "answered": "Besvaret",
-        "actions": "Førte til en handling",
-        "abandoned": "Afbrudt",
-        "ratings": "Bedømmelser af svar",
-        "ratingsValue": "👍 {{up}} · 👎 {{down}}"
-      },
-      "unmatched": {
-        "title": "Spørgsmål, assistenten ikke forstod",
-        "hint": "{{count}} spørgsmål: føj de hyppigste til samtalen.",
-        "empty": "Alle skrevne spørgsmål blev forstået."
-      },
-      "nodes": {
-        "title": "Kørte trin"
-      },
-      "levels": {
-        "title": "Svar pr. niveau",
-        "hint": "Faste og forberedte svar koster ingenting; modelsvar koster tokens.",
-        "L0": "Fast manuskript",
-        "L1": "Forberedt svar",
-        "L2": "Opslag",
-        "L3": "Model"
-      },
-      "columns": {
-        "count": "Antal",
-        "version": "Version",
-        "node": "Trin",
-        "text": "Spørgsmål",
-        "date": "Dato",
-        "conversation": "Samtale",
-        "level": "Niveau",
-        "conversations": "Samtaler",
-        "answered": "Besvaret",
-        "handoff": "Givet videre til en person",
-        "action": "Handling",
-        "abandoned": "Afbrudt",
-        "up": "👍",
-        "down": "👎"
-      },
-      "by": {
-        "audience": "Efter målgruppe",
-        "device": "Efter enhed",
-        "entry": "Efter indgang",
-        "version": "Efter version",
-        "audienceColumn": "Målgruppe",
-        "deviceColumn": "Enhed",
-        "entryColumn": "Åbnet fra",
-        "versionColumn": "Version"
-      },
-      "downs": {
-        "title": "Svar bedømt 👎",
-        "hint": "Samtaler med et svar bedømt 👎. Åbn en: den besøgendes næste besked siger som regel, hvad der var galt.",
-        "empty": "Intet svar bedømt 👎."
-      }
-    },
-    "notConfigured": {
-      "title": "Ingen assistent konfigureret",
-      "description": "Tilføj ai.chatbot til appens konfiguration (src/config/app.ts) for at redigere og følge assistenten."
-    },
+    "empty": "Intet at vise.",
+    "more": "Indlæs flere",
+    "show": "Vis",
+    "done": "Udført.",
+    "failed": "Det lykkedes ikke. Prøv igen.",
     "pages": {
       "editor": "Assistentens editor"
     },
@@ -583,18 +101,680 @@
       "feature": "Assistent",
       "description": "Assistenten er ikke installeret i denne app."
     },
-    "knowledge": {
-      "hint": "Det, assistenten svarer ordret ud fra, når en besøgende stiller et praktisk spørgsmål. Opdater efter ændringer i FAQ'en.",
-      "refresh": "Opdater viden",
-      "refreshFailed": "Viden kunne ikke opdateres",
-      "refreshed": "Viden opdateret: {{written}} skrevet, {{unchanged}} uændret, {{deleted}} slettet",
-      "empty": "Ingen viden endnu. Opdater viden.",
-      "columns": {
-        "audience": "Niveau",
-        "language": "Sprog",
-        "question": "Spørgsmål",
-        "source": "Kilde",
-        "fetchedAt": "Læst"
+    "notConfigured": {
+      "title": "Ingen assistent konfigureret",
+      "description": "Appens ai-funktion svarer ikke: udrul appens funktioner (dndev deploy) for at bruge disse skærme."
+    }
+  },
+  "capability": {
+    "router": {
+      "clarify": "Undskyld, det forstod jeg ikke. Kan du formulere det anderledes?",
+      "offtopic": "Jeg kan kun hjælpe med dette websted og dets tjenester.",
+      "abuse": "Lad os holde en respektfuld tone.",
+      "blocked": "Denne samtale er lukket for øjeblikket.",
+      "unavailable": "Jeg kan ikke svare lige nu. Du kan kontakte os i stedet."
+    },
+    "welcome": {
+      "default": "Goddag! Hvordan kan jeg hjælpe dig?"
+    },
+    "greeting": {
+      "title": "Goddag",
+      "description": "Hilse eller spørge, hvordan det går, uden nogen anden anmodning (»hej«, »hej, hvordan går det?«)",
+      "reply": "Hej igen! Hvad vil du gøre?"
+    },
+    "goodbye": {
+      "title": "Farvel",
+      "description": "Sige farvel eller afslutte samtalen, uden nogen anden anmodning (»farvel«, »det var det«)",
+      "reply": "Tak skal du have, vi ses!"
+    },
+    "thanks": {
+      "title": "Tak",
+      "description": "Takke eller godkende, uden nogen anden anmodning (»tak«, »perfekt«)",
+      "reply": "Det var så lidt! Sig til, hvis du har brug for andet."
+    },
+    "joke": {
+      "title": "En vittighed",
+      "description": "At bede om en vittighed, eller at fortælle en vittighed eller noget sjovt",
+      "reply": "Haha! Hvorfor er solbær røde? Fordi de er grønne.\nWhat else?"
+    },
+    "faq": {
+      "title": "Spørgsmål",
+      "description": "Et generelt spørgsmål om tjenesten, webstedet eller appen (“hvor lang tid tager leveringen?”, “hvad hvis en pakke ankommer beskadiget?”)",
+      "none": "Jeg har ikke noget svar på det. Du kan kontakte os."
+    },
+    "faqSync": {
+      "title": "Opdater ofte stillede spørgsmål",
+      "done": "Ofte stillede spørgsmål er opdateret."
+    },
+    "answer": {
+      "title": "Stil et spørgsmål",
+      "description": "Et spørgsmål om vores produkter, tjenester eller vilkår, der kræver et skriftligt svar",
+      "none": "Jeg kunne ikke finde et pålideligt svar. Du kan kontakte os."
+    },
+    "search": {
+      "title": "Find det, der passer",
+      "description": "Beskrive, hvad man leder efter, for at få forslag (“noget til tør hud”, “en gave til min mor”)",
+      "input": {
+        "text": {
+          "title": "Hvad leder du efter?"
+        }
+      },
+      "empty": "Jeg fandt intet, der passer til din beskrivelse."
+    },
+    "orders": {
+      "title": "Mine ordrer",
+      "description": "Et spørgsmål om sine ordrer eller en ordres status (“hvor er min ordre?”, “er den sendt?”)"
+    },
+    "contact": {
+      "title": "Kontakt os",
+      "description": "Ønske at tale med en person eller teamet (“kan jeg tale med nogen?”, “hvordan kontakter jeg jer?”)",
+      "done": "Tak, din besked er sendt. Vi svarer dig på e-mail.",
+      "input": {
+        "email": {
+          "title": "Din e-mail"
+        },
+        "text": {
+          "title": "Din besked"
+        }
+      }
+    },
+    "problem": {
+      "title": "Meld et problem",
+      "description": "Melde et problem med et køb hos os, et produkt eller en tjeneste (“min pakke ankom beskadiget”, “en vare mangler”)",
+      "done": "Tak, din henvendelse er sendt. Vi vender tilbage til dig.",
+      "none": "Jeg kan ikke finde noget køb at melde om. Du kan kontakte os.",
+      "unknown": "Dette køb kan ikke vælges.",
+      "ask": {
+        "purchase": "Hvilket køb drejer det sig om?",
+        "guest": "Oplys dit ordrenummer og den e-mail, der blev brugt ved købet."
+      },
+      "input": {
+        "text": {
+          "title": "Hvad skete der?"
+        },
+        "purchase": {
+          "title": "Køb"
+        },
+        "orderNumber": {
+          "title": "Ordrenummer"
+        },
+        "email": {
+          "title": "E-mail brugt ved købet"
+        }
+      }
+    },
+    "bug": {
+      "title": "Meld en fejl",
+      "description": "Melde, at noget på webstedet, i appen eller i denne chat er i stykker, ser grimt ud eller ikke virker (“siden indlæses ikke”, “knappen gør ingenting”, “chatten gentager sig selv”, “beskederne ser forkerte ud”)",
+      "done": "Tak, fejlen er meldt.",
+      "input": {
+        "text": {
+          "title": "Hvad gik galt?"
+        },
+        "page": {
+          "title": "Side"
+        },
+        "appVersion": {
+          "title": "Appversion"
+        }
+      }
+    },
+    "taskStatus": {
+      "title": "Status på anmodningen",
+      "unknown": "Denne anmodning kan ikke findes."
+    },
+    "approve": {
+      "title": "Godkend",
+      "settled": "Denne anmodning er allerede behandlet eller udløbet."
+    },
+    "refuse": {
+      "title": "Afvis"
+    },
+    "rate": {
+      "title": "Bedøm svaret",
+      "unknown": "Dette svar kan ikke bedømmes.",
+      "input": {
+        "seq": {
+          "title": "Svar"
+        },
+        "value": {
+          "title": "Bedømmelse",
+          "options": {
+            "up": "Nyttigt",
+            "down": "Ikke nyttigt"
+          }
+        },
+        "contextId": {
+          "title": "Samtale"
+        }
+      }
+    },
+    "history": {
+      "title": "Mine samtaler"
+    },
+    "reportReply": {
+      "title": "Svar på en henvendelse",
+      "done": "Svar sendt.",
+      "unknown": "Denne henvendelse kan ikke findes.",
+      "noAddress": "Denne henvendelse har ingen adresse at svare til.",
+      "subject": "Svar på din besked",
+      "input": {
+        "reportId": {
+          "title": "Henvendelse"
+        },
+        "text": {
+          "title": "Svar"
+        }
+      }
+    },
+    "report": {
+      "subject": "Ny henvendelse: {{title}}",
+      "field": {
+        "text": "Besked",
+        "email": "E-mail",
+        "purchase": "Køb",
+        "page": "Side",
+        "appVersion": "Appversion"
+      }
+    },
+    "reports": {
+      "title": "Rapporter",
+      "input": {
+        "status": {
+          "title": "Status",
+          "options": {
+            "open": "Åben",
+            "replied": "Besvaret"
+          }
+        }
+      },
+      "output": {
+        "reports": {
+          "title": "Rapporter",
+          "fields": {
+            "reportId": {
+              "title": "Rapport"
+            },
+            "kind": {
+              "title": "Type",
+              "options": {
+                "contact": "Kontaktformular",
+                "problem": "Problem",
+                "bug": "Fejl"
+              }
+            },
+            "status": {
+              "title": "Status",
+              "options": {
+                "open": "Åben",
+                "replied": "Besvaret"
+              }
+            },
+            "createdAt": {
+              "title": "Modtaget"
+            },
+            "contextId": {
+              "title": "Samtale"
+            },
+            "sub": {
+              "title": "Konto"
+            },
+            "language": {
+              "title": "Sprog"
+            },
+            "email": {
+              "title": "E-mail"
+            },
+            "text": {
+              "title": "Besked"
+            },
+            "purchase": {
+              "title": "Køb"
+            },
+            "page": {
+              "title": "Side"
+            },
+            "appVersion": {
+              "title": "App-version"
+            },
+            "reply": {
+              "title": "Svar"
+            },
+            "repliedAt": {
+              "title": "Besvaret"
+            }
+          }
+        }
+      }
+    },
+    "approvals": {
+      "title": "Anmodninger til godkendelse",
+      "output": {
+        "tasks": {
+          "title": "Anmodninger",
+          "fields": {
+            "taskId": {
+              "title": "Anmodning"
+            },
+            "capability": {
+              "title": "Handling"
+            },
+            "createdAt": {
+              "title": "Modtaget"
+            },
+            "expiresAt": {
+              "title": "Udløber"
+            },
+            "requester": {
+              "title": "Anmodet af"
+            },
+            "actor": {
+              "title": "Agent"
+            },
+            "language": {
+              "title": "Sprog"
+            },
+            "contextId": {
+              "title": "Samtale"
+            },
+            "input": {
+              "title": "Detaljer"
+            }
+          }
+        }
+      }
+    },
+    "conversations": {
+      "title": "Samtaler",
+      "input": {
+        "rating": {
+          "title": "Vurdering",
+          "options": {
+            "down": "Dårligt bedømt"
+          }
+        }
+      },
+      "output": {
+        "conversations": {
+          "title": "Samtaler",
+          "fields": {
+            "contextId": {
+              "title": "Samtale"
+            },
+            "sub": {
+              "title": "Konto"
+            },
+            "startedAt": {
+              "title": "Startet"
+            },
+            "lastAt": {
+              "title": "Seneste besked"
+            },
+            "turns": {
+              "title": "Ture"
+            },
+            "routes": {
+              "title": "Indtastede beskeder"
+            },
+            "ratingsUp": {
+              "title": "Tommel op"
+            },
+            "ratingsDown": {
+              "title": "Tommel ned"
+            }
+          }
+        }
+      }
+    },
+    "conversation": {
+      "title": "Samtale",
+      "input": {
+        "contextId": {
+          "title": "Samtale"
+        }
+      },
+      "output": {
+        "turns": {
+          "title": "Ture",
+          "fields": {
+            "seq": {
+              "title": "Nr."
+            },
+            "at": {
+              "title": "Tid"
+            },
+            "kind": {
+              "title": "Type",
+              "options": {
+                "call": "Handling",
+                "route": "Indtastet besked"
+              }
+            },
+            "text": {
+              "title": "Besøgende"
+            },
+            "reply": {
+              "title": "Bot"
+            },
+            "capability": {
+              "title": "Handling"
+            },
+            "outcome": {
+              "title": "Udfald",
+              "options": {
+                "clarify": "Uklart",
+                "offtopic": "Uden for emnet",
+                "abuse": "Misbrug",
+                "blocked": "Blokeret",
+                "unavailable": "Ikke tilgængelig"
+              }
+            },
+            "resultType": {
+              "title": "Resultat",
+              "options": {
+                "complete": "Færdig",
+                "input_required": "Kræver input",
+                "task": "Venter på godkendelse"
+              }
+            },
+            "status": {
+              "title": "HTTP-status"
+            },
+            "code": {
+              "title": "Fejlkode"
+            },
+            "rating": {
+              "title": "Vurdering",
+              "options": {
+                "up": "Tommel op",
+                "down": "Tommel ned"
+              }
+            },
+            "sub": {
+              "title": "Konto"
+            },
+            "actor": {
+              "title": "Agent"
+            },
+            "language": {
+              "title": "Sprog"
+            }
+          }
+        }
+      }
+    },
+    "stats": {
+      "title": "Statistik",
+      "input": {
+        "days": {
+          "title": "Periode (dage)"
+        }
+      },
+      "output": {
+        "since": {
+          "title": "Siden"
+        },
+        "conversations": {
+          "title": "Samtaler"
+        },
+        "calls": {
+          "title": "Udførte handlinger"
+        },
+        "routes": {
+          "title": "Indtastede beskeder"
+        },
+        "ratingsUp": {
+          "title": "Tommel op"
+        },
+        "ratingsDown": {
+          "title": "Tommel ned"
+        },
+        "capabilities": {
+          "title": "Handlinger",
+          "fields": {
+            "capability": {
+              "title": "Handling"
+            },
+            "calls": {
+              "title": "Udførte handlinger"
+            },
+            "errors": {
+              "title": "Fejl"
+            }
+          }
+        },
+        "outcomes": {
+          "title": "Ubesvarede beskeder",
+          "fields": {
+            "outcome": {
+              "title": "Udfald",
+              "options": {
+                "clarify": "Uklart",
+                "offtopic": "Uden for emnet",
+                "abuse": "Misbrug",
+                "blocked": "Blokeret",
+                "unavailable": "Ikke tilgængelig"
+              }
+            },
+            "count": {
+              "title": "Antal"
+            }
+          }
+        }
+      }
+    },
+    "faqEntries": {
+      "title": "FAQ-poster",
+      "input": {
+        "language": {
+          "title": "Sprog"
+        }
+      },
+      "output": {
+        "entries": {
+          "title": "Poster",
+          "fields": {
+            "language": {
+              "title": "Sprog"
+            },
+            "key": {
+              "title": "Nøgle"
+            },
+            "question": {
+              "title": "Spørgsmål"
+            },
+            "answer": {
+              "title": "Svar"
+            },
+            "permission": {
+              "title": "Tilladelse"
+            },
+            "actions": {
+              "title": "Opfølgningsknapper",
+              "fields": {
+                "name": {
+                  "title": "Handling"
+                },
+                "arguments": {
+                  "title": "Argumenter"
+                },
+                "title": {
+                  "title": "Etiket"
+                }
+              }
+            },
+            "feeder": {
+              "title": "Kilde",
+              "options": {
+                "editor": "Editor",
+                "app": "App",
+                "crawl": "Websted"
+              }
+            },
+            "source": {
+              "title": "Side"
+            }
+          }
+        }
+      }
+    },
+    "faqEntrySave": {
+      "title": "Gem en FAQ-post",
+      "fed": "Denne post kommer fra appen eller webstedet: ret den dér.",
+      "input": {
+        "language": {
+          "title": "Sprog"
+        },
+        "key": {
+          "title": "Nøgle"
+        },
+        "question": {
+          "title": "Spørgsmål"
+        },
+        "answer": {
+          "title": "Svar"
+        },
+        "permission": {
+          "title": "Tilladelse"
+        },
+        "actions": {
+          "title": "Opfølgningsknapper",
+          "fields": {
+            "name": {
+              "title": "Handling"
+            },
+            "arguments": {
+              "title": "Argumenter"
+            },
+            "title": {
+              "title": "Etiket"
+            }
+          }
+        }
+      },
+      "output": {
+        "saved": {
+          "title": "Gemt"
+        }
+      }
+    },
+    "faqEntryDelete": {
+      "title": "Slet en FAQ-post",
+      "unknown": "Der er ingen editor-post med denne nøgle.",
+      "input": {
+        "language": {
+          "title": "Sprog"
+        },
+        "key": {
+          "title": "Nøgle"
+        }
+      },
+      "output": {
+        "deleted": {
+          "title": "Slettet"
+        }
+      }
+    },
+    "botSettings": {
+      "title": "Botindstillinger",
+      "output": {
+        "draft": {
+          "title": "Kladde",
+          "fields": {
+            "disabled": {
+              "title": "Deaktiverede handlinger"
+            },
+            "approval": {
+              "title": "Godkendelse pr. handling",
+              "options": {
+                "auto": "Automatisk",
+                "manual": "Manuel"
+              }
+            },
+            "texts": {
+              "title": "Overskrevne tekster"
+            },
+            "retentionDays": {
+              "title": "Gem samtaler (dage)"
+            }
+          }
+        },
+        "published": {
+          "title": "Udgivet",
+          "fields": {
+            "disabled": {
+              "title": "Deaktiverede handlinger"
+            },
+            "approval": {
+              "title": "Godkendelse pr. handling",
+              "options": {
+                "auto": "Automatisk",
+                "manual": "Manuel"
+              }
+            },
+            "texts": {
+              "title": "Overskrevne tekster"
+            },
+            "retentionDays": {
+              "title": "Gem samtaler (dage)"
+            }
+          }
+        },
+        "publishedAt": {
+          "title": "Udgivet den"
+        }
+      }
+    },
+    "botSettingsSave": {
+      "title": "Gem kladden til botindstillingerne",
+      "input": {
+        "disabled": {
+          "title": "Deaktiverede handlinger"
+        },
+        "approval": {
+          "title": "Godkendelse pr. handling",
+          "options": {
+            "auto": "Automatisk",
+            "manual": "Manuel"
+          }
+        },
+        "texts": {
+          "title": "Overskrevne tekster"
+        },
+        "retentionDays": {
+          "title": "Gem samtaler (dage)"
+        }
+      },
+      "output": {
+        "saved": {
+          "title": "Gemt"
+        }
+      }
+    },
+    "botSettingsPublish": {
+      "title": "Udgiv botindstillingerne",
+      "output": {
+        "publishedAt": {
+          "title": "Udgivet den"
+        }
+      }
+    },
+    "paging": {
+      "limit": {
+        "title": "Sidestørrelse",
+        "description": "Hvor mange elementer der højst returneres"
+      },
+      "startAfter": {
+        "title": "Start efter",
+        "description": "Hvor siden starter: det sidste element på forrige side (dens „Sidste element“)"
+      },
+      "hasMore": {
+        "title": "Flere findes",
+        "description": "Om der følger flere elementer efter denne side"
+      },
+      "lastVisible": {
+        "title": "Sidste element",
+        "description": "Det sidste element på denne side: giv det som „Start efter“ for at læse næste side"
       }
     }
   }

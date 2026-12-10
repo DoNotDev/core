@@ -2,6 +2,6 @@
 
 export * from './constants';
 export * from './types';
-export * from './chatbot';
-export * from './chatbotHost';
+export * from './capability';
+export * from './chat';
 export * from './jev';

@@ -95,9 +95,12 @@ export const proxyMethods = {
   },
 
   /**
-   * First URL segments of the app's own (not generated) route files outside
-   * `src/app/[lang]` (2+ languages): route handlers such as
-   * `src/app/auth/callback/route.next.ts` → `auth`. Route groups are not URL segments.
+   * First URL segments the app serves itself outside `src/app/[lang]` (2+ languages):
+   * its own (not generated) route files, such as `src/app/auth/callback/route.next.ts`
+   * → `auth` (route groups are not URL segments), and the sources of its own Next
+   * `rewrites` (`/mcp/:path*` → `mcp`; a parameter first segment names none). The proxy
+   * runs before Next's rewrites: without this it would serve `/mcp` as the default
+   * language's `/fr/mcp`, which no rewrite matches.
    *
    * @returns {Promise<string[]>} Sorted, unique
    * @since 0.2.3
@@ -118,6 +121,17 @@ export const proxyMethods = {
         .slice(0, -1)
         .filter((segment) => !/^\(.*\)$/.test(segment));
       if (first && first !== '[lang]') segments.add(first);
+    }
+    const rewrites = this.options.appRewrites ? await this.options.appRewrites() : [];
+    for (const { source } of Array.isArray(rewrites)
+      ? rewrites
+      : [
+          ...(rewrites.beforeFiles ?? []),
+          ...(rewrites.afterFiles ?? []),
+          ...(rewrites.fallback ?? []),
+        ]) {
+      const first = source.split('/')[1];
+      if (first && /^[\w.~-]+$/.test(first)) segments.add(first);
     }
     return [...segments].sort();
   },
@@ -376,7 +390,7 @@ const LANGUAGE_ROUTING = {
 /** Request header of the URL's language, read by the 404 page (src/app/global-not-found) */
 const LANGUAGE_HEADER = ${JSON.stringify(NEXT_RENDER.languageHeader)};
 
-/** First URL segments of the app's hand-written routes outside src/app/[lang] (route handlers) */
+/** First URL segments the app serves itself outside src/app/[lang] (route handlers, its next.config rewrites) */
 const APP_ROUTE_SEGMENTS: readonly string[] = ${JSON.stringify(this.appRouteSegments)};
 `
       : '';
@@ -442,7 +456,7 @@ function route(${routeParams}): NextResponse {
     // renders in the URL's language
     const url = splitLanguagePath(pathname, LANGUAGE_ROUTING);
     request.headers.set(LANGUAGE_HEADER, url.language);
-    // Unprefixed and not a hand-written route: the app/[lang] route would read its first
+    // Unprefixed and not the app's own route or rewrite: the app/[lang] route would read its first
     // segment as a language. Served as an unknown URL of the default language instead.
     if (!url.prefixed && !APP_ROUTE_SEGMENTS.includes(pathname.split('/')[1] ?? '')) {
       return NextResponse.rewrite(

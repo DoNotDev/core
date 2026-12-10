@@ -23,34 +23,9 @@
     "unread_one": "{{count}} nieuw bericht",
     "unread_other": "{{count}} nieuwe berichten",
     "typingLimit": "Berichtenlimiet voor dit gesprek bereikt: gebruik de knoppen of begin een nieuw gesprek.",
-    "recovery": {
-      "text": "Hier kan ik niet verder helpen.",
-      "contact": "Contact opnemen"
-    },
-    "intents": {
-      "greeting": "Een begroeting of een praatje om te beginnen: hallo, hoi, goedemorgen, hoe gaat het",
-      "goodbye": "Afscheid nemen of het gesprek beëindigen: doei, tot ziens, dat was het",
-      "thanks": "De assistent bedanken: dank je, bedankt, top, perfect",
-      "isAI": "Vragen of je met een robot, een AI of een echt persoon praat, of wat de assistent is",
-      "joke": "Om een grap vragen, of een grap of iets grappigs vertellen",
-      "contact": "Vragen om met een persoon of een mens te praten, in contact gebracht te worden, of geïrriteerd zijn door de assistent",
-      "faq": "Een vraag die de FAQ van de site kan beantwoorden: praktische informatie over het bedrijf, het aanbod, levering, betaling, voorwaarden"
-    },
-    "replies": {
-      "outOfScope": "Dat valt buiten wat ik kan. Ik kan je helpen met:",
-      "unclear": "Ik denk dat er iets misging in de communicatie: ik begrijp dit bericht niet.",
-      "goodbye": "Bedankt, tot snel!",
-      "thanks": "Graag gedaan! Laat het me weten als je nog iets nodig hebt.",
-      "isAI": "Ja, ik ben de AI-assistent van {{app}}.",
-      "joke": "Wat is groen en rijdt op de weg? Een bromkommer.",
-      "jokeScope": "Verder kan ik je helpen met:",
-      "contact": "Zal ik je in contact brengen met ons team?"
-    },
-    "abuse": {
-      "text": "Blijf alsjeblieft beleefd."
-    },
-    "blocked": {
-      "text": "Dit gesprek is geblokkeerd. Neem contact met ons op om verder te gaan."
+    "handoff": {
+      "subject": "Vraag via de assistent",
+      "body": "Hallo,\n\n\n\nReferentie van het gesprek: {{ref}}"
     },
     "defaults": {
       "title": "Assistent",
@@ -62,7 +37,6 @@
     },
     "today": "Vandaag",
     "yesterday": "Gisteren",
-    "options": "Opties bekijken",
     "scrollDown": "Naar het laatste bericht",
     "ticks": {
       "pending": "Wordt verzonden",
@@ -77,505 +51,49 @@
     "picked": "(uw keuze)",
     "changeAnswer": "Antwoord wijzigen",
     "history": {
-      "unavailable": "(dit bericht is niet meer beschikbaar)",
       "open": "Eerdere gesprekken",
       "back": "Terug naar het gesprek",
       "title": "Eerdere gesprekken",
       "empty": "Nog geen eerdere gesprekken",
       "failed": "Eerdere gesprekken konden niet worden geladen",
       "readOnly": "Eerder gesprek (alleen lezen)"
-    }
-  },
-  "chatbotEditor": {
-    "canvasLabel": "Gespreksboom",
-    "panel": "Bewerkingspaneel",
-    "closePanel": "Terug naar de hele boom",
-    "language": "Getoonde taal",
-    "selectNode": "Te bewerken stap",
-    "chooseTarget": "Kies een stap",
-    "chooseAction": "Kies een actie",
-    "chooseResolver": "Kies een opzoeking",
-    "loading": "Gesprek laden…",
-    "version": "Gepubliceerde versie {{version}}",
-    "unpublished": "Nog niet gepubliceerd",
-    "unsaved": "Niet-opgeslagen wijzigingen",
-    "save": "Concept opslaan",
-    "publish": "Publiceren",
-    "publishBlocked": "Problemen om op te lossen vóór publicatie: {{count}}",
-    "noIssues": "Geen problemen",
-    "treeIssues": "Problemen in de hele boom",
-    "noSelection": "Selecteer een stap op het canvas of in de lijst om die te bewerken.",
-    "missingText": "Nog geen tekst",
-    "quoted": "Overgenomen uit de teksten ‘{{namespace}}’: bewerk het daar.",
-    "placeholders": "Behoud deze dynamische waarden: {{names}}",
-    "droppedPlaceholders": "Niet opgeslagen: de tekst moet {{names}} behouden.",
-    "liveValues": "Live waarden",
-    "insertValue": "{{label}} invoegen",
-    "lineAudience": "Wie deze regel ziet",
-    "shownTo": "Getoond aan: {{audience}}",
-    "onError": "Bij een fout",
-    "noNext": "Hier eindigen",
-    "zoomIn": "Inzoomen",
-    "zoomOut": "Uitzoomen",
-    "fitView": "Hele boom tonen",
-    "flow": {
-      "nodeDescription": "Druk op Enter of spatie om deze stap te bewerken.",
-      "edgeDescription": "Verbinding tussen twee stappen.",
-      "controls": "Canvasbediening",
-      "minimap": "Overzicht",
-      "handle": "Verbindingspunt"
     },
-    "kind": {
-      "message": "Bericht",
-      "menu": "Knoppen",
-      "action": "Actie",
-      "prompt": "Vraag",
-      "resolve": "Opzoeking",
-      "propose": "Voorstellen",
-      "generate": "Vrij antwoord"
-    },
-    "level": {
-      "L1": "L1 · voorbereid antwoord",
-      "L2": "L2 · gegevensopzoeking",
-      "L3": "L3 · modelaanroep"
-    },
-    "role": {
-      "text": "Tekst",
-      "label": "Knoplabel",
-      "intent": "Betekenis (voor getypte tekst)",
-      "pending": "Getoond tijdens het wachten",
-      "placeholder": "Voorbeeldantwoord",
-      "alt": "Andere formulering",
-      "groupText": "Zin voor de beste groep",
-      "results": "Zin voor de artikelen",
-      "followUp": "Zin na de artikelen",
-      "none": "Niets past",
-      "instructions": "Instructie (rol, toon, grenzen)",
-      "source": "Bron (enige kennis)"
-    },
-    "node": {
-      "texts": "Teksten",
-      "noTexts": "Deze stap heeft geen tekst.",
-      "settings": "Instellingen",
-      "next": "Volgende stap",
-      "onError": "Stap bij een fout",
-      "action": "Actie",
-      "actionIs": "Actie: {{name}}",
-      "resolver": "Opzoeking",
-      "resolverIs": "Opzoeking: {{name}} ({{level}})",
-      "level": "Niveau",
-      "answer": "Antwoordsleutel",
-      "addIntent": "Een betekenis toevoegen (voor getypte tekst)",
-      "remove": "Deze stap verwijderen",
-      "removeReferenced": "Andere onderdelen verwijzen naar deze stap:",
-      "removeAndClear": "Verwijderen en deze koppelingen wissen",
+    "task": "Je aanvraag wacht op goedkeuring.",
+    "followUp": "Kan ik je nog ergens anders mee helpen?",
+    "step": {
+      "yes": "Ja",
+      "no": "Nee",
+      "confirm": "Bevestigen",
+      "skip": "Overslaan",
       "cancel": "Annuleren",
-      "source": "Artikelbron",
-      "sourceIs": "Bron: {{name}}",
-      "cut": "Minimale geschiktheid (0-4)",
-      "max": "Getoonde artikelen, hoogstens",
-      "noneNext": "Stap als niets past",
-      "addLabel": "Een knoptitel toevoegen",
-      "addInstruction": "Instructie toevoegen",
-      "removeInstruction": "Instructie verwijderen",
-      "addSource": "Bron toevoegen",
-      "removeSource": "Bron verwijderen",
-      "tier": "Model",
-      "maxTokens": "Langste antwoord (tokens)",
-      "tierIs": "Model: {{tier}}"
+      "submit": "Versturen",
+      "summary": "Dit zijn je antwoorden. Controleer ze en verstuur ze dan:"
     },
-    "choices": {
-      "title": "Knoppen",
-      "item": "Knop {{id}}",
-      "target": "Gaat naar",
-      "audience": "Wie het ziet",
-      "add": "Knop toevoegen",
-      "remove": "Deze knop verwijderen",
-      "moveUp": "Omhoog",
-      "moveDown": "Omlaag"
-    },
-    "scope": {
-      "title": "Wat de assistent doet",
-      "hint": "Gezegd na « Ben je een robot? » en na een grap: één regel per ding waarmee de assistent helpt, elk getoond aan de bezoekers voor wie het geldt. Verplicht zodra bezoekers kunnen typen.",
-      "line": "Regel {{position}}",
-      "add": "Regel toevoegen",
-      "remove": "Deze regel verwijderen"
-    },
-    "replies": {
-      "title": "Antwoorden van de assistent",
-      "hint": "Wat de assistent zegt op getypte berichten die hij zelf beantwoordt. Elk zegt de tekst van het framework tot je je eigen tekst schrijft, in elke taal.",
-      "own": "Onze eigen tekst schrijven",
-      "framework": "De tekst van het framework gebruiken",
-      "outOfScope": "Een vraag die hij niet kan beantwoorden",
-      "unclear": "Een bericht dat hij niet begrijpt",
-      "goodbye": "Afscheid",
-      "thanks": "Bedankje",
-      "isAI": "« Ben je een robot? »",
-      "joke": "Een grap",
-      "contact": "Een verzoek om iemand te spreken",
-      "contactButton": "Titel van de overdrachtsknop"
-    },
-    "welcome": {
-      "title": "Welkom per niveau",
-      "hint": "Elk niveau begint bij zijn eigen welkomststap, anders bij die van het dichtstbijzijnde lagere niveau. Voor varianten binnen een niveau geef je die stap regels met een voorwaarde.",
-      "below": "Zoals het niveau eronder"
-    },
-    "add": {
-      "title": "Stap toevoegen",
-      "id": "Stap-id",
-      "kind": "Type",
-      "submit": "Stap toevoegen",
-      "invalidId": "Begin met een letter en gebruik daarna letters, cijfers, - of _.",
-      "takenId": "Er is al een stap met dit id."
-    },
-    "condition": {
-      "everyone": "Iedereen",
-      "truthy": "{{fact}}: ja",
-      "falsy": "{{fact}}: nee",
-      "eq": "{{fact}} is {{value}}",
-      "neq": "{{fact}} is niet {{value}}",
-      "gt": "{{fact}} meer dan {{value}}",
-      "gte": "{{fact}} minstens {{value}}",
-      "lt": "{{fact}} minder dan {{value}}",
-      "lte": "{{fact}} hoogstens {{value}}",
-      "in": "{{fact}} is {{value}}",
-      "not": "Niet ({{condition}})",
-      "complex": "Geavanceerde voorwaarde, hierboven getoond.",
-      "replace": "Vervangen",
-      "mode": "Combineren",
-      "all": "Al deze",
-      "any": "Een van deze",
-      "clause": "Voorwaarde {{position}}",
-      "fact": "Gegeven",
-      "op": "Test",
-      "value": "Waarde",
-      "incomplete": "Onvolledig: wordt genegeerd tot er een waarde is ingevuld.",
-      "addClause": "Voorwaarde toevoegen",
-      "removeClause": "Deze voorwaarde verwijderen"
-    },
-    "op": {
-      "truthy": "is ja",
-      "falsy": "is nee",
-      "eq": "is",
-      "neq": "is niet",
-      "gt": "meer dan",
-      "gte": "minstens",
-      "lt": "minder dan",
-      "lte": "hoogstens",
-      "in": "is een van (gescheiden door komma’s)"
-    },
-    "fact": {
-      "channel": "Kanaal",
-      "visited": "Heeft ‘{{node}}’ al gezien",
-      "audience": "Doelgroep"
-    },
-    "references": {
-      "node": "Stap ‘{{node}}’",
-      "intent": "Getypte bedoeling ‘{{id}}’",
-      "fallback": "De terugval van de boom",
-      "welcome": "Welkom van {{level}}"
-    },
-    "issue": {
-      "version": "Boomformaat {{version}} wordt niet ondersteund (verwacht: {{expected}}).",
-      "noWelcome": "Het gesprek heeft geen welkomststap.",
-      "missingTarget": "Een koppeling verwijst naar een ontbrekende stap ‘{{target}}’.",
-      "missingNode": "De app gebruikt stap ‘{{node}}’, die het gesprek niet meer heeft: maak hem opnieuw aan met deze id.",
-      "deadEnd": "Stap ‘{{node}}’ is een doodlopend punt: daarna kan de bezoeker niets antwoorden en niet typen. Geef hem een volgende stap of knoppen, of laat deze bezoekers typen.",
-      "noTarget": "Een koppeling heeft nog geen stap.",
-      "duplicateChoice": "Twee knoppen hebben het id ‘{{id}}’.",
-      "unregisteredAction": "Onbekende actie ‘{{name}}’.",
-      "unregisteredResolver": "Onbekende opzoeking ‘{{name}}’.",
-      "promptAnswer": "De vraag heeft een antwoordsleutel nodig.",
-      "promptIntent": "De vraag heeft een betekenis nodig (hoe een antwoord eruitziet): zonder die wordt een bericht over iets anders als antwoord genomen.",
-      "resolveLevel": "Een opzoeking kan niet niveau L0 hebben.",
-      "freeTextMaxMessages": "De limiet voor getypte berichten moet hoger zijn dan nul.",
-      "missingText": "Tekst ‘{{key}}’ ontbreekt in {{language}}.",
-      "noLanguage": "Het gesprek heeft geen taal.",
-      "invalidCondition": "Een voorwaarde is ongeldig: stel deze opnieuw in het paneel in.",
-      "unknownPlaceholder": "De tekst ‘{{key}}’ in {{language}} gebruikt ‘{{name}}’, dat geen live waarde van de app is.",
-      "undeclaredFact": "Een voorwaarde gebruikt ‘{{fact}}’, dat de app niet declareert.",
-      "contractDuplicate": "De app declareert ‘{{name}}’ twee keer (of een lege naam) in {{part}}.",
-      "contractReserved": "De app mag ‘{{name}}’ niet declareren: de assistent stelt dit zelf in.",
-      "contractAudience": "Doelgroep \"{{audience}}\" is niet goed ingesteld in het assistentcontract van de app: een doelgroep is customer, pro of staff, en de regel ervan vraagt om aanmelding, een rol of een bestaand abonnementsniveau.",
-      "noContract": "Het gesprek heeft geen app-contract.",
-      "unreferencedText": "Tekst \"{{key}}\" wordt door geen stap en geen opzoeking gebruikt: verwijder hem of declareer hem in de teksten van de opzoeking die hem toont.",
-      "menuRows": "Deze stap heeft {{count}} knoppen: hoogstens {{max}} (WhatsApp-lijst).",
-      "buttonTitle": "Knop ‘{{id}}’ heeft {{length}} tekens in {{language}}: hoogstens {{max}}.",
-      "altNotAllowed": "Tekst \"{{key}}\" is een knoplabel, een betekenis of een voorbeeld: andere formuleringen gelden alleen voor de zinnen van een stap.",
-      "tooManyWordings": "Tekst \"{{key}}\" heeft te veel formuleringen: hoogstens {{max}}.",
-      "unregisteredSource": "Onbekende bron \"{{name}}\".",
-      "proposeCut": "De minimale geschiktheid moet een geheel getal van 0 tot {{max}} zijn.",
-      "proposeMax": "Het aantal getoonde artikelen moet een geheel getal van 1 tot {{max}} zijn.",
-      "proposeLevel": "Een voorstelstap moet niveau L3 hebben.",
-      "contractSourceCard": "De bron \"{{name}}\" van de app toont kaart \"{{card}}\", die de app niet declareert.",
-      "noScope": "Bezoekers kunnen typen: schrijf wat de assistent doet (scope). Het wordt gezegd na « Ben je een robot? » en na een grap.",
-      "noHandoff": "Bezoekers kunnen typen: de app heeft een overdrachtsactie (naar een persoon) nodig voor « met een mens praten » en de vragen die de assistent niet kan beantwoorden.",
-      "reservedIntent": "Intentie “{{id}}” gebruikt een naam die de assistent voor zichzelf houdt: hernoem hem.",
-      "reply": "Antwoord “{{id}}” is geen antwoord van de assistent, of heeft geen regel.",
-      "contactChoiceLabel": "Een antwoord naar @contact heeft geen eigen label: het toont de titel van de overdrachtsknop (Antwoorden van de assistent).",
-      "choiceLabel": "Elk antwoord heeft een label nodig.",
-      "handoffNode": "De overdracht is van de assistent: leid een antwoord naar @contact in plaats van een stap die « {{name}} » uitvoert.",
-      "generateInstructions": "Een vrij antwoord heeft minstens één instructie nodig.",
-      "generateTier": "Onbekend model ‘{{tier}}’.",
-      "generateSource": "Bron ‘{{key}}’ is geen tekst van de bot.",
-      "generateParam": "De tekst \"{{key}}\" van het vrije antwoord gebruikt \"{{name}}\", een waarde die de browser instelt: die mag niet in de prompt.",
-      "generateFromButton": "Alleen een betekenis van getypte tekst mag naar het vrije antwoord ‘{{target}}’ leiden: knoppen leiden naar acties en voorbereide antwoorden.",
-      "fallbackAction": "De terugval ‘{{target}}’ is een actiestap: die zou zonder tik worden uitgevoerd.",
-      "knowledgeTyping": "Kennis staat aan maar bezoekers kunnen niet typen: zet typen aan (vrije tekst, een vraag, een voorstel- of antwoordstap)."
+    "invalid": {
+      "required": "Dit antwoord is verplicht.",
+      "format": "Het formaat klopt niet: controleer wat je hebt ingevuld.",
+      "pattern": "Dit antwoord komt niet overeen met wat verwacht wordt.",
+      "range": "Dit getal valt buiten het toegestane bereik.",
+      "length": "Dit antwoord is te kort of te lang.",
+      "option": "Kies een van de antwoorden hieronder."
     },
     "error": {
-      "load": "Het gesprek kon niet worden geladen. Laad de pagina opnieuw om het nogmaals te proberen.",
-      "save": "Het concept kon niet worden opgeslagen. Uw wijzigingen blijven hier bewaard: probeer het opnieuw.",
-      "publish": "Publiceren is mislukt. Uw wijzigingen blijven hier bewaard: probeer het opnieuw.",
-      "invalid": "Los de getoonde problemen op vóór het publiceren.",
-      "edit": "Deze wijziging kon niet worden toegepast.",
-      "dismiss": "Sluiten"
-    },
-    "issueAudience": "Voor {{audience}}: {{issue}}",
-    "removeUnusedTexts": "Ongebruikte teksten verwijderen",
-    "workshop": {
-      "legend": "Kaarttypen",
-      "canvasLabel": "Workshopkaart",
-      "kind": {
-        "goto": "Ga naar",
-        "fixed": "Vast",
-        "llm": "AI",
-        "exit": "Uitgang"
-      },
-      "hint": {
-        "goto": "Naar een niveau of een bestaande kaart springen",
-        "fixed": "Vast antwoord, zonder model",
-        "llm": "Antwoord uit zoeken en model",
-        "exit": "Linkkaart, offerte, contact of overdracht"
-      },
-      "choice": "Keuze",
-      "toFinish": "Af te maken",
-      "greeting": "Hallo, ik ben de bot van {{business}}. Wat kan ik voor u doen?",
-      "untitled": "Typ een titel",
-      "titleLabel": "Kaarttitel",
-      "keys": "Enter: volgende kaart · Tab: subkaart · Esc: stoppen met typen · 1-4: type · Del: verwijderen · Ctrl+Z: ongedaan maken",
-      "undo": "Ongedaan maken",
-      "redo": "Opnieuw",
-      "nothingToFinish": "Niets meer af te maken",
-      "noKind": "Geen type en geen subkaart",
-      "gotoTitle": "Ga naar: {{card}}",
-      "gotoSearch": "Typ een paar letters van een kaart",
-      "level": "Niveau {{level}}",
-      "jumpsTo": "Gaat naar: {{target}}",
-      "saved": "Opgeslagen"
-    },
-    "wording": {
-      "add": "Formulering toevoegen",
-      "remove": "Deze formulering verwijderen"
-    },
-    "chooseSource": "Kies een bron",
-    "tier": {
-      "fast": "Snel",
-      "standard": "Standaard",
-      "premium": "Premium"
-    },
-    "fallback": {
-      "label": "Als er geen weg verder is",
-      "handover": "De overdracht (standaard)"
-    }
-  },
-  "chatbotEntities": {
-    "fields": {
-      "tenantId": "Assistent",
-      "version": "Versie",
-      "document": "Document",
-      "language": "Taal",
-      "namespace": "Naamruimte van teksten",
-      "tree": "Gesprek",
-      "messages": "Teksten",
-      "contract": "App-contract",
-      "config": "Instellingen",
-      "conversationId": "Gesprek",
-      "treeVersion": "Versie van het gesprek",
-      "seq": "Stapnummer",
-      "at": "Datum",
-      "channel": "Kanaal",
-      "actor": "Spreker",
-      "nodeId": "Stap",
-      "level": "Niveau",
-      "input": "Invoer van de bezoeker",
-      "outputs": "Antwoord van de assistent",
-      "cost": "Kosten",
-      "page": "Pagina",
-      "ended": "Einde bereikt",
-      "entry": "Geopend via",
-      "device": "Apparaat",
-      "audience": "Doelgroep",
-      "ruleRequired": "Aanmelding vereist",
-      "ruleRole": "Minimale rol",
-      "ruleTier": "Minimaal abonnementsniveau",
-      "kind": "Soort",
-      "key": "Sleutel",
-      "question": "Vraag",
-      "answer": "Antwoord",
-      "source": "Bron",
-      "hash": "Hash",
-      "fetchedAt": "Gelezen op"
-    },
-    "options": {
-      "actor": {
-        "user": "Bezoeker",
-        "bot": "Assistent"
-      },
-      "level": {
-        "L0": "Vast script",
-        "L1": "Voorbereid antwoord",
-        "L2": "Opzoeking",
-        "L3": "Model"
-      },
-      "channel": {
-        "web": "Web",
-        "voice": "Stem"
-      },
-      "device": {
-        "phone": "Telefoon",
-        "desktop": "Computer"
-      },
-      "entry": {
-        "launcher": "Launcher",
-        "teaser": "Teaser",
-        "link": "Link of knop op de pagina"
-      },
-      "outcome": {
-        "answered": "Beantwoord",
-        "action": "Actie",
-        "abandoned": "Afgebroken"
-      },
-      "audience": {
-        "public": "Iedereen",
-        "customer": "Klanten",
-        "pro": "Professionals",
-        "staff": "Team"
-      },
-      "kind": {
-        "faq": "FAQ"
-      }
+      "forbidden": "Hier kan ik niet verder helpen.",
+      "in-progress": "Je aanvraag wordt nog verwerkt. Even geduld.",
+      "key-reused": "Deze aanvraag is al verstuurd met andere antwoorden. Begin opnieuw.",
+      "network": "Even geduld: probeer het over een minuut opnieuw.",
+      "server": "Hier kan ik niet verder helpen.",
+      "invalid-limit": "Ik begrijp het niet goed. Je kunt ook contact met ons opnemen."
     }
   },
   "chatbotAdmin": {
-    "period": "Laatste {{days}} dagen",
-    "none": "Geen",
-    "error": "De gesprekken konden niet worden geladen.",
+    "error": "Dit kon niet worden geladen.",
     "retry": "Opnieuw proberen",
-    "loading": "Gesprekken laden",
-    "empty": "Geen gesprek in de laatste {{days}} dagen.",
-    "visitor": "Bezoeker",
-    "tabs": {
-      "conversations": "Gesprekken",
-      "stats": "Statistieken",
-      "knowledge": "Kennis"
-    },
-    "input": {
-      "choice": "Knop ‘{{label}}’",
-      "csat": "Beoordeelde het gesprek {{score}}/3",
-      "csatComment": "Beoordeelde het gesprek {{score}}/3 · {{comment}}",
-      "rating": {
-        "up": "Beoordeelde het antwoord 👍",
-        "down": "Beoordeelde het antwoord 👎",
-        "cleared": "Verwijderde de beoordeling"
-      },
-      "refused": "Geweigerd antwoord (niet getoond): {{text}}"
-    },
-    "conversations": {
-      "hint": "Alle gesprekken van de assistent, nieuwste eerst. Kies er een om de stappen te zien.",
-      "costValue": "${{usd}} · {{tokens}} tokens",
-      "columns": {
-        "at": "Datum",
-        "conversation": "Gesprek",
-        "user": "Wie",
-        "actor": "Spreker",
-        "node": "Stap",
-        "message": "Bericht",
-        "version": "Versie",
-        "cost": "Kosten",
-        "audience": "Doelgroep",
-        "device": "Apparaat",
-        "entry": "Geopend via",
-        "outcome": "Afloop",
-        "turns": "Stappen",
-        "ratings": "Beoordelingen"
-      },
-      "costTotal": "{{usd}} $",
-      "detail": "Stappen van gesprek {{id}}",
-      "open": "Gesprek openen",
-      "ratings": "👍 {{up}} · 👎 {{down}}"
-    },
-    "stats": {
-      "hint": "Hoe de assistent presteert: gesprekken, beoordelingen, vragen zonder antwoord, kosten.",
-      "codeTree": "Voor publicatie",
-      "version": "Versie {{version}}",
-      "kpi": {
-        "conversations": "Gesprekken",
-        "percent": "{{percent}}%",
-        "handoffs": "Doorgegeven aan een persoon",
-        "unmatched": "Getypte vragen niet begrepen",
-        "unmatchedValue": "{{unmatched}} van {{total}}",
-        "cost": "Modelkosten",
-        "costValue": "${{usd}}",
-        "modelCalls": "Modelaanroepen",
-        "answered": "Beantwoord",
-        "actions": "Leidde tot een actie",
-        "abandoned": "Afgebroken",
-        "ratings": "Beoordelingen van antwoorden",
-        "ratingsValue": "👍 {{up}} · 👎 {{down}}"
-      },
-      "unmatched": {
-        "title": "Vragen die de assistent niet begreep",
-        "hint": "{{count}} vragen: voeg de meest voorkomende toe aan het gesprek.",
-        "empty": "Alle getypte vragen zijn begrepen."
-      },
-      "nodes": {
-        "title": "Uitgevoerde stappen"
-      },
-      "levels": {
-        "title": "Antwoorden per niveau",
-        "hint": "Vaste-script- en voorbereide antwoorden kosten niets; modelantwoorden kosten tokens.",
-        "L0": "Vast script",
-        "L1": "Voorbereid antwoord",
-        "L2": "Opzoeking",
-        "L3": "Model"
-      },
-      "columns": {
-        "count": "Aantal",
-        "version": "Versie",
-        "node": "Stap",
-        "text": "Vraag",
-        "date": "Datum",
-        "conversation": "Gesprek",
-        "level": "Niveau",
-        "conversations": "Gesprekken",
-        "answered": "Beantwoord",
-        "handoff": "Doorgezet naar een persoon",
-        "action": "Actie",
-        "abandoned": "Afgebroken",
-        "up": "👍",
-        "down": "👎"
-      },
-      "by": {
-        "audience": "Per doelgroep",
-        "device": "Per apparaat",
-        "entry": "Per ingang",
-        "version": "Per versie",
-        "audienceColumn": "Doelgroep",
-        "deviceColumn": "Apparaat",
-        "entryColumn": "Geopend via",
-        "versionColumn": "Versie"
-      },
-      "downs": {
-        "title": "Antwoorden beoordeeld met 👎",
-        "hint": "Gesprekken met een antwoord beoordeeld met 👎. Open er een: het volgende bericht van de bezoeker zegt meestal wat er mis was.",
-        "empty": "Geen antwoord beoordeeld met 👎."
-      }
-    },
-    "notConfigured": {
-      "title": "Geen assistent geconfigureerd",
-      "description": "Voeg ai.chatbot toe aan de app-configuratie (src/config/app.ts) om de assistent te bewerken en te volgen."
-    },
+    "empty": "Niets om te tonen.",
+    "more": "Meer laden",
+    "show": "Tonen",
+    "done": "Klaar.",
+    "failed": "Dit is niet gelukt. Probeer het opnieuw.",
     "pages": {
       "editor": "Editor van de assistent"
     },
@@ -583,18 +101,680 @@
       "feature": "Assistent",
       "description": "De assistent is niet geïnstalleerd in deze app."
     },
-    "knowledge": {
-      "hint": "Waaruit de assistent woordelijk antwoordt als een bezoeker een praktische vraag stelt. Vernieuw na een wijziging van de FAQ.",
-      "refresh": "Kennis vernieuwen",
-      "refreshFailed": "De kennis kon niet worden vernieuwd",
-      "refreshed": "Kennis vernieuwd: {{written}} geschreven, {{unchanged}} ongewijzigd, {{deleted}} verwijderd",
-      "empty": "Nog geen kennis. Vernieuw de kennis.",
-      "columns": {
-        "audience": "Niveau",
-        "language": "Taal",
-        "question": "Vraag",
-        "source": "Bron",
-        "fetchedAt": "Gelezen op"
+    "notConfigured": {
+      "title": "Geen assistent ingesteld",
+      "description": "De ai-functie van de app antwoordt niet: publiceer de functies van de app (dndev deploy) om deze schermen te gebruiken."
+    }
+  },
+  "capability": {
+    "router": {
+      "clarify": "Sorry, dat heb ik niet begrepen. Kunt u het anders formuleren?",
+      "offtopic": "Ik kan u alleen helpen met deze site en de bijbehorende diensten.",
+      "abuse": "Laten we beleefd blijven, alstublieft.",
+      "blocked": "Dit gesprek is voorlopig gesloten.",
+      "unavailable": "Ik kan nu niet antwoorden. U kunt in plaats daarvan contact met ons opnemen."
+    },
+    "welcome": {
+      "default": "Goedendag! Waarmee kan ik u helpen?"
+    },
+    "greeting": {
+      "title": "Goedendag",
+      "description": "Groeten of vragen hoe het gaat, zonder ander verzoek (“hallo”, “hoi, hoe gaat het?”)",
+      "reply": "Hallo weer! Wat wil je doen?"
+    },
+    "goodbye": {
+      "title": "Tot ziens",
+      "description": "Afscheid nemen of het gesprek beëindigen, zonder ander verzoek (“doei”, “dat was het”)",
+      "reply": "Bedankt, tot snel!"
+    },
+    "thanks": {
+      "title": "Bedankt",
+      "description": "Bedanken of goedkeuren, zonder ander verzoek (“bedankt”, “perfect”)",
+      "reply": "Graag gedaan! Laat het me weten als je nog iets nodig hebt."
+    },
+    "joke": {
+      "title": "Een grap",
+      "description": "Om een grap vragen, of een grap of iets grappigs vertellen",
+      "reply": "Haha! Wat is groen en rijdt op de weg? Een bromkommer.\nWhat else?"
+    },
+    "faq": {
+      "title": "Vragen",
+      "description": "Een algemene vraag over de dienst, de site of de app (“hoelang duurt de levering?”, “wat als een pakket beschadigd aankomt?”)",
+      "none": "Ik heb geen antwoord op die vraag. U kunt contact met ons opnemen."
+    },
+    "faqSync": {
+      "title": "De veelgestelde vragen bijwerken",
+      "done": "De veelgestelde vragen zijn bijgewerkt."
+    },
+    "answer": {
+      "title": "Een vraag stellen",
+      "description": "Een vraag over onze producten, diensten of voorwaarden waarop een uitgeschreven antwoord nodig is",
+      "none": "Ik heb geen betrouwbaar antwoord gevonden. U kunt contact met ons opnemen."
+    },
+    "search": {
+      "title": "Vinden wat bij u past",
+      "description": "Beschrijven wat men zoekt om suggesties te krijgen (“iets voor de droge huid”, “een cadeau voor mijn moeder”)",
+      "input": {
+        "text": {
+          "title": "Wat zoekt u?"
+        }
+      },
+      "empty": "Ik heb niets gevonden dat past bij uw omschrijving."
+    },
+    "orders": {
+      "title": "Mijn bestellingen",
+      "description": "Een vraag over de eigen bestellingen of de status van een bestelling (“waar is mijn bestelling?”, “is die al verzonden?”)"
+    },
+    "contact": {
+      "title": "Contact opnemen",
+      "description": "Iemand of het team willen spreken (“kan ik iemand spreken?”, “hoe kan ik contact met jullie opnemen?”)",
+      "done": "Bedankt, uw bericht is verzonden. Wij antwoorden u per e-mail.",
+      "input": {
+        "email": {
+          "title": "Uw e-mailadres"
+        },
+        "text": {
+          "title": "Uw bericht"
+        }
+      }
+    },
+    "problem": {
+      "title": "Een probleem melden",
+      "description": "Een probleem melden met een bij ons gedane aankoop, een product of een dienst (“mijn pakket is beschadigd aangekomen”, “er ontbreekt een artikel”)",
+      "done": "Bedankt, uw melding is verzonden. Wij nemen contact met u op.",
+      "none": "Ik vind geen aankoop om te melden. U kunt contact met ons opnemen.",
+      "unknown": "Deze aankoop kan niet worden gekozen.",
+      "ask": {
+        "purchase": "Over welke aankoop gaat het?",
+        "guest": "Geef uw bestelnummer en het e-mailadres op dat bij de aankoop is gebruikt."
+      },
+      "input": {
+        "text": {
+          "title": "Wat is er gebeurd?"
+        },
+        "purchase": {
+          "title": "Aankoop"
+        },
+        "orderNumber": {
+          "title": "Bestelnummer"
+        },
+        "email": {
+          "title": "E-mailadres van de aankoop"
+        }
+      }
+    },
+    "bug": {
+      "title": "Een fout melden",
+      "description": "Melden dat iets op de site, in de app of in deze chat kapot is, er lelijk uitziet of niet werkt (“de pagina laadt niet”, “de knop doet niets”, “de chat blijft zichzelf herhalen”, “de berichten zien er verkeerd uit”)",
+      "done": "Bedankt, de fout is gemeld.",
+      "input": {
+        "text": {
+          "title": "Wat ging er mis?"
+        },
+        "page": {
+          "title": "Pagina"
+        },
+        "appVersion": {
+          "title": "Appversie"
+        }
+      }
+    },
+    "taskStatus": {
+      "title": "Status van het verzoek",
+      "unknown": "Dit verzoek is niet gevonden."
+    },
+    "approve": {
+      "title": "Goedkeuren",
+      "settled": "Dit verzoek is al afgehandeld of verlopen."
+    },
+    "refuse": {
+      "title": "Weigeren"
+    },
+    "rate": {
+      "title": "Het antwoord beoordelen",
+      "unknown": "Dit antwoord kan niet worden beoordeeld.",
+      "input": {
+        "seq": {
+          "title": "Antwoord"
+        },
+        "value": {
+          "title": "Beoordeling",
+          "options": {
+            "up": "Nuttig",
+            "down": "Niet nuttig"
+          }
+        },
+        "contextId": {
+          "title": "Gesprek"
+        }
+      }
+    },
+    "history": {
+      "title": "Mijn gesprekken"
+    },
+    "reportReply": {
+      "title": "Op een melding reageren",
+      "done": "Antwoord verzonden.",
+      "unknown": "Deze melding is niet gevonden.",
+      "noAddress": "Deze melding heeft geen adres om op te antwoorden.",
+      "subject": "Antwoord op uw bericht",
+      "input": {
+        "reportId": {
+          "title": "Melding"
+        },
+        "text": {
+          "title": "Antwoord"
+        }
+      }
+    },
+    "report": {
+      "subject": "Nieuwe melding: {{title}}",
+      "field": {
+        "text": "Bericht",
+        "email": "E-mail",
+        "purchase": "Aankoop",
+        "page": "Pagina",
+        "appVersion": "Appversie"
+      }
+    },
+    "reports": {
+      "title": "Meldingen",
+      "input": {
+        "status": {
+          "title": "Status",
+          "options": {
+            "open": "Open",
+            "replied": "Beantwoord"
+          }
+        }
+      },
+      "output": {
+        "reports": {
+          "title": "Meldingen",
+          "fields": {
+            "reportId": {
+              "title": "Melding"
+            },
+            "kind": {
+              "title": "Soort",
+              "options": {
+                "contact": "Contactformulier",
+                "problem": "Probleem",
+                "bug": "Bug"
+              }
+            },
+            "status": {
+              "title": "Status",
+              "options": {
+                "open": "Open",
+                "replied": "Beantwoord"
+              }
+            },
+            "createdAt": {
+              "title": "Ontvangen"
+            },
+            "contextId": {
+              "title": "Gesprek"
+            },
+            "sub": {
+              "title": "Account"
+            },
+            "language": {
+              "title": "Taal"
+            },
+            "email": {
+              "title": "E-mail"
+            },
+            "text": {
+              "title": "Bericht"
+            },
+            "purchase": {
+              "title": "Aankoop"
+            },
+            "page": {
+              "title": "Pagina"
+            },
+            "appVersion": {
+              "title": "App-versie"
+            },
+            "reply": {
+              "title": "Antwoord"
+            },
+            "repliedAt": {
+              "title": "Beantwoord"
+            }
+          }
+        }
+      }
+    },
+    "approvals": {
+      "title": "Goed te keuren verzoeken",
+      "output": {
+        "tasks": {
+          "title": "Verzoeken",
+          "fields": {
+            "taskId": {
+              "title": "Verzoek"
+            },
+            "capability": {
+              "title": "Actie"
+            },
+            "createdAt": {
+              "title": "Ontvangen"
+            },
+            "expiresAt": {
+              "title": "Verloopt"
+            },
+            "requester": {
+              "title": "Aangevraagd door"
+            },
+            "actor": {
+              "title": "Agent"
+            },
+            "language": {
+              "title": "Taal"
+            },
+            "contextId": {
+              "title": "Gesprek"
+            },
+            "input": {
+              "title": "Details"
+            }
+          }
+        }
+      }
+    },
+    "conversations": {
+      "title": "Gesprekken",
+      "input": {
+        "rating": {
+          "title": "Beoordeling",
+          "options": {
+            "down": "Slecht beoordeeld"
+          }
+        }
+      },
+      "output": {
+        "conversations": {
+          "title": "Gesprekken",
+          "fields": {
+            "contextId": {
+              "title": "Gesprek"
+            },
+            "sub": {
+              "title": "Account"
+            },
+            "startedAt": {
+              "title": "Gestart"
+            },
+            "lastAt": {
+              "title": "Laatste bericht"
+            },
+            "turns": {
+              "title": "Beurten"
+            },
+            "routes": {
+              "title": "Getypte berichten"
+            },
+            "ratingsUp": {
+              "title": "Duim omhoog"
+            },
+            "ratingsDown": {
+              "title": "Duim omlaag"
+            }
+          }
+        }
+      }
+    },
+    "conversation": {
+      "title": "Gesprek",
+      "input": {
+        "contextId": {
+          "title": "Gesprek"
+        }
+      },
+      "output": {
+        "turns": {
+          "title": "Beurten",
+          "fields": {
+            "seq": {
+              "title": "Nr."
+            },
+            "at": {
+              "title": "Tijd"
+            },
+            "kind": {
+              "title": "Soort",
+              "options": {
+                "call": "Actie",
+                "route": "Getypt bericht"
+              }
+            },
+            "text": {
+              "title": "Bezoeker"
+            },
+            "reply": {
+              "title": "Bot"
+            },
+            "capability": {
+              "title": "Actie"
+            },
+            "outcome": {
+              "title": "Uitkomst",
+              "options": {
+                "clarify": "Onduidelijk",
+                "offtopic": "Off-topic",
+                "abuse": "Misbruik",
+                "blocked": "Geblokkeerd",
+                "unavailable": "Niet beschikbaar"
+              }
+            },
+            "resultType": {
+              "title": "Resultaat",
+              "options": {
+                "complete": "Klaar",
+                "input_required": "Invoer nodig",
+                "task": "Wacht op goedkeuring"
+              }
+            },
+            "status": {
+              "title": "HTTP-status"
+            },
+            "code": {
+              "title": "Foutcode"
+            },
+            "rating": {
+              "title": "Beoordeling",
+              "options": {
+                "up": "Duim omhoog",
+                "down": "Duim omlaag"
+              }
+            },
+            "sub": {
+              "title": "Account"
+            },
+            "actor": {
+              "title": "Agent"
+            },
+            "language": {
+              "title": "Taal"
+            }
+          }
+        }
+      }
+    },
+    "stats": {
+      "title": "Statistieken",
+      "input": {
+        "days": {
+          "title": "Periode (dagen)"
+        }
+      },
+      "output": {
+        "since": {
+          "title": "Sinds"
+        },
+        "conversations": {
+          "title": "Gesprekken"
+        },
+        "calls": {
+          "title": "Uitgevoerde acties"
+        },
+        "routes": {
+          "title": "Getypte berichten"
+        },
+        "ratingsUp": {
+          "title": "Duim omhoog"
+        },
+        "ratingsDown": {
+          "title": "Duim omlaag"
+        },
+        "capabilities": {
+          "title": "Acties",
+          "fields": {
+            "capability": {
+              "title": "Actie"
+            },
+            "calls": {
+              "title": "Uitgevoerde acties"
+            },
+            "errors": {
+              "title": "Fouten"
+            }
+          }
+        },
+        "outcomes": {
+          "title": "Onbeantwoorde berichten",
+          "fields": {
+            "outcome": {
+              "title": "Uitkomst",
+              "options": {
+                "clarify": "Onduidelijk",
+                "offtopic": "Off-topic",
+                "abuse": "Misbruik",
+                "blocked": "Geblokkeerd",
+                "unavailable": "Niet beschikbaar"
+              }
+            },
+            "count": {
+              "title": "Aantal"
+            }
+          }
+        }
+      }
+    },
+    "faqEntries": {
+      "title": "FAQ-items",
+      "input": {
+        "language": {
+          "title": "Taal"
+        }
+      },
+      "output": {
+        "entries": {
+          "title": "Items",
+          "fields": {
+            "language": {
+              "title": "Taal"
+            },
+            "key": {
+              "title": "Sleutel"
+            },
+            "question": {
+              "title": "Vraag"
+            },
+            "answer": {
+              "title": "Antwoord"
+            },
+            "permission": {
+              "title": "Machtiging"
+            },
+            "actions": {
+              "title": "Vervolgknoppen",
+              "fields": {
+                "name": {
+                  "title": "Actie"
+                },
+                "arguments": {
+                  "title": "Argumenten"
+                },
+                "title": {
+                  "title": "Label"
+                }
+              }
+            },
+            "feeder": {
+              "title": "Bron",
+              "options": {
+                "editor": "Editor",
+                "app": "App",
+                "crawl": "Site"
+              }
+            },
+            "source": {
+              "title": "Pagina"
+            }
+          }
+        }
+      }
+    },
+    "faqEntrySave": {
+      "title": "Een FAQ-item opslaan",
+      "fed": "Dit item komt uit de app of de site: wijzig het daar.",
+      "input": {
+        "language": {
+          "title": "Taal"
+        },
+        "key": {
+          "title": "Sleutel"
+        },
+        "question": {
+          "title": "Vraag"
+        },
+        "answer": {
+          "title": "Antwoord"
+        },
+        "permission": {
+          "title": "Machtiging"
+        },
+        "actions": {
+          "title": "Vervolgknoppen",
+          "fields": {
+            "name": {
+              "title": "Actie"
+            },
+            "arguments": {
+              "title": "Argumenten"
+            },
+            "title": {
+              "title": "Label"
+            }
+          }
+        }
+      },
+      "output": {
+        "saved": {
+          "title": "Opgeslagen"
+        }
+      }
+    },
+    "faqEntryDelete": {
+      "title": "Een FAQ-item verwijderen",
+      "unknown": "Er is geen editor-item met deze sleutel.",
+      "input": {
+        "language": {
+          "title": "Taal"
+        },
+        "key": {
+          "title": "Sleutel"
+        }
+      },
+      "output": {
+        "deleted": {
+          "title": "Verwijderd"
+        }
+      }
+    },
+    "botSettings": {
+      "title": "Botinstellingen",
+      "output": {
+        "draft": {
+          "title": "Concept",
+          "fields": {
+            "disabled": {
+              "title": "Uitgeschakelde acties"
+            },
+            "approval": {
+              "title": "Goedkeuring per actie",
+              "options": {
+                "auto": "Automatisch",
+                "manual": "Handmatig"
+              }
+            },
+            "texts": {
+              "title": "Vervangen teksten"
+            },
+            "retentionDays": {
+              "title": "Gesprekken bewaren (dagen)"
+            }
+          }
+        },
+        "published": {
+          "title": "Gepubliceerd",
+          "fields": {
+            "disabled": {
+              "title": "Uitgeschakelde acties"
+            },
+            "approval": {
+              "title": "Goedkeuring per actie",
+              "options": {
+                "auto": "Automatisch",
+                "manual": "Handmatig"
+              }
+            },
+            "texts": {
+              "title": "Vervangen teksten"
+            },
+            "retentionDays": {
+              "title": "Gesprekken bewaren (dagen)"
+            }
+          }
+        },
+        "publishedAt": {
+          "title": "Gepubliceerd op"
+        }
+      }
+    },
+    "botSettingsSave": {
+      "title": "Concept van de botinstellingen opslaan",
+      "input": {
+        "disabled": {
+          "title": "Uitgeschakelde acties"
+        },
+        "approval": {
+          "title": "Goedkeuring per actie",
+          "options": {
+            "auto": "Automatisch",
+            "manual": "Handmatig"
+          }
+        },
+        "texts": {
+          "title": "Vervangen teksten"
+        },
+        "retentionDays": {
+          "title": "Gesprekken bewaren (dagen)"
+        }
+      },
+      "output": {
+        "saved": {
+          "title": "Opgeslagen"
+        }
+      }
+    },
+    "botSettingsPublish": {
+      "title": "De botinstellingen publiceren",
+      "output": {
+        "publishedAt": {
+          "title": "Gepubliceerd op"
+        }
+      }
+    },
+    "paging": {
+      "limit": {
+        "title": "Paginagrootte",
+        "description": "Hoeveel items er maximaal worden teruggegeven"
+      },
+      "startAfter": {
+        "title": "Beginnen na",
+        "description": "Waar de pagina begint: het laatste item van de vorige pagina (het „Laatste item”)"
+      },
+      "hasMore": {
+        "title": "Meer beschikbaar",
+        "description": "Of er na deze pagina nog items volgen"
+      },
+      "lastVisible": {
+        "title": "Laatste item",
+        "description": "Het laatste item van deze pagina: geef het door als „Beginnen na” om de volgende pagina te lezen"
       }
     }
   }

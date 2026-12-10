@@ -15,6 +15,17 @@
  */
 
 /**
+ * A UUID (any version, either case), anchored: the one pattern of an id the framework issues
+ * ({@link generateUUID}, Postgres `gen_random_uuid()`). A string, so entity field validation and
+ * SQL CHECK constraints use it as is; `new RegExp(UUID_PATTERN)` to test in code.
+ *
+ * @version 0.1.0
+ * @since 0.5.0
+ */
+export const UUID_PATTERN =
+  '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$';
+
+/**
  * Generate a cryptographically random UUID v4.
  *
  * Uses `crypto.getRandomValues()` (universal) instead of `crypto.randomUUID()`

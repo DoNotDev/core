@@ -23,34 +23,9 @@
     "unread_one": "{{count}} neue Nachricht",
     "unread_other": "{{count}} neue Nachrichten",
     "typingLimit": "Nachrichtenlimit für dieses Gespräch erreicht: Nutzen Sie die Schaltflächen oder starten Sie das Gespräch neu.",
-    "recovery": {
-      "text": "Hier kann ich nicht weiterhelfen.",
-      "contact": "Kontakt aufnehmen"
-    },
-    "intents": {
-      "greeting": "Eine Begrüßung oder Small Talk zum Einstieg: hallo, hi, guten Morgen, wie geht's",
-      "goodbye": "Sich verabschieden oder das Gespräch beenden: tschüss, bis bald, das war's",
-      "thanks": "Sich bei der Assistentin bedanken: danke, vielen Dank, super, perfekt",
-      "isAI": "Fragen, ob man mit einem Roboter, einer KI oder einem echten Menschen spricht, oder was die Assistentin ist",
-      "joke": "Nach einem Witz fragen oder einen Witz oder etwas Lustiges erzählen",
-      "contact": "Mit einer Person oder einem Menschen sprechen wollen, verbunden werden wollen, oder über die Assistentin verärgert sein",
-      "faq": "Eine Frage, die die FAQ der Website beantworten kann: praktische Informationen über das Unternehmen, sein Angebot, Lieferung, Zahlung, Richtlinien"
-    },
-    "replies": {
-      "outOfScope": "Das gehört nicht zu dem, was ich kann. Ich kann Ihnen bei Folgendem helfen:",
-      "unclear": "Ich glaube, bei der Verständigung ist etwas schiefgegangen: Ich kann diese Nachricht nicht verstehen.",
-      "goodbye": "Vielen Dank, bis bald!",
-      "thanks": "Gern geschehen! Sagen Sie mir, wenn Sie noch etwas brauchen.",
-      "isAI": "Ja, ich bin die KI-Assistentin von {{app}}.",
-      "joke": "Was ist grün und klopft an die Tür? Ein Klopfsalat.",
-      "jokeScope": "Ansonsten kann ich Ihnen bei Folgendem helfen:",
-      "contact": "Soll ich Sie mit unserem Team in Verbindung bringen?"
-    },
-    "abuse": {
-      "text": "Bitte bleiben Sie höflich."
-    },
-    "blocked": {
-      "text": "Dieses Gespräch ist gesperrt. Um fortzufahren, kontaktieren Sie uns bitte."
+    "handoff": {
+      "subject": "Frage aus dem Chat der Assistentin",
+      "body": "Guten Tag,\n\n\n\nReferenz der Unterhaltung: {{ref}}"
     },
     "defaults": {
       "title": "Assistent",
@@ -62,7 +37,6 @@
     },
     "today": "Heute",
     "yesterday": "Gestern",
-    "options": "Optionen ansehen",
     "scrollDown": "Zur neuesten Nachricht",
     "ticks": {
       "pending": "Wird gesendet",
@@ -77,505 +51,49 @@
     "picked": "(Ihre Wahl)",
     "changeAnswer": "Antwort ändern",
     "history": {
-      "unavailable": "(diese Nachricht ist nicht mehr verfügbar)",
       "open": "Frühere Unterhaltungen",
       "back": "Zurück zur Unterhaltung",
       "title": "Frühere Unterhaltungen",
       "empty": "Noch keine früheren Unterhaltungen",
       "failed": "Frühere Unterhaltungen konnten nicht geladen werden",
       "readOnly": "Frühere Unterhaltung (nur lesen)"
-    }
-  },
-  "chatbotEditor": {
-    "canvasLabel": "Gesprächsbaum",
-    "panel": "Bearbeitungsbereich",
-    "closePanel": "Zurück zum gesamten Baum",
-    "language": "Angezeigte Sprache",
-    "selectNode": "Zu bearbeitender Schritt",
-    "chooseTarget": "Schritt auswählen",
-    "chooseAction": "Aktion auswählen",
-    "chooseResolver": "Abfrage auswählen",
-    "loading": "Gespräch wird geladen…",
-    "version": "Veröffentlichte Version {{version}}",
-    "unpublished": "Noch nicht veröffentlicht",
-    "unsaved": "Nicht gespeicherte Änderungen",
-    "save": "Entwurf speichern",
-    "publish": "Veröffentlichen",
-    "publishBlocked": "Probleme, die vor der Veröffentlichung zu beheben sind: {{count}}",
-    "noIssues": "Keine Probleme",
-    "treeIssues": "Probleme im gesamten Baum",
-    "noSelection": "Wählen Sie einen Schritt auf der Arbeitsfläche oder in der Liste aus, um ihn zu bearbeiten.",
-    "missingText": "Noch kein Text",
-    "quoted": "Übernommen aus den Texten „{{namespace}}“: Bearbeiten Sie ihn dort.",
-    "placeholders": "Diese dynamischen Werte beibehalten: {{names}}",
-    "droppedPlaceholders": "Nicht gespeichert: Der Text muss {{names}} enthalten.",
-    "liveValues": "Live-Werte",
-    "insertValue": "{{label}} einfügen",
-    "lineAudience": "Wer diese Zeile sieht",
-    "shownTo": "Angezeigt für: {{audience}}",
-    "onError": "Bei Fehler",
-    "noNext": "Hier enden",
-    "zoomIn": "Vergrößern",
-    "zoomOut": "Verkleinern",
-    "fitView": "Gesamten Baum anzeigen",
-    "flow": {
-      "nodeDescription": "Drücken Sie die Eingabetaste oder die Leertaste, um diesen Schritt zu bearbeiten.",
-      "edgeDescription": "Verbindung zwischen zwei Schritten.",
-      "controls": "Steuerung der Arbeitsfläche",
-      "minimap": "Übersicht",
-      "handle": "Verbindungspunkt"
     },
-    "kind": {
-      "message": "Nachricht",
-      "menu": "Schaltflächen",
-      "action": "Aktion",
-      "prompt": "Frage",
-      "resolve": "Abfrage",
-      "propose": "Vorschläge",
-      "generate": "Freie Antwort"
-    },
-    "level": {
-      "L1": "L1 · vorbereitete Antwort",
-      "L2": "L2 · Datenabfrage",
-      "L3": "L3 · Modellaufruf"
-    },
-    "role": {
-      "text": "Text",
-      "label": "Beschriftung der Schaltfläche",
-      "intent": "Bedeutung (für eingegebenen Text)",
-      "pending": "Anzeige während des Wartens",
-      "placeholder": "Beispielantwort",
-      "alt": "Andere Formulierung",
-      "groupText": "Satz vor der besten Gruppe",
-      "results": "Satz vor den Artikeln",
-      "followUp": "Satz nach den Artikeln",
-      "none": "Nichts passt",
-      "instructions": "Anweisung (Rolle, Ton, Grenzen)",
-      "source": "Quelle (einziges Wissen)"
-    },
-    "node": {
-      "texts": "Texte",
-      "noTexts": "Dieser Schritt enthält keinen Text.",
-      "settings": "Einstellungen",
-      "next": "Nächster Schritt",
-      "onError": "Schritt bei Fehler",
-      "action": "Aktion",
-      "actionIs": "Aktion: {{name}}",
-      "resolver": "Abfrage",
-      "resolverIs": "Abfrage: {{name}} ({{level}})",
-      "level": "Stufe",
-      "answer": "Antwortschlüssel",
-      "addIntent": "Bedeutung hinzufügen (für eingegebenen Text)",
-      "remove": "Diesen Schritt entfernen",
-      "removeReferenced": "Andere Stellen verweisen auf diesen Schritt:",
-      "removeAndClear": "Entfernen und diese Verknüpfungen löschen",
+    "task": "Ihre Anfrage wartet auf Freigabe.",
+    "followUp": "Kann ich sonst noch etwas für Sie tun?",
+    "step": {
+      "yes": "Ja",
+      "no": "Nein",
+      "confirm": "Bestätigen",
+      "skip": "Überspringen",
       "cancel": "Abbrechen",
-      "source": "Artikelquelle",
-      "sourceIs": "Quelle: {{name}}",
-      "cut": "Mindestpassung (0-4)",
-      "max": "Angezeigte Artikel, höchstens",
-      "noneNext": "Schritt, wenn nichts passt",
-      "addLabel": "Schaltflächentitel hinzufügen",
-      "addInstruction": "Anweisung hinzufügen",
-      "removeInstruction": "Anweisung entfernen",
-      "addSource": "Quelle hinzufügen",
-      "removeSource": "Quelle entfernen",
-      "tier": "Modell",
-      "maxTokens": "Längste Antwort (Tokens)",
-      "tierIs": "Modell: {{tier}}"
+      "submit": "Senden",
+      "summary": "Hier sind Ihre Antworten. Prüfen Sie sie und senden Sie sie dann ab:"
     },
-    "choices": {
-      "title": "Schaltflächen",
-      "item": "Schaltfläche {{id}}",
-      "target": "Führt zu",
-      "audience": "Wer sie sieht",
-      "add": "Schaltfläche hinzufügen",
-      "remove": "Diese Schaltfläche entfernen",
-      "moveUp": "Nach oben",
-      "moveDown": "Nach unten"
-    },
-    "scope": {
-      "title": "Was die Assistentin macht",
-      "hint": "Wird nach « Bist du ein Roboter? » und nach einem Witz gesagt: eine Zeile pro Sache, bei der die Assistentin hilft, jede für die Besucher, für die sie gilt. Pflicht, sobald Besucher schreiben können.",
-      "line": "Zeile {{position}}",
-      "add": "Zeile hinzufügen",
-      "remove": "Diese Zeile entfernen"
-    },
-    "replies": {
-      "title": "Antworten der Assistentin",
-      "hint": "Was die Assistentin auf Nachrichten antwortet, die sie selbst beantwortet. Jede sagt den Wortlaut des Frameworks, bis Sie Ihren eigenen schreiben, in jeder Sprache.",
-      "own": "Eigenen Wortlaut schreiben",
-      "framework": "Wortlaut des Frameworks verwenden",
-      "outOfScope": "Eine Frage, die sie nicht beantworten kann",
-      "unclear": "Eine Nachricht, die sie nicht versteht",
-      "goodbye": "Verabschiedung",
-      "thanks": "Dank",
-      "isAI": "« Bist du ein Roboter? »",
-      "joke": "Ein Witz",
-      "contact": "Der Wunsch, mit einer Person zu sprechen",
-      "contactButton": "Titel der Übergabe-Schaltfläche"
-    },
-    "welcome": {
-      "title": "Begrüßung pro Stufe",
-      "hint": "Jede Stufe beginnt mit ihrem eigenen Begrüßungsschritt, sonst mit dem der nächstniedrigeren Stufe. Für Varianten innerhalb einer Stufe gib diesem Schritt Zeilen mit einer Bedingung.",
-      "below": "Wie die Stufe darunter"
-    },
-    "add": {
-      "title": "Schritt hinzufügen",
-      "id": "Schritt-ID",
-      "kind": "Typ",
-      "submit": "Schritt hinzufügen",
-      "invalidId": "Beginnen Sie mit einem Buchstaben, danach sind Buchstaben, Ziffern, - oder _ erlaubt.",
-      "takenId": "Ein Schritt hat diese ID bereits."
-    },
-    "condition": {
-      "everyone": "Alle",
-      "truthy": "{{fact}}: ja",
-      "falsy": "{{fact}}: nein",
-      "eq": "{{fact}} ist {{value}}",
-      "neq": "{{fact}} ist nicht {{value}}",
-      "gt": "{{fact}} größer als {{value}}",
-      "gte": "{{fact}} mindestens {{value}}",
-      "lt": "{{fact}} kleiner als {{value}}",
-      "lte": "{{fact}} höchstens {{value}}",
-      "in": "{{fact}} ist {{value}}",
-      "not": "Nicht ({{condition}})",
-      "complex": "Erweiterte Bedingung, oben angezeigt.",
-      "replace": "Ersetzen",
-      "mode": "Verknüpfen",
-      "all": "Alle diese",
-      "any": "Eine davon",
-      "clause": "Bedingung {{position}}",
-      "fact": "Merkmal",
-      "op": "Prüfung",
-      "value": "Wert",
-      "incomplete": "Unvollständig: wird ignoriert, bis ein Wert angegeben ist.",
-      "addClause": "Bedingung hinzufügen",
-      "removeClause": "Diese Bedingung entfernen"
-    },
-    "op": {
-      "truthy": "ist ja",
-      "falsy": "ist nein",
-      "eq": "ist",
-      "neq": "ist nicht",
-      "gt": "größer als",
-      "gte": "mindestens",
-      "lt": "kleiner als",
-      "lte": "höchstens",
-      "in": "ist einer von (durch Komma getrennt)"
-    },
-    "fact": {
-      "channel": "Kanal",
-      "visited": "Hat „{{node}}“ bereits gesehen",
-      "audience": "Zielgruppe"
-    },
-    "references": {
-      "node": "Schritt „{{node}}“",
-      "intent": "Eingegebene Absicht „{{id}}“",
-      "fallback": "Der Ausweichschritt des Baums",
-      "welcome": "Begrüßung für {{level}}"
-    },
-    "issue": {
-      "version": "Das Baumformat {{version}} wird nicht unterstützt (erwartet: {{expected}}).",
-      "noWelcome": "Das Gespräch hat keinen Begrüßungsschritt.",
-      "missingTarget": "Eine Verknüpfung verweist auf den fehlenden Schritt „{{target}}“.",
-      "missingNode": "Die App nutzt den Schritt „{{node}}“, den die Unterhaltung nicht mehr hat: Legen Sie ihn mit dieser ID wieder an.",
-      "deadEnd": "Der Schritt „{{node}}“ ist eine Sackgasse: Danach kann der Besucher nichts antworten und nicht schreiben. Geben Sie ihm einen nächsten Schritt oder Schaltflächen, oder lassen Sie diese Besucher schreiben.",
-      "noTarget": "Eine Verknüpfung hat noch keinen Schritt.",
-      "duplicateChoice": "Zwei Schaltflächen haben die ID „{{id}}“.",
-      "unregisteredAction": "Unbekannte Aktion „{{name}}“.",
-      "unregisteredResolver": "Unbekannte Abfrage „{{name}}“.",
-      "promptAnswer": "Die Frage benötigt einen Antwortschlüssel.",
-      "promptIntent": "Die Frage benötigt eine Bedeutung (wie eine Antwort aussieht): ohne sie wird eine Nachricht zu etwas anderem als Antwort genommen.",
-      "resolveLevel": "Eine Abfrage kann nicht die Stufe L0 haben.",
-      "freeTextMaxMessages": "Das Limit für eingegebene Nachrichten muss größer als null sein.",
-      "missingText": "Der Text „{{key}}“ fehlt in {{language}}.",
-      "noLanguage": "Das Gespräch hat keine Sprache.",
-      "invalidCondition": "Eine Bedingung ist ungültig: Legen Sie sie im Bereich neu fest.",
-      "unknownPlaceholder": "Der Text „{{key}}“ in {{language}} verwendet „{{name}}“, das kein Live-Wert der App ist.",
-      "undeclaredFact": "Eine Bedingung verwendet „{{fact}}“, das die App nicht deklariert.",
-      "contractDuplicate": "Die App deklariert „{{name}}“ zweimal (oder einen leeren Namen) in {{part}}.",
-      "contractReserved": "Die App darf „{{name}}“ nicht deklarieren: Der Assistent setzt es selbst.",
-      "contractAudience": "Die Zielgruppe „{{audience}}“ ist im Assistentenvertrag der App falsch eingerichtet: Eine Zielgruppe ist customer, pro oder staff, und ihre Regel verlangt eine Anmeldung, eine Rolle oder eine bestehende Abostufe.",
-      "noContract": "Das Gespräch hat keinen App-Vertrag.",
-      "unreferencedText": "Der Text „{{key}}“ wird von keinem Schritt und keiner Abfrage verwendet: Entfernen Sie ihn oder deklarieren Sie ihn in den Texten der Abfrage, die ihn anzeigt.",
-      "menuRows": "Dieser Schritt hat {{count}} Schaltflächen: höchstens {{max}} (WhatsApp-Liste).",
-      "buttonTitle": "Schaltfläche „{{id}}“ hat {{length}} Zeichen in {{language}}: höchstens {{max}}.",
-      "altNotAllowed": "Text „{{key}}“ ist eine Schaltflächenbeschriftung, eine Bedeutung oder ein Platzhalter: Andere Formulierungen gelten nur für die Sätze eines Schritts.",
-      "tooManyWordings": "Text „{{key}}“ hat zu viele Formulierungen: höchstens {{max}}.",
-      "unregisteredSource": "Unbekannte Quelle „{{name}}“.",
-      "proposeCut": "Die Mindestpassung muss eine ganze Zahl von 0 bis {{max}} sein.",
-      "proposeMax": "Die Zahl der angezeigten Artikel muss eine ganze Zahl von 1 bis {{max}} sein.",
-      "proposeLevel": "Ein Vorschlagsschritt muss Stufe L3 haben.",
-      "contractSourceCard": "Die Quelle „{{name}}“ der App zeigt die Karte „{{card}}“, die die App nicht deklariert.",
-      "noScope": "Besucher können schreiben: Geben Sie an, was die Assistentin macht (Scope). Das wird nach « Bist du ein Roboter? » und nach einem Witz gesagt.",
-      "noHandoff": "Besucher können schreiben: Die App braucht eine Übergabe-Aktion (an eine Person) für « mit einem Menschen sprechen » und die Fragen, die die Assistentin nicht beantworten kann.",
-      "reservedIntent": "Die Absicht „{{id}}“ trägt einen Namen, den die Assistentin für sich reserviert: Benennen Sie sie um.",
-      "reply": "Die Antwort „{{id}}“ ist keine Antwort der Assistentin oder hat keine Zeile.",
-      "contactChoiceLabel": "Eine Antwort zu @contact hat keine eigene Beschriftung: Sie zeigt den Titel der Übergabe-Schaltfläche (Antworten der Assistentin).",
-      "choiceLabel": "Jede Antwort braucht eine Beschriftung.",
-      "handoffNode": "Die Übergabe gehört der Assistentin: Führen Sie eine Antwort zu @contact statt eines Schritts, der « {{name}} » ausführt.",
-      "generateInstructions": "Eine freie Antwort braucht mindestens eine Anweisung.",
-      "generateTier": "Unbekanntes Modell „{{tier}}“.",
-      "generateSource": "Die Quelle „{{key}}“ ist kein Text des Bots.",
-      "generateParam": "Der Text „{{key}}“ der freien Antwort verwendet „{{name}}“, einen Wert, den der Browser setzt: Er darf nicht in den Prompt.",
-      "generateFromButton": "Nur eine Bedeutung für getippten Text darf zur freien Antwort „{{target}}“ führen: Schaltflächen führen zu Aktionen und vorbereiteten Antworten.",
-      "fallbackAction": "Der Ausweichschritt „{{target}}“ ist ein Aktionsschritt: er liefe ohne Tippen.",
-      "knowledgeTyping": "Wissen ist aktiv, aber Besucher können nicht schreiben: Eingabe aktivieren (Freitext, eine Frage, ein Vorschlags- oder Antwortschritt)."
+    "invalid": {
+      "required": "Diese Antwort ist erforderlich.",
+      "format": "Das Format stimmt nicht: Bitte prüfen Sie Ihre Eingabe.",
+      "pattern": "Diese Antwort entspricht nicht dem Erwarteten.",
+      "range": "Diese Zahl liegt außerhalb des zulässigen Bereichs.",
+      "length": "Diese Antwort ist zu kurz oder zu lang.",
+      "option": "Bitte wählen Sie eine der Antworten unten."
     },
     "error": {
-      "load": "Das Gespräch konnte nicht geladen werden. Laden Sie die Seite neu, um es erneut zu versuchen.",
-      "save": "Der Entwurf konnte nicht gespeichert werden. Ihre Änderungen bleiben hier erhalten: Versuchen Sie es erneut.",
-      "publish": "Die Veröffentlichung ist fehlgeschlagen. Ihre Änderungen bleiben hier erhalten: Versuchen Sie es erneut.",
-      "invalid": "Beheben Sie die angezeigten Probleme vor der Veröffentlichung.",
-      "edit": "Diese Änderung konnte nicht übernommen werden.",
-      "dismiss": "Schließen"
-    },
-    "issueAudience": "Für {{audience}}: {{issue}}",
-    "removeUnusedTexts": "Unbenutzte Texte entfernen",
-    "workshop": {
-      "legend": "Kartentypen",
-      "canvasLabel": "Workshop-Karte",
-      "kind": {
-        "goto": "Gehe zu",
-        "fixed": "Fest",
-        "llm": "KI",
-        "exit": "Ausgang"
-      },
-      "hint": {
-        "goto": "Zu einer Ebene oder einer vorhandenen Karte springen",
-        "fixed": "Feste Antwort, ohne Modell",
-        "llm": "Antwort aus Suche und Modell",
-        "exit": "Linkkarte, Angebot, Kontakt oder Übergabe"
-      },
-      "choice": "Auswahl",
-      "toFinish": "Zu erledigen",
-      "greeting": "Hallo, ich bin der Bot von {{business}}. Was kann ich für Sie tun?",
-      "untitled": "Titel eingeben",
-      "titleLabel": "Kartentitel",
-      "keys": "Enter: nächste Karte · Tab: Unterkarte · Esc: Eingabe beenden · 1-4: Typ · Entf: löschen · Strg+Z: rückgängig",
-      "undo": "Rückgängig",
-      "redo": "Wiederholen",
-      "nothingToFinish": "Nichts mehr zu erledigen",
-      "noKind": "Kein Typ und keine Unterkarte",
-      "gotoTitle": "Gehe zu: {{card}}",
-      "gotoSearch": "Ein paar Buchstaben einer Karte eingeben",
-      "level": "Ebene {{level}}",
-      "jumpsTo": "Führt zu: {{target}}",
-      "saved": "Gespeichert"
-    },
-    "wording": {
-      "add": "Formulierung hinzufügen",
-      "remove": "Diese Formulierung entfernen"
-    },
-    "chooseSource": "Quelle wählen",
-    "tier": {
-      "fast": "Schnell",
-      "standard": "Standard",
-      "premium": "Premium"
-    },
-    "fallback": {
-      "label": "Wenn es nicht weitergeht",
-      "handover": "Die Übergabe (Standard)"
-    }
-  },
-  "chatbotEntities": {
-    "fields": {
-      "tenantId": "Assistent",
-      "version": "Version",
-      "document": "Dokument",
-      "language": "Sprache",
-      "namespace": "Textnamensraum",
-      "tree": "Gespräch",
-      "messages": "Texte",
-      "contract": "App-Vertrag",
-      "config": "Einstellungen",
-      "conversationId": "Gespräch",
-      "treeVersion": "Version des Gesprächs",
-      "seq": "Schrittnummer",
-      "at": "Datum",
-      "channel": "Kanal",
-      "actor": "Sprecher",
-      "nodeId": "Schritt",
-      "level": "Stufe",
-      "input": "Eingabe des Besuchers",
-      "outputs": "Antwort des Assistenten",
-      "cost": "Kosten",
-      "page": "Seite",
-      "ended": "Ende erreicht",
-      "entry": "Geöffnet über",
-      "device": "Gerät",
-      "audience": "Zielgruppe",
-      "ruleRequired": "Anmeldung erforderlich",
-      "ruleRole": "Mindestrolle",
-      "ruleTier": "Mindest-Abostufe",
-      "kind": "Art",
-      "key": "Schlüssel",
-      "question": "Frage",
-      "answer": "Antwort",
-      "source": "Quelle",
-      "hash": "Hash",
-      "fetchedAt": "Gelesen am"
-    },
-    "options": {
-      "actor": {
-        "user": "Besucher",
-        "bot": "Assistent"
-      },
-      "level": {
-        "L0": "Skriptgesteuert",
-        "L1": "Vorbereitete Antwort",
-        "L2": "Abfrage",
-        "L3": "Modell"
-      },
-      "channel": {
-        "web": "Web",
-        "voice": "Sprache"
-      },
-      "device": {
-        "phone": "Smartphone",
-        "desktop": "Desktop"
-      },
-      "entry": {
-        "launcher": "Launcher",
-        "teaser": "Teaser",
-        "link": "Link oder Seitenschaltfläche"
-      },
-      "outcome": {
-        "answered": "Beantwortet",
-        "action": "Aktion",
-        "abandoned": "Abgebrochen"
-      },
-      "audience": {
-        "public": "Alle",
-        "customer": "Kunden",
-        "pro": "Profis",
-        "staff": "Team"
-      },
-      "kind": {
-        "faq": "FAQ"
-      }
+      "forbidden": "Hier kann ich nicht weiterhelfen.",
+      "in-progress": "Ihre Anfrage wird noch bearbeitet. Bitte warten Sie einen Moment.",
+      "key-reused": "Diese Anfrage wurde bereits mit anderen Antworten gesendet. Bitte beginnen Sie erneut.",
+      "network": "Einen Moment bitte: Versuchen Sie es in einer Minute erneut.",
+      "server": "Hier kann ich nicht weiterhelfen.",
+      "invalid-limit": "Ich verstehe Sie leider nicht. Sie können uns stattdessen kontaktieren."
     }
   },
   "chatbotAdmin": {
-    "period": "Letzte {{days}} Tage",
-    "none": "Keine",
-    "error": "Die Gespräche konnten nicht geladen werden.",
+    "error": "Das konnte nicht geladen werden.",
     "retry": "Erneut versuchen",
-    "loading": "Gespräche werden geladen",
-    "empty": "Kein Gespräch in den letzten {{days}} Tagen.",
-    "visitor": "Besucher",
-    "tabs": {
-      "conversations": "Gespräche",
-      "stats": "Statistiken",
-      "knowledge": "Wissen"
-    },
-    "input": {
-      "choice": "Schaltfläche „{{label}}“",
-      "csat": "Gespräch mit {{score}}/3 bewertet",
-      "csatComment": "Gespräch mit {{score}}/3 bewertet · {{comment}}",
-      "rating": {
-        "up": "Antwort mit 👍 bewertet",
-        "down": "Antwort mit 👎 bewertet",
-        "cleared": "Bewertung entfernt"
-      },
-      "refused": "Abgelehnte Antwort (nicht angezeigt): {{text}}"
-    },
-    "conversations": {
-      "hint": "Alle Unterhaltungen des Assistenten, neueste zuerst. Wählen Sie eine aus, um ihre Schritte zu sehen.",
-      "costValue": "${{usd}} · {{tokens}} Tokens",
-      "columns": {
-        "at": "Datum",
-        "conversation": "Gespräch",
-        "user": "Wer",
-        "actor": "Sprecher",
-        "node": "Schritt",
-        "message": "Nachricht",
-        "version": "Version",
-        "cost": "Kosten",
-        "audience": "Zielgruppe",
-        "device": "Gerät",
-        "entry": "Geöffnet über",
-        "outcome": "Ergebnis",
-        "turns": "Schritte",
-        "ratings": "Bewertungen"
-      },
-      "costTotal": "{{usd}} $",
-      "detail": "Schritte der Unterhaltung {{id}}",
-      "open": "Gespräch öffnen",
-      "ratings": "👍 {{up}} · 👎 {{down}}"
-    },
-    "stats": {
-      "hint": "So schneidet der Assistent ab: Gespräche, Bewertungen, unbeantwortete Fragen, Kosten.",
-      "codeTree": "Vor der Veröffentlichung",
-      "version": "Version {{version}}",
-      "kpi": {
-        "conversations": "Gespräche",
-        "percent": "{{percent}} %",
-        "handoffs": "An eine Person übergeben",
-        "unmatched": "Eingetippte Fragen nicht verstanden",
-        "unmatchedValue": "{{unmatched}} von {{total}}",
-        "cost": "Modellkosten",
-        "costValue": "${{usd}}",
-        "modelCalls": "Modellaufrufe",
-        "answered": "Beantwortet",
-        "actions": "Zu einer Aktion geführt",
-        "abandoned": "Abgebrochen",
-        "ratings": "Bewertungen der Antworten",
-        "ratingsValue": "👍 {{up}} · 👎 {{down}}"
-      },
-      "unmatched": {
-        "title": "Fragen, die der Assistent nicht verstanden hat",
-        "hint": "{{count}} Fragen: Nehmen Sie die häufigen ins Gespräch auf.",
-        "empty": "Alle eingetippten Fragen wurden verstanden."
-      },
-      "nodes": {
-        "title": "Ausgeführte Schritte"
-      },
-      "levels": {
-        "title": "Antworten pro Stufe",
-        "hint": "Skriptgesteuerte und vorbereitete Antworten kosten nichts; Modellantworten kosten Tokens.",
-        "L0": "Skriptgesteuert",
-        "L1": "Vorbereitete Antwort",
-        "L2": "Abfrage",
-        "L3": "Modell"
-      },
-      "columns": {
-        "count": "Anzahl",
-        "version": "Version",
-        "node": "Schritt",
-        "text": "Frage",
-        "date": "Datum",
-        "conversation": "Gespräch",
-        "level": "Stufe",
-        "conversations": "Unterhaltungen",
-        "answered": "Beantwortet",
-        "handoff": "An eine Person übergeben",
-        "action": "Aktion",
-        "abandoned": "Abgebrochen",
-        "up": "👍",
-        "down": "👎"
-      },
-      "by": {
-        "audience": "Nach Zielgruppe",
-        "device": "Nach Gerät",
-        "entry": "Nach Einstiegspunkt",
-        "version": "Nach Version",
-        "audienceColumn": "Zielgruppe",
-        "deviceColumn": "Gerät",
-        "entryColumn": "Geöffnet über",
-        "versionColumn": "Version"
-      },
-      "downs": {
-        "title": "Mit 👎 bewertete Antworten",
-        "hint": "Gespräche mit einer 👎-Antwort. Öffnen Sie eines: Die nächste Nachricht des Besuchers sagt meist, was nicht passte.",
-        "empty": "Keine Antwort mit 👎 bewertet."
-      }
-    },
-    "notConfigured": {
-      "title": "Kein Assistent konfiguriert",
-      "description": "Fügen Sie ai.chatbot zur App-Konfiguration (src/config/app.ts) hinzu, um den Assistenten zu bearbeiten und zu verfolgen."
-    },
+    "empty": "Nichts anzuzeigen.",
+    "more": "Mehr laden",
+    "show": "Anzeigen",
+    "done": "Erledigt.",
+    "failed": "Das hat nicht geklappt. Bitte erneut versuchen.",
     "pages": {
       "editor": "Editor des Assistenten"
     },
@@ -583,18 +101,680 @@
       "feature": "Assistent",
       "description": "Der Assistent ist in dieser App nicht installiert."
     },
-    "knowledge": {
-      "hint": "Woraus der Assistent wörtlich antwortet, wenn ein Besucher eine praktische Frage stellt. Nach einer FAQ-Änderung aktualisieren.",
-      "refresh": "Wissen aktualisieren",
-      "refreshFailed": "Das Wissen konnte nicht aktualisiert werden",
-      "refreshed": "Wissen aktualisiert: {{written}} geschrieben, {{unchanged}} unverändert, {{deleted}} gelöscht",
-      "empty": "Noch kein Wissenseintrag. Aktualisieren Sie das Wissen.",
-      "columns": {
-        "audience": "Stufe",
-        "language": "Sprache",
-        "question": "Frage",
-        "source": "Quelle",
-        "fetchedAt": "Gelesen am"
+    "notConfigured": {
+      "title": "Kein Assistent eingerichtet",
+      "description": "Die ai-Funktion der App antwortet nicht: Stellen Sie die Funktionen der App bereit (dndev deploy), um diese Ansichten zu nutzen."
+    }
+  },
+  "capability": {
+    "router": {
+      "clarify": "Entschuldigung, das habe ich nicht verstanden. Könnten Sie es anders formulieren?",
+      "offtopic": "Ich kann Ihnen nur zu dieser Website und ihren Leistungen helfen.",
+      "abuse": "Bitte bleiben wir höflich.",
+      "blocked": "Dieses Gespräch ist vorerst geschlossen.",
+      "unavailable": "Ich kann gerade nicht antworten. Sie können uns stattdessen kontaktieren."
+    },
+    "welcome": {
+      "default": "Guten Tag! Wie kann ich Ihnen helfen?"
+    },
+    "greeting": {
+      "title": "Guten Tag",
+      "description": "Begrüßen oder fragen, wie es geht, ohne weiteres Anliegen („hallo“, „hi, wie geht’s?“)",
+      "reply": "Hallo noch einmal! Was möchten Sie tun?"
+    },
+    "goodbye": {
+      "title": "Auf Wiedersehen",
+      "description": "Sich verabschieden oder das Gespräch beenden, ohne weiteres Anliegen („tschüss“, „das war’s“)",
+      "reply": "Vielen Dank, bis bald!"
+    },
+    "thanks": {
+      "title": "Danke",
+      "description": "Danken oder zustimmen, ohne weiteres Anliegen („danke“, „perfekt“)",
+      "reply": "Gern geschehen! Sagen Sie mir, wenn Sie noch etwas brauchen."
+    },
+    "joke": {
+      "title": "Ein Witz",
+      "description": "Nach einem Witz fragen oder einen Witz oder etwas Lustiges erzählen",
+      "reply": "Haha! Was ist grün und klopft an die Tür? Ein Klopfsalat.\nWhat else?"
+    },
+    "faq": {
+      "title": "Fragen",
+      "description": "Eine allgemeine Frage zum Service, zur Website oder zur App („wie lange dauert die Lieferung?“, „was tun, wenn ein Paket beschädigt ankommt?“)",
+      "none": "Darauf habe ich keine Antwort. Sie können uns kontaktieren."
+    },
+    "faqSync": {
+      "title": "FAQ aktualisieren",
+      "done": "Die FAQ ist auf dem neuesten Stand."
+    },
+    "answer": {
+      "title": "Eine Frage stellen",
+      "description": "Eine Frage zu unseren Produkten, Leistungen oder Bedingungen, die eine ausformulierte Antwort erfordert",
+      "none": "Ich habe keine verlässliche Antwort gefunden. Sie können uns kontaktieren."
+    },
+    "search": {
+      "title": "Das Passende finden",
+      "description": "Beschreiben, wonach man sucht, um Vorschläge zu erhalten („etwas für trockene Haut“, „ein Geschenk für meine Mutter“)",
+      "input": {
+        "text": {
+          "title": "Wonach suchen Sie?"
+        }
+      },
+      "empty": "Ich habe nichts gefunden, das zu Ihrer Beschreibung passt."
+    },
+    "orders": {
+      "title": "Meine Bestellungen",
+      "description": "Eine Frage zu den eigenen Bestellungen oder zum Status einer Bestellung („wo ist meine Bestellung?“, „wurde sie versendet?“)"
+    },
+    "contact": {
+      "title": "Kontakt aufnehmen",
+      "description": "Mit einer Person oder dem Team sprechen wollen („kann ich mit jemandem sprechen?“, „wie kann ich Sie kontaktieren?“)",
+      "done": "Vielen Dank, Ihre Nachricht wurde gesendet. Wir antworten Ihnen per E-Mail.",
+      "input": {
+        "email": {
+          "title": "Ihre E-Mail-Adresse"
+        },
+        "text": {
+          "title": "Ihre Nachricht"
+        }
+      }
+    },
+    "problem": {
+      "title": "Ein Problem melden",
+      "description": "Ein Problem mit einem bei uns gekauften Artikel, einem Produkt oder einer Leistung melden („mein Paket kam beschädigt an“, „ein Artikel fehlt“)",
+      "done": "Vielen Dank, Ihre Meldung wurde gesendet. Wir melden uns bei Ihnen.",
+      "none": "Ich finde keinen Kauf, zu dem Sie etwas melden könnten. Sie können uns kontaktieren.",
+      "unknown": "Dieser Kauf kann nicht ausgewählt werden.",
+      "ask": {
+        "purchase": "Um welchen Kauf geht es?",
+        "guest": "Bitte geben Sie Ihre Bestellnummer und die beim Kauf verwendete E-Mail-Adresse an."
+      },
+      "input": {
+        "text": {
+          "title": "Was ist passiert?"
+        },
+        "purchase": {
+          "title": "Kauf"
+        },
+        "orderNumber": {
+          "title": "Bestellnummer"
+        },
+        "email": {
+          "title": "E-Mail-Adresse des Kaufs"
+        }
+      }
+    },
+    "bug": {
+      "title": "Einen Fehler melden",
+      "description": "Melden, dass etwas auf der Website, in der App oder in diesem Chat defekt ist, schlecht aussieht oder nicht funktioniert („die Seite lädt nicht“, „die Schaltfläche tut nichts“, „der Chat wiederholt sich ständig“, „die Nachrichten sehen falsch aus“)",
+      "done": "Vielen Dank, der Fehler wurde gemeldet.",
+      "input": {
+        "text": {
+          "title": "Was ist schiefgelaufen?"
+        },
+        "page": {
+          "title": "Seite"
+        },
+        "appVersion": {
+          "title": "App-Version"
+        }
+      }
+    },
+    "taskStatus": {
+      "title": "Status der Anfrage",
+      "unknown": "Diese Anfrage wurde nicht gefunden."
+    },
+    "approve": {
+      "title": "Genehmigen",
+      "settled": "Diese Anfrage wurde bereits bearbeitet oder ist abgelaufen."
+    },
+    "refuse": {
+      "title": "Ablehnen"
+    },
+    "rate": {
+      "title": "Antwort bewerten",
+      "unknown": "Diese Antwort kann nicht bewertet werden.",
+      "input": {
+        "seq": {
+          "title": "Antwort"
+        },
+        "value": {
+          "title": "Bewertung",
+          "options": {
+            "up": "Hilfreich",
+            "down": "Nicht hilfreich"
+          }
+        },
+        "contextId": {
+          "title": "Unterhaltung"
+        }
+      }
+    },
+    "history": {
+      "title": "Meine Gespräche"
+    },
+    "reportReply": {
+      "title": "Auf eine Meldung antworten",
+      "done": "Antwort gesendet.",
+      "unknown": "Diese Meldung wurde nicht gefunden.",
+      "noAddress": "Zu dieser Meldung gibt es keine Adresse für eine Antwort.",
+      "subject": "Antwort auf Ihre Nachricht",
+      "input": {
+        "reportId": {
+          "title": "Meldung"
+        },
+        "text": {
+          "title": "Antwort"
+        }
+      }
+    },
+    "report": {
+      "subject": "Neue Meldung: {{title}}",
+      "field": {
+        "text": "Nachricht",
+        "email": "E-Mail",
+        "purchase": "Kauf",
+        "page": "Seite",
+        "appVersion": "App-Version"
+      }
+    },
+    "reports": {
+      "title": "Meldungen",
+      "input": {
+        "status": {
+          "title": "Status",
+          "options": {
+            "open": "Offen",
+            "replied": "Beantwortet"
+          }
+        }
+      },
+      "output": {
+        "reports": {
+          "title": "Meldungen",
+          "fields": {
+            "reportId": {
+              "title": "Meldung"
+            },
+            "kind": {
+              "title": "Art",
+              "options": {
+                "contact": "Kontaktformular",
+                "problem": "Problem",
+                "bug": "Fehler"
+              }
+            },
+            "status": {
+              "title": "Status",
+              "options": {
+                "open": "Offen",
+                "replied": "Beantwortet"
+              }
+            },
+            "createdAt": {
+              "title": "Eingegangen"
+            },
+            "contextId": {
+              "title": "Unterhaltung"
+            },
+            "sub": {
+              "title": "Konto"
+            },
+            "language": {
+              "title": "Sprache"
+            },
+            "email": {
+              "title": "E-Mail"
+            },
+            "text": {
+              "title": "Nachricht"
+            },
+            "purchase": {
+              "title": "Kauf"
+            },
+            "page": {
+              "title": "Seite"
+            },
+            "appVersion": {
+              "title": "App-Version"
+            },
+            "reply": {
+              "title": "Antwort"
+            },
+            "repliedAt": {
+              "title": "Beantwortet"
+            }
+          }
+        }
+      }
+    },
+    "approvals": {
+      "title": "Zu genehmigende Anfragen",
+      "output": {
+        "tasks": {
+          "title": "Anfragen",
+          "fields": {
+            "taskId": {
+              "title": "Anfrage"
+            },
+            "capability": {
+              "title": "Aktion"
+            },
+            "createdAt": {
+              "title": "Eingegangen"
+            },
+            "expiresAt": {
+              "title": "Läuft ab"
+            },
+            "requester": {
+              "title": "Angefragt von"
+            },
+            "actor": {
+              "title": "Agent"
+            },
+            "language": {
+              "title": "Sprache"
+            },
+            "contextId": {
+              "title": "Unterhaltung"
+            },
+            "input": {
+              "title": "Details"
+            }
+          }
+        }
+      }
+    },
+    "conversations": {
+      "title": "Unterhaltungen",
+      "input": {
+        "rating": {
+          "title": "Bewertung",
+          "options": {
+            "down": "Schlecht bewertet"
+          }
+        }
+      },
+      "output": {
+        "conversations": {
+          "title": "Unterhaltungen",
+          "fields": {
+            "contextId": {
+              "title": "Unterhaltung"
+            },
+            "sub": {
+              "title": "Konto"
+            },
+            "startedAt": {
+              "title": "Begonnen"
+            },
+            "lastAt": {
+              "title": "Letzte Nachricht"
+            },
+            "turns": {
+              "title": "Beiträge"
+            },
+            "routes": {
+              "title": "Eingetippte Nachrichten"
+            },
+            "ratingsUp": {
+              "title": "Daumen hoch"
+            },
+            "ratingsDown": {
+              "title": "Daumen runter"
+            }
+          }
+        }
+      }
+    },
+    "conversation": {
+      "title": "Unterhaltung",
+      "input": {
+        "contextId": {
+          "title": "Unterhaltung"
+        }
+      },
+      "output": {
+        "turns": {
+          "title": "Beiträge",
+          "fields": {
+            "seq": {
+              "title": "Nr."
+            },
+            "at": {
+              "title": "Zeit"
+            },
+            "kind": {
+              "title": "Art",
+              "options": {
+                "call": "Aktion",
+                "route": "Eingetippte Nachricht"
+              }
+            },
+            "text": {
+              "title": "Besucher"
+            },
+            "reply": {
+              "title": "Bot"
+            },
+            "capability": {
+              "title": "Aktion"
+            },
+            "outcome": {
+              "title": "Ausgang",
+              "options": {
+                "clarify": "Unklar",
+                "offtopic": "Themenfremd",
+                "abuse": "Missbrauch",
+                "blocked": "Gesperrt",
+                "unavailable": "Nicht verfügbar"
+              }
+            },
+            "resultType": {
+              "title": "Resultat",
+              "options": {
+                "complete": "Erledigt",
+                "input_required": "Eingabe erforderlich",
+                "task": "Wartet auf Genehmigung"
+              }
+            },
+            "status": {
+              "title": "HTTP-Status"
+            },
+            "code": {
+              "title": "Fehlercode"
+            },
+            "rating": {
+              "title": "Bewertung",
+              "options": {
+                "up": "Daumen hoch",
+                "down": "Daumen runter"
+              }
+            },
+            "sub": {
+              "title": "Konto"
+            },
+            "actor": {
+              "title": "Agent"
+            },
+            "language": {
+              "title": "Sprache"
+            }
+          }
+        }
+      }
+    },
+    "stats": {
+      "title": "Statistiken",
+      "input": {
+        "days": {
+          "title": "Zeitraum (Tage)"
+        }
+      },
+      "output": {
+        "since": {
+          "title": "Seit"
+        },
+        "conversations": {
+          "title": "Unterhaltungen"
+        },
+        "calls": {
+          "title": "Ausgeführte Aktionen"
+        },
+        "routes": {
+          "title": "Eingetippte Nachrichten"
+        },
+        "ratingsUp": {
+          "title": "Daumen hoch"
+        },
+        "ratingsDown": {
+          "title": "Daumen runter"
+        },
+        "capabilities": {
+          "title": "Aktionen",
+          "fields": {
+            "capability": {
+              "title": "Aktion"
+            },
+            "calls": {
+              "title": "Ausgeführte Aktionen"
+            },
+            "errors": {
+              "title": "Fehler"
+            }
+          }
+        },
+        "outcomes": {
+          "title": "Unbeantwortete Nachrichten",
+          "fields": {
+            "outcome": {
+              "title": "Ausgang",
+              "options": {
+                "clarify": "Unklar",
+                "offtopic": "Themenfremd",
+                "abuse": "Missbrauch",
+                "blocked": "Gesperrt",
+                "unavailable": "Nicht verfügbar"
+              }
+            },
+            "count": {
+              "title": "Anzahl"
+            }
+          }
+        }
+      }
+    },
+    "faqEntries": {
+      "title": "FAQ-Einträge",
+      "input": {
+        "language": {
+          "title": "Sprache"
+        }
+      },
+      "output": {
+        "entries": {
+          "title": "Einträge",
+          "fields": {
+            "language": {
+              "title": "Sprache"
+            },
+            "key": {
+              "title": "Schlüssel"
+            },
+            "question": {
+              "title": "Frage"
+            },
+            "answer": {
+              "title": "Antwort"
+            },
+            "permission": {
+              "title": "Berechtigung"
+            },
+            "actions": {
+              "title": "Folge-Schaltflächen",
+              "fields": {
+                "name": {
+                  "title": "Aktion"
+                },
+                "arguments": {
+                  "title": "Argumente"
+                },
+                "title": {
+                  "title": "Beschriftung"
+                }
+              }
+            },
+            "feeder": {
+              "title": "Quelle",
+              "options": {
+                "editor": "Editor",
+                "app": "App",
+                "crawl": "Website"
+              }
+            },
+            "source": {
+              "title": "Seite"
+            }
+          }
+        }
+      }
+    },
+    "faqEntrySave": {
+      "title": "FAQ-Eintrag speichern",
+      "fed": "Dieser Eintrag stammt aus der App oder der Website: Ändern Sie ihn dort.",
+      "input": {
+        "language": {
+          "title": "Sprache"
+        },
+        "key": {
+          "title": "Schlüssel"
+        },
+        "question": {
+          "title": "Frage"
+        },
+        "answer": {
+          "title": "Antwort"
+        },
+        "permission": {
+          "title": "Berechtigung"
+        },
+        "actions": {
+          "title": "Folge-Schaltflächen",
+          "fields": {
+            "name": {
+              "title": "Aktion"
+            },
+            "arguments": {
+              "title": "Argumente"
+            },
+            "title": {
+              "title": "Beschriftung"
+            }
+          }
+        }
+      },
+      "output": {
+        "saved": {
+          "title": "Gespeichert"
+        }
+      }
+    },
+    "faqEntryDelete": {
+      "title": "FAQ-Eintrag löschen",
+      "unknown": "Es gibt keinen Editor-Eintrag mit diesem Schlüssel.",
+      "input": {
+        "language": {
+          "title": "Sprache"
+        },
+        "key": {
+          "title": "Schlüssel"
+        }
+      },
+      "output": {
+        "deleted": {
+          "title": "Gelöscht"
+        }
+      }
+    },
+    "botSettings": {
+      "title": "Bot-Einstellungen",
+      "output": {
+        "draft": {
+          "title": "Entwurf",
+          "fields": {
+            "disabled": {
+              "title": "Deaktivierte Aktionen"
+            },
+            "approval": {
+              "title": "Genehmigung pro Aktion",
+              "options": {
+                "auto": "Automatisch",
+                "manual": "Manuell"
+              }
+            },
+            "texts": {
+              "title": "Überschriebene Texte"
+            },
+            "retentionDays": {
+              "title": "Unterhaltungen aufbewahren (Tage)"
+            }
+          }
+        },
+        "published": {
+          "title": "Veröffentlicht",
+          "fields": {
+            "disabled": {
+              "title": "Deaktivierte Aktionen"
+            },
+            "approval": {
+              "title": "Genehmigung pro Aktion",
+              "options": {
+                "auto": "Automatisch",
+                "manual": "Manuell"
+              }
+            },
+            "texts": {
+              "title": "Überschriebene Texte"
+            },
+            "retentionDays": {
+              "title": "Unterhaltungen aufbewahren (Tage)"
+            }
+          }
+        },
+        "publishedAt": {
+          "title": "Veröffentlicht am"
+        }
+      }
+    },
+    "botSettingsSave": {
+      "title": "Entwurf der Bot-Einstellungen speichern",
+      "input": {
+        "disabled": {
+          "title": "Deaktivierte Aktionen"
+        },
+        "approval": {
+          "title": "Genehmigung pro Aktion",
+          "options": {
+            "auto": "Automatisch",
+            "manual": "Manuell"
+          }
+        },
+        "texts": {
+          "title": "Überschriebene Texte"
+        },
+        "retentionDays": {
+          "title": "Unterhaltungen aufbewahren (Tage)"
+        }
+      },
+      "output": {
+        "saved": {
+          "title": "Gespeichert"
+        }
+      }
+    },
+    "botSettingsPublish": {
+      "title": "Bot-Einstellungen veröffentlichen",
+      "output": {
+        "publishedAt": {
+          "title": "Veröffentlicht am"
+        }
+      }
+    },
+    "paging": {
+      "limit": {
+        "title": "Seitengröße",
+        "description": "Wie viele Einträge höchstens zurückgegeben werden"
+      },
+      "startAfter": {
+        "title": "Beginnen nach",
+        "description": "Wo die Seite beginnt: der letzte Eintrag der vorherigen Seite (ihr „Letzter Eintrag“)"
+      },
+      "hasMore": {
+        "title": "Weitere vorhanden",
+        "description": "Ob nach dieser Seite weitere Einträge folgen"
+      },
+      "lastVisible": {
+        "title": "Letzter Eintrag",
+        "description": "Der letzte Eintrag dieser Seite: als „Beginnen nach“ übergeben, um die nächste Seite zu lesen"
       }
     }
   }

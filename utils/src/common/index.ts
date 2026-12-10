@@ -12,9 +12,6 @@
 export * from './adapters';
 export * from './arrayTranslations';
 export * from './blogFrontmatter';
-export * from './chatRelease';
-export * from './chatText';
-export * from './chatWelcome';
 export * from './createMetadata';
 export * from './currencyFormat';
 export * from './dateUtils';
@@ -28,6 +25,7 @@ export * from './headTags';
 export * from './pkce';
 export * from './lazyImport';
 export * from './roleHierarchy';
+export * from './textTranslator';
 export * from './tierHierarchy';
 export * from './providers';
 export * from './entityTranslations';

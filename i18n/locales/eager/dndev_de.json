@@ -351,6 +351,7 @@
     "open": "Navigation öffnen",
     "breadcrumb": "Pfadnavigation",
     "headerMenu": "Menü",
+    "new": "Neu",
     "loadingProgress": "Ladefortschritt der Seite"
   },
   "pwa": {
@@ -655,6 +656,16 @@
       "description": "Melden Sie sich bei Ihrem Konto an",
       "authNotAvailable": "Die Authentifizierung ist nicht verfügbar. Wenden Sie sich an den Support, falls Sie einen Fehler vermuten.",
       "loading": "Authentifizierung wird geladen..."
+    },
+    "oauthConsent": {
+      "title": "{{client}} erlauben?",
+      "description": "{{client}} möchte in diesem Konto für Sie handeln.",
+      "rights": "Diese Anwendung kann hier alles tun, was Sie tun können, in Ihrem Namen.",
+      "redirect": "Ihre Antwort wird gesendet an: {{host}}",
+      "approve": "Erlauben",
+      "deny": "Ablehnen",
+      "loading": "Anfrage wird geladen...",
+      "invalid": "Diese Autorisierungsanfrage fehlt, ist unbekannt oder abgelaufen. Beginnen Sie erneut in der App, die Sie hierher geschickt hat."
     }
   },
   "canvas": {

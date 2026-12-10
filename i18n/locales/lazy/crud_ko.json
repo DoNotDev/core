@@ -296,7 +296,7 @@
     "add": "추가",
     "remove": "제거",
     "typeAndPressAdd": "입력하고 추가를 누르세요...",
-    "enterLocationData": "위치 데이터 입력 (JSON)",
+    "invalidJson": "유효한 JSON이 아닙니다. 객체를 입력하세요 (예: {\"key\": \"value\"})",
     "uploading": "업로드 중 {{progress}}%...",
     "processing": "처리 중...",
     "validating": "검증 중...",

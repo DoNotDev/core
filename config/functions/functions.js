@@ -300,10 +300,16 @@ export function createFunctionsConfig(options = {}) {
         if (args.path.match(/@donotdev\/core\/.+/)) {
           if (bundleWorkspaceDeps && workspace?.type === 'dndev') {
             const subpath = args.path.replace('@donotdev/core/', '');
-            const resolvedPath = pathResolver.normalizePath(
-              `${workspace.root}/packages/core/${subpath}.ts`
-            );
-            return { path: resolvedPath };
+            // `locales/*` maps to `i18n/locales/*` (core package.json "exports"); a subpath with
+            // an extension is the file itself (same rule as tooling's bundle-edge-function)
+            const file = subpath.startsWith('locales/')
+              ? `i18n/${subpath}`
+              : /\.[a-z]+$/.test(subpath)
+                ? subpath
+                : `${subpath}.ts`;
+            return {
+              path: pathResolver.normalizePath(`${workspace.root}/packages/core/${file}`),
+            };
           }
         }
 
@@ -316,18 +322,6 @@ export function createFunctionsConfig(options = {}) {
           args.path.startsWith('firebase-functions/')
         ) {
           return { path: args.path, external: true };
-        }
-
-        // Handle @donotdev/core subpath imports (e.g., @donotdev/core/server)
-        if (args.path.match(/@donotdev\/core\/.+/)) {
-          if (bundleWorkspaceDeps && workspace?.type === 'dndev') {
-            // Extract subpath (e.g., "server" from "@donotdev/core/server")
-            const subpath = args.path.replace('@donotdev/core/', '');
-            const resolvedPath = pathResolver.normalizePath(
-              `${workspace.root}/packages/core/${subpath}.ts`
-            );
-            return { path: resolvedPath };
-          }
         }
 
         // If it's a @donotdev/* package, let esbuild bundle it (via aliases)

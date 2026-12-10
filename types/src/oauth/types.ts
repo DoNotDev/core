@@ -287,7 +287,6 @@ export interface ExchangeTokenRequest {
   codeVerifier?: string;
   state?: string;
   instance?: string;
-  idempotencyKey?: string;
 }
 
 /**

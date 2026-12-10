@@ -181,7 +181,7 @@
     "add": "Adicionar",
     "remove": "Remover",
     "typeAndPressAdd": "Digite e pressione Adicionar...",
-    "enterLocationData": "Digite dados de localização (JSON)",
+    "invalidJson": "JSON inválido: escreva um objeto, p. ex. {\"chave\": \"valor\"}",
     "uploading": "Enviando {{progress}}%...",
     "processing": "Processando...",
     "validating": "Validando...",

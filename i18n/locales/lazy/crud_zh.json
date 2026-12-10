@@ -174,7 +174,7 @@
     "add": "添加",
     "remove": "移除",
     "typeAndPressAdd": "输入并按添加...",
-    "enterLocationData": "输入位置数据 (JSON)",
+    "invalidJson": "JSON 无效：请输入一个对象，例如 {\"key\": \"value\"}",
     "uploading": "上传中 {{progress}}%...",
     "processing": "处理中...",
     "validating": "验证中...",

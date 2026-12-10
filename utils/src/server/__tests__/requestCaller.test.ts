@@ -5,6 +5,7 @@ import {
   getClientIp,
   isUserAccessToken,
   rateLimitKey,
+  readJwtPayload,
   UNKNOWN_CLIENT_IP,
 } from '../requestCaller';
 
@@ -84,6 +85,20 @@ describe('isUserAccessToken', () => {
     expect(isUserAccessToken(jwt({ sub: 42 }))).toBe(false);
     const notObject = `x.${Buffer.from('"text"').toString('base64url')}.y`;
     expect(isUserAccessToken(notObject)).toBe(false);
+  });
+});
+
+describe('readJwtPayload', () => {
+  it('reads the claims of a JWT, null for anything else', () => {
+    expect(readJwtPayload(jwt({ sub: 'u1', client_id: 'c1' }))).toEqual({
+      sub: 'u1',
+      client_id: 'c1',
+    });
+    expect(readJwtPayload('sb_publishable_abc123')).toBeNull();
+    expect(readJwtPayload('a.%%%.c')).toBeNull();
+    expect(
+      readJwtPayload(`x.${Buffer.from('"text"').toString('base64url')}.y`)
+    ).toBeNull();
   });
 });
 

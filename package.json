@@ -1,6 +1,6 @@
 {
   "name": "@donotdev/core",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": false,
   "type": "module",
   "license": "MIT",
@@ -39,6 +39,7 @@
       "import": "./config/functions/index.js",
       "default": "./config/functions/index.js"
     },
+    "./locales/*": "./i18n/locales/*",
     "./empty": {
       "import": "./config/empty.cjs",
       "default": "./config/empty.cjs"
@@ -58,7 +59,7 @@
   ],
   "sideEffects": false,
   "peerDependencies": {
-    "@donotdev/components": "^0.4.0",
+    "@donotdev/components": "^0.4.1",
     "@sentry/react": "^10.39.0",
     "i18next": "^26.7.2",
     "i18next-browser-languagedetector": "^8.3.0",

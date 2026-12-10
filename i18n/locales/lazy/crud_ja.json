@@ -296,7 +296,7 @@
     "add": "追加",
     "remove": "削除",
     "typeAndPressAdd": "入力して追加を押してください...",
-    "enterLocationData": "位置データを入力してください（JSON）",
+    "invalidJson": "無効な JSON です。オブジェクトを入力してください（例: {\"key\": \"value\"}）",
     "uploading": "アップロード中 {{progress}}%...",
     "processing": "処理中...",
     "validating": "検証中...",

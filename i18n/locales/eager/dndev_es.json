@@ -353,6 +353,7 @@
     "open": "Abrir navegación",
     "breadcrumb": "Ruta de navegación",
     "headerMenu": "Menú",
+    "new": "Nuevo",
     "loadingProgress": "Progreso de carga de la página"
   },
   "pwa": {
@@ -657,6 +658,16 @@
       "description": "Inicie sesión en su cuenta",
       "authNotAvailable": "La autenticación no está disponible. Si cree que se trata de un error, póngase en contacto con soporte.",
       "loading": "Cargando la autenticación..."
+    },
+    "oauthConsent": {
+      "title": "¿Permitir a {{client}}?",
+      "description": "{{client}} solicita actuar en tu nombre en esta cuenta.",
+      "rights": "Podrá hacer aquí todo lo que tú puedes hacer, en tu nombre.",
+      "redirect": "Tu respuesta se envía a: {{host}}",
+      "approve": "Permitir",
+      "deny": "Rechazar",
+      "loading": "Cargando la solicitud...",
+      "invalid": "Esta solicitud de autorización falta, es desconocida o ha caducado. Vuelve a empezar desde la aplicación que te envió aquí."
     }
   },
   "canvas": {

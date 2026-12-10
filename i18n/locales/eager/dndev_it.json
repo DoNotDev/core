@@ -353,6 +353,7 @@
     "open": "Apri navigazione",
     "breadcrumb": "Percorso di navigazione",
     "headerMenu": "Menu",
+    "new": "Novità",
     "loadingProgress": "Avanzamento del caricamento della pagina"
   },
   "pwa": {
@@ -657,6 +658,16 @@
       "description": "Accedi al tuo account",
       "authNotAvailable": "L'autenticazione non è disponibile. Se pensi che si tratti di un errore, contatta l'assistenza.",
       "loading": "Caricamento dell'autenticazione..."
+    },
+    "oauthConsent": {
+      "title": "Consentire a {{client}}?",
+      "description": "{{client}} chiede di agire per te su questo account.",
+      "rights": "Potrà fare qui tutto ciò che puoi fare tu, a tuo nome.",
+      "redirect": "La tua risposta viene inviata a: {{host}}",
+      "approve": "Consenti",
+      "deny": "Rifiuta",
+      "loading": "Caricamento della richiesta...",
+      "invalid": "Questa richiesta di autorizzazione è assente, sconosciuta o scaduta. Ricomincia dall'app che ti ha mandato qui."
     }
   },
   "canvas": {

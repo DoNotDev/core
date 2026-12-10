@@ -4,9 +4,9 @@
  * @fileoverview Who calls a server function: request header helpers
  * @description Pure helpers a server handler uses to tell a signed-in caller from a guest (a
  * caller with no user session) and to rate-limit each: the bearer token of a request, whether that
- * token is a user's access token, the client IP from the proxy headers, and the rate-limit key of
- * a caller (per account for a user, per IP for a guest). Runtime-agnostic (Node, Deno, Bun, edge):
- * headers are read through `get(name)` (a Web `Headers` fits).
+ * token is a user's access token, the claims of a JWT, the client IP from the proxy headers, and
+ * the rate-limit key of a caller (per account for a user, per IP for a guest). Runtime-agnostic
+ * (Node, Deno, Bun, edge): headers are read through `get(name)` (a Web `Headers` fits).
  *
  * @version 0.1.0
  * @since 0.5.0
@@ -80,6 +80,30 @@ export function getBearerToken(headers: RequestHeaderReader): string | null {
 }
 
 /**
+ * The payload (claims) of a JWT, decoded. The signature is NOT checked: read a claim for
+ * authorization only from a token already verified (e.g. by `auth.getUser`).
+ *
+ * @param token - A JWT (`header.payload.signature`)
+ * @returns The claims, or null when the token is not a JWT or its payload is not a JSON object
+ *
+ * @version 0.1.0
+ * @since 0.5.0
+ */
+export function readJwtPayload(token: string): Record<string, unknown> | null {
+  const parts = token.split('.');
+  if (parts.length !== 3 || !parts[1]) return null;
+  try {
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+    const payload: unknown = JSON.parse(atob(padded));
+    if (typeof payload !== 'object' || payload === null) return null;
+    return payload as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Whether a bearer token claims to be a user's access token: a JWT whose payload names a
  * subject (`sub`). A project's API keys are not: the legacy anon and service-role keys are JWTs
  * without `sub`, the publishable and secret keys (`sb_…`) are not JWTs. The signature is NOT
@@ -93,18 +117,8 @@ export function getBearerToken(headers: RequestHeaderReader): string | null {
  * @since 0.5.0
  */
 export function isUserAccessToken(token: string): boolean {
-  const parts = token.split('.');
-  if (parts.length !== 3 || !parts[1]) return false;
-  try {
-    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
-    const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
-    const payload: unknown = JSON.parse(atob(padded));
-    if (typeof payload !== 'object' || payload === null) return false;
-    const sub = (payload as Record<string, unknown>).sub;
-    return typeof sub === 'string' && sub.length > 0;
-  } catch {
-    return false;
-  }
+  const sub = readJwtPayload(token)?.sub;
+  return typeof sub === 'string' && sub.length > 0;
 }
 
 /**

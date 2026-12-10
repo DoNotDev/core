@@ -349,6 +349,7 @@
     "open": "탐색 열기",
     "breadcrumb": "탐색 경로",
     "headerMenu": "메뉴",
+    "new": "신규",
     "loadingProgress": "페이지 로딩 진행률"
   },
   "pwa": {
@@ -653,6 +654,16 @@
       "description": "계정에 로그인하세요",
       "authNotAvailable": "인증을 사용할 수 없습니다. 오류라고 생각되시면 지원팀에 문의해 주세요.",
       "loading": "인증을 불러오는 중..."
+    },
+    "oauthConsent": {
+      "title": "{{client}}을(를) 허용하시겠습니까?",
+      "description": "{{client}}이(가) 이 계정에서 사용자를 대신해 작업하려고 합니다.",
+      "rights": "사용자가 여기서 할 수 있는 모든 작업을 사용자로서 할 수 있게 됩니다.",
+      "redirect": "응답이 전송되는 곳: {{host}}",
+      "approve": "허용",
+      "deny": "거부",
+      "loading": "요청을 불러오는 중...",
+      "invalid": "이 인증 요청이 없거나, 알 수 없거나, 만료되었습니다. 이곳으로 보낸 앱에서 다시 시작하세요."
     }
   },
   "canvas": {

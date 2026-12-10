@@ -1,7 +1,8 @@
 /**
  * @fileoverview Unit tests for `DEGRADED_AUTH_API` loud methods.
- * @description Without auth, listing users and confirming a code reject with an
- *   `unavailable` DoNotDevError: never an empty list or a "wrong code".
+ * @description Without auth, listing users, confirming a code and answering an OAuth
+ *   consent reject with an `unavailable` DoNotDevError: never an empty list, a "wrong code"
+ *   or an answered consent.
  */
 
 import { describe, it, expect } from 'vitest';
@@ -14,6 +15,9 @@ describe('DEGRADED_AUTH_API', () => {
   it.each([
     ['listUsers', () => DEGRADED_AUTH_API.listUsers()],
     ['verifyEmailCode', () => DEGRADED_AUTH_API.verifyEmailCode('a@b.co', '1')],
+    ['getOAuthConsent', () => DEGRADED_AUTH_API.getOAuthConsent('id')],
+    ['approveOAuthConsent', () => DEGRADED_AUTH_API.approveOAuthConsent('id')],
+    ['denyOAuthConsent', () => DEGRADED_AUTH_API.denyOAuthConsent('id')],
   ])('%s rejects with an unavailable DoNotDevError', async (_name, call) => {
     const error = await call().catch((e: unknown) => e);
     expect(error).toBeInstanceOf(DoNotDevError);

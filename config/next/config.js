@@ -213,6 +213,8 @@ function defineNextConfig(userOptions = {}) {
       // Link-preview image of pages without one (same default as AutoMetaTags)
       defaultImage: appConfig?.seo?.defaultImage,
       defaultNamespace: appConfig?.seo?.defaultNamespace,
+      // The app's own rewrites: the generated proxy must let their sources through
+      appRewrites: nextConfigOptions.rewrites,
     },
     themeOptions,
     i18nOptions: appI18nOptions,

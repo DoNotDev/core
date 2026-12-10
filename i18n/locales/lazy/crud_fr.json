@@ -298,7 +298,7 @@
     "add": "Ajouter",
     "remove": "Supprimer",
     "typeAndPressAdd": "Tapez et appuyez sur Ajouter...",
-    "enterLocationData": "Entrez les données de localisation (JSON)",
+    "invalidJson": "JSON invalide : écrivez un objet, par ex. {\"clé\": \"valeur\"}",
     "uploading": "Téléchargement {{progress}}%...",
     "processing": "Traitement...",
     "validating": "Validation...",

@@ -351,6 +351,7 @@
     "open": "Navigatie openen",
     "breadcrumb": "Kruimelpad",
     "headerMenu": "Menu",
+    "new": "Nieuw",
     "loadingProgress": "Voortgang van het laden van de pagina"
   },
   "pwa": {
@@ -655,6 +656,16 @@
       "description": "Log in op je account",
       "authNotAvailable": "Authenticatie is niet beschikbaar. Neem contact op met support als je denkt dat dit een fout is.",
       "loading": "Authenticatie laden..."
+    },
+    "oauthConsent": {
+      "title": "{{client}} toestaan?",
+      "description": "{{client}} vraagt om namens u te handelen op dit account.",
+      "rights": "Het kan hier alles doen wat u kunt doen, namens u.",
+      "redirect": "Uw antwoord wordt verzonden naar: {{host}}",
+      "approve": "Toestaan",
+      "deny": "Weigeren",
+      "loading": "Verzoek laden...",
+      "invalid": "Dit autorisatieverzoek ontbreekt, is onbekend of verlopen. Begin opnieuw vanuit de app die u hierheen stuurde."
     }
   },
   "canvas": {

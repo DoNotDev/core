@@ -349,6 +349,7 @@
     "open": "打开导航",
     "breadcrumb": "面包屑导航",
     "headerMenu": "菜单",
+    "new": "新",
     "loadingProgress": "页面加载进度"
   },
   "pwa": {
@@ -653,6 +654,16 @@
       "description": "登录您的账号",
       "authNotAvailable": "身份验证不可用。如果您认为这是错误，请联系支持团队。",
       "loading": "正在加载身份验证..."
+    },
+    "oauthConsent": {
+      "title": "允许 {{client}}？",
+      "description": "{{client}} 请求在此账户上代表你操作。",
+      "rights": "它将能以你的身份完成你在这里能做的一切。",
+      "redirect": "你的答复将发送至：{{host}}",
+      "approve": "允许",
+      "deny": "拒绝",
+      "loading": "正在加载请求...",
+      "invalid": "此授权请求缺失、未知或已过期。请从将你引导至此的应用重新开始。"
     }
   },
   "canvas": {

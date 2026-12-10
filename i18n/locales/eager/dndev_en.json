@@ -351,6 +351,7 @@
     "open": "Open navigation",
     "breadcrumb": "Breadcrumb",
     "headerMenu": "Menu",
+    "new": "New",
     "loadingProgress": "Page loading progress"
   },
   "pwa": {
@@ -655,6 +656,16 @@
       "description": "Sign in to your account",
       "authNotAvailable": "Authentication is not available. Please contact support if you believe this is an error.",
       "loading": "Loading authentication..."
+    },
+    "oauthConsent": {
+      "title": "Allow {{client}}?",
+      "description": "{{client}} asks to act for you on this account.",
+      "rights": "This app will be able to do everything you can do here, as you.",
+      "redirect": "Your answer is sent to: {{host}}",
+      "approve": "Allow",
+      "deny": "Deny",
+      "loading": "Loading the request...",
+      "invalid": "This authorization request is missing, unknown or expired. Start again from the app that sent you here."
     }
   },
   "canvas": {

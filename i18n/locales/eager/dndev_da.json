@@ -351,6 +351,7 @@
     "open": "Åbn navigation",
     "breadcrumb": "Brødkrummesti",
     "headerMenu": "Menu",
+    "new": "Nyt",
     "loadingProgress": "Indlæsning af siden"
   },
   "pwa": {
@@ -655,6 +656,16 @@
       "description": "Log ind på din konto",
       "authNotAvailable": "Godkendelse er ikke tilgængelig. Kontakt support, hvis du mener, det er en fejl.",
       "loading": "Indlæser godkendelse..."
+    },
+    "oauthConsent": {
+      "title": "Tillad {{client}}?",
+      "description": "{{client}} beder om at handle for dig på denne konto.",
+      "rights": "Den vil kunne gøre alt, hvad du kan gøre her, i dit navn.",
+      "redirect": "Dit svar sendes til: {{host}}",
+      "approve": "Tillad",
+      "deny": "Afvis",
+      "loading": "Indlæser anmodningen...",
+      "invalid": "Denne godkendelsesanmodning mangler, er ukendt eller udløbet. Start forfra fra den app, der sendte dig hertil."
     }
   },
   "canvas": {

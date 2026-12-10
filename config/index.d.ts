@@ -939,7 +939,9 @@ export interface NextConfigOptions {
   /**
    * Standard Next.js config options, passed through to Next (which validates them).
    * `rewrites`, `redirects` and `headers` are composed with the framework's: `headers` rules
-   * come after the framework header policy (last wins). The framework sets no `webpack` or
+   * come after the framework header policy (last wins). The generated proxy lets the first
+   * segment of each `rewrites` source through untouched (`/mcp/:path*` → `/mcp…`, never
+   * served as the default language's page). The framework sets no `webpack` or
    * `compiler` config (Next 16 builds with Turbopack): an app's own passes through. Prefer
    * `appConfig.headers` for CSP sources and cache overrides (same option on Vite).
    */

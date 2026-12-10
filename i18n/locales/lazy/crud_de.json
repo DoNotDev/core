@@ -296,7 +296,7 @@
     "add": "Hinzufügen",
     "remove": "Entfernen",
     "typeAndPressAdd": "Tippen und Hinzufügen drücken...",
-    "enterLocationData": "Standortdaten eingeben (JSON)",
+    "invalidJson": "Kein gültiges JSON: schreiben Sie ein Objekt, z. B. {\"schlüssel\": \"wert\"}",
     "uploading": "Hochladen {{progress}}%...",
     "processing": "Verarbeitung...",
     "validating": "Validierung...",

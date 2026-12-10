@@ -176,7 +176,7 @@
     "add": "Toevoegen",
     "remove": "Verwijderen",
     "typeAndPressAdd": "Typ en druk op Toevoegen...",
-    "enterLocationData": "Locatiegegevens invoeren (JSON)",
+    "invalidJson": "Geen geldige JSON: schrijf een object, bv. {\"sleutel\": \"waarde\"}",
     "uploading": "Uploaden {{progress}}%...",
     "processing": "Bezig...",
     "validating": "Valideren...",

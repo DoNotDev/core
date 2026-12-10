@@ -860,6 +860,20 @@ export interface AuthUserSummary {
 }
 
 /**
+ * An OAuth client's (an agent's) request to act for the signed-in user, as the consent page
+ * shows it (`AuthProvider.getOAuthConsent`). The name is the client's own claim: the page shows
+ * where the answer goes (`redirectUri`) too, so a misleading name cannot hide it.
+ *
+ * @since 0.5.0
+ */
+export interface OAuthConsentRequest {
+  /** The client's name, as it registered */
+  clientName: string;
+  /** Where the browser goes with the answer: the client's registered redirect URI */
+  redirectUri: string;
+}
+
+/**
  * Response of the admin-only `listAuthUsers` server function: every account.
  *
  * @since 0.3.3
@@ -1047,6 +1061,39 @@ export interface AuthProvider {
    * @since 0.3.3
    */
   verifyEmailCode?(email: string, code: string): Promise<AuthUser>;
+
+  /**
+   * Read an OAuth client's request to act for the signed-in user (the consent page, with the
+   * `authorization_id` the auth server put in its URL). Implemented by providers whose auth is
+   * an OAuth 2.1 authorization server (Supabase: `auth.oauth.getAuthorizationDetails`); absent
+   * otherwise.
+   *
+   * @param authorizationId - The request's id
+   * @returns The request; null when the user already allowed this client: the provider is
+   *   sending the browser back to it
+   * @throws DoNotDevError (via `wrapAuthError`) on an unknown or expired request
+   * @since 0.5.0
+   */
+  getOAuthConsent?(authorizationId: string): Promise<OAuthConsentRequest | null>;
+
+  /**
+   * Allow the request: the provider sends the browser back to the client with a code.
+   *
+   * @param authorizationId - The request's id
+   * @throws DoNotDevError (via `wrapAuthError`)
+   * @since 0.5.0
+   */
+  approveOAuthConsent?(authorizationId: string): Promise<void>;
+
+  /**
+   * Refuse the request: the provider sends the browser back to the client with
+   * `access_denied`.
+   *
+   * @param authorizationId - The request's id
+   * @throws DoNotDevError (via `wrapAuthError`)
+   * @since 0.5.0
+   */
+  denyOAuthConsent?(authorizationId: string): Promise<void>;
 
   sendSignInLinkToEmail(
     email: string,
@@ -1255,6 +1302,22 @@ export interface AuthAPI {
    * @since 0.3.3
    */
   verifyEmailCode: (email: string, code: string) => Promise<AuthUser>;
+  /**
+   * The consent page's OAuth request (`AuthProvider.getOAuthConsent`); null when already
+   * allowed (the browser is on its way back to the client). Throws when the provider does not
+   * implement it.
+   * @since 0.5.0
+   */
+  getOAuthConsent: (
+    authorizationId: string
+  ) => Promise<OAuthConsentRequest | null>;
+  /**
+   * Allow / refuse the consent page's OAuth request: the provider sends the browser back to
+   * the client. Throw when the provider does not implement them.
+   * @since 0.5.0
+   */
+  approveOAuthConsent: (authorizationId: string) => Promise<void>;
+  denyOAuthConsent: (authorizationId: string) => Promise<void>;
   getEmailVerificationStatus: () => Promise<{ status: string }>;
   isEmailVerificationEnabled: () => Promise<boolean>;
   sendSignInLinkToEmail: (email: string, settings?: any) => Promise<void>;

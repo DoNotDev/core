@@ -176,7 +176,7 @@
     "add": "Tilføj",
     "remove": "Fjern",
     "typeAndPressAdd": "Skriv og tryk Tilføj...",
-    "enterLocationData": "Indtast lokationsdata (JSON)",
+    "invalidJson": "Ugyldig JSON: skriv et objekt, f.eks. {\"nøgle\": \"værdi\"}",
     "uploading": "Uploader {{progress}}%...",
     "processing": "Behandler...",
     "validating": "Validerer...",

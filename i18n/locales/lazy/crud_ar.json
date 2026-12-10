@@ -300,7 +300,7 @@
     "add": "إضافة",
     "remove": "إزالة",
     "typeAndPressAdd": "اكتب واضغط إضافة...",
-    "enterLocationData": "أدخل بيانات الموقع (JSON)",
+    "invalidJson": "JSON غير صالح: اكتب كائنًا، مثل {\"key\": \"value\"}",
     "uploading": "جاري الرفع {{progress}}%...",
     "processing": "جاري المعالجة...",
     "validating": "جاري التحقق...",

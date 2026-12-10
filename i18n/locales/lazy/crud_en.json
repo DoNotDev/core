@@ -177,7 +177,7 @@
     "add": "Add",
     "remove": "Remove",
     "typeAndPressAdd": "Type and press Add...",
-    "enterLocationData": "Enter location data (JSON)",
+    "invalidJson": "Not valid JSON: write an object, e.g. {\"key\": \"value\"}",
     "uploading": "Uploading {{progress}}%...",
     "processing": "Processing...",
     "validating": "Validating...",

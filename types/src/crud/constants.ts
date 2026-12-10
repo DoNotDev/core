@@ -89,6 +89,31 @@ export const DEFAULT_ENTITY_ACCESS = {
 } as const;
 
 /**
+ * Access level of an entity operation only the server performs (Supabase service role, Firebase
+ * Admin SDK): no session role reaches it (`hasRoleAccess` refuses it), and the Supabase SQL
+ * generator writes no policy for it, so `anon` and `authenticated` (`super` included) get nothing
+ * through the API.
+ *
+ * @version 0.1.0
+ * @since 0.5.0
+ */
+export const SERVER_ONLY = 'server';
+
+/**
+ * Access of an entity only the server reads and writes (every operation {@link SERVER_ONLY}):
+ * the client reaches its data through server functions only.
+ *
+ * @version 0.1.0
+ * @since 0.5.0
+ */
+export const SERVER_ONLY_ACCESS = {
+  create: SERVER_ONLY,
+  read: SERVER_ONLY,
+  update: SERVER_ONLY,
+  delete: SERVER_ONLY,
+} as const;
+
+/**
  * The status matrix: the single source of what a row can do in each built-in status.
  * Every CRUD rule (reads, writes, defaults) and every entity-derived type asks it
  * (`statusCan`, `statusesThat` in `@donotdev/core`; the `Status*` types below); no code

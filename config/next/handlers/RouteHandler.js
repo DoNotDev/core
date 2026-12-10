@@ -96,6 +96,10 @@ export class NextRouteHandler extends BaseNextHandler {
       // appConfig.seo.defaultNamespace (set by defineNextConfig): translations of pages
       // without a namespace, as AutoMetaTags (see defaultNamespace())
       defaultNamespace: undefined,
+      // The app's own Next `rewrites` (a defineNextConfig passthrough key, set by
+      // defineNextConfig): the proxy passes their unprefixed sources untouched
+      // (findAppRouteSegments)
+      appRewrites: undefined,
     };
   }
 

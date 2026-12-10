@@ -26,6 +26,7 @@ import type {
   StripeCheckoutResponse,
 } from '@donotdev/types';
 import {
+  AI_LIMITS,
   DoNotDevError,
   ERROR_CODES,
   USER_ROLES,
@@ -80,6 +81,28 @@ export const DEGRADED_AUTH_API: AuthAPI = {
   sendEmailVerification: async () => {},
   // Fails loud: no provider must never look like a wrong code.
   verifyEmailCode: async () => {
+    throw new DoNotDevError(
+      'Authentication is unavailable',
+      ERROR_CODES.UNAVAILABLE,
+      { source: 'auth' }
+    );
+  },
+  // Fails loud: no provider must never look like an answered consent.
+  getOAuthConsent: async () => {
+    throw new DoNotDevError(
+      'Authentication is unavailable',
+      ERROR_CODES.UNAVAILABLE,
+      { source: 'auth' }
+    );
+  },
+  approveOAuthConsent: async () => {
+    throw new DoNotDevError(
+      'Authentication is unavailable',
+      ERROR_CODES.UNAVAILABLE,
+      { source: 'auth' }
+    );
+  },
+  denyOAuthConsent: async () => {
     throw new DoNotDevError(
       'Authentication is unavailable',
       ERROR_CODES.UNAVAILABLE,
@@ -152,29 +175,23 @@ export const DEGRADED_CHATBOT_API: ChatbotAPI = {
   isAvailable: false,
   isOpen: false,
   unread: 0,
-  conversation: 'idle',
+  loading: false,
   messages: [],
-  choices: [],
   canType: false,
-  typingLimitReached: false,
-  ratings: {},
+  textMax: AI_LIMITS.TEXT_MAX,
+  limitReached: false,
   conversationId: null,
-  opening: false,
-  busy: false,
-  activeMessageId: null,
-  currentNode: null,
-  disabledChoices: {},
+  ratings: {},
   history: null,
   open: () => {},
   close: () => {},
   toggle: () => {},
-  start: async () => {},
-  choose: async () => {},
   send: async () => {},
-  rate: () => {},
-  rateStored: () => {},
+  choose: async () => {},
+  edit: async () => {},
+  cancel: () => {},
   restart: async () => {},
-  translate: () => '',
+  rate: async () => {},
 };
 
 /**

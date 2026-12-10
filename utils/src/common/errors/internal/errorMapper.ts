@@ -73,6 +73,32 @@ const HTTP_STATUS_CODE_MAPPING: Record<number, ErrorCode> = {
   504: 'timeout',
 };
 
+/**
+ * HTTP status of each error code: the one mapping a server function answers a `DoNotDevError`
+ * with (the inverse of the status → code table above; `conflict` is a refused expected version).
+ *
+ * @version 0.1.0
+ * @since 0.5.0
+ */
+export const ERROR_CODE_HTTP_STATUS = {
+  'already-exists': 409,
+  cancelled: 499,
+  conflict: 412,
+  'deadline-exceeded': 504,
+  DELETE_ACCOUNT_REQUIRES_SERVER: 501,
+  internal: 500,
+  'invalid-argument': 400,
+  'not-found': 404,
+  'permission-denied': 403,
+  'rate-limit-exceeded': 429,
+  timeout: 504,
+  unauthenticated: 401,
+  unavailable: 503,
+  unimplemented: 501,
+  unknown: 500,
+  'validation-failed': 422,
+} as const satisfies Readonly<Record<ErrorCode, number>>;
+
 // Map of entity error types to standard error codes
 const ENTITY_ERROR_MAPPING: Record<EntityHookErrors, ErrorCode> = {
   INTERNAL_ERROR: 'internal',

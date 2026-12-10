@@ -21,34 +21,9 @@
     },
     "unread_other": "{{count}} 条新消息",
     "typingLimit": "本次对话的消息数已达上限：请使用按钮，或开始新的对话。",
-    "recovery": {
-      "text": "这里我无法继续帮您了。",
-      "contact": "联系我们"
-    },
-    "intents": {
-      "greeting": "开场的问候或寒暄：你好、嗨、早上好、最近怎么样",
-      "goodbye": "道别或结束对话：再见、回头见、就这些",
-      "thanks": "感谢助手：谢谢、多谢、太好了、完美",
-      "isAI": "询问对方是机器人、AI 还是真人，或者询问助手是什么",
-      "joke": "要求讲个笑话，或者讲一个笑话或有趣的话",
-      "contact": "要求与人或真人交谈、要求转接，或者对助手感到不满",
-      "faq": "网站常见问题可以回答的问题：关于企业、其产品服务、配送、付款、政策的实用信息"
-    },
-    "replies": {
-      "outOfScope": "这超出了我能做的范围。我可以帮您：",
-      "unclear": "我们的沟通好像出了点问题：我无法理解这条消息。",
-      "goodbye": "谢谢您，再见！",
-      "thanks": "不客气！如果还需要什么，请告诉我。",
-      "isAI": "是的，我是{{app}}的AI助手。",
-      "joke": "数学书为什么总是很忧郁？因为它有太多问题。",
-      "jokeScope": "另外，我可以帮您：",
-      "contact": "需要我为您联系我们的团队吗？"
-    },
-    "abuse": {
-      "text": "请文明交流。"
-    },
-    "blocked": {
-      "text": "此对话已被屏蔽。如需继续，请联系我们。"
+    "handoff": {
+      "subject": "来自助手的咨询",
+      "body": "您好，\n\n\n\n对话编号：{{ref}}"
     },
     "defaults": {
       "title": "助手",
@@ -60,7 +35,6 @@
     },
     "today": "今天",
     "yesterday": "昨天",
-    "options": "查看选项",
     "scrollDown": "转到最新消息",
     "ticks": {
       "pending": "发送中",
@@ -75,505 +49,49 @@
     "picked": "（你的选择）",
     "changeAnswer": "更改回答",
     "history": {
-      "unavailable": "（此消息已不可用）",
       "open": "历史对话",
       "back": "返回对话",
       "title": "历史对话",
       "empty": "暂无历史对话",
       "failed": "无法加载历史对话",
       "readOnly": "历史对话（只读）"
-    }
-  },
-  "chatbotEditor": {
-    "canvasLabel": "对话树",
-    "panel": "编辑面板",
-    "closePanel": "返回完整对话树",
-    "language": "显示语言",
-    "selectNode": "要编辑的步骤",
-    "chooseTarget": "选择一个步骤",
-    "chooseAction": "选择一个操作",
-    "chooseResolver": "选择一个查询",
-    "loading": "正在加载对话…",
-    "version": "已发布版本 {{version}}",
-    "unpublished": "尚未发布",
-    "unsaved": "有未保存的更改",
-    "save": "保存草稿",
-    "publish": "发布",
-    "publishBlocked": "发布前需要解决的问题：{{count}} 个",
-    "noIssues": "没有问题",
-    "treeIssues": "整个对话树中的问题",
-    "noSelection": "在画布或列表中选择一个步骤即可进行编辑。",
-    "missingText": "尚无文本",
-    "quoted": "引用自“{{namespace}}”文本：请在该处编辑。",
-    "placeholders": "请保留以下动态值：{{names}}",
-    "droppedPlaceholders": "未保存：文本必须保留 {{names}}。",
-    "liveValues": "实时值",
-    "insertValue": "插入{{label}}",
-    "lineAudience": "谁能看到这一行",
-    "shownTo": "显示给：{{audience}}",
-    "onError": "出错时",
-    "noNext": "在此结束",
-    "zoomIn": "放大",
-    "zoomOut": "缩小",
-    "fitView": "显示完整对话树",
-    "flow": {
-      "nodeDescription": "按 Enter 或空格键编辑此步骤。",
-      "edgeDescription": "两个步骤之间的连接。",
-      "controls": "画布控件",
-      "minimap": "概览",
-      "handle": "连接点"
     },
-    "kind": {
-      "message": "消息",
-      "menu": "按钮",
-      "action": "操作",
-      "prompt": "提问",
-      "resolve": "查询",
-      "propose": "推荐",
-      "generate": "自由回答"
-    },
-    "level": {
-      "L1": "L1 · 预设回答",
-      "L2": "L2 · 数据查询",
-      "L3": "L3 · 模型调用"
-    },
-    "role": {
-      "text": "文本",
-      "label": "按钮名称",
-      "intent": "含义（用于输入的文字）",
-      "pending": "等待时显示",
-      "placeholder": "回答示例",
-      "alt": "其他说法",
-      "groupText": "最佳分组前的句子",
-      "results": "商品前的句子",
-      "followUp": "商品后的句子",
-      "none": "无匹配",
-      "instructions": "指令（角色、语气、限制）",
-      "source": "来源（唯一的知识）"
-    },
-    "node": {
-      "texts": "文本",
-      "noTexts": "此步骤没有文本。",
-      "settings": "设置",
-      "next": "下一步骤",
-      "onError": "出错时的步骤",
-      "action": "操作",
-      "actionIs": "操作：{{name}}",
-      "resolver": "查询",
-      "resolverIs": "查询：{{name}}（{{level}}）",
-      "level": "级别",
-      "answer": "回答键",
-      "addIntent": "添加含义（用于输入的文字）",
-      "remove": "删除此步骤",
-      "removeReferenced": "其他部分指向此步骤：",
-      "removeAndClear": "删除并清除这些链接",
+    "task": "您的请求正在等待批准。",
+    "followUp": "还有其他需要帮忙的吗？",
+    "step": {
+      "yes": "是",
+      "no": "否",
+      "confirm": "确认",
+      "skip": "跳过",
       "cancel": "取消",
-      "source": "商品来源",
-      "sourceIs": "来源：{{name}}",
-      "cut": "最低匹配度（0-4）",
-      "max": "最多显示的商品数",
-      "noneNext": "无匹配时的步骤",
-      "addLabel": "添加按钮标题",
-      "addInstruction": "添加指令",
-      "removeInstruction": "删除指令",
-      "addSource": "添加来源",
-      "removeSource": "删除来源",
-      "tier": "模型",
-      "maxTokens": "最长回答（令牌）",
-      "tierIs": "模型：{{tier}}"
+      "submit": "发送",
+      "summary": "这是您的回答。请检查后发送："
     },
-    "choices": {
-      "title": "按钮",
-      "item": "按钮 {{id}}",
-      "target": "跳转到",
-      "audience": "显示对象",
-      "add": "添加按钮",
-      "remove": "删除此按钮",
-      "moveUp": "上移",
-      "moveDown": "下移"
-    },
-    "scope": {
-      "title": "助手能做什么",
-      "hint": "在回答“你是机器人吗？”和讲完笑话后显示：每行写一项助手能帮忙的事，分别显示给适用的访客。访客可以输入时必填。",
-      "line": "第 {{position}} 行",
-      "add": "添加一行",
-      "remove": "删除此行"
-    },
-    "replies": {
-      "title": "助手的回复",
-      "hint": "助手自行回答的输入消息所用的回复。在您写下自己的措辞之前，每种语言都使用框架的措辞。",
-      "own": "编写我们自己的措辞",
-      "framework": "使用框架的措辞",
-      "outOfScope": "无法回答的问题",
-      "unclear": "无法理解的消息",
-      "goodbye": "道别",
-      "thanks": "感谢",
-      "isAI": "“你是机器人吗？”",
-      "joke": "笑话",
-      "contact": "要求与人工沟通",
-      "contactButton": "转人工按钮标题"
-    },
-    "welcome": {
-      "title": "按级别欢迎",
-      "hint": "每个级别从自己的欢迎步骤开始，否则从最近的较低级别的欢迎步骤开始。同一级别内的变体，请在该步骤中添加带条件的行。",
-      "below": "与下一级相同"
-    },
-    "add": {
-      "title": "添加步骤",
-      "id": "步骤 ID",
-      "kind": "类型",
-      "submit": "添加步骤",
-      "invalidId": "以字母开头，之后可使用字母、数字、- 或 _。",
-      "takenId": "已有步骤使用此 ID。"
-    },
-    "condition": {
-      "everyone": "所有人",
-      "truthy": "{{fact}}：是",
-      "falsy": "{{fact}}：否",
-      "eq": "{{fact}} 等于 {{value}}",
-      "neq": "{{fact}} 不等于 {{value}}",
-      "gt": "{{fact}} 大于 {{value}}",
-      "gte": "{{fact}} 至少为 {{value}}",
-      "lt": "{{fact}} 小于 {{value}}",
-      "lte": "{{fact}} 至多为 {{value}}",
-      "in": "{{fact}} 为 {{value}}",
-      "not": "不满足（{{condition}}）",
-      "complex": "高级条件，已显示在上方。",
-      "replace": "替换",
-      "mode": "组合方式",
-      "all": "全部满足",
-      "any": "满足任一",
-      "clause": "条件 {{position}}",
-      "fact": "信息",
-      "op": "判断",
-      "value": "值",
-      "incomplete": "未完成：填写值之前将被忽略。",
-      "addClause": "添加条件",
-      "removeClause": "删除此条件"
-    },
-    "op": {
-      "truthy": "为是",
-      "falsy": "为否",
-      "eq": "等于",
-      "neq": "不等于",
-      "gt": "大于",
-      "gte": "至少为",
-      "lt": "小于",
-      "lte": "至多为",
-      "in": "属于其中之一（用逗号分隔）"
-    },
-    "fact": {
-      "channel": "渠道",
-      "visited": "已看过“{{node}}”",
-      "audience": "受众"
-    },
-    "references": {
-      "node": "步骤“{{node}}”",
-      "intent": "输入意图“{{id}}”",
-      "fallback": "树的后备步骤",
-      "welcome": "{{level}}的欢迎"
-    },
-    "issue": {
-      "version": "不支持对话树格式 {{version}}（应为 {{expected}}）。",
-      "noWelcome": "对话没有欢迎步骤。",
-      "missingTarget": "有链接指向不存在的步骤“{{target}}”。",
-      "missingNode": "应用使用步骤“{{node}}”，但对话中已没有该步骤：请用此 ID 重新创建。",
-      "deadEnd": "步骤“{{node}}”是死胡同：之后访客既没有可回答的内容，也无法输入。请添加下一步或按钮，或允许这些访客输入。",
-      "noTarget": "有链接尚未指定步骤。",
-      "duplicateChoice": "有两个按钮的 ID 都是“{{id}}”。",
-      "unregisteredAction": "未知操作“{{name}}”。",
-      "unregisteredResolver": "未知查询“{{name}}”。",
-      "promptAnswer": "该提问需要设置回答键。",
-      "promptIntent": "该提问需要设置含义（回答是什么样的）：没有它，关于其他话题的消息会被当作回答。",
-      "resolveLevel": "查询的级别不能是 L0。",
-      "freeTextMaxMessages": "输入消息的数量上限必须大于零。",
-      "missingText": "{{language}}中缺少文本“{{key}}”。",
-      "noLanguage": "对话没有设置语言。",
-      "invalidCondition": "有一个条件无效：请在面板中重新设置。",
-      "unknownPlaceholder": "{{language}}中的文本“{{key}}”使用了“{{name}}”，它不是应用的实时值。",
-      "undeclaredFact": "有条件使用了“{{fact}}”，但应用没有声明它。",
-      "contractDuplicate": "应用在{{part}}中把“{{name}}”声明了两次（或名称为空）。",
-      "contractReserved": "应用不能声明“{{name}}”：它由助手自行设置。",
-      "contractAudience": "受众“{{audience}}”在应用的助手契约中设置不正确：受众为 customer、pro 或 staff，其规则要求登录、某个角色或一个存在的订阅等级。",
-      "noContract": "对话没有应用约定。",
-      "unreferencedText": "文本“{{key}}”未被任何步骤或查询使用：请删除它，或在显示它的查询的文本中声明它。",
-      "menuRows": "此步骤有 {{count}} 个按钮：最多 {{max}} 个（WhatsApp 列表）。",
-      "buttonTitle": "按钮“{{id}}”在 {{language}} 中有 {{length}} 个字符：最多 {{max}} 个。",
-      "altNotAllowed": "文本“{{key}}”是按钮标签、含义或示例：其他说法只用于步骤说出的句子。",
-      "tooManyWordings": "文本“{{key}}”的说法太多：最多 {{max}} 个。",
-      "unregisteredSource": "未知来源“{{name}}”。",
-      "proposeCut": "最低匹配度必须是 0 到 {{max}} 的整数。",
-      "proposeMax": "显示的商品数必须是 1 到 {{max}} 的整数。",
-      "proposeLevel": "推荐步骤必须为 L3 级。",
-      "contractSourceCard": "应用的来源“{{name}}”显示卡片“{{card}}”，但应用未声明该卡片。",
-      "noScope": "访客可以输入：请写明助手能做什么（scope）。它会在回答“你是机器人吗？”和讲完笑话后显示。",
-      "noHandoff": "访客可以输入：应用需要一个转人工操作（转给真人），用于“与真人交谈”以及助手无法回答的问题。",
-      "reservedIntent": "输入意图“{{id}}”使用了助手保留的名称：请重命名。",
-      "reply": "回复“{{id}}”不是助手的回复，或者没有任何一行。",
-      "contactChoiceLabel": "指向 @contact 的回复没有自己的名称：它显示转人工按钮的标题（助手回复）。",
-      "choiceLabel": "每个回复都需要名称。",
-      "handoffNode": "转人工由助手负责：请将回复指向 @contact，而不是执行“{{name}}”的步骤。",
-      "generateInstructions": "自由回答至少需要一条指令。",
-      "generateTier": "未知模型“{{tier}}”。",
-      "generateSource": "来源“{{key}}”不是机器人的文本。",
-      "generateParam": "自由回答文本\"{{key}}\"使用了由浏览器设置的值\"{{name}}\"：它不能进入提示词。",
-      "generateFromButton": "只有输入文本的含义可以通向自由回答“{{target}}”：按钮通向操作和预设回答。",
-      "fallbackAction": "后备步骤“{{target}}”是操作步骤：它会在未按下时运行。",
-      "knowledgeTyping": "知识已开启，但访客无法输入：请开启输入（自由文本、提问、推荐或生成回答步骤）。"
+    "invalid": {
+      "required": "此项为必答。",
+      "format": "格式不正确：请检查您的输入。",
+      "pattern": "此回答与预期不符。",
+      "range": "此数字超出允许范围。",
+      "length": "此回答过短或过长。",
+      "option": "请从下方的回答中选择一个。"
     },
     "error": {
-      "load": "无法加载对话。请刷新页面后重试。",
-      "save": "无法保存草稿。您的更改仍保留在此处：请重试。",
-      "publish": "发布失败。您的更改仍保留在此处：请重试。",
-      "invalid": "发布前请先解决所显示的问题。",
-      "edit": "无法应用此更改。",
-      "dismiss": "关闭"
-    },
-    "issueAudience": "{{audience}}：{{issue}}",
-    "removeUnusedTexts": "删除未使用的文本",
-    "workshop": {
-      "legend": "卡片类型",
-      "canvasLabel": "工作坊导图",
-      "kind": {
-        "goto": "跳转",
-        "fixed": "固定",
-        "llm": "AI",
-        "exit": "出口"
-      },
-      "hint": {
-        "goto": "跳转到某一层级或已有卡片",
-        "fixed": "固定回复，不用模型",
-        "llm": "由搜索和模型回答",
-        "exit": "链接卡片、报价、联系或转人工"
-      },
-      "choice": "选项",
-      "toFinish": "待完成",
-      "greeting": "你好，我是{{business}}的机器人。有什么可以帮你？",
-      "untitled": "输入标题",
-      "titleLabel": "卡片标题",
-      "keys": "Enter：下一张卡片 · Tab：子卡片 · Esc：结束输入 · 1-4：类型 · Del：删除 · Ctrl+Z：撤销",
-      "undo": "撤销",
-      "redo": "重做",
-      "nothingToFinish": "没有待完成的卡片",
-      "noKind": "无类型且无子卡片",
-      "gotoTitle": "跳转到：{{card}}",
-      "gotoSearch": "输入卡片的几个字",
-      "level": "第 {{level}} 层",
-      "jumpsTo": "跳转到：{{target}}",
-      "saved": "已保存"
-    },
-    "wording": {
-      "add": "添加说法",
-      "remove": "删除这个说法"
-    },
-    "chooseSource": "选择来源",
-    "tier": {
-      "fast": "快速",
-      "standard": "标准",
-      "premium": "高级"
-    },
-    "fallback": {
-      "label": "无处可去时",
-      "handover": "转人工（默认）"
-    }
-  },
-  "chatbotEntities": {
-    "fields": {
-      "tenantId": "助手",
-      "version": "版本",
-      "document": "文档",
-      "language": "语言",
-      "namespace": "文本命名空间",
-      "tree": "对话",
-      "messages": "文本",
-      "contract": "应用约定",
-      "config": "设置",
-      "conversationId": "对话",
-      "treeVersion": "对话版本",
-      "seq": "步骤编号",
-      "at": "日期",
-      "channel": "渠道",
-      "actor": "发言者",
-      "nodeId": "步骤",
-      "level": "级别",
-      "input": "访客输入",
-      "outputs": "助手输出",
-      "cost": "费用",
-      "page": "页面",
-      "ended": "已到达结尾",
-      "entry": "打开方式",
-      "device": "设备",
-      "audience": "受众",
-      "ruleRequired": "需要登录",
-      "ruleRole": "最低角色",
-      "ruleTier": "最低订阅等级",
-      "kind": "类型",
-      "key": "键",
-      "question": "问题",
-      "answer": "回答",
-      "source": "来源",
-      "hash": "哈希",
-      "fetchedAt": "读取时间"
-    },
-    "options": {
-      "actor": {
-        "user": "访客",
-        "bot": "助手"
-      },
-      "level": {
-        "L0": "脚本",
-        "L1": "预设回答",
-        "L2": "查询",
-        "L3": "模型"
-      },
-      "channel": {
-        "web": "网页",
-        "voice": "语音"
-      },
-      "device": {
-        "phone": "手机",
-        "desktop": "电脑"
-      },
-      "entry": {
-        "launcher": "启动按钮",
-        "teaser": "提示气泡",
-        "link": "页面链接或按钮"
-      },
-      "outcome": {
-        "answered": "已回答",
-        "action": "操作",
-        "abandoned": "已放弃"
-      },
-      "audience": {
-        "public": "所有人",
-        "customer": "客户",
-        "pro": "专业人士",
-        "staff": "员工"
-      },
-      "kind": {
-        "faq": "常见问题"
-      }
+      "forbidden": "这里我无法继续帮您了。",
+      "in-progress": "您的请求仍在处理中，请稍候。",
+      "key-reused": "此请求已使用其他回答发送过。请重新开始。",
+      "network": "请稍等：一分钟后再试。",
+      "server": "这里我无法继续帮您了。",
+      "invalid-limit": "我不太理解。您也可以联系我们。"
     }
   },
   "chatbotAdmin": {
-    "period": "最近 {{days}} 天",
-    "none": "无",
-    "error": "无法加载对话。",
+    "error": "无法加载。",
     "retry": "重试",
-    "loading": "正在加载对话",
-    "empty": "最近 {{days}} 天内没有对话。",
-    "visitor": "访客",
-    "tabs": {
-      "conversations": "对话",
-      "stats": "统计",
-      "knowledge": "知识"
-    },
-    "input": {
-      "choice": "按钮 “{{label}}”",
-      "csat": "将对话评为 {{score}}/3",
-      "csatComment": "将对话评为 {{score}}/3 · {{comment}}",
-      "rating": {
-        "up": "将回答评为 👍",
-        "down": "将回答评为 👎",
-        "cleared": "取消了评价"
-      },
-      "refused": "被拒绝的回答（未显示）：{{text}}"
-    },
-    "conversations": {
-      "hint": "助手的全部对话，最新的在前。选择一条可查看其步骤。",
-      "costValue": "${{usd}} · {{tokens}} 个令牌",
-      "columns": {
-        "at": "日期",
-        "conversation": "对话",
-        "user": "谁",
-        "actor": "发言者",
-        "node": "步骤",
-        "message": "消息",
-        "version": "版本",
-        "cost": "费用",
-        "audience": "受众",
-        "device": "设备",
-        "entry": "打开方式",
-        "outcome": "结果",
-        "turns": "步骤",
-        "ratings": "评价"
-      },
-      "costTotal": "${{usd}}",
-      "detail": "对话 {{id}} 的步骤",
-      "open": "打开对话",
-      "ratings": "👍 {{up}} · 👎 {{down}}"
-    },
-    "stats": {
-      "hint": "助手的表现：对话、评分、未能回答的问题、费用。",
-      "codeTree": "发布前",
-      "version": "版本 {{version}}",
-      "kpi": {
-        "conversations": "对话",
-        "percent": "{{percent}}%",
-        "handoffs": "转给真人",
-        "unmatched": "未被理解的输入问题",
-        "unmatchedValue": "{{total}} 个中的 {{unmatched}} 个",
-        "cost": "模型费用",
-        "costValue": "${{usd}}",
-        "modelCalls": "模型调用",
-        "answered": "已回答",
-        "actions": "带来操作",
-        "abandoned": "已放弃",
-        "ratings": "回答评价",
-        "ratingsValue": "👍 {{up}} · 👎 {{down}}"
-      },
-      "unmatched": {
-        "title": "助手没有理解的问题",
-        "hint": "{{count}} 个问题：把常见的加入对话。",
-        "empty": "所有输入的问题都已被理解。"
-      },
-      "nodes": {
-        "title": "已运行的步骤"
-      },
-      "levels": {
-        "title": "各级别的回答",
-        "hint": "脚本和预设回答不花钱；模型回答按令牌计费。",
-        "L0": "脚本",
-        "L1": "预设回答",
-        "L2": "查询",
-        "L3": "模型"
-      },
-      "columns": {
-        "count": "数量",
-        "version": "版本",
-        "node": "步骤",
-        "text": "问题",
-        "date": "日期",
-        "conversation": "对话",
-        "level": "级别",
-        "conversations": "对话",
-        "answered": "已回答",
-        "handoff": "转交真人",
-        "action": "操作",
-        "abandoned": "已放弃",
-        "up": "👍",
-        "down": "👎"
-      },
-      "by": {
-        "audience": "按受众",
-        "device": "按设备",
-        "entry": "按入口",
-        "version": "按版本",
-        "audienceColumn": "受众",
-        "deviceColumn": "设备",
-        "entryColumn": "打开方式",
-        "versionColumn": "版本"
-      },
-      "downs": {
-        "title": "被评为 👎 的回答",
-        "hint": "含有被评为 👎 的回答的对话。打开一条：访客的下一条消息通常会说明问题所在。",
-        "empty": "没有被评为 👎 的回答。"
-      }
-    },
-    "notConfigured": {
-      "title": "未配置助手",
-      "description": "请在应用配置（src/config/app.ts）中添加 ai.chatbot，以编辑和跟踪助手。"
-    },
+    "empty": "没有可显示的内容。",
+    "more": "加载更多",
+    "show": "显示",
+    "done": "已完成。",
+    "failed": "操作失败，请重试。",
     "pages": {
       "editor": "助手编辑器"
     },
@@ -581,18 +99,680 @@
       "feature": "助手",
       "description": "此应用未安装助手。"
     },
-    "knowledge": {
-      "hint": "访客提出实用问题时，助手逐字引用的回答来源。修改常见问题后请刷新。",
-      "refresh": "刷新知识",
-      "refreshFailed": "无法刷新知识",
-      "refreshed": "知识已刷新：写入 {{written}}，未变 {{unchanged}}，删除 {{deleted}}",
-      "empty": "暂无知识条目。请刷新知识。",
-      "columns": {
-        "audience": "级别",
-        "language": "语言",
-        "question": "问题",
-        "source": "来源",
-        "fetchedAt": "读取时间"
+    "notConfigured": {
+      "title": "未配置助手",
+      "description": "应用的 ai 函数没有响应：请部署应用的函数（dndev deploy）后再使用这些页面。"
+    }
+  },
+  "capability": {
+    "router": {
+      "clarify": "抱歉，我没有理解您的意思。能请您换一种说法吗？",
+      "offtopic": "我只能为您解答与本网站及其服务相关的问题。",
+      "abuse": "请保持礼貌交流。",
+      "blocked": "此对话目前已关闭。",
+      "unavailable": "我暂时无法回答。您可以改为联系我们。"
+    },
+    "welcome": {
+      "default": "您好！请问有什么可以帮您？"
+    },
+    "greeting": {
+      "title": "您好",
+      "description": "问候或询问近况，没有其他请求（“你好”“嗨，最近怎么样？”）",
+      "reply": "又见面了！您想做什么？"
+    },
+    "goodbye": {
+      "title": "再见",
+      "description": "道别或结束对话，没有其他请求（“再见”“就这些”）",
+      "reply": "谢谢您，再见！"
+    },
+    "thanks": {
+      "title": "谢谢",
+      "description": "道谢或表示认可，没有其他请求（“谢谢”“太好了”）",
+      "reply": "不客气！如果还需要什么，请告诉我。"
+    },
+    "joke": {
+      "title": "笑话",
+      "description": "要求讲个笑话，或者讲一个笑话或有趣的话",
+      "reply": "哈哈！数学书为什么总是很忧郁？因为它有太多问题。\nWhat else?"
+    },
+    "faq": {
+      "title": "常见问题",
+      "description": "关于服务、网站或应用的一般性问题（“配送需要多长时间？”“包裹破损了怎么办？”）",
+      "none": "我暂时没有这个问题的答案。您可以联系我们。"
+    },
+    "faqSync": {
+      "title": "更新常见问题",
+      "done": "常见问题已是最新。"
+    },
+    "answer": {
+      "title": "提问",
+      "description": "关于我们的产品、服务或条款、需要书面解答的问题",
+      "none": "我没有找到可靠的答案。您可以联系我们。"
+    },
+    "search": {
+      "title": "找到合适的商品",
+      "description": "描述想找的东西以获得推荐（“适合干性皮肤的产品”“送给妈妈的礼物”）",
+      "input": {
+        "text": {
+          "title": "您在找什么？"
+        }
+      },
+      "empty": "我没有找到符合您描述的内容。"
+    },
+    "orders": {
+      "title": "我的订单",
+      "description": "询问自己的订单或订单状态（“我的订单到哪里了？”“发货了吗？”）"
+    },
+    "contact": {
+      "title": "联系我们",
+      "description": "想联系真人或团队（“我能和工作人员沟通吗？”“怎样联系你们？”）",
+      "done": "谢谢，您的消息已发送。我们将通过电子邮件回复您。",
+      "input": {
+        "email": {
+          "title": "您的电子邮箱"
+        },
+        "text": {
+          "title": "您的消息"
+        }
+      }
+    },
+    "problem": {
+      "title": "反馈问题",
+      "description": "反馈在我们这里购买的商品、产品或服务的问题（“我的包裹破损了”“少了一件商品”）",
+      "done": "谢谢，您的反馈已发送。我们会尽快回复您。",
+      "none": "我找不到可供反馈的购买记录。您可以联系我们。",
+      "unknown": "无法选择此购买记录。",
+      "ask": {
+        "purchase": "请问是哪一笔购买？",
+        "guest": "请提供您的订单号以及购买时使用的电子邮箱。"
+      },
+      "input": {
+        "text": {
+          "title": "发生了什么？"
+        },
+        "purchase": {
+          "title": "购买记录"
+        },
+        "orderNumber": {
+          "title": "订单号"
+        },
+        "email": {
+          "title": "购买时使用的电子邮箱"
+        }
+      }
+    },
+    "bug": {
+      "title": "报告故障",
+      "description": "报告网站、应用或本聊天中坏掉、显示难看或无法使用的地方（“页面打不开”“按钮没有反应”“聊天一直在重复”“消息显示不正常”）",
+      "done": "谢谢，故障已报告。",
+      "input": {
+        "text": {
+          "title": "出了什么问题？"
+        },
+        "page": {
+          "title": "页面"
+        },
+        "appVersion": {
+          "title": "应用版本"
+        }
+      }
+    },
+    "taskStatus": {
+      "title": "请求状态",
+      "unknown": "找不到此请求。"
+    },
+    "approve": {
+      "title": "批准",
+      "settled": "此请求已处理或已过期。"
+    },
+    "refuse": {
+      "title": "拒绝"
+    },
+    "rate": {
+      "title": "评价回答",
+      "unknown": "无法评价此回答。",
+      "input": {
+        "seq": {
+          "title": "回答"
+        },
+        "value": {
+          "title": "评价",
+          "options": {
+            "up": "有帮助",
+            "down": "没有帮助"
+          }
+        },
+        "contextId": {
+          "title": "对话"
+        }
+      }
+    },
+    "history": {
+      "title": "我的对话"
+    },
+    "reportReply": {
+      "title": "回复反馈",
+      "done": "回复已发送。",
+      "unknown": "找不到此反馈。",
+      "noAddress": "此反馈没有可回复的地址。",
+      "subject": "对您消息的回复",
+      "input": {
+        "reportId": {
+          "title": "反馈"
+        },
+        "text": {
+          "title": "回复"
+        }
+      }
+    },
+    "report": {
+      "subject": "新反馈：{{title}}",
+      "field": {
+        "text": "消息",
+        "email": "电子邮箱",
+        "purchase": "购买记录",
+        "page": "页面",
+        "appVersion": "应用版本"
+      }
+    },
+    "reports": {
+      "title": "报告",
+      "input": {
+        "status": {
+          "title": "状态",
+          "options": {
+            "open": "待处理",
+            "replied": "已回复"
+          }
+        }
+      },
+      "output": {
+        "reports": {
+          "title": "报告",
+          "fields": {
+            "reportId": {
+              "title": "报告"
+            },
+            "kind": {
+              "title": "类型",
+              "options": {
+                "contact": "联系表单",
+                "problem": "问题",
+                "bug": "缺陷"
+              }
+            },
+            "status": {
+              "title": "状态",
+              "options": {
+                "open": "待处理",
+                "replied": "已回复"
+              }
+            },
+            "createdAt": {
+              "title": "接收时间"
+            },
+            "contextId": {
+              "title": "对话"
+            },
+            "sub": {
+              "title": "账户"
+            },
+            "language": {
+              "title": "语言"
+            },
+            "email": {
+              "title": "电子邮件"
+            },
+            "text": {
+              "title": "消息"
+            },
+            "purchase": {
+              "title": "购买"
+            },
+            "page": {
+              "title": "页面"
+            },
+            "appVersion": {
+              "title": "应用版本"
+            },
+            "reply": {
+              "title": "回复"
+            },
+            "repliedAt": {
+              "title": "已回复"
+            }
+          }
+        }
+      }
+    },
+    "approvals": {
+      "title": "待审批的请求",
+      "output": {
+        "tasks": {
+          "title": "请求",
+          "fields": {
+            "taskId": {
+              "title": "请求"
+            },
+            "capability": {
+              "title": "操作"
+            },
+            "createdAt": {
+              "title": "接收时间"
+            },
+            "expiresAt": {
+              "title": "过期时间"
+            },
+            "requester": {
+              "title": "请求人"
+            },
+            "actor": {
+              "title": "代理"
+            },
+            "language": {
+              "title": "语言"
+            },
+            "contextId": {
+              "title": "对话"
+            },
+            "input": {
+              "title": "详情"
+            }
+          }
+        }
+      }
+    },
+    "conversations": {
+      "title": "对话列表",
+      "input": {
+        "rating": {
+          "title": "评分",
+          "options": {
+            "down": "差评"
+          }
+        }
+      },
+      "output": {
+        "conversations": {
+          "title": "对话列表",
+          "fields": {
+            "contextId": {
+              "title": "对话"
+            },
+            "sub": {
+              "title": "账户"
+            },
+            "startedAt": {
+              "title": "开始时间"
+            },
+            "lastAt": {
+              "title": "最后一条消息"
+            },
+            "turns": {
+              "title": "轮次"
+            },
+            "routes": {
+              "title": "手动输入的消息"
+            },
+            "ratingsUp": {
+              "title": "点赞"
+            },
+            "ratingsDown": {
+              "title": "点踩"
+            }
+          }
+        }
+      }
+    },
+    "conversation": {
+      "title": "对话",
+      "input": {
+        "contextId": {
+          "title": "对话"
+        }
+      },
+      "output": {
+        "turns": {
+          "title": "轮次",
+          "fields": {
+            "seq": {
+              "title": "序号"
+            },
+            "at": {
+              "title": "时间"
+            },
+            "kind": {
+              "title": "类型",
+              "options": {
+                "call": "操作",
+                "route": "手动输入的消息"
+              }
+            },
+            "text": {
+              "title": "访客"
+            },
+            "reply": {
+              "title": "机器人"
+            },
+            "capability": {
+              "title": "操作"
+            },
+            "outcome": {
+              "title": "处理结果",
+              "options": {
+                "clarify": "不明确",
+                "offtopic": "偏离主题",
+                "abuse": "滥用",
+                "blocked": "已拦截",
+                "unavailable": "不可用"
+              }
+            },
+            "resultType": {
+              "title": "结果",
+              "options": {
+                "complete": "已完成",
+                "input_required": "需要输入",
+                "task": "等待审批"
+              }
+            },
+            "status": {
+              "title": "HTTP 状态"
+            },
+            "code": {
+              "title": "错误代码"
+            },
+            "rating": {
+              "title": "评价",
+              "options": {
+                "up": "点赞",
+                "down": "点踩"
+              }
+            },
+            "sub": {
+              "title": "账户"
+            },
+            "actor": {
+              "title": "代理"
+            },
+            "language": {
+              "title": "语言"
+            }
+          }
+        }
+      }
+    },
+    "stats": {
+      "title": "统计",
+      "input": {
+        "days": {
+          "title": "周期（天）"
+        }
+      },
+      "output": {
+        "since": {
+          "title": "起始时间"
+        },
+        "conversations": {
+          "title": "对话列表"
+        },
+        "calls": {
+          "title": "已执行的操作"
+        },
+        "routes": {
+          "title": "手动输入的消息"
+        },
+        "ratingsUp": {
+          "title": "点赞"
+        },
+        "ratingsDown": {
+          "title": "点踩"
+        },
+        "capabilities": {
+          "title": "操作",
+          "fields": {
+            "capability": {
+              "title": "操作"
+            },
+            "calls": {
+              "title": "已执行的操作"
+            },
+            "errors": {
+              "title": "错误"
+            }
+          }
+        },
+        "outcomes": {
+          "title": "未回答的消息",
+          "fields": {
+            "outcome": {
+              "title": "处理结果",
+              "options": {
+                "clarify": "不明确",
+                "offtopic": "偏离主题",
+                "abuse": "滥用",
+                "blocked": "已拦截",
+                "unavailable": "不可用"
+              }
+            },
+            "count": {
+              "title": "数量"
+            }
+          }
+        }
+      }
+    },
+    "faqEntries": {
+      "title": "常见问题条目",
+      "input": {
+        "language": {
+          "title": "语言"
+        }
+      },
+      "output": {
+        "entries": {
+          "title": "条目",
+          "fields": {
+            "language": {
+              "title": "语言"
+            },
+            "key": {
+              "title": "键"
+            },
+            "question": {
+              "title": "问题"
+            },
+            "answer": {
+              "title": "答案"
+            },
+            "permission": {
+              "title": "权限"
+            },
+            "actions": {
+              "title": "后续按钮",
+              "fields": {
+                "name": {
+                  "title": "操作"
+                },
+                "arguments": {
+                  "title": "参数"
+                },
+                "title": {
+                  "title": "标签"
+                }
+              }
+            },
+            "feeder": {
+              "title": "来源",
+              "options": {
+                "editor": "编辑器",
+                "app": "应用",
+                "crawl": "网站"
+              }
+            },
+            "source": {
+              "title": "页面"
+            }
+          }
+        }
+      }
+    },
+    "faqEntrySave": {
+      "title": "保存常见问题条目",
+      "fed": "此条目来自应用或网站：请在那里修改。",
+      "input": {
+        "language": {
+          "title": "语言"
+        },
+        "key": {
+          "title": "键"
+        },
+        "question": {
+          "title": "问题"
+        },
+        "answer": {
+          "title": "答案"
+        },
+        "permission": {
+          "title": "权限"
+        },
+        "actions": {
+          "title": "后续按钮",
+          "fields": {
+            "name": {
+              "title": "操作"
+            },
+            "arguments": {
+              "title": "参数"
+            },
+            "title": {
+              "title": "标签"
+            }
+          }
+        }
+      },
+      "output": {
+        "saved": {
+          "title": "已保存"
+        }
+      }
+    },
+    "faqEntryDelete": {
+      "title": "删除常见问题条目",
+      "unknown": "没有使用此键的编辑器条目。",
+      "input": {
+        "language": {
+          "title": "语言"
+        },
+        "key": {
+          "title": "键"
+        }
+      },
+      "output": {
+        "deleted": {
+          "title": "已删除"
+        }
+      }
+    },
+    "botSettings": {
+      "title": "机器人设置",
+      "output": {
+        "draft": {
+          "title": "草稿",
+          "fields": {
+            "disabled": {
+              "title": "已关闭的操作"
+            },
+            "approval": {
+              "title": "按操作审批",
+              "options": {
+                "auto": "自动",
+                "manual": "手动"
+              }
+            },
+            "texts": {
+              "title": "覆盖的文本"
+            },
+            "retentionDays": {
+              "title": "对话保留时间（天）"
+            }
+          }
+        },
+        "published": {
+          "title": "已发布",
+          "fields": {
+            "disabled": {
+              "title": "已关闭的操作"
+            },
+            "approval": {
+              "title": "按操作审批",
+              "options": {
+                "auto": "自动",
+                "manual": "手动"
+              }
+            },
+            "texts": {
+              "title": "覆盖的文本"
+            },
+            "retentionDays": {
+              "title": "对话保留时间（天）"
+            }
+          }
+        },
+        "publishedAt": {
+          "title": "发布时间"
+        }
+      }
+    },
+    "botSettingsSave": {
+      "title": "保存机器人设置草稿",
+      "input": {
+        "disabled": {
+          "title": "已关闭的操作"
+        },
+        "approval": {
+          "title": "按操作审批",
+          "options": {
+            "auto": "自动",
+            "manual": "手动"
+          }
+        },
+        "texts": {
+          "title": "覆盖的文本"
+        },
+        "retentionDays": {
+          "title": "对话保留时间（天）"
+        }
+      },
+      "output": {
+        "saved": {
+          "title": "已保存"
+        }
+      }
+    },
+    "botSettingsPublish": {
+      "title": "发布机器人设置",
+      "output": {
+        "publishedAt": {
+          "title": "发布时间"
+        }
+      }
+    },
+    "paging": {
+      "limit": {
+        "title": "每页数量",
+        "description": "最多返回的条目数"
+      },
+      "startAfter": {
+        "title": "起始位置",
+        "description": "页面开始的位置：上一页的最后一个条目（其“最后条目”）"
+      },
+      "hasMore": {
+        "title": "还有更多",
+        "description": "此页之后是否还有条目"
+      },
+      "lastVisible": {
+        "title": "最后条目",
+        "description": "此页的最后一个条目：作为“起始位置”传入即可读取下一页"
       }
     }
   }

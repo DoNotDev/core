@@ -353,6 +353,7 @@
     "open": "Ouvrir la navigation",
     "breadcrumb": "Fil d'Ariane",
     "headerMenu": "Menu",
+    "new": "Nouveau",
     "loadingProgress": "Progression du chargement de la page"
   },
   "pwa": {
@@ -657,6 +658,16 @@
       "description": "Connectez-vous à votre compte",
       "authNotAvailable": "L'authentification n'est pas disponible. Si vous pensez qu'il s'agit d'une erreur, contactez le support.",
       "loading": "Chargement de l'authentification..."
+    },
+    "oauthConsent": {
+      "title": "Autoriser {{client}} ?",
+      "description": "{{client}} demande à agir pour vous sur ce compte.",
+      "rights": "Cette application pourra faire tout ce que vous pouvez faire ici, en votre nom.",
+      "redirect": "Votre réponse est envoyée à : {{host}}",
+      "approve": "Autoriser",
+      "deny": "Refuser",
+      "loading": "Chargement de la demande...",
+      "invalid": "Cette demande d'autorisation est absente, inconnue ou expirée. Recommencez depuis l'application qui vous a envoyé ici."
     }
   },
   "canvas": {

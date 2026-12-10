@@ -187,7 +187,7 @@
     "add": "Dodaj",
     "remove": "Usuń",
     "typeAndPressAdd": "Wpisz i naciśnij Dodaj...",
-    "enterLocationData": "Wprowadź dane lokalizacji (JSON)",
+    "invalidJson": "Nieprawidłowy JSON: wpisz obiekt, np. {\"klucz\": \"wartość\"}",
     "uploading": "Przesyłanie {{progress}}%...",
     "processing": "Przetwarzanie...",
     "validating": "Walidacja...",
