@@ -110,7 +110,7 @@ export const proxyMethods = {
     const appDir = this.pathResolver.resolveAppPath(GENERATED_PATHS.next.appPages);
     const files = await this.pathResolver._globWithNormalization(
       [`${GENERATED_PATHS.next.appPages}/**/{route,page}.${NEXT_FILE_MARKER}.{ts,tsx,js,jsx}`],
-      { cwd: appRoot, absolute: true, onlyFiles: true, braceExpansion: true }
+      { cwd: appRoot, absolute: true, onlyFiles: true }
     );
     const segments = new Set();
     for (const file of files) {

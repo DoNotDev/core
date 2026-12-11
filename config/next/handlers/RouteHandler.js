@@ -521,9 +521,6 @@ export { ${names.join(', ')} } from '${sitePage}';
         cwd: appRoot,
         absolute: true,
         onlyFiles: true,
-        braceExpansion: true,
-        extglob: true,
-        globstar: true,
       });
 
       let cleanedCount = 0;

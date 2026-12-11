@@ -136,84 +136,31 @@ export class I18nDiscovery extends BaseDiscovery {
       );
     }
 
-    // Convert absolute patterns to relative patterns for fast-glob (cross-platform compatibility)
-    // fast-glob works better with relative patterns when cwd is set on all platforms
-    // Consumer patterns: relative to appRoot
-    // Framework patterns: relative to repoRoot (they're resolved with resolveRepoPath)
-    const normalizeAppRoot = this.pathResolver.normalizePath(appRoot);
-    const normalizeRepoRoot = this.pathResolver.normalizePath(repoRoot);
-
-    const convertToRelative = (pattern, baseRoot) => {
-      const normalizedPattern = this.pathResolver.normalizePath(pattern);
-      const normalizedBase = this.pathResolver.normalizePath(baseRoot);
-      if (normalizedPattern.startsWith(normalizedBase)) {
-        return normalizedPattern.slice(normalizedBase.length + 1);
-      }
-      return normalizedPattern;
+    // Patterns are absolute. PathResolver._globWithNormalization globs each one from its
+    // own static base, so `ignore` never judges the folders a pattern names: the shared
+    // entities/locales outside the app, the framework's under node_modules
+    const fileGlobOptions = {
+      ...globOptions,
+      onlyFiles: true,
+      absolute: true,
     };
 
-    const relativeEagerPatterns = resolvedEagerPatterns.map((p) =>
-      convertToRelative(p, appRoot)
+    const eagerFiles = await this.pathResolver._globWithNormalization(
+      resolvedEagerPatterns,
+      fileGlobOptions
     );
     // Merge additional paths into lazy patterns (entity translations are lazy-loaded)
-    const allLazyPatterns = [...resolvedLazyPatterns, ...additionalPatterns];
-    const relativeLazyPatterns = allLazyPatterns.map((p) =>
-      convertToRelative(p, appRoot)
-    );
-    const relativeFrameworkEagerPatterns = resolvedFrameworkEagerPatterns.map(
-      (p) => convertToRelative(p, repoRoot)
-    );
-    const relativeFrameworkLazyPatterns = resolvedFrameworkLazyPatterns.map(
-      (p) => convertToRelative(p, repoRoot)
-    );
-
-    // Set cwd for glob operations (required for relative patterns on all platforms)
-    // Use same glob options structure as PathResolver.resolveFiles
-    const globOptionsWithCwd = {
-      ...globOptions,
-      onlyFiles: true,
-      absolute: true,
-      braceExpansion: true,
-      extglob: true,
-      globstar: true,
-      cwd: appRoot,
-    };
-
-    // Use PathResolver's _globWithNormalization for consistent path handling
-    const eagerFiles = await this.pathResolver._globWithNormalization(
-      relativeEagerPatterns,
-      globOptionsWithCwd
-    );
     const lazyFiles = await this.pathResolver._globWithNormalization(
-      relativeLazyPatterns,
-      globOptionsWithCwd
+      [...resolvedLazyPatterns, ...additionalPatterns],
+      fileGlobOptions
     );
-
-    // Framework patterns may be inside node_modules - use options without node_modules ignore
-    // Framework patterns use repoRoot as cwd since they're resolved relative to repoRoot
-    const frameworkGlobOptions = {
-      ...globOptions,
-      onlyFiles: true,
-      absolute: true,
-      braceExpansion: true,
-      extglob: true,
-      globstar: true,
-      cwd: repoRoot,
-      ignore:
-        globOptions.ignore?.filter((p) => p !== '**/node_modules/**') || [],
-    };
-
-    this.logger.debug(
-      `🔍 Searching framework patterns with cwd: ${repoRoot}, ignore: ${JSON.stringify(frameworkGlobOptions.ignore)}`
-    );
-
     const frameworkEagerFiles = await this.pathResolver._globWithNormalization(
-      relativeFrameworkEagerPatterns,
-      frameworkGlobOptions
+      resolvedFrameworkEagerPatterns,
+      fileGlobOptions
     );
     const frameworkLazyFiles = await this.pathResolver._globWithNormalization(
-      relativeFrameworkLazyPatterns,
-      frameworkGlobOptions
+      resolvedFrameworkLazyPatterns,
+      fileGlobOptions
     );
 
     this.logger.debug(

@@ -786,25 +786,13 @@ class PathResolver {
   async findFiles(directory, pattern, options = {}) {
     const searchPattern = this.normalizePath(join(directory, pattern));
     const appRoot = this.getAppRoot();
-    const normalizeAppRoot = this.normalizePath(appRoot);
-    const relativePattern = searchPattern.startsWith(normalizeAppRoot)
-      ? searchPattern.slice(normalizeAppRoot.length + 1)
-      : searchPattern;
     const defaultOptions = {
       absolute: true,
       onlyFiles: true,
-      braceExpansion: true,
-      extglob: true,
-      globstar: true,
       cwd: appRoot,
-      ignore: constants.SCAN_PATTERNS?.globalIgnore || [
-        '**/node_modules/**',
-        '**/dist/**',
-        '**/build/**',
-        '**/.git/**',
-      ],
+      ignore: constants.SCAN_PATTERNS.globalIgnore,
     };
-    return await this._globWithNormalization([relativePattern], {
+    return await this._globWithNormalization([searchPattern], {
       ...defaultOptions,
       ...options,
     });
@@ -845,16 +833,139 @@ class PathResolver {
    * filesystem completion order, which varies between runs: every discovery (routes,
    * themes, i18n, assets) and what it generates (route manifest, sitemap, llms.txt,
    * proxy) must list the same sources in the same order on every build.
+   *
+   * Each pattern is globbed from its own static base (`/repo/entities/locales` for
+   * `/repo/entities/locales/*_*.json`): an `ignore` that names a folder anywhere
+   * (`**\/build/**`, `**\/node_modules/**`...) judges only the part of a path the
+   * pattern searches, never the folders it names or the folders above them, wherever
+   * the project is checked out. (One fast-glob call from the app folder let Vercel's
+   * `/vercel/build` match `**\/build/**`: every shared entity translation was dropped.)
+   * Anchored excludes, `ignore` entries not starting with `**\/` and `!` negations,
+   * name paths from `options.cwd`: the files they match are removed from the result.
+   *
+   * Patterns are absolute or relative to `options.cwd` (default: process.cwd(), as
+   * fast-glob). Results are absolute with `options.absolute`, otherwise relative to
+   * `options.cwd`, as fast-glob.
    * @private
    */
   async _globWithNormalization(patterns, options) {
-    const results = await fastGlob(patterns, options);
-    return results
-      .map((path) => {
-        const pathStr = typeof path === 'string' ? path : path.path;
-        return this.normalizePath(pathStr);
-      })
+    const plan = this._globPlan(patterns, options);
+    const run = (groups) =>
+      Promise.all(
+        groups.map(({ base, searched, ignore }) =>
+          fastGlob(searched, {
+            ...plan.options,
+            ignore,
+            cwd: base,
+            absolute: true,
+          })
+        )
+      );
+    return this._globResult(
+      plan,
+      await run(plan.find),
+      await run(plan.exclude)
+    );
+  }
+  /**
+   * Synchronous {@link _globWithNormalization}: same patterns, options and results.
+   * @private
+   */
+  _globWithNormalizationSync(patterns, options) {
+    const plan = this._globPlan(patterns, options);
+    const run = (groups) =>
+      groups.map(({ base, searched, ignore }) =>
+        fastGlob.sync(searched, {
+          ...plan.options,
+          ignore,
+          cwd: base,
+          absolute: true,
+        })
+      );
+    return this._globResult(plan, run(plan.find), run(plan.exclude));
+  }
+  /**
+   * The fast-glob calls of {@link _globWithNormalization}: the patterns to find and
+   * the anchored excludes, each grouped by static base.
+   * @private
+   */
+  _globPlan(patterns, options) {
+    const { ignore = [], ...rest } = options;
+    const cwd = this.normalizePath(resolve(options.cwd ?? process.cwd()));
+    const anywhere = (pattern) => pattern.startsWith('**/');
+    const negations = patterns
+      .filter((pattern) => pattern.startsWith('!'))
+      .map((pattern) => pattern.slice(1));
+    const byBase = (list, groupIgnore) => {
+      const searchedByBase = /* @__PURE__ */ new Map();
+      for (const pattern of list) {
+        const [base, searched] = this._splitGlob(this.normalizePath(pattern));
+        const from = this.normalizePath(resolve(cwd, base));
+        searchedByBase.set(from, [
+          ...(searchedByBase.get(from) ?? []),
+          searched,
+        ]);
+      }
+      return [...searchedByBase].map(([base, searched]) => ({
+        base,
+        searched,
+        ignore: groupIgnore,
+      }));
+    };
+    return {
+      cwd,
+      absolute: options.absolute === true,
+      options: rest,
+      find: byBase(
+        patterns.filter((pattern) => !pattern.startsWith('!')),
+        [...ignore.filter(anywhere), ...negations.filter(anywhere)]
+      ),
+      exclude: byBase(
+        [
+          ...ignore.filter((pattern) => !anywhere(pattern)),
+          ...negations.filter((pattern) => !anywhere(pattern)),
+        ],
+        []
+      ),
+    };
+  }
+  /**
+   * Results of a {@link _globPlan}: found minus excluded, normalized, absolute or
+   * relative to the plan's cwd, sorted.
+   * @private
+   */
+  _globResult(plan, found, excluded) {
+    const paths = (entries) =>
+      entries
+        .flat()
+        .map((entry) =>
+          this.normalizePath(typeof entry === 'string' ? entry : entry.path)
+        );
+    const drop = new Set(paths(excluded));
+    return [...new Set(paths(found))]
+      .filter((path) => !drop.has(path))
+      .map((path) =>
+        plan.absolute ? path : this.normalizePath(relative(plan.cwd, path))
+      )
       .sort();
+  }
+  /**
+   * Split a normalized glob pattern into its static base (the segments before the
+   * first one fast-glob reads as dynamic; a static path: its folder) and the part it
+   * searches. `src/**\/locales/*.json` → [`src`, `**\/locales/*.json`];
+   * `**\/*.css` → [`.`, `**\/*.css`].
+   * @private
+   */
+  _splitGlob(pattern) {
+    const segments = pattern.split('/');
+    const firstDynamic = segments.findIndex(
+      (segment) => segment !== '' && fastGlob.isDynamicPattern(segment)
+    );
+    const cut = firstDynamic === -1 ? segments.length - 1 : firstDynamic;
+    const base = segments.slice(0, cut).join('/');
+    const folder =
+      cut === 0 ? '.' : base.endsWith(':') ? `${base}/` : base || '/';
+    return [folder, segments.slice(cut).join('/')];
   }
   /**
    * Resolve files using patterns with cross-platform support
@@ -882,47 +993,21 @@ class PathResolver {
       }
     }
     const appRoot = this.getAppRoot();
-    const baseGlobOptions = constants.getGlobOptionsFor
-      ? constants.getGlobOptionsFor(patternType)
-      : {
-          ignore: ['**/node_modules/**', '**/dist/**', '**/build/**'],
-        };
-    const normalizeAppRoot = this.normalizePath(appRoot);
-    const relativeFrameworkPatterns = patterns.framework.map((pattern) => {
-      const normalizedPattern = this.normalizePath(pattern);
-      if (normalizedPattern.startsWith(normalizeAppRoot)) {
-        return normalizedPattern.slice(normalizeAppRoot.length + 1);
-      }
-      return normalizedPattern;
-    });
-    const relativeConsumerPatterns = patterns.consumer.map((pattern) => {
-      const normalizedPattern = this.normalizePath(pattern);
-      if (normalizedPattern.startsWith(normalizeAppRoot)) {
-        return normalizedPattern.slice(normalizeAppRoot.length + 1);
-      }
-      return normalizedPattern;
-    });
     const globOptions = {
-      ...baseGlobOptions,
+      ...constants.getGlobOptionsFor(patternType),
       onlyFiles: true,
       absolute: true,
       // Return absolute paths in results
-      braceExpansion: true,
-      extglob: true,
-      globstar: true,
       cwd: appRoot,
       // Set cwd so relative patterns resolve correctly
     };
     try {
       const frameworkFiles =
-        relativeFrameworkPatterns.length > 0
-          ? await this._globWithNormalization(
-              relativeFrameworkPatterns,
-              globOptions
-            )
+        patterns.framework.length > 0
+          ? await this._globWithNormalization(patterns.framework, globOptions)
           : [];
       const consumerFiles = await this._globWithNormalization(
-        relativeConsumerPatterns,
+        patterns.consumer,
         globOptions
       );
       return { frameworkFiles, consumerFiles };

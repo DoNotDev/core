@@ -417,10 +417,36 @@ export declare class PathResolver {
    */
   _resolveFrameworkI18nPattern(pattern: string): string | null;
   /**
-   * Execute fast-glob with normalized results
+   * Execute fast-glob with normalized, sorted results. Each pattern is globbed from
+   * its own static base: an `ignore` naming a folder anywhere (`**\/build/**`) judges
+   * only the part of a path the pattern searches, never the folders above it.
+   * Anchored `ignore` entries and `!` negations name paths from `options.cwd` and are
+   * removed from the result. Results are absolute with `options.absolute`, otherwise
+   * relative to `options.cwd`.
    * @private
    */
   _globWithNormalization(patterns: string[], options: any): Promise<string[]>;
+  /**
+   * Synchronous _globWithNormalization: same patterns, options and results
+   * @private
+   */
+  _globWithNormalizationSync(patterns: string[], options: any): string[];
+  /**
+   * The fast-glob calls of _globWithNormalization: patterns to find and anchored
+   * excludes, each grouped by static base
+   * @private
+   */
+  _globPlan(patterns: string[], options: any): any;
+  /**
+   * Results of a _globPlan: found minus excluded, normalized, sorted
+   * @private
+   */
+  _globResult(plan: any, found: any[][], excluded: any[][]): string[];
+  /**
+   * Split a normalized glob pattern into its static base folder and the part it searches
+   * @private
+   */
+  _splitGlob(pattern: string): [string, string];
   /**
    * Resolve files using patterns with cross-platform support
    * @param patterns - Pattern configuration
