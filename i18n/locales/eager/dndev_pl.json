@@ -662,14 +662,27 @@
       "loading": "Ładowanie uwierzytelniania..."
     },
     "oauthConsent": {
-      "title": "Zezwolić aplikacji {{client}} na dostęp?",
-      "description": "Aplikacja {{client}} prosi o działanie w Twoim imieniu na tym koncie.",
-      "rights": "Ta aplikacja będzie mogła zrobić tutaj wszystko, co Ty możesz, w Twoim imieniu.",
-      "redirect": "Twoja odpowiedź zostanie wysłana do: {{host}}",
-      "approve": "Zezwól",
-      "deny": "Odmów",
+      "heading": "Autoryzuj aplikację",
+      "title": "{{client}} chce połączyć się z {{app}}",
+      "rights": "Będzie mógł robić wszystko, co Ty możesz robić w {{app}}.",
+      "signedInAs": "Zalogowano jako",
+      "approve": "Połącz",
+      "deny": "Anuluj",
+      "disconnectNote": "Możesz go odłączyć w dowolnej chwili w sekcji Moje konto.",
+      "redirect": "Wrócisz do {{host}}",
       "loading": "Wczytywanie żądania...",
       "invalid": "To żądanie autoryzacji jest brakujące, nieznane lub wygasło. Zacznij od nowa w aplikacji, która Cię tu skierowała."
+    },
+    "connectedAgents": {
+      "title": "Połączeni agenci",
+      "description": "Aplikacje AI, którym pozwolono działać w Twoim imieniu na tym koncie, z Twoimi uprawnieniami.",
+      "empty": "Z Twoim kontem nie jest połączony żaden agent.",
+      "grantedAt": "Połączono {{date}}",
+      "disconnect": "Odłącz",
+      "disconnected": "{{client}} został odłączony: nie może już działać w Twoim imieniu.",
+      "loadFailed": "Nie udało się wczytać połączonych agentów.",
+      "disconnectFailed": "Nie udało się odłączyć {{client}}. Spróbuj ponownie.",
+      "loading": "Wczytywanie połączonych agentów..."
     }
   },
   "canvas": {
@@ -709,7 +722,13 @@
   },
   "seo": {
     "llmsPages": "Strony",
-    "llmsBlog": "Blog"
+    "llmsBlog": "Blog",
+    "llmsAgents": "Dla agentów AI",
+    "llmsAgentsIntro": "Ta strona ma serwer MCP: {{url}}. Połączony agent AI działa w imieniu jednego konta na stronie, z dokładnie takimi uprawnieniami jak to konto.",
+    "llmsAgentsConnect": "Aby się połączyć, dodaj ten adres URL do swojego klienta MCP (Claude Code: `claude mcp add --transport http {{name}} {{url}}`). Klient otworzy stronę logowania (OAuth): właściciel konta loguje się i zezwala agentowi na dostęp.",
+    "llmsAgentsAccounts": "Konta: {{audiences}}. Zaloguj się lub załóż konto: {{url}}.",
+    "llmsAgentsSignIn": "Zaloguj się lub załóż konto: {{url}}.",
+    "llmsAgentsCapabilities": "Co może zrobić połączony agent:"
   },
   "adminLanding": {
     "contactSupport": "Skontaktuj się z pomocą techniczną",

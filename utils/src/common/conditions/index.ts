@@ -344,10 +344,8 @@ export function when(field: string): WhenFieldBuilder {
  * @returns Set of field names (may include dot-notated paths)
  */
 export function getConditionDependencies(
-  condition: ConditionExpression | ConditionBuilder
+  condition: ConditionInput
 ): Set<string> {
-  const expr =
-    condition instanceof ConditionBuilder ? condition.expression : condition;
   const deps = new Set<string>();
 
   function collect(e: ConditionExpression): void {
@@ -360,6 +358,6 @@ export function getConditionDependencies(
     }
   }
 
-  collect(expr);
+  collect(unwrap(condition));
   return deps;
 }

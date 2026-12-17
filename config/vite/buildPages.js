@@ -33,6 +33,7 @@ import { DEFAULT_OG_IMAGE, SPA_SHELL_FILE } from '../constants.js';
 import { entityReadRules, entityReadSchemas, entityRecordSeo } from '../utils/entityRecordSeo.js';
 import { getLlmsTxtSource } from '../utils/LlmsTxtGenerator.js';
 import { buildLlmsTxt } from '../utils/llmsTxt.js';
+import { isPublicPage } from '../utils/pageAuth.js';
 import { pageFilePath, renderPrerenderedPage } from '../utils/PrerenderEngine.js';
 import { listPublicPages, routeParams } from '../utils/publicPages.js';
 import { PUBLIC_READER_DEPENDENCIES, publicReaderProvider } from '../utils/publicReaders.js';
@@ -280,7 +281,7 @@ export async function buildPrerenderedPages({
           baseUrl,
           url,
           defaultImage,
-          authOnly: !!route.auth,
+          authOnly: !isPublicPage(route.auth),
         }),
         { siteName, baseUrl }
       ),
@@ -536,7 +537,8 @@ export async function writeBuildPages({
       },
     },
   });
-  // The Next server `t` reads the i18n config the generated dndev-config-i18n.js registers
+  // The server `t` reads the i18n settings and every translation, as Next's generated
+  // dndev-config-i18n.js and dndev-config-i18n-server.js register them
   const previousConfig = globalThis._DNDEV_CONFIG_;
   globalThis._DNDEV_CONFIG_ = {
     ...previousConfig,
@@ -548,6 +550,7 @@ export async function writeBuildPages({
       moneyFormat: i18n.moneyFormat,
       content: i18n.content,
     },
+    i18nServerContent: i18n.content,
   };
   try {
     const runner = server.environments.ssr.runner;

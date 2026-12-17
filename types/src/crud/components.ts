@@ -12,7 +12,7 @@
 import type { ReactNode } from 'react';
 
 import type { CreateInput, FieldOperation, FormValues } from './fieldSemantics';
-import type { AnyEntity, EntityRecord, InferEntityRow } from './schemas';
+import type { AnyEntity, EntityRecord, InferEntityRow, UserRole } from './schemas';
 import type { QueryOptions } from './types';
 
 /**
@@ -184,6 +184,14 @@ export interface EntityExtension {
    * @since 0.3.9
    */
   where?: Readonly<Record<string, string | number | boolean>>;
+  /**
+   * Only the records that have this extension's row (matching `where`, readable by the caller):
+   * an inner join, e.g. the products orderable now, by their price row. Read by the AI entity
+   * verbs `browse` and `search` (`entityCapabilities`); lists and forms refuse it.
+   * @default false
+   * @since 0.5.0
+   */
+  required?: boolean;
 }
 
 /**
@@ -390,11 +398,12 @@ export interface EntityFormRendererProps<
    */
   onSecondarySubmit?: (data: FormValues<E, Op>) => void | Promise<void>;
   /**
-   * Current viewer's role for editability checks.
-   * Auto-detected from auth when not provided. Pass explicitly to override (e.g. View-As preview).
-   * Fallback chain: prop → useAuthSafe('userRole') → 'guest'
+   * View-as role for the editability checks (e.g. an admin previewing the form as a `user`):
+   * replaces the signed-in caller's role, its account and tier kept (`useCaller(viewAs)` of
+   * `@donotdev/ui`). Absent: the signed-in caller (a guest without a session). A preview only:
+   * the server checks every write against the real caller.
    */
-  viewerRole?: string;
+  viewerRole?: UserRole;
   /**
    * Form operation type
    * @default 'create' (or 'edit' if defaultValues provided)
@@ -520,11 +529,12 @@ export interface EntityDisplayRendererProps<
   /** Custom not found message */
   notFoundMessage?: string;
   /**
-   * Current viewer's role for visibility checks.
-   * Auto-detected from auth when not provided. Pass explicitly to override.
-   * Fallback chain: prop → useAuthSafe('userRole') → 'guest'
+   * View-as role for the visibility checks (e.g. an admin previewing the record as a `user`):
+   * replaces the signed-in caller's role, its account and tier kept (`useCaller(viewAs)` of
+   * `@donotdev/ui`). Absent: the signed-in caller (a guest without a session). A preview only:
+   * what the server returns is decided for the real caller.
    */
-  viewerRole?: string;
+  viewerRole?: UserRole;
   /**
    * Field names to exclude from rendering.
    * Use when the page already displays certain fields in a custom hero/header section.

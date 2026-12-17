@@ -132,7 +132,7 @@ export class I18nDiscovery extends BaseDiscovery {
       resolvedFrameworkLazyPatterns.length === 0
     ) {
       this.logger.error(
-        `⚠️  Framework i18n patterns are EMPTY! isMonorepo=${this.pathResolver.isMonorepo()}, repoRoot=${this.pathResolver.getRepoRoot()}`
+        `Framework i18n patterns are EMPTY! isMonorepo=${this.pathResolver.isMonorepo()}, repoRoot=${this.pathResolver.getRepoRoot()}`
       );
     }
 
@@ -174,7 +174,7 @@ export class I18nDiscovery extends BaseDiscovery {
       );
     } else {
       this.logger.error(
-        `❌ NO framework eager files found! Patterns were: ${resolvedFrameworkEagerPatterns.join(', ')}`
+        `NO framework eager files found! Patterns were: ${resolvedFrameworkEagerPatterns.join(', ')}`
       );
     }
     if (frameworkLazyFiles.length > 0) {
@@ -183,7 +183,7 @@ export class I18nDiscovery extends BaseDiscovery {
       );
     } else {
       this.logger.error(
-        `❌ NO framework lazy files found! Patterns were: ${resolvedFrameworkLazyPatterns.join(', ')}`
+        `NO framework lazy files found! Patterns were: ${resolvedFrameworkLazyPatterns.join(', ')}`
       );
     }
 

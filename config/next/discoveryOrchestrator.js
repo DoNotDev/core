@@ -10,6 +10,7 @@ import { isBuildError } from '../utils/buildError.js';
 import { createEntityResolver } from '../utils/pageEntity.js';
 import { PathResolver } from '../utils/PathResolver.js';
 import { isIndexNowKeyFile } from './revalidation.js';
+import { formatStartupSummary } from '../utils/startupSummary.js';
 
 /** Artifacts to clean at build start */
 const DISCOVERY_ARTIFACTS = [
@@ -172,7 +173,7 @@ export async function runDiscoveries(
   // Guard: appRoot must be set and different from repoRoot
   if (!appRoot || appRoot === repoRoot) {
     logger.warn(
-      '⚠️  App root not properly set before discovery - waiting for appRoot resolution'
+      'App root not properly set before discovery - waiting for appRoot resolution'
     );
     // Wait a tick for appRoot to be set (should already be set, but guard just in case)
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -197,6 +198,8 @@ export async function runDiscoveries(
   markBuildComplete(appRoot);
 
   const discoveryStartTime = Date.now();
+  // Results counted in the startup line
+  const discovered = {};
   pathResolver.startWriteRecording();
   let writtenPaths;
   try {
@@ -225,7 +228,7 @@ export async function runDiscoveries(
     logger.debug(
       `Font plan: ${fontPlan.families.map(({ family }) => family).join(', ') || 'system fonts only'} (${fontPlan.files.length} files)`
     );
-    for (const notice of fontPlan.notices) logger.info(`🔤 ${notice}`);
+    for (const notice of fontPlan.notices) logger.verbose(notice);
 
     // 1. Routes (must be first - Next.js needs app/page.tsx before compilation)
     if (routeHandler) {
@@ -234,25 +237,24 @@ export async function runDiscoveries(
         // Metadata manifest: this build's translations, not the config file a previous build wrote
         routeHandler.useI18n(i18nData);
         routeHandler.useFonts(fontPlan);
-        logger.info('🔍 Starting route discovery...');
         const routeData = await routeHandler.generateFiles();
         // The SEO files list the same routes (no second discovery)
         seoHandler.useRoutes(routeData);
+        discovered.routes = routeData;
         const routeCount = routeData?.routes?.length || 0;
-        logger.info(`✅ Routes generated: ${routeCount} routes found`);
         if (routeCount === 0) {
           logger.error(
-            '❌ NO ROUTES FOUND! Check that pages exist in src/pages/'
+            'NO ROUTES FOUND! Check that pages exist in src/pages/'
           );
         }
       } catch (error) {
-        logger.error(`❌ Route generation failed: ${error.message}`);
+        logger.error(`Route generation failed: ${error.message}`);
         if (error.stack) logger.error(`Stack: ${error.stack}`);
         throw error;
       }
     } else {
       logger.warn(
-        '⚠️ Route handler is disabled - no routes will be discovered'
+        'Route handler is disabled - no routes will be discovered'
       );
     }
 
@@ -267,17 +269,18 @@ export async function runDiscoveries(
 
     // 2-6: Other discoveries (non-critical, continue on error; a build error fails the build)
     const nonCriticalHandlers = [
-      { name: 'Theme', handler: themeHandler },
-      { name: 'I18n', handler: i18nHandler },
-      { name: 'Asset', handler: assetHandler },
+      { name: 'Theme', handler: themeHandler, part: 'themes' },
+      { name: 'I18n', handler: i18nHandler, part: 'i18n' },
+      { name: 'Asset', handler: assetHandler, part: 'assets' },
       { name: 'SEO', handler: seoHandler },
       { name: 'PWA', handler: pwaHandler },
       { name: 'BlogContent', handler: blogContentHandler },
     ];
 
-    for (const { name, handler } of nonCriticalHandlers) {
+    for (const { name, handler, part } of nonCriticalHandlers) {
       try {
-        await handler.generateFiles();
+        const data = await handler.generateFiles();
+        if (part) discovered[part] = data;
       } catch (error) {
         // A misconfigured app (createBuildError) fails the build with its message
         if (isBuildError(error)) throw error;
@@ -299,10 +302,7 @@ export async function runDiscoveries(
 
   removeStaleDiscoveryArtifacts(appRoot, logger, writtenPaths);
 
-  const discoveryDuration = Date.now() - discoveryStartTime;
-  logger.verbose?.(
-    `✅ All discoveries completed in ${discoveryDuration}ms - Next.js can now compile`
-  );
+  logger.info(formatStartupSummary(discovered, Date.now() - discoveryStartTime));
 
   // Build marker was claimed at the top — no need to mark again.
 }

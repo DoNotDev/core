@@ -220,6 +220,7 @@ export class RouteDiscovery extends BaseDiscovery {
         routes: this.routes,
         errors: this.errors,
         source: this.source,
+        fieldTypes: cachedRouteData.fieldTypes,
         totalFiles: this.routes.length,
       };
     }
@@ -231,7 +232,7 @@ export class RouteDiscovery extends BaseDiscovery {
     if (this.options.debug) {
       const fileCount = files?.consumerFiles?.length || 0;
       this.logger.debug(
-        `🔍 Route discovery: Scanning ${fileCount} files in ${appRoot}`
+        `Route discovery: Scanning ${fileCount} files in ${appRoot}`
       );
       const patterns = await this._getPatterns();
       this.logger.debug(`Patterns: ${JSON.stringify(patterns)}`);
@@ -241,14 +242,17 @@ export class RouteDiscovery extends BaseDiscovery {
 
     if (this.options.debug) {
       this.logger.debug(
-        `🔍 Route discovery: Found ${this.routes.length} routes`
+        `Route discovery: Found ${this.routes.length} routes`
       );
     }
     if (this.routes.length === 0) {
       this.logger.warn(
-        `⚠️ No routes discovered! Check that pages exist in src/pages/`
+        `No routes discovered! Check that pages exist in src/pages/`
       );
     }
+
+    // Field types of the app's entities: the client preloads their lazy editors when idle
+    const fieldTypes = await this.getEntityResolver().fieldTypes();
 
     // Cache results for this build
     cachedRouteData = {
@@ -256,6 +260,7 @@ export class RouteDiscovery extends BaseDiscovery {
       errors: this.errors,
       source: this.source,
       entityResolver: this.entityResolver,
+      fieldTypes,
     };
     cachedBuildId = process.env.DNDEV_BUILD_ID;
 
@@ -263,6 +268,7 @@ export class RouteDiscovery extends BaseDiscovery {
       routes: this.routes,
       errors: this.errors,
       source: this.source,
+      fieldTypes,
       totalFiles: this.routes.length,
     };
   }
@@ -272,6 +278,7 @@ export class RouteDiscovery extends BaseDiscovery {
       routes: [],
       errors: [],
       source: 'empty',
+      fieldTypes: [],
       totalFiles: 0,
       timestamp: Date.now(),
     };
@@ -287,7 +294,7 @@ export class RouteDiscovery extends BaseDiscovery {
    * The entities resolver of this route discovery run (`createEntityResolver`: the
    * `entities` package parsed once), for the other discoveries that read the entities
    * (the asset discovery's tel-field check). Created here when discovery has not run.
-   * @returns {{ collectionOf: Function, usesFieldType: (type: string) => Promise<boolean> }}
+   * @returns {{ collectionOf: Function, usesFieldType: (type: string) => Promise<boolean>, fieldTypes: () => Promise<string[]> }}
    * @since 0.3.2
    */
   getEntityResolver() {

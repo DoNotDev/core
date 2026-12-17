@@ -19,6 +19,7 @@ vi.mock('@tanstack/react-query', async () => {
   return {
     ...actual,
     isServer: false,
+    useQueryClient: () => ({}),
     useQuery: (options: any) => {
       capturedOptions = options;
       return queryResult;
@@ -30,6 +31,10 @@ vi.mock('@donotdev/utils', () => ({
   handleError: vi.fn((error: Error, options?: any) => error),
   isDev: vi.fn(() => false),
   isClient: vi.fn(() => true),
+}));
+
+vi.mock('@donotdev/stores', () => ({
+  useNavigationStore: { getState: () => ({ navigating: false }) },
 }));
 
 vi.mock('../../providers/AppConfigProvider', () => ({

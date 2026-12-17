@@ -7,20 +7,23 @@
  * readers of sitemap, llms.txt and static pages, the record page) asks it instead of
  * comparing roles and statuses itself; the generated select policy translates the same
  * descriptor (`describeEntity(entity).access`).
+ * - Tenant (scoped entity): below admin, a row is read only when its tenant is one of the
+ *   caller's (memberships, a visitor's site tenant).
+ * - Audience (`access.audience.read`, normalized): the caller passes it on the row (role,
+ *   tier, owner, tenant role).
  * - Rule 4: a row is read only by roles that reach its status's `read` role (`STATUS_MATRIX`).
  * - Read conditions (`access.readWhen`): below admin, a row is read only when every
  *   condition holds; a time operand is resolved at the time of the read; a row whose
  *   condition field is empty fails it (fail closed).
- * - Admins read every row; owners (`access.owners`) read their own rows outside the hidden
- *   statuses and the conditions (`readAccessRefusal`; a list filter cannot say "or owner",
- *   so `readFilterOf` gives owners the filter of any other caller).
- * The row access rule (`access.rowAuth`) is the database's (its tier rule needs the caller's
- * subscription claims): not checked here.
- * Field visibility by role (rule 9) stays `filterVisibleFields` (entity `visibility`).
+ * - Admins read every row of their audience; owners (`access.owners`) read their own rows
+ *   outside the hidden statuses and the conditions (`readAccessRefusal`; a list filter cannot
+ *   say "or owner", so `readFilterOf` gives owners the filter of any other caller, and the
+ *   database applies the owner and tenant-role rules of a list).
+ * Field visibility (rule 9) stays `filterVisibleFields` (entity `visibility`).
  *
  * Isomorphic code (client and server).
  *
- * @version 0.2.0
+ * @version 0.3.0
  * @since 0.3.0
  * @author AMBROISE PARK Consulting
  */
@@ -29,20 +32,24 @@ import {
   BUILT_IN_STATUSES,
   DoNotDevError,
   ERROR_CODES,
+  type Caller,
   type QueryWhereClause,
   type RowCondition,
   type RowConditionOperator,
   type RowOperand,
   type ValueKind,
 } from '@donotdev/types';
-import { hasRoleAccess } from '@donotdev/utils/server';
+import {
+  audienceVerdict,
+  callerTenants,
+  describeAudience,
+  isAdminCaller,
+  scopeVerdict,
+} from '@donotdev/utils/server';
 
 import { statusOf, statusReadableBy } from './status';
 
 import type { EntityDescriptor } from '../fieldSemantics';
-
-/** Role from which a caller reads every row (no status, no condition). */
-const TRUSTED_ROLE = 'admin';
 
 /**
  * Operators of a read condition (`access.readWhen`), the comparisons every backend filters
@@ -265,43 +272,38 @@ export function isReadableBy(
   return statusReadableBy(statusOf(row), role);
 }
 
-/** Caller of a read: role (`'guest'` without a session) and account id (`null` without one). */
-export interface ReadCaller {
-  /** Caller role (`'guest'` without a session) */
-  role: string;
-  /** Caller id (`null` without a session) */
-  uid: string | null;
-}
-
 /**
- * Where clauses a list read by this caller carries (CRUD rule 4 and `access.readWhen`):
- * `status not-in <hidden statuses>` and one clause per read condition, time operands
- * resolved at `at`. `[]` for admin and above. The same rows the generated select policy
- * gives a caller who owns none of them (a filter cannot say "or owner").
+ * Where clauses a list read by this caller carries: the caller's tenants on a scoped entity
+ * (`<scope> in <tenants>`), CRUD rule 4 (`status not-in <hidden statuses>`) and one clause
+ * per read condition, time operands resolved at `at`. `[]` for admin and above. The same
+ * rows the generated select policy gives a caller who owns none of them (a filter cannot
+ * say "or owner"); the database applies the owner and tenant-role rules of the audience.
  *
  * @param descriptor - `describeEntity(entity)`
- * @param caller - Role and id of the caller
+ * @param caller - The caller
  * @param at - Time of the read
  * @returns Where clauses, keyed by entity field name
  *
  * @example
  * ```typescript
- * const where = readFilterOf(describeEntity(noticeEntity), { role: 'guest', uid: null }, new Date());
+ * const where = readFilterOf(describeEntity(noticeEntity), guestCaller(), new Date());
  * // [{ field: 'status', operator: 'not-in', value: ['draft', 'deleted'] },
  * //  { field: 'endsOn', operator: '>=', value: '2026-12-07' }]
  * ```
  *
- * @version 0.1.0
+ * @version 0.2.0
  * @since 0.3.16
  * @author AMBROISE PARK Consulting
  */
 export function readFilterOf(
   descriptor: EntityDescriptor,
-  caller: ReadCaller,
+  caller: Caller,
   at: Date
 ): QueryWhereClause[] {
-  if (hasRoleAccess(caller.role, TRUSTED_ROLE)) return [];
+  if (isAdminCaller(caller)) return [];
   const where: QueryWhereClause[] = [];
+  const { scope } = descriptor.access;
+  if (scope !== null) where.push({ field: scope, operator: 'in', value: callerTenants(caller) });
   const hidden = hiddenStatusesFor(caller.role);
   if (hidden.length > 0) where.push({ field: 'status', operator: 'not-in', value: [...hidden] });
   for (const condition of descriptor.access.readWhen) {
@@ -311,7 +313,9 @@ export function readFilterOf(
 }
 
 /** One read to check ({@link readAccessRefusal}). */
-export interface ReadAccessCheck extends ReadCaller {
+export interface ReadAccessCheck {
+  /** Who reads */
+  caller: Caller;
   /** The stored row, keyed by entity field name */
   row: Readonly<Record<string, unknown>>;
   /** Time of the read (time operands) */
@@ -320,8 +324,11 @@ export interface ReadAccessCheck extends ReadCaller {
 
 /** Why a read is refused. */
 export interface ReadAccessRefusal {
-  /** `role`: below `access.read`; `status`: a hidden status; `condition`: a read condition fails */
-  reason: 'role' | 'status' | 'condition';
+  /**
+   * `audience`: not admitted by `access.read`; `scope`: a row outside the caller's tenants;
+   * `status`: a hidden status; `condition`: a read condition fails
+   */
+  reason: 'audience' | 'scope' | 'status' | 'condition';
   /** The condition's field (`reason: 'condition'`) */
   field?: string;
   /** Message naming the entity and the rule */
@@ -329,15 +336,16 @@ export interface ReadAccessRefusal {
 }
 
 /**
- * Why this caller may not read this row, or null when they may: an owner of the row
- * (`access.owners`) reads it; anyone else needs the read role, then (below admin) the row
- * outside the hidden statuses and every read condition holding at `at`.
+ * Why this caller may not read this row, or null when they may: below admin the row's
+ * tenant is one of the caller's (scoped entity); an owner of the row (`access.owners`) reads
+ * it; anyone else needs the read audience, then (below admin) the row outside the hidden
+ * statuses and every read condition holding at `at`.
  *
  * @param descriptor - `describeEntity(entity)`
  * @param check - Caller, stored row, time of the read
  * @returns The refusal, or null
  *
- * @version 0.1.0
+ * @version 0.2.0
  * @since 0.3.16
  * @author AMBROISE PARK Consulting
  */
@@ -346,26 +354,30 @@ export function readAccessRefusal(
   check: ReadAccessCheck
 ): ReadAccessRefusal | null {
   const { access } = descriptor;
-  // Owners read their rows whatever the read role, status or condition (the policy's owner branch)
+  const { caller, row } = check;
+  if (scopeVerdict(caller, access, row) === 'no') {
+    return { reason: 'scope', message: `${descriptor.name}: the row's tenant (${access.scope}) is not one of the caller's tenants.` };
+  }
+  // Owners read their rows whatever the read audience, status or condition (the policy's owner branch)
   const owns =
-    check.uid !== null &&
+    caller.uid !== null &&
     access.owners.some((field) => {
-      const value = check.row[field];
-      return !isEmpty(value) && String(value) === check.uid;
+      const value = row[field];
+      return !isEmpty(value) && String(value) === caller.uid;
     });
   if (owns) return null;
-  if (!hasRoleAccess(check.role, access.roles.read)) {
+  if (audienceVerdict(access.audience.read, caller, access, row) === 'no') {
     return {
-      reason: 'role',
-      message: `${descriptor.name}: reading needs role '${access.roles.read}' (access.read) or owning the row; the caller's role is '${check.role}'.`,
+      reason: 'audience',
+      message: `${descriptor.name}: reading needs access.read ${describeAudience(access.audience.read)}; the caller (role '${caller.role}', tier '${caller.tier}') does not pass it on this row.`,
     };
   }
-  if (hasRoleAccess(check.role, TRUSTED_ROLE)) return null;
-  if (!isReadableBy(check.row, check.role)) {
-    return { reason: 'status', message: `${descriptor.name}: rows in status '${statusOf(check.row)}' are read by admins only.` };
+  if (isAdminCaller(caller)) return null;
+  if (!isReadableBy(row, caller.role)) {
+    return { reason: 'status', message: `${descriptor.name}: rows in status '${statusOf(row)}' are read by admins only.` };
   }
   for (const condition of access.readWhen) {
-    if (passesCondition(check.row, condition, check.at)) continue;
+    if (passesCondition(row, condition, check.at)) continue;
     return {
       reason: 'condition',
       field: condition.field,
@@ -376,9 +388,9 @@ export function readAccessRefusal(
 }
 
 /**
- * Throws when this caller may not read this row ({@link readAccessRefusal}): below the read
- * role `permission-denied`; a row hidden from the caller (status, condition) `not-found`, as
- * if it did not exist.
+ * Throws when this caller may not read this row ({@link readAccessRefusal}): outside the read
+ * audience `permission-denied`; a row hidden from the caller (tenant, status, condition)
+ * `not-found`, as if it did not exist.
  *
  * @param descriptor - `describeEntity(entity)`
  * @param check - Caller, stored row, time of the read
@@ -386,7 +398,7 @@ export function readAccessRefusal(
  *
  * @example
  * ```typescript
- * assertCanRead(describeEntity(entity), { role, uid, row, at: new Date() });
+ * assertCanRead(describeEntity(entity), { caller, row, at: new Date() });
  * ```
  *
  * @version 0.1.0
@@ -397,8 +409,8 @@ export function assertCanRead(descriptor: EntityDescriptor, check: ReadAccessChe
   const refusal = readAccessRefusal(descriptor, check);
   if (!refusal) return;
   throw new DoNotDevError(
-    refusal.reason === 'role' ? refusal.message : 'Entity not found',
-    refusal.reason === 'role' ? ERROR_CODES.PERMISSION_DENIED : ERROR_CODES.NOT_FOUND,
+    refusal.reason === 'audience' ? refusal.message : 'Entity not found',
+    refusal.reason === 'audience' ? ERROR_CODES.PERMISSION_DENIED : ERROR_CODES.NOT_FOUND,
     {
       details: {
         collection: descriptor.collection,

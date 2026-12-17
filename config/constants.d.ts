@@ -66,6 +66,9 @@ export const DIR_PATHS: Record<string, any>;
 
 export const SCAN_PATTERNS: Record<string, any>;
 
+/** npm packages every functions bundle inlines (valibot, i18next): see constants.js. */
+export const FUNCTIONS_INLINED_PACKAGES: readonly string[];
+
 export const BUNDLING: {
   readonly optionalFeatures: readonly string[];
 

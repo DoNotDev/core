@@ -5,32 +5,29 @@
  * @fileoverview i18n instance management
  * @description Creates and manages the i18next instance with configuration.
  *
- * Language switch for lazy namespaces: `changeLanguage` is intercepted to pre-load
- * ALL lazy namespace translations for the target language BEFORE the actual switch.
- * This avoids the async gap where react-i18next v16 doesn't reliably re-render
- * when the backend's async load completes after `languageChanged` fires.
+ * Lazy namespaces (utils/namespaceLoading): `changeLanguage` first loads the namespaces
+ * in use in the target language (react-i18next does not reliably re-render when a backend
+ * load completes after `languageChanged`); the rest of the current language loads when
+ * the browser is idle; a component whose namespace is missing waits (useTranslation).
  *
- * @version 0.1.0
+ * @version 0.2.0
  * @since 0.0.1
  * @author AMBROISE PARK Consulting
  */
 
 import i18next from 'i18next';
-import type { Callback, i18n, Resource } from 'i18next';
+import type { i18n, Resource } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
-import { createSingleton, handleError } from '@donotdev/utils';
+import { createSingleton } from '@donotdev/utils';
 
-import {
-  getI18nConfig,
-  getTranslationLoaders,
-  unwrapTranslationModule,
-} from './utils/config';
+import { getI18nConfig } from './utils/config';
 import {
   applyFirstVisitLanguage,
   getInitialLanguage,
 } from './utils/initialLanguage';
 import { I18nBackend } from './utils/i18nBackend';
+import { installNamespaceLoading } from './utils/namespaceLoading';
 
 // Global declaration moved to global.d.ts to avoid duplicate declaration errors
 
@@ -62,7 +59,7 @@ const getI18nInstance = createSingleton((): i18n => {
     resources[lang] = {};
   });
 
-  // Add inline content (eager namespaces — all namespaces in dev mode)
+  // Add inline content (eager namespaces — all namespaces in Vite dev)
   const translationContent = config.content;
   if (translationContent) {
     Object.entries(translationContent).forEach(([namespace, langs]) => {
@@ -87,7 +84,9 @@ const getI18nInstance = createSingleton((): i18n => {
     lng: getInitialLanguage(config.languages, config.fallback),
     fallbackLng: config.fallback,
     supportedLngs: config.languages,
-    ns: config.eager,
+    // A copy: i18next adds every loaded namespace to `ns` in place, which grew the
+    // config's eager list (a lazy namespace then read as eager)
+    ns: [...config.eager],
     defaultNS: 'dndev',
     resources,
     partialBundledLanguages: true, // Backend loads lazy namespaces not in resources
@@ -100,41 +99,9 @@ const getI18nInstance = createSingleton((): i18n => {
     debug: config.debug,
   });
 
-  // Pre-load lazy translations before language switch
-  // react-i18next v16 doesn't reliably re-render when the backend loads
-  // translations async after languageChanged fires. By pre-loading all lazy
-  // namespace translations BEFORE changeLanguage, they're in resources when
-  // React re-renders — no async gap, instant language switch.
-  const originalChangeLanguage = instance.changeLanguage.bind(instance);
-  instance.changeLanguage = async (lng: string, callback?: Callback) => {
-    const loaders = getTranslationLoaders();
-    await Promise.all(
-      Object.entries(loaders).map(([ns, langs]) => {
-        const loader = langs[lng];
-        if (loader && typeof loader === 'function') {
-          return loader()
-            .then((m: unknown) =>
-              instance.addResourceBundle(
-                lng,
-                ns,
-                unwrapTranslationModule(m),
-                true,
-                true
-              )
-            )
-            .catch((err: unknown) => {
-              handleError(err, {
-                userMessage: `Failed to load namespace "${ns}" for language "${lng}"`,
-                severity: 'warning',
-                showNotification: false,
-              });
-            });
-        }
-        return Promise.resolve();
-      })
-    );
-    return originalChangeLanguage(lng, callback);
-  };
+  // Lazy namespaces: a language switch first loads the namespaces in use in the target
+  // language; the browser loads the rest of the current language when idle
+  installNamespaceLoading(instance);
 
   // Language preference restoration is handled by the language zustand store
   // (dndev-language-store persist + initialize sync)

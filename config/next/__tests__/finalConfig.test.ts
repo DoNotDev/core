@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PathResolver } from '../../utils/PathResolver.js';
 import { buildFinalConfig } from '../configBuilder.js';
 
-const logger = { info: () => {}, warn: () => {}, error: () => {}, debug: () => {} };
+const logger = { info: () => {}, verbose: () => {}, warn: () => {}, error: () => {}, debug: () => {} };
 
 const finalConfig = (restNextConfig: Record<string, unknown>) =>
   buildFinalConfig({
@@ -34,6 +34,16 @@ describe('Next config: Turbopack only', () => {
   afterEach(() => {
     rmSync(appRoot, { recursive: true, force: true });
     PathResolver._reset();
+    vi.unstubAllEnvs();
+  });
+
+  // REGRESSION: a deploy rebuilt `.next` under a running `dn preview`, whose pages then asked
+  // for JS files that were gone
+  it('builds into .next, the app\'s distDir, or the folder dn preview gives', () => {
+    expect(finalConfig({}).distDir).toBe('.next');
+    expect(finalConfig({ distDir: 'out' }).distDir).toBe('out');
+    vi.stubEnv('DNDEV_NEXT_DIST_DIR', 'dist/uat');
+    expect(finalConfig({ distDir: 'out' }).distDir).toBe('dist/uat');
   });
 
   // REGRESSION: the framework's webpack function (Safari fix, flag filter, externals) never
@@ -44,10 +54,12 @@ describe('Next config: Turbopack only', () => {
     expect(finalConfig({ webpack }).webpack).toBe(webpack);
   });
 
-  it('sets no compiler config; an app\'s own passes through', () => {
-    expect(finalConfig({})).not.toHaveProperty('compiler');
-    const compiler = { runAfterProductionCompile: vi.fn() };
-    expect(finalConfig({ compiler }).compiler).toBe(compiler);
+  it('sets only runAfterProductionCompile in compiler; an app\'s other compiler keys pass through', () => {
+    expect(Object.keys(finalConfig({}).compiler)).toEqual(['runAfterProductionCompile']);
+    const compiler = { removeConsole: true, runAfterProductionCompile: vi.fn() };
+    const merged = finalConfig({ compiler }).compiler;
+    expect(merged.removeConsole).toBe(true);
+    expect(typeof merged.runAfterProductionCompile).toBe('function');
   });
 
   it('turns off the X-Powered-By header; an app\'s own poweredByHeader wins', () => {

@@ -319,8 +319,13 @@ export interface QueryOptions {
   orderBy?: QueryOrderBy[];
   /** Max items to fetch. Default: 1000, max: 1000. Use server pagination for larger collections. */
   limit?: number;
-  /** Opaque cursor for pagination — value of the first orderBy field from the previous page's lastVisible */
+  /** Opaque keyset cursor: the previous page's `lastVisible` (`encodeKeysetCursor`) */
   startAfter?: string | null;
+  /**
+   * Also count every matching row (`PaginatedQueryResult.total`). An exact count reads every
+   * matching row: ask only when the page shows the total. Default false (no `total`).
+   */
+  count?: boolean;
 }
 
 /**
@@ -407,8 +412,8 @@ export interface CrudOperationOptions {
   signal?: AbortSignal;
   /**
    * Writes (`add`, `set`, `update`, `bulk`): the collection's read schema (the one `get`
-   * takes). The returned stored rows are filtered with it for the requester's role,
-   * so the cache never holds a field the requester cannot read.
+   * takes). The returned stored rows are filtered with it for the requester (`Caller`:
+   * role, tier, owner fields), so the cache never holds a field the requester cannot read.
    * @since 0.3.0
    */
   readSchema?: dndevSchema<unknown>;
@@ -435,7 +440,7 @@ export interface QueryOperationOptions extends CrudOperationOptions {
    * are returned as the view gives them: the adapter adds no key (`id`) nor framework
    * column (`status`) to the select or the rows, and no default order (the backend's
    * order unless `orderBy` is given); a cursor (`startAfter`) needs an `orderBy`.
-   * Columns are still the schema's fields visible to the requester's role.
+   * Columns are still the schema's fields visible to the requester.
    * Supabase reads views this way; adapters without views (Firestore, functions, demo,
    * REST, GraphQL) read the collection as an ordinary query.
    * @since 0.3.14

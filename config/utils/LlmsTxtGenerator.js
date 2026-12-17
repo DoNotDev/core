@@ -10,12 +10,27 @@
  * @author AMBROISE PARK Consulting
  */
 
+import { mcpServerName } from './agentAccess.js';
 import { routeTitle } from './headTags.js';
 import { PathResolver } from './PathResolver.js';
 import { translationT } from './translationT.js';
 
 /** Framework namespace holding the llms.txt section labels (`seo.llmsPages`, `seo.llmsBlog`). */
 const FRAMEWORK_NAMESPACE = 'dndev';
+
+/**
+ * The « For AI agents » texts (`seo.llmsAgents*` of the framework namespace), by the key
+ * `buildAgentsSection` reads them under; `{{url}}`, `{{name}}` and `{{audiences}}` are filled
+ * at request time.
+ */
+const AGENTS_LABELS = Object.freeze({
+  heading: 'llmsAgents',
+  intro: 'llmsAgentsIntro',
+  connect: 'llmsAgentsConnect',
+  accounts: 'llmsAgentsAccounts',
+  signIn: 'llmsAgentsSignIn',
+  capabilities: 'llmsAgentsCapabilities',
+});
 
 /** CRUD namespace (field type labels: price, duration, status defaults). */
 const CRUD_NAMESPACE = 'crud';
@@ -114,8 +129,11 @@ export function resolvePageDescription(route, translations, language) {
  * @param {string} options.language - App default language
  * @param {string} options.defaultNamespace - `appConfig.seo.defaultNamespace` (`home`): the
  *   site defaults a page without its own namespace reads ({@link resolvePageTitle})
- * @returns {{ name: string, summary?: string, baseUrl: string, pagesHeading: string, routes: Array, entityHeadings: Record<string, string>, language: string, translations: Record<string, Object> }}
- *   `translations`: entity namespaces and `crud` in `language` (record text, formatted like the card)
+ * @param {boolean} [options.agents] - The app's `ai` function has an MCP server (Next +
+ *   Supabase, `next/agentAccess.js`): the source carries the « For AI agents » texts
+ * @returns {{ name: string, summary?: string, baseUrl: string, pagesHeading: string, routes: Array, entityHeadings: Record<string, string>, language: string, translations: Record<string, Object>, agents?: Record<string, string> }}
+ *   `translations`: entity namespaces and `crud` in `language` (record text, formatted like the card);
+ *   `agents`: the « For AI agents » texts in `language` and the MCP server name (`buildAgentsSection`)
  * @throws {Error} When a framework label has no text in the app language, or without
  *   `defaultNamespace`
  */
@@ -131,6 +149,7 @@ export function getLlmsTxtSource(options) {
     translations,
     language,
     defaultNamespace,
+    agents = false,
   } = options;
 
   const labels = translationOf(translations, FRAMEWORK_NAMESPACE, language)?.seo;
@@ -140,6 +159,20 @@ export function getLlmsTxtSource(options) {
     throw new Error(
       `[dndev] llms.txt: framework labels seo.llmsPages / seo.llmsBlog missing for language "${language}".`
     );
+  }
+
+  let agentsTexts;
+  if (agents) {
+    agentsTexts = { name: mcpServerName(siteName) };
+    for (const [field, key] of Object.entries(AGENTS_LABELS)) {
+      const value = text(labels?.[key]);
+      if (!value) {
+        throw new Error(
+          `[dndev] llms.txt: framework label seo.${key} missing for language "${language}".`
+        );
+      }
+      agentsTexts[field] = value;
+    }
   }
 
   if (!defaultNamespace) {
@@ -209,6 +242,7 @@ export function getLlmsTxtSource(options) {
     entityHeadings,
     language,
     translations: entityTranslations,
+    ...(agentsTexts && { agents: agentsTexts }),
   };
 }
 

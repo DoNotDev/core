@@ -658,14 +658,27 @@
       "loading": "Authenticatie laden..."
     },
     "oauthConsent": {
-      "title": "{{client}} toestaan?",
-      "description": "{{client}} vraagt om namens u te handelen op dit account.",
-      "rights": "Het kan hier alles doen wat u kunt doen, namens u.",
-      "redirect": "Uw antwoord wordt verzonden naar: {{host}}",
-      "approve": "Toestaan",
-      "deny": "Weigeren",
+      "heading": "Een app autoriseren",
+      "title": "{{client}} wil verbinding maken met {{app}}",
+      "rights": "Het kan alles doen wat jij in {{app}} kunt doen.",
+      "signedInAs": "Ingelogd als",
+      "approve": "Verbinden",
+      "deny": "Annuleren",
+      "disconnectNote": "Je kunt de verbinding op elk moment verbreken in Mijn account.",
+      "redirect": "Je wordt teruggestuurd naar {{host}}",
       "loading": "Verzoek laden...",
       "invalid": "Dit autorisatieverzoek ontbreekt, is onbekend of verlopen. Begin opnieuw vanuit de app die u hierheen stuurde."
+    },
+    "connectedAgents": {
+      "title": "Verbonden agents",
+      "description": "AI-apps die je hebt toegestaan om in dit account met jouw rechten voor je te handelen.",
+      "empty": "Er is geen agent met je account verbonden.",
+      "grantedAt": "Verbonden op {{date}}",
+      "disconnect": "Loskoppelen",
+      "disconnected": "{{client}} is losgekoppeld: hij kan niet meer voor je handelen.",
+      "loadFailed": "De verbonden agents konden niet worden geladen.",
+      "disconnectFailed": "{{client}} kon niet worden losgekoppeld. Probeer het opnieuw.",
+      "loading": "Verbonden agents laden..."
     }
   },
   "canvas": {
@@ -705,7 +718,13 @@
   },
   "seo": {
     "llmsPages": "Pagina's",
-    "llmsBlog": "Blog"
+    "llmsBlog": "Blog",
+    "llmsAgents": "Voor AI-agents",
+    "llmsAgentsIntro": "Deze site heeft een MCP-server: {{url}}. Een verbonden AI-agent handelt voor één account van de site, met precies de rechten van dat account.",
+    "llmsAgentsConnect": "Voeg om te verbinden deze URL toe aan je MCP-client (Claude Code: `claude mcp add --transport http {{name}} {{url}}`). De client opent dan de inlogpagina van de site (OAuth): de accounthouder logt in en staat de agent toe.",
+    "llmsAgentsAccounts": "Accounts: {{audiences}}. Log in of maak er een aan op {{url}}.",
+    "llmsAgentsSignIn": "Log in of maak een account aan op {{url}}.",
+    "llmsAgentsCapabilities": "Wat een verbonden agent kan doen:"
   },
   "adminLanding": {
     "contactSupport": "Contact met support",

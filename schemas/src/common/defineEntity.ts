@@ -9,8 +9,15 @@
  * @author AMBROISE PARK Consulting
  */
 
-import { DEFAULT_ENTITY_ACCESS, EDITABLE } from '@donotdev/types';
+import {
+  COMMON_TIER_CONFIGS,
+  DEFAULT_ENTITY_ACCESS,
+  EDITABLE,
+  SERVER_ONLY,
+  VISIBILITY,
+} from '@donotdev/types';
 import type {
+  AudienceRules,
   BusinessEntity,
   Entity,
   EntityField,
@@ -22,7 +29,7 @@ import type {
   ScopeConfig,
   UniqueKeyDefinition,
 } from '@donotdev/types';
-import { handleError, getListCardFieldNames } from '@donotdev/utils/server';
+import { describeAudience, handleError, getListCardFieldNames } from '@donotdev/utils/server';
 
 import { ROW_CONDITION_OPERATORS, operandFits } from './crud/read';
 import { registerEntity } from './entityRegistry';
@@ -150,8 +157,7 @@ export type DefinedEntityFields<F, S = undefined> = Extract<
 
 /**
  * Literal access configuration `defineEntity` returns: `DEFAULT_ENTITY_ACCESS`
- * overridden by the consumer's `access`, plus the consumer's `rowAuth` and `readWhen` when
- * given.
+ * overridden by the consumer's `access`, plus the consumer's `readWhen` when given.
  *
  * @template A - Consumer access configuration (literal)
  *
@@ -167,7 +173,7 @@ export type DefinedEntityAccess<A> = Extract<
             | Exclude<A[K], undefined>
             | (undefined extends A[K] ? (typeof DEFAULT_ENTITY_ACCESS)[K] : never)
         : (typeof DEFAULT_ENTITY_ACCESS)[K];
-    } & Pick<A, Extract<keyof A, 'rowAuth' | 'readWhen'>>
+    } & Pick<A, Extract<keyof A, 'readWhen'>>
   >,
   ResolvedEntityAccess
 >;
@@ -342,24 +348,62 @@ function failEntity(entityName: string, message: string): never {
   });
 }
 
+/** What a read-only view entity cannot declare: rules and writes a view does not hold. */
+const VIEW_REFUSED: readonly (readonly [string, (entity: BusinessEntity) => unknown])[] = [
+  ['access.create', (entity) => entity.access?.create],
+  ['access.update', (entity) => entity.access?.update],
+  ['access.delete', (entity) => entity.access?.delete],
+  ['access.readWhen', (entity) => entity.access?.readWhen],
+  ['ownership', (entity) => entity.ownership],
+  ['scope', (entity) => entity.scope],
+  ['uniqueKeys', (entity) => entity.uniqueKeys],
+  ['rateLimit', (entity) => entity.rateLimit],
+];
+
+/**
+ * Validates a read-only view entity (`view`): a non-empty SELECT, a declared `access.read`
+ * (the strictest read audience of what it selects: core cannot compute it from SQL text, the
+ * generator checks it), none of the rules or writes a view cannot hold ({@link VIEW_REFUSED}).
+ *
+ * @param entity - The entity as given
+ * @throws When `view` is not a non-empty string, `access.read` is missing, or a refused key is set
+ */
+function validateView(entity: BusinessEntity): void {
+  if (entity.view === undefined) return;
+  if (typeof entity.view !== 'string' || entity.view.trim() === '') {
+    failEntity(entity.name, 'view must be the SELECT of the view (a non-empty string)');
+  }
+  if (entity.access?.read === undefined) {
+    failEntity(
+      entity.name,
+      'a view entity declares access.read: the strictest read audience of the columns it selects (the base tables\' rules still apply to each caller)'
+    );
+  }
+  for (const [key, valueOf] of VIEW_REFUSED) {
+    if (valueOf(entity) !== undefined) {
+      failEntity(entity.name, `a view entity is read-only and holds no rules of its own: remove ${key}`);
+    }
+  }
+}
+
 /** True for a plain object (not null, not an array). */
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 /** Keys of `access` (`EntityAccessConfig`). */
-const ACCESS_KEYS: ReadonlySet<string> = new Set(['create', 'read', 'update', 'delete', 'rowAuth', 'readWhen']);
+const ACCESS_KEYS: ReadonlySet<string> = new Set(['create', 'read', 'update', 'delete', 'readWhen']);
 
-/** Former `access` keys: what each became (named in the error). */
-const RENAMED_ACCESS_KEYS: Readonly<Record<string, string>> = {
-  rowAudience:
-    "renamed rowAuth in @donotdev/core 0.3.16: { required, role?, tier? }, each row's page-access rule (role and tier and above, not an exact match); see the CRUD guide, \"Rows with their own access rule\"",
+/** Former `access` keys: what replaced each (named in the error). */
+const REMOVED_ACCESS_KEYS: Readonly<Record<string, string>> = {
+  rowAuth:
+    "removed in @donotdev/core 0.5: say who reads the rows with the read audience, e.g. access: { read: { tier: 'pro' } } or [{ role: 'user', tier: 'pro' }] (role and tier and above); see the CRUD guide, \"Audiences\"",
 };
 
 /**
  * Validates the keys of `access`: an object whose keys are `EntityAccessConfig`'s, `readWhen`
- * a list (the descriptor copies it). An unknown key would be ignored, and a rule written under a wrong name (e.g. the former
- * `rowAudience`) would leave the rows unprotected: it throws, naming the renamed keys.
+ * a list (the descriptor copies it). An unknown key would be ignored, and a rule written under
+ * a removed name (`rowAuth`) would leave the rows unprotected: it throws, naming what replaced it.
  *
  * @param entityName - Entity name (error messages)
  * @param access - `access` as given (unchecked input)
@@ -368,60 +412,136 @@ const RENAMED_ACCESS_KEYS: Readonly<Record<string, string>> = {
 function validateAccessKeys(entityName: string, access: unknown): void {
   if (access === undefined) return;
   if (!isPlainObject(access)) {
-    failEntity(entityName, 'access must be an object { create?, read?, update?, delete?, rowAuth?, readWhen? }');
+    failEntity(entityName, 'access must be an object { create?, read?, update?, delete?, readWhen? }');
   }
   if (access.readWhen !== undefined && !Array.isArray(access.readWhen)) {
     failEntity(entityName, 'access.readWhen must be a list of conditions { field, operator, value }');
   }
   const unknown = Object.keys(access).filter((key) => !ACCESS_KEYS.has(key));
   if (unknown.length === 0) return;
-  const named = unknown.map((key) => (RENAMED_ACCESS_KEYS[key] ? `${key} (${RENAMED_ACCESS_KEYS[key]})` : key));
+  const named = unknown.map((key) => (REMOVED_ACCESS_KEYS[key] ? `${key} (${REMOVED_ACCESS_KEYS[key]})` : key));
   failEntity(entityName, `access has unknown keys: ${named.join(', ')} (allowed: ${[...ACCESS_KEYS].join(', ')})`);
 }
 
-/** Value kind each `access.rowAuth` key's field must hold. */
-const ROW_AUTH_KINDS = { required: 'boolean', role: 'text', tier: 'text' } as const;
+/** Keys of an audience rule (`AudienceRule`). */
+const AUDIENCE_RULE_KEYS: ReadonlySet<string> = new Set(['role', 'tier', 'owner', 'tenantRole']);
 
 /**
- * Validates `access.rowAuth`: an object with `required` (mandatory), `role` and `tier`
- * (optional), no other key, each naming a field of the entity whose value is boolean
- * (`required`) or text (`role`, `tier`: the database compares them with role / tier names).
+ * Validates one audience rule: a non-empty object of `AudienceRule` keys; `role` a role name;
+ * `tier` a tier with a level (`COMMON_TIER_CONFIGS`, what `hasTierAccess` compares); `owner`
+ * `true`; `tenantRole` `true` or a role name.
+ */
+function validateAudienceRule(entityName: string, where: string, rule: unknown): void {
+  if (!isPlainObject(rule)) failEntity(entityName, `${where} must be an object { role?, tier?, owner?, tenantRole? }`);
+  const keys = Object.keys(rule);
+  if (keys.length === 0) failEntity(entityName, `${where} is empty: it would admit anyone; write 'guest' for that`);
+  const unknown = keys.filter((key) => !AUDIENCE_RULE_KEYS.has(key));
+  if (unknown.length > 0) {
+    failEntity(entityName, `${where} has unknown keys: ${unknown.join(', ')} (allowed: role, tier, owner, tenantRole)`);
+  }
+  if (rule.role !== undefined && (typeof rule.role !== 'string' || rule.role === '')) {
+    failEntity(entityName, `${where}.role must be a role name, got ${JSON.stringify(rule.role)}`);
+  }
+  if (rule.tier !== undefined && (typeof rule.tier !== 'string' || !Object.hasOwn(COMMON_TIER_CONFIGS, rule.tier))) {
+    failEntity(
+      entityName,
+      `${where}.tier is ${JSON.stringify(rule.tier)}: use a tier with a level (${Object.keys(COMMON_TIER_CONFIGS).join(', ')})`
+    );
+  }
+  if (rule.owner !== undefined && rule.owner !== true) {
+    failEntity(entityName, `${where}.owner must be true, got ${JSON.stringify(rule.owner)}`);
+  }
+  if (rule.tenantRole !== undefined && rule.tenantRole !== true && (typeof rule.tenantRole !== 'string' || rule.tenantRole === '')) {
+    failEntity(entityName, `${where}.tenantRole must be true (any role) or a role name, got ${JSON.stringify(rule.tenantRole)}`);
+  }
+}
+
+/**
+ * Validates an audience in rule form (`AudienceRule` or a non-empty list of them); a string
+ * shorthand is left as is.
  *
  * @param entityName - Entity name (error messages)
- * @param rowAuth - `access.rowAuth` as given (unchecked input)
- * @param fields - Descriptor fields of the defined entity
- * @throws When the shape is wrong or a named field is missing or of another kind
+ * @param where - Where it is declared (`access.read`, `field 'notes' visibility`)
+ * @param audience - The audience as given (unchecked input)
+ * @throws When a rule is malformed or the list is empty
  */
-function validateRowAuth(
+function validateAudienceShape(entityName: string, where: string, audience: unknown): void {
+  if (audience === undefined || typeof audience === 'string' || typeof audience === 'boolean') return;
+  if (!Array.isArray(audience)) {
+    validateAudienceRule(entityName, where, audience);
+    return;
+  }
+  if (audience.length === 0) {
+    failEntity(entityName, `${where} is an empty list: it admits no caller; write 'server' (access) or 'hidden' (visibility) for that`);
+  }
+  audience.forEach((rule: unknown, index) => validateAudienceRule(entityName, `${where}[${index}]`, rule));
+}
+
+/**
+ * Validates the audiences of an entity: their shape (access per operation, each field's
+ * `visibility` and `editable`), then what their rules read: an `owner` rule (an `'owner'`
+ * shorthand, or `update` / `delete` below admin, which mean the rows a caller owns) needs
+ * `ownership.ownerFields`; a `tenantRole` rule needs `scope`.
+ *
+ * @param entityName - Entity name (error messages)
+ * @param access - `access` as given
+ * @param descriptor - Descriptor of the defined entity (normalized audiences)
+ * @throws When a rule is malformed or reads what the entity does not declare
+ */
+function validateAudiences(
   entityName: string,
-  rowAuth: unknown,
-  fields: EntityDescriptor['fields']
+  access: EntityAccessConfig | undefined,
+  descriptor: EntityDescriptor
 ): void {
-  if (rowAuth === undefined) return;
-  if (!isPlainObject(rowAuth)) {
-    failEntity(entityName, 'access.rowAuth must be an object { required, role?, tier? }');
-  }
-  const unknown = Object.keys(rowAuth).filter((key) => !Object.hasOwn(ROW_AUTH_KINDS, key));
-  if (unknown.length > 0) {
-    failEntity(entityName, `access.rowAuth has unknown keys: ${unknown.join(', ')} (allowed: required, role, tier)`);
-  }
-  if (rowAuth.required === undefined) {
-    failEntity(entityName, "access.rowAuth needs required (the boolean field holding each row's sign-in rule)");
-  }
-  for (const key of ['required', 'role', 'tier'] as const) {
-    const fieldName = rowAuth[key];
-    if (fieldName === undefined) continue;
-    if (typeof fieldName !== 'string' || fieldName === '') {
-      failEntity(entityName, `access.rowAuth.${key} must be a field name, got ${JSON.stringify(fieldName)}`);
+  const { owners, scope, audience } = descriptor.access;
+  /** Where a rule is declared, its normalized rules, the role shorthand of an access operation */
+  const declared: { where: string; rules: AudienceRules; op?: string; shorthand?: string }[] = (
+    ['create', 'read', 'update', 'delete'] as const
+  ).map((op) => {
+    const given = access?.[op];
+    return { where: `access.${op}`, rules: audience[op], op, ...(typeof given === 'string' && { shorthand: given }) };
+  });
+  for (const [name, field] of Object.entries(descriptor.fields)) {
+    declared.push({ where: `field '${name}' visibility`, rules: field.visibleTo });
+    for (const op of ['create', 'edit'] as const) {
+      const rule = field.editRule[op];
+      if ('audience' in rule && rule.derived !== true) declared.push({ where: `field '${name}' editable`, rules: rule.audience });
     }
-    const field = fields[fieldName];
-    if (!field) {
-      failEntity(entityName, `access.rowAuth.${key} names '${fieldName}', which is not a field of the entity`);
-    }
-    if (field.value.kind !== ROW_AUTH_KINDS[key]) {
+  }
+  for (const { where, rules, op, shorthand } of declared) {
+    if (owners.length === 0 && rules.some((rule) => rule.owner === true)) {
       failEntity(
         entityName,
-        `access.rowAuth.${key} names '${fieldName}', whose value is ${field.value.kind}: it must hold ${ROW_AUTH_KINDS[key]}`
+        shorthand !== undefined && shorthand !== VISIBILITY.OWNER
+          ? `${where} is '${shorthand}' but nothing says which rows a non-admin may ${op}. ` +
+              "Declare ownership: { ownerFields: ['createdById'] } (each user changes the rows they own), " +
+              `or set ${where} to 'admin'.`
+          : `${where} has an owner rule but the entity declares no ownership.ownerFields: declare them (e.g. ownership: { ownerFields: ['createdById'] })`
+      );
+    }
+    if (scope === null && rules.some((rule) => rule.tenantRole !== undefined)) {
+      failEntity(entityName, `${where} has a tenantRole rule but the entity declares no scope: add scope: { field, provider }`);
+    }
+  }
+}
+
+/**
+ * Validates the vector fields (`type: 'vector'`): `options.fieldSpecific.dimensions` a
+ * positive integer (the stored length, the database column's size).
+ *
+ * @param entityName - Entity name (error messages)
+ * @param fields - The entity's merged fields
+ * @throws When a vector field has no valid dimensions
+ */
+function validateVectors(entityName: string, fields: Readonly<Record<string, EntityField>>): void {
+  for (const [name, field] of Object.entries(fields)) {
+    if (field.type !== 'vector') continue;
+    const fieldSpecific: unknown = field.options?.fieldSpecific;
+    const dimensions = isPlainObject(fieldSpecific) ? fieldSpecific.dimensions : undefined;
+    if (typeof dimensions !== 'number' || !Number.isSafeInteger(dimensions) || dimensions <= 0) {
+      failEntity(
+        entityName,
+        `field '${name}' (vector) needs options.fieldSpecific.dimensions, a positive integer (the embedding size), got ${JSON.stringify(dimensions)}`
       );
     }
   }
@@ -432,6 +552,19 @@ const VISIBILITY_ROLE_LEVEL: Readonly<Record<string, number>> = { guest: 0, user
 
 /** Base fields every reader of a row reads whatever their visibility (the adapters select them). */
 const ALWAYS_READ_FIELDS: ReadonlySet<string> = new Set(['id', 'status']);
+
+/**
+ * Level of the lowest role an audience admits (`VISIBILITY_ROLE_LEVEL`; a rule without a role
+ * admits guests), undefined when it admits no caller or only roles without a level.
+ */
+function lowestRoleLevel(rules: AudienceRules): number | undefined {
+  let lowest: number | undefined;
+  for (const rule of rules) {
+    const level = rule.role === undefined ? 0 : VISIBILITY_ROLE_LEVEL[rule.role];
+    if (level !== undefined && (lowest === undefined || level < lowest)) lowest = level;
+  }
+  return lowest;
+}
 
 /**
  * Validates `access.readWhen`: a list of `{ field, operator, value }` (no other key), each
@@ -450,11 +583,13 @@ const ALWAYS_READ_FIELDS: ReadonlySet<string> = new Set(['id', 'status']);
 function validateReadWhen(entityName: string, readWhen: unknown, descriptor: EntityDescriptor): void {
   // A list (validateAccessKeys checked it before the descriptor was built)
   if (!Array.isArray(readWhen)) return;
-  const readLevel = VISIBILITY_ROLE_LEVEL[descriptor.access.roles.read];
+  const read = descriptor.access.audience.read;
+  const readText = describeAudience(read);
+  const readLevel = lowestRoleLevel(read);
   if (readWhen.length > 0 && (readLevel === undefined || readLevel >= VISIBILITY_ROLE_LEVEL.admin!)) {
     failEntity(
       entityName,
-      `access.readWhen has no effect: only admins read the entity (access.read '${descriptor.access.roles.read}') and admins read every row. Lower access.read, or drop readWhen.`
+      `access.readWhen has no effect: only admins read the entity (access.read ${readText}) and admins read every row. Lower access.read, or drop readWhen.`
     );
   }
   readWhen.forEach((condition: unknown, index) => {
@@ -477,11 +612,15 @@ function validateReadWhen(entityName: string, readWhen: unknown, descriptor: Ent
     }
     const misfit = operandFits(field.value.kind, value);
     if (misfit !== null) failEntity(entityName, `${where} (${fieldName}): ${misfit}`);
-    const visible = ALWAYS_READ_FIELDS.has(fieldName) ? 0 : VISIBILITY_ROLE_LEVEL[field.visibleAt];
+    const visible = ALWAYS_READ_FIELDS.has(fieldName)
+      ? 0
+      : typeof field.visibleAt === 'string'
+        ? VISIBILITY_ROLE_LEVEL[field.visibleAt]
+        : undefined;
     if (visible === undefined || visible > readLevel!) {
       failEntity(
         entityName,
-        `${where}.field '${fieldName}' has visibility '${field.visibleAt}', but every role that reads the entity (access.read '${descriptor.access.roles.read}') filters on it: give it visibility '${descriptor.access.roles.read}' or lower.`
+        `${where}.field '${fieldName}' has visibility ${JSON.stringify(field.visibleAt)}, but every caller that reads the entity (access.read ${readText}) filters on it: give it a role visibility no higher than the lowest reader's role.`
       );
     }
   });
@@ -528,33 +667,18 @@ function validateMirrors(entityName: string, fields: Readonly<Record<string, Ent
 }
 
 /**
- * Validates which rows a caller below admin may change: every `ownership.ownerFields`
- * entry names a field of the entity, and an entity whose `access.update` or
- * `access.delete` is below admin declares owner fields (the generated policies, the CRUD
- * functions and the Supabase adapter let a non-admin change only the rows one of them
- * names). A row rule (`access.rowAuth`) does not count: it says who reads a row, not who
- * changes it.
+ * Validates the owner fields: every `ownership.ownerFields` entry names a field of the
+ * entity (owner rules read them; `validateAudiences` checks that an owner rule has them).
  *
  * @param entityName - Entity name (error messages)
  * @param descriptor - Descriptor of the defined entity
- * @throws When an owner field is missing, or update / delete is below admin without owners
+ * @throws When an owner field is missing
  */
 function validateOwnership(entityName: string, descriptor: EntityDescriptor): void {
-  const { owners, roles } = descriptor.access;
-  for (const field of owners) {
+  for (const field of descriptor.access.owners) {
     if (!descriptor.fields[field]) {
       failEntity(entityName, `ownership.ownerFields names '${field}', which is not a field of the entity`);
     }
-  }
-  if (owners.length > 0) return;
-  for (const op of ['update', 'delete'] as const) {
-    if (roles[op] !== 'guest' && roles[op] !== 'user') continue;
-    failEntity(
-      entityName,
-      `access.${op} is '${roles[op]}' but nothing says which rows a non-admin may ${op}. ` +
-        "Declare ownership: { ownerFields: ['createdById'] } (each user changes the rows they own), " +
-        `or set access.${op} to 'admin'.`
-    );
   }
 }
 
@@ -879,8 +1003,12 @@ function setDefaultFormConfig(entity: BusinessEntity): FormConfig {
  * - Uses role hierarchy: guest (0) < user (1) < admin (2) < super (3)
  * - Override individual operations: `access: { create: 'guest' }` for public forms
  * - Field visibility still applies for sensitive data filtering
- * - `access.rowAuth: { required, role?, tier? }` (each row's page-access rule): `required`
- *   names a boolean field, `role` / `tier` text fields of the entity, else it throws
+ * - Audiences (`access.<op>`, a field's `visibility` / `editable`): a role shorthand, a rule
+ *   `{ role?, tier?, owner?, tenantRole? }` or a non-empty list of rules; a tier with a level;
+ *   an owner rule (`'owner'`, `update` / `delete` below admin) needs `ownership.ownerFields`, a
+ *   `tenantRole` rule needs `scope`, else it throws. `access.rowAuth` is gone: it throws,
+ *   naming the read audience that replaces it.
+ * - `type: 'vector'` fields need `options.fieldSpecific.dimensions` (positive integer)
  * - `access.readWhen: [{ field, operator, value }]` (read conditions, AND): fields of the
  *   entity visible to its readers, `==` `<` `<=` `>` `>=`, a literal of the field's kind or
  *   the time of the read (`{ now: 'instant' }`, `{ now: 'date', timeZone }`), else it throws
@@ -888,6 +1016,9 @@ function setDefaultFormConfig(entity: BusinessEntity): FormConfig {
  *   reference field, no `editable`, else it throws
  * - `rateLimit: { create: { max, windowSeconds } }` (database create limit per caller):
  *   positive integers, no other key, else it throws
+ * - `view: 'select …'` (read-only view entity): `access.read` required; `access.create` /
+ *   `update` / `delete`, `access.readWhen`, `ownership`, `scope`, `uniqueKeys`, `rateLimit`
+ *   refused; create / update / delete resolve to `'server'` (no caller writes)
  *
  * **Status Field (Draft/Publish/Delete):**
  * - Auto-added with `visibility: 'admin'` and options: `['draft', 'available', 'deleted']`
@@ -951,6 +1082,9 @@ export function defineEntity<
 
     // Database-enforced create rate limit: positive integers (generated into SQL)
     validateRateLimit(entity.name, entity.rateLimit);
+
+    // Read-only view: its SELECT, a declared read audience, no writes, no rules of its own
+    validateView(entity);
 
     // Set default form configuration
     const formConfig = setDefaultFormConfig(entity);
@@ -1081,13 +1215,27 @@ export function defineEntity<
       validateUniqueKeys(entity, validFieldNames);
     }
 
-    // Access keys: an unknown (or renamed) key would be ignored in silence (Fail Fast)
+    // Access keys: an unknown (or removed) key would be ignored in silence (Fail Fast)
     validateAccessKeys(entity.name, entity.access);
 
+    // Audience shapes: access per operation, field visibility and editable (Fail Fast)
+    for (const op of ['create', 'read', 'update', 'delete'] as const) {
+      validateAudienceShape(entity.name, `access.${op}`, entity.access?.[op]);
+    }
+    for (const [name, field] of Object.entries(mergedFields) as [string, EntityField][]) {
+      validateAudienceShape(entity.name, `field '${name}' visibility`, field.visibility);
+      validateAudienceShape(entity.name, `field '${name}' editable`, field.editable);
+    }
+
+    // Vector fields: their stored length
+    validateVectors(entity.name, mergedFields);
+
     // Merge access configuration with defaults
+    // A view is written by no caller: create / update / delete are the server's (none)
     const mergedAccess: ResolvedEntityAccess = {
       ...DEFAULT_ENTITY_ACCESS,
       ...(entity.access || {}),
+      ...(entity.view !== undefined && { create: SERVER_ONLY, update: SERVER_ONLY, delete: SERVER_ONLY }),
     };
 
     // Set default namespace if not provided
@@ -1118,13 +1266,13 @@ export function defineEntity<
       });
     }
 
-    // Row access rule: existing fields of the right kind (the database reads each row's rule)
-    validateRowAuth(entity.name, entity.access?.rowAuth, descriptor.fields);
+    // Owner and tenant rules: the entity declares what they read
+    validateAudiences(entity.name, entity.access, descriptor);
 
     // Read conditions: existing fields, the five operators, values of the field's kind
     validateReadWhen(entity.name, entity.access?.readWhen, descriptor);
 
-    // Rows a non-admin changes: owner fields exist; update / delete below admin need them
+    // Owner fields exist
     validateOwnership(entity.name, descriptor);
 
     // Reference fields resolve their target entity by collection (no app wiring)

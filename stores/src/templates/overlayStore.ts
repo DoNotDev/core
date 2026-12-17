@@ -12,6 +12,7 @@
 import type { ReactNode } from 'react';
 
 import type {
+  Action,
   ModalActions,
   ModalState,
   RedirectOperation,
@@ -51,6 +52,13 @@ interface ExtendedOverlayActions extends ModalActions, RedirectOverlayActions {
   closeCommandDialog: () => void;
   /** Open the assistant chat panel (closes nothing else: the other overlays close it). */
   openChat: () => void;
+  /**
+   * Open the assistant chat panel and press `action` in it ("Report a problem" on an order's page):
+   * the chat runs it once it is ready, as a press of its own button.
+   */
+  startChat: (action: Action) => void;
+  /** The chat took the action `startChat` left, or closed before it could. */
+  clearChatStart: () => void;
   /** Close the assistant chat panel (its conversation is kept by the chat itself). */
   closeChat: () => void;
   /**
@@ -81,6 +89,8 @@ interface OverlayState extends ModalState, RedirectOverlayState {
   isChatOpen: boolean;
   /** Whether the chat panel is docked beside the page (desktop), set by the chat (`setChatDocked`). */
   isChatDocked: boolean;
+  /** The action `startChat` left for the chat to press, until it is ready. */
+  chatStart: Action | null;
 }
 
 /**
@@ -163,6 +173,7 @@ export const useOverlayStore = createDoNotDevStore<
     commandDialogInitialSearch: undefined,
     isChatOpen: false,
     isChatDocked: false,
+    chatStart: null,
     // Redirect overlay state
     isRedirectOverlayOpen: false,
     redirectOperation: null,
@@ -307,6 +318,25 @@ export const useOverlayStore = createDoNotDevStore<
      */
     openChat: () => {
       set({ isChatOpen: true });
+    },
+
+    /**
+     * Open the assistant chat panel on an action of its own, from a page
+     *
+     * @example
+     * ```tsx
+     * const startChat = useOverlayStore((state) => state.startChat);
+     * <Button onClick={() => startChat({ name: 'problem', arguments: { purchase: order.id } })}>
+     *   {t('reportProblem')}
+     * </Button>
+     * ```
+     */
+    startChat: (action: Action) => {
+      set({ isChatOpen: true, chatStart: action });
+    },
+
+    clearChatStart: () => {
+      set({ chatStart: null });
     },
 
     /**

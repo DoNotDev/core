@@ -1,0 +1,4 @@
+{
+  "name": "Guided entry",
+  "namePlural": "$t(ai:chatbotAdmin.console.script.entries)"
+}

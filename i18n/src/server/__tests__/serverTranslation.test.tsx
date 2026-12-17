@@ -3,9 +3,14 @@
 import { render, screen } from '@testing-library/react';
 import { act, createElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-/** Shape of the generated dndev-config-i18n.js (inline content, Next). */
+// The client hook's idle preload is the one export of @donotdev/components it reaches:
+// importing the whole components barrel cold (transform + CSS) took the first test past
+// its 5 s timeout. The render itself is synchronous.
+vi.mock('@donotdev/components', () => ({ preloadWhenIdle: () => {} }));
+
+/** Shape of the generated dndev-config-i18n.js (Next); `demo` inline here, as Vite dev does. */
 const I18N_CONFIG = {
   mapping: {},
   languages: ['en', 'fr'],
@@ -70,6 +75,8 @@ beforeAll(() => {
     ...(previousConfig ?? {}),
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- why: test fixture of the generated config shape
     i18n: I18N_CONFIG as any,
+    // dndev-config-i18n-server.js: every translation, for the server render
+    i18nServerContent: I18N_CONFIG.content,
   } as typeof globalThis._DNDEV_CONFIG_;
 });
 
@@ -153,6 +160,11 @@ describe('server useTranslation (@donotdev/core/rsc)', () => {
     try {
       expect(() => server.useTranslation('demo', { language: 'en' })).toThrow(
         /no i18n config is loaded/
+      );
+      // The browser config alone (ClientLayout's): its lazy namespaces are chunks
+      globalThis._DNDEV_CONFIG_ = { ...config, i18nServerContent: undefined } as typeof config;
+      expect(() => server.useTranslation('demo', { language: 'en' })).toThrow(
+        /dndev-config-i18n-server\.js/
       );
     } finally {
       globalThis._DNDEV_CONFIG_ = config;

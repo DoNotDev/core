@@ -54,13 +54,17 @@ export const CONTRACT: Readonly<Record<ContractKind, Readonly<Record<ContractOp,
 
 /** Expected edit rule data of each kind (`describeEntity(contractNoteEntity).fields[f].editRule`). */
 export const CONTRACT_EDIT_RULES: Readonly<Record<ContractKind, { create: object; edit: object }>> = {
-  open: { create: { role: 'guest' }, edit: { role: 'guest' } },
-  user: { create: { role: 'user' }, edit: { role: 'user' } },
-  admin: { create: { role: 'admin' }, edit: { role: 'admin' } },
-  super: { create: { role: 'super' }, edit: { role: 'super' } },
-  'create-only': { create: { role: 'guest' }, edit: { locked: 'create-only' } },
+  open: { create: { audience: [{ role: 'guest' }] }, edit: { audience: [{ role: 'guest' }] } },
+  user: { create: { audience: [{ role: 'user' }] }, edit: { audience: [{ role: 'user' }] } },
+  admin: { create: { audience: [{ role: 'admin' }] }, edit: { audience: [{ role: 'admin' }] } },
+  super: { create: { audience: [{ role: 'super' }] }, edit: { audience: [{ role: 'super' }] } },
+  'create-only': { create: { audience: [{ role: 'guest' }] }, edit: { locked: 'create-only' } },
   program: { create: { locked: 'program' }, edit: { locked: 'program' } },
-  derived: { create: { role: 'guest', derived: true }, edit: { role: 'user', derived: true } },
+  // The row's create audience (guest) and update audience (user owners, admins)
+  derived: {
+    create: { audience: [{ role: 'guest' }], derived: true },
+    edit: { audience: [{ role: 'user', owner: true }, { role: 'admin' }], derived: true },
+  },
   technical: { create: { locked: 'technical' }, edit: { locked: 'technical' } },
   never: { create: { locked: 'never' }, edit: { locked: 'never' } },
 };

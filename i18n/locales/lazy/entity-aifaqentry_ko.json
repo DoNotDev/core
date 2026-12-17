@@ -1,0 +1,4 @@
+{
+  "name": "안내 답변",
+  "namePlural": "$t(ai:chatbotAdmin.console.script.entries)"
+}

@@ -109,6 +109,7 @@ const LanguageToggleGroup = ({
     languages: allLanguages,
     currentLanguage,
     changeLanguage,
+    preloadIntent,
     isLoading,
   } = useLanguageSelector();
 
@@ -156,6 +157,7 @@ const LanguageToggleGroup = ({
           <Button
             key={language.id}
             variant={variant}
+            {...preloadIntent(language.id)}
             onClick={() => handleLanguageSelect(language.id)}
             disabled={isLoading}
             className={

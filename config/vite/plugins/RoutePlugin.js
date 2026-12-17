@@ -16,6 +16,7 @@ import {
 import { RouteDiscovery } from '../../discovery/RouteDiscovery.js';
 import { hasBlogFeed } from '../../utils/blogFeed.js';
 import { createMissingResourceError } from '../../utils/buildError.js';
+import { isPublicPage } from '../../utils/pageAuth.js';
 import { PathResolver } from '../../utils/PathResolver.js';
 import { getRouteIconNames } from '../../utils/routeIcons.js';
 import {
@@ -36,10 +37,8 @@ const routeTemplates = {
   generateModule: (routeData, debug, configKey = 'routes') => {
     const manifest = {
       totalRoutes: routeData.routes.length,
-      authRequired: routeData.routes.filter((r) => r.auth && r.auth.required)
-        .length,
-      publicRoutes: routeData.routes.filter((r) => !r.auth || r.auth === false)
-        .length,
+      authRequired: routeData.routes.filter((r) => !isPublicPage(r.auth)).length,
+      publicRoutes: routeData.routes.filter((r) => isPublicPage(r.auth)).length,
       source: routeData.source,
       generatedAt: new Date().toISOString(),
       errors: routeData.errors.length,
@@ -92,10 +91,12 @@ if (typeof globalThis !== 'undefined') {
     mapping: routeData,
     // Route icons (PageMeta.icon), imported by name: no lucide namespace, no lazy chunk
     icons: ${renderThemeIconMap(iconNames)},
+    // Field types of the app's entities (their lazy editors preload when idle)
+    fieldTypes: ${JSON.stringify(routeData.fieldTypes)},
     manifest: {
       totalRoutes: ${routeData.routes.length},
-      authRequired: ${routeData.routes.filter((r) => r.auth && r.auth.required).length},
-      publicRoutes: ${routeData.routes.filter((r) => !r.auth || r.auth === false).length},
+      authRequired: ${routeData.routes.filter((r) => !isPublicPage(r.auth)).length},
+      publicRoutes: ${routeData.routes.filter((r) => isPublicPage(r.auth)).length},
       hasBlogFeed: ${manifest.hasBlogFeed},
       generatedAt: new Date().toISOString(),
     },
@@ -145,6 +146,7 @@ if (typeof globalThis !== 'undefined') {
   // Populate empty routes configuration
   globalThis._DNDEV_CONFIG_.${CONFIG_KEYS[configKey]} = {
     mapping: [],
+    fieldTypes: [],
     manifest: {
       totalRoutes: 0,
       authRequired: 0,
@@ -247,14 +249,14 @@ export default discoveredRoutes;
    */
   logStats: (routeData, icon, logger) => {
     const routes = routeData.routes || [];
-    const authRequired = routes.filter((r) => r.auth && r.auth.required).length;
+    const authRequired = routes.filter((r) => !isPublicPage(r.auth)).length;
     const totalRoutes = routes.length;
 
     if (logger) {
       // Root route "/" is automatically assigned to HomePage.tsx by RouteDiscovery convention
       // No validation needed - HomePage.tsx provides the root route
-      logger.info(
-        `${icon} Routes: ${totalRoutes} found${authRequired > 0 ? `, ${authRequired} are authguarded` : ''}`
+      logger.verbose(
+        `Routes: ${totalRoutes} found${authRequired > 0 ? `, ${authRequired} are authguarded` : ''}`
       );
     }
   },

@@ -28,7 +28,7 @@ export function createVitePWAPlugin(options = {}) {
   if (missingFields.length > 0) {
     const logger = createLogger('PWA', options.debug, true);
     logger.warn(
-      `⚠️  PWA is enabled but appConfig.app is missing required fields: ${missingFields.join(', ')}`
+      `PWA is enabled but appConfig.app is missing required fields: ${missingFields.join(', ')}`
     );
     logger.warn('   Add these to your src/config/app.ts:');
     logger.warn('   export const appConfig: AppConfig = {');

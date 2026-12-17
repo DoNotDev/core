@@ -6,6 +6,7 @@ import * as utils from '../../../utils/src/common';
 import { NEXT_RENDER } from '../../constants.js';
 import { NextRouteHandler } from '../handlers/RouteHandler.js';
 import { SEOGenerator } from '../../utils/SEOGenerator.js';
+import { PAGE_AUTH_SHAPES } from '../../utils/__tests__/pageAuthShapes';
 
 const transpile = (code: string) =>
   ts.transpileModule(code, {
@@ -418,6 +419,33 @@ describe('RouteHandler generated page guard', () => {
 
   it('leaves public pages unwrapped', () => {
     expect(page(false)).not.toContain('AuthGuard');
+  });
+
+  it.each(PAGE_AUTH_SHAPES)(
+    'guards exactly the guarded pages (core pageAuth.ts): auth %s',
+    (_, auth, guarded) => {
+      expect(page(auth).includes('<AuthGuard')).toBe(guarded);
+    }
+  );
+});
+
+describe('RouteHandler per-request tree and proxy entries (core pageAuth.ts)', () => {
+  const handler = Object.assign(new NextRouteHandler({ auth: { authRoute: '/' } }), {
+    rendersSessionTree: true,
+  });
+
+  it.each(PAGE_AUTH_SHAPES)(
+    'renders a guarded page per request only: auth %s',
+    (_, auth, guarded) => {
+      expect(handler.isSessionOnlyRoute({ path: '/compte', auth })).toBe(guarded);
+    }
+  );
+
+  it('checks the role of a guarded page whose required is false', () => {
+    const content = handler.generateMiddlewareContent([
+      { path: '/admin', auth: { required: false, role: 'admin' } },
+    ]);
+    expect(content).toContain('role: "admin"');
   });
 });
 
@@ -933,6 +961,23 @@ describe('RouteHandler render trees (cached pages, per-request pages)', () => {
     ]);
   });
 
+  // Decision 2026-12-14-agent-access (D1): every page points AI agents to llms.txt
+  it('puts the AI agents hint in the root layout only with useAgentHint(true)', () => {
+    const single = new NextRouteHandler({ ssr: true });
+    single.useLanguages({ languages: ['fr'], defaultLanguage: 'fr' });
+    expect(single.generateRootLayoutContent()).not.toContain('<link ');
+    single.useAgentHint(true);
+    const layout = single.generateRootLayoutContent();
+    expect(transpile(layout).diagnostics ?? []).toEqual([]);
+    expect(layout).toMatch(
+      /<FontHead fonts=\{FONTS\} lang=\{lang\} \/>\s*<link rel="service-doc" type="text\/plain" href="\/llms\.txt" title="[^"]*\/mcp[^"]*" \/>\s*\{children\}/
+    );
+    const multi = new NextRouteHandler({ ssr: true });
+    multi.useLanguages({ languages: ['fr', 'en'], defaultLanguage: 'fr' });
+    multi.useAgentHint(true);
+    expect(multi.generateRootLayoutContent()).toContain('<link rel="service-doc"');
+  });
+
   it('generates the root layout in the default language with one language', () => {
     const single = new NextRouteHandler({ ssr: true });
     single.useLanguages({ languages: ['fr'], defaultLanguage: 'fr' });
@@ -1231,8 +1276,8 @@ describe('RouteHandler entity pages: server identity (generateMetadata, JSON-LD,
     expect(code).toContain("import { cache } from 'react';");
     expect(code).toContain("import { useTranslation } from '@donotdev/core/rsc';");
     expect(code).toContain("import * as entities from 'entities';");
-    // The server graph loads the translations (one language: app/(site)/produits/[slug])
-    expect(code).toContain("import '../../../../config/dndev-config-i18n.js';");
+    // The server graph loads every translation (one language: app/(site)/produits/[slug])
+    expect(code).toContain("import '../../../../config/dndev-config-i18n-server.js';");
     // Same public reader and read rules as generateStaticParams, imported once
     expect(code).toContain('const pageSeo = cache(async (language: string, value: string) => {');
     expect(code).toContain('readEntityPageRecord(ROUTE, value, CRUD, READ_RULES, READ_SCHEMAS)');
@@ -1275,7 +1320,7 @@ describe('RouteHandler entity pages: server identity (generateMetadata, JSON-LD,
     expect(code).toContain(
       'const LANGUAGE_ROUTING: LanguageRouting = {"languages":["fr","en"],"defaultLanguage":"fr"};'
     );
-    expect(code).toContain("import '../../../../../config/dndev-config-i18n.js';");
+    expect(code).toContain("import '../../../../../config/dndev-config-i18n-server.js';");
   });
 
   it("takes og:type from the PageMeta seo.type (default website), the app's trailingSlash", () => {
@@ -1415,14 +1460,20 @@ describe('RouteHandler server frame (src/app/AppFrame.tsx)', () => {
     return handler;
   };
 
-  it('without AppFrame: no frame, no server translation in any generated file', () => {
+  it('without AppFrame: no frame, no request language; the root files still load every translation', () => {
     for (const languages of [['fr'], ['fr', 'en']]) {
       const handler = handlerFor(languages, false);
       for (const content of CONTENTS) {
         const code = handler[content]();
         expect(code).not.toMatch(/\bframe\b|AppFrame/);
         expect(code).not.toContain('setRequestLanguage');
-        expect(code).not.toContain('dndev-config-i18n');
+        // The server render of the app's client components reads the server i18n config:
+        // the root layout and the global 404 (no root layout above it) import it
+        const root = content === 'generateRootLayoutContent' || content === 'generateGlobalNotFoundContent';
+        if (root) expect(code).toContain('/config/dndev-config-i18n-server.js\';');
+        else expect(code).not.toContain('dndev-config-i18n');
+        // Never the browser config (ClientLayout's): its lazy namespaces are chunks
+        expect(code).not.toContain('dndev-config-i18n.js');
       }
     }
   });
@@ -1436,7 +1487,7 @@ describe('RouteHandler server frame (src/app/AppFrame.tsx)', () => {
     const session = handler.generateSessionLayoutContent();
     for (const layout of [site, session]) {
       expect(layout).toContain("import { setRequestLanguage } from '@donotdev/core/rsc';");
-      expect(layout).toContain("import '../../../config/dndev-config-i18n.js';");
+      expect(layout).toContain("import '../../../config/dndev-config-i18n-server.js';");
       expect(layout).toContain("import { frame } from '../../AppFrame';");
       expect(layout).toContain('params: Promise<{ lang: string }>;');
       // The language is set before the frame renders (in the returned tree)
@@ -1453,7 +1504,7 @@ describe('RouteHandler server frame (src/app/AppFrame.tsx)', () => {
 
     // The root layout sets the language of its [lang]/not-found page (no params there)
     const root = handler.generateRootLayoutContent();
-    expect(root).toContain("import '../../config/dndev-config-i18n.js';");
+    expect(root).toContain("import '../../config/dndev-config-i18n-server.js';");
     expect(root).toMatch(/if \(!LANGUAGES\.includes\(lang\)\) notFound\(\);\n\s+setRequestLanguage\(lang\);/);
     expect(root).not.toContain('AppFrame');
     const notFound = handler.generateNotFoundContent();
@@ -1462,7 +1513,7 @@ describe('RouteHandler server frame (src/app/AppFrame.tsx)', () => {
     expect(notFound).not.toContain('setRequestLanguage');
     // The global 404 has no root layout above it: it sets the proxy's language itself
     const global = handler.generateGlobalNotFoundContent();
-    expect(global).toContain("import '../config/dndev-config-i18n.js';");
+    expect(global).toContain("import '../config/dndev-config-i18n-server.js';");
     expect(global).toContain("import { frame } from './AppFrame';");
     expect(global).toMatch(/requested : "fr";\n\s+setRequestLanguage\(lang\);/);
     expect(global).toContain('<ClientLayout serverCookies="" acceptLanguage={null} frame={frame}>');
@@ -1474,13 +1525,13 @@ describe('RouteHandler server frame (src/app/AppFrame.tsx)', () => {
       expect(transpile(handler[content]()).diagnostics ?? []).toEqual([]);
     }
     const site = handler.generateSiteLayoutContent();
-    expect(site).toContain("import '../../config/dndev-config-i18n.js';");
+    expect(site).toContain("import '../../config/dndev-config-i18n-server.js';");
     expect(site).toContain("import { frame } from '../AppFrame';");
     expect(site).toContain('export default function SiteLayout({ children }: { children: ReactNode }) {\n  setRequestLanguage("fr");');
     expect(handler.generateSessionLayoutContent()).toContain(
       'export default async function SessionLayout({ children }: { children: ReactNode }) {\n  setRequestLanguage("fr");'
     );
-    expect(handler.generateRootLayoutContent()).toContain("import '../config/dndev-config-i18n.js';");
+    expect(handler.generateRootLayoutContent()).toContain("import '../config/dndev-config-i18n-server.js';");
     expect(handler.generateRootLayoutContent()).toMatch(/RootLayout\([^)]*\) \{\n\s+setRequestLanguage\(lang\);/);
     expect(handler.generateNotFoundContent()).toContain("import { frame } from './AppFrame';");
     expect(handler.generateGlobalNotFoundContent()).toMatch(

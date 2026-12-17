@@ -2,7 +2,7 @@
 
 /**
  * @fileoverview Tests for routeConfig utility functions
- * @description Unit tests for route path building, meta resolution, and auth config.
+ * @description Unit tests for route path building and meta resolution.
  *
  * @version 0.1.0
  * @since 0.0.1
@@ -31,7 +31,6 @@ import { isClient, getDndevConfig } from '@donotdev/utils';
 import {
   getSmartDefaults,
   resolvePageMeta,
-  resolveAuthConfig,
   getRoutes,
   getRouteManifest,
   getRouteSource,
@@ -115,30 +114,6 @@ describe('resolvePageMeta', () => {
   it('handles null page module', () => {
     const meta = resolvePageMeta('contact', null);
     expect(meta.entity).toBe('contact');
-  });
-});
-
-// ============================================================================
-// resolveAuthConfig
-// ============================================================================
-
-describe('resolveAuthConfig', () => {
-  it('returns explicit auth from meta', () => {
-    const pageModule = { meta: { auth: true } };
-    expect(resolveAuthConfig('admin', pageModule)).toBe(true);
-  });
-
-  it('returns false (public) when no auth meta', () => {
-    expect(resolveAuthConfig('public-page', {})).toBe(false);
-  });
-
-  it('returns false when page module is null', () => {
-    expect(resolveAuthConfig('page', null)).toBe(false);
-  });
-
-  it('respects explicit false', () => {
-    const pageModule = { meta: { auth: false } };
-    expect(resolveAuthConfig('page', pageModule)).toBe(false);
   });
 });
 

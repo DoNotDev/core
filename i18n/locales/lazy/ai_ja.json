@@ -7,7 +7,7 @@
     "characterCount": "{{count}}/{{max}}",
     "newMessage": "{{title}}：{{text}}",
     "typePlaceholder": "メッセージを入力",
-    "typeClosed": "上の選択肢から選んでください",
+    "typeClosed": "選択肢から選んでください",
     "send": "送信",
     "dismissTeaser": "閉じる",
     "transcript": {
@@ -21,6 +21,10 @@
     },
     "unread_other": "新着メッセージ{{count}}件",
     "typingLimit": "この会話のメッセージ上限に達しました。ボタンを使うか、新しい会話を始めてください。",
+    "unavailable": {
+      "text": "アシスタントは現在ご利用いただけません。",
+      "retry": "再試行"
+    },
     "handoff": {
       "subject": "アシスタントからのお問い合わせ",
       "body": "こんにちは。\n\n\n\n会話の参照番号：{{ref}}"
@@ -63,6 +67,7 @@
       "no": "いいえ",
       "confirm": "確定",
       "skip": "スキップ",
+      "optional": "任意",
       "cancel": "キャンセル",
       "submit": "送信",
       "summary": "回答内容です。確認してから送信してください："
@@ -73,28 +78,28 @@
       "pattern": "この回答は想定された内容と一致しません。",
       "range": "この数値は許可された範囲外です。",
       "length": "この回答は短すぎるか長すぎます。",
-      "option": "下の回答からお選びください。"
+      "option": "下の回答からお選びください。",
+      "file": "このファイルは使用できません。種類とサイズを確認してください。"
     },
     "error": {
       "forbidden": "ここから先はご案内できません。",
       "in-progress": "リクエストはまだ処理中です。少々お待ちください。",
       "key-reused": "このリクエストは別の回答で送信済みです。最初からやり直してください。",
       "network": "少しお待ちください。1分後にもう一度お試しください。",
-      "server": "ここから先はご案内できません。",
+      "server": "技術的な問題により回答できません。もう一度お試しいただくか、お問い合わせください。",
       "invalid-limit": "うまく理解できません。代わりにお問い合わせいただけます。"
+    },
+    "files": {
+      "camera": "写真を撮る",
+      "attach": "ファイルを添付"
     }
   },
   "chatbotAdmin": {
-    "error": "読み込めませんでした。",
-    "retry": "もう一度試す",
     "empty": "表示する項目はありません。",
     "more": "さらに読み込む",
     "show": "表示",
     "done": "完了しました。",
     "failed": "実行できませんでした。もう一度お試しください。",
-    "pages": {
-      "editor": "アシスタントのエディター"
-    },
     "unavailable": {
       "feature": "アシスタント",
       "description": "このアプリにはアシスタントがインストールされていません。"
@@ -102,11 +107,359 @@
     "notConfigured": {
       "title": "アシスタントが設定されていません",
       "description": "アプリの ai 関数が応答しません。これらの画面を使うには、アプリの関数をデプロイしてください（dndev deploy）。"
-    }
+    },
+    "console": {
+      "nav": "アシスタントのセクション",
+      "empty": "利用できるアシスタントのセクションはありません。",
+      "sections": {
+        "overview": "概要",
+        "inbox": "受信箱",
+        "script": "導線",
+        "texts": "テキスト",
+        "capabilities": "機能",
+        "history": "履歴",
+        "test": "テスト"
+      },
+      "descriptions": {
+        "overview": "期間中のアシスタントの状況と、答えられなかった質問。",
+        "inbox": "訪問者が見たとおりの会話、その報告、承認待ちのリクエスト。",
+        "script": "訪問者が最初に見るものと、各ボタンの行き先。",
+        "texts": "アシスタントと API のすべての文言：既定値とあなたの変更。",
+        "capabilities": "アシスタントと API ができること、その対象、オンかオフか。",
+        "history": "公開した各バージョン：変更内容と、下書きへの復元。",
+        "test": "下書きまたは公開中の設定で、訪問者と同じようにアシスタントを試し、各ターンの動きを確認します。"
+      },
+      "period": {
+        "label": "期間",
+        "days": "過去 {{days}} 日"
+      },
+      "none": "—",
+      "everyone": "全員",
+      "open": "開く",
+      "cancel": "キャンセル",
+      "discard": "破棄",
+      "refresh": "更新",
+      "saveDraft": "下書きに保存",
+      "saved": "下書きに保存しました。適用するには公開してください。",
+      "saveFailed": "保存できませんでした。もう一度お試しください。",
+      "saveRefused": "保存できませんでした：",
+      "draft": {
+        "pending": "下書き",
+        "live": "公開中",
+        "clean": "下書きは公開中のバージョンと同じです。",
+        "parts": {
+          "texts": "テキスト：{{count}}",
+          "capabilities": "機能：{{count}}",
+          "approval": "承認：{{count}}",
+          "welcome": "ウェルカムボタン：{{count}}",
+          "scope": "対象外のときのボタン",
+          "retention": "保存期間"
+        },
+        "publishedAt": "最終公開：{{date}}",
+        "neverPublished": "未公開：訪問者にはコードの設定が適用されます。",
+        "publish": "公開",
+        "publishing": "公開中…",
+        "published": "公開しました：訪問者には今からこの設定が適用されます。",
+        "refused": "公開が拒否されました。先に次を修正してください：",
+        "confirmTitle": "下書きを公開しますか？",
+        "confirmText": "訪問者と API クライアントに、下書きのテキスト、ボタン、スイッチ、承認がすぐに反映されます。",
+        "note": "何を変更しましたか？",
+        "notePlaceholder": "例：返品の FAQ を追加、返金は承認制に",
+        "noteHint": "履歴に表示されます。最大 {{max}} 文字。",
+        "noteMissing": "公開する前に変更内容を入力してください。",
+        "publishFailed": "公開できませんでした。下書きは保持されています。もう一度お試しください。",
+        "settings": "アシスタントの設定"
+      },
+      "texts": {
+        "search": "キーとテキストを検索",
+        "language": "言語",
+        "show": "表示",
+        "filters": {
+          "all": "すべてのテキスト",
+          "overridden": "変更済み",
+          "missing": "{{language}} で未設定",
+          "anyCapability": "すべての機能"
+        },
+        "columns": {
+          "key": "キー",
+          "usedBy": "使用元",
+          "reference": "参照（{{language}}）",
+          "text": "テキスト"
+        },
+        "missing": "この言語ではなし",
+        "orphan": "不明なキー",
+        "overridden": "変更済み",
+        "unpublished": "未公開",
+        "reset": "既定値に戻す",
+        "defaultIs": "既定値：{{text}}",
+        "noDefault": "この言語の既定値はありません：訪問者には予備の言語が表示されます。",
+        "publishedIs": "公開中：{{text}}",
+        "unknownKey": "このキーのテキストはありません。",
+        "pending": "未保存の変更：{{count}}",
+        "empty": "条件に合うテキストはありません。"
+      },
+      "script": {
+        "outline": "導線",
+        "select": "導線のステップを選ぶと、表示と変更ができます。",
+        "welcome": "ウェルカム：{{id}}",
+        "scope": "対象外のときのボタン",
+        "scopeHint": "アシスタントが質問を理解できないとき、または対象外と判断したときに示すボタン。",
+        "cards": "カードのボタン",
+        "cardsHint": "テーブルの各カードに付くボタンと、それが受け取るカードの項目。アプリのコードで定義されます。",
+        "table": "テーブル",
+        "cardField": "{{argument}} ← {{field}}",
+        "cardEdit": "このボタンはアプリのコードで定義されています。変更は開発者が行います。",
+        "entries": "ガイド付き回答",
+        "entriesHint": "ガイド付き回答は、ボタンや入力された質問に答えます。ここで追加・編集・削除できます。回答のボタンは回答と一緒に編集します。",
+        "repeated": "上に表示済み",
+        "when": "表示条件",
+        "audiences": "対象",
+        "undecided": "対象の可能性",
+        "message": "メッセージ",
+        "buttons": "ボタン",
+        "noButtons": "ボタンはありません。",
+        "layer": {
+          "code": "コードのもの",
+          "draft": "下書きで変更"
+        },
+        "add": "ボタンを追加",
+        "entryTarget": "ガイド付き回答：{{question}}",
+        "leadsTo": "行き先：{{target}}",
+        "up": "{{label}} を上へ",
+        "down": "{{label}} を下へ",
+        "remove": "{{label}} を削除",
+        "save": "ボタンを保存",
+        "useCode": "コードのボタンを使う",
+        "broken": {
+          "capability": "不明な機能",
+          "api": "APIのみ",
+          "entry": "存在しない回答"
+        },
+        "target": "行き先",
+        "problem": "問題",
+        "editList": "一覧を編集",
+        "label": "ラベル",
+        "key": "キー",
+        "source": "出典",
+        "sources": {
+          "app": "アプリのコード",
+          "editor": "ここで作成",
+          "crawl": "サイトのページ"
+        },
+        "languages": "言語",
+        "openEntry": "回答を開く",
+        "entryEdit": {
+          "app": "この回答はアプリのコードから来ています。開発者が変更します。",
+          "editor": "ボタンはここで、質問と回答は下のガイド付き回答で編集します。",
+          "crawl": "この回答はサイトのページから読み込まれます。ページを変更してから回答を更新してください。"
+        },
+        "checks": {
+          "clean": "導線に問題はありません。",
+          "count_other": "修正が必要な項目が{{count}}件",
+          "broken": {
+            "capability": "ボタンの行き先 {{name}} はアプリにありません。",
+            "api": "ボタンの行き先 {{name}} は API と MCP からのみ呼び出せ、チャットでは使えません。",
+            "entry": "ボタンが存在しないガイド付き回答を開きます（{{entry}}）。"
+          },
+          "unknownWelcome": {
+            "draft": "下書きが、コードにもうないウェルカム {{id}} を変更しています。",
+            "published": "公開中の設定が、コードにもうないウェルカム {{id}} を変更しています。"
+          },
+          "show": "表示",
+          "removeOverride": "この変更を削除"
+        },
+        "entryLive": "ガイド付き回答には下書きがありません。保存したボタンはすぐに反映されます。"
+      },
+      "capabilities": {
+        "columns": {
+          "capability": "機能",
+          "audiences": "対象",
+          "kind": "種類",
+          "use": "呼び出し",
+          "where": "場所",
+          "enabled": "オン",
+          "approval": "承認",
+          "table": "テーブル"
+        },
+        "kind": {
+          "read": "読み取り",
+          "write": "書き込み",
+          "destructive": "破壊的",
+          "browser": "ブラウザ内",
+          "api": "APIのみ",
+          "openWorld": "外部"
+        },
+        "errors": "エラー：{{count}}",
+        "on": "オン",
+        "off": "オフ",
+        "publishedIs": "公開中：{{state}}",
+        "toggle": "{{title}}：{{state}}",
+        "open": "{{title}} の詳細を見る",
+        "approvalOf": "{{title}} の承認",
+        "approval": {
+          "auto": "自動",
+          "manual": "手動",
+          "none": "承認ステップなし"
+        },
+        "detail": {
+          "forWhom": "対象",
+          "whereSet": "設定場所",
+          "whereSetText": "アプリのAI定義（機能「{{name}}」）で次のルールにより設定されています：",
+          "whereSetChange": "変更にはコードの変更が必要です。開発者に依頼し、再デプロイしてください。",
+          "technical": "技術的な詳細（インテグレーター向け）",
+          "name": "MCP ツール",
+          "path": "HTTP API",
+          "dependsOn": "条件",
+          "editTexts": "テキストを編集",
+          "input": "入力",
+          "output": "出力"
+        },
+        "approvalSource": {
+          "code": "コードの設定",
+          "editor": "ここで設定"
+        },
+        "useCode": "コードのモードに戻す（{{mode}}）",
+        "approvalPublished": {
+          "code": "{{mode}}（コードの設定）",
+          "editor": "{{mode}}（ここで設定）"
+        },
+        "groups": {
+          "tables": "テーブル",
+          "actions": "アクション",
+          "conversation": "会話"
+        },
+        "channel": {
+          "button": "ボタン",
+          "chat": "チャット",
+          "api": "API"
+        },
+        "verbs": {
+          "browse": "一覧",
+          "search": "検索",
+          "get": "取得",
+          "update": "更新"
+        }
+      },
+      "overview": {
+        "kpis": {
+          "conversations": "会話",
+          "calls": "実行されたアクション",
+          "errors": "エラー",
+          "downRate": "👎 の割合",
+          "openReports": "未対応の報告"
+        },
+        "percent": "{{value}}%",
+        "trend": {
+          "percent": "{{value}}%",
+          "points": "{{value}} pt",
+          "count": "{{value}}",
+          "flat": "横ばい",
+          "tooltip": "同じ長さの前の期間との比較"
+        },
+        "unansweredHelp": "訪問者が入力し、アシスタントが理解できなかった、または対象外と判断した内容（多い順）。",
+        "allAnswered": "期間中、すべての質問に回答しました。",
+        "fix": "対処",
+        "editReplies": "応答を編集",
+        "editScope": "ボタンを編集",
+        "repliesShort": "応答",
+        "buttonsShort": "ボタン",
+        "openConversation": "会話を開く",
+        "topCapabilities": "よく使われたアクション",
+        "allCapabilities": "すべての機能",
+        "noCalls": "期間中に実行されたアクションはありません。",
+        "hide": "非表示",
+        "addLesson": "レッスンを追加",
+        "lessonShort": "レッスン"
+      },
+      "inbox": {
+        "any": "すべて",
+        "reported": {
+          "yes": "報告あり",
+          "no": "報告なし"
+        },
+        "clear": "フィルターをクリア",
+        "empty": "該当する会話はありません。",
+        "signedIn": "ログイン済み",
+        "ratings": "👍 {{up}} · 👎 {{down}}",
+        "startedAt": "開始：{{date}}",
+        "improve": "この回答を改善",
+        "repliedAt": "返信日時：{{date}}",
+        "send": "返信を送信",
+        "requested": "依頼：{{date}} · 期限：{{expires}}",
+        "approveConfirm": "「{{action}}」を依頼どおり実行しますか？",
+        "refuseConfirm": "「{{action}}」を拒否しますか？実行されません。",
+        "waiting": "承認待ち：{{count}}"
+      },
+      "history": {
+        "empty": "まだ何も公開されていません。",
+        "pick": "バージョンを選ぶと変更内容が表示されます。",
+        "comparedWith": "{{date}} に公開された設定との比較。",
+        "comparedWithCode": "現在公開中の設定はありません。コードの設定と比較しています。",
+        "same": "現在公開中の設定と同じです。",
+        "parts": {
+          "texts": "変更したテキスト",
+          "welcome": "ウェルカムボタン",
+          "scope": "理解できないときのボタン",
+          "capabilities": "アクションのオン・オフ",
+          "approval": "承認",
+          "retention": "会話の保存期間"
+        },
+        "item": "項目",
+        "now": "現在",
+        "version": "このバージョン",
+        "noOverride": "変更なし（既定のテキスト）",
+        "codeButtons": "コードのボタン",
+        "on": "オン",
+        "off": "オフ",
+        "keptForever": "削除するまで保存",
+        "days": "{{days}} 日",
+        "restoreHelp": "このバージョンを下書きにコピーします。公開するまで訪問者には何も変わりません。チェックボックスをオンにしない限り、下書きの承認モードはそのまま残ります。復元によって手動承認が自動に戻ることはありません。",
+        "restore": "下書きに復元",
+        "confirm": "下書きの承認モードを残したまま、このバージョンで下書きを置き換えますか？",
+        "confirmWithApproval": "承認モードも含めて、このバージョンで下書きを置き換えますか？",
+        "restored": "下書きに復元しました。適用するには公開してください。",
+        "approvalDiffers": "下書きには、このバージョンと異なる承認モードが残っています。「承認モードも復元する」をオンにして、もう一度復元すると戻せます。",
+        "codeApproval": "コードのモード"
+      },
+      "test": {
+        "persona": "表示する立場",
+        "self": "自分",
+        "settings": "テストする設定",
+        "restart": "新しい会話",
+        "hint": "テスト会話：書き込みやメールは実行されず、統計や受信箱にも含まれません。あなた自身のチャットにも影響しません。",
+        "debug": "各ターンの動き",
+        "empty": "各ターンが新しい順にここに表示されます。",
+        "kind": {
+          "open": "開始",
+          "route": "入力したテキスト",
+          "call": "アクション",
+          "browser": "ブラウザーボタン"
+        },
+        "welcome": "表示されたウェルカム",
+        "pick": "ルーターの選択",
+        "pickNone": "選択なし",
+        "confidence": "{{target}}（{{percent}}%）",
+        "candidates": "候補",
+        "texts": "使用したテキスト",
+        "textsShow": "すべて表示 ({{count}})",
+        "gates": "ルール：{{total}} 件中 {{count}} 件を許可",
+        "gate": {
+          "allowed": "許可",
+          "off": "オフ",
+          "denied": "拒否"
+        },
+        "blocked": "ブロック：テストでは書き込みは実行されません。実行されていたはずの呼び出しです。",
+        "browser": "未実行：テストではブラウザーボタンはここに表示されるだけです。",
+        "denied": "テストモードを使えるのはアプリのテスターだけです。",
+        "noAnswer": "サーバーから応答がありませんでした。",
+        "failed": "リクエストに失敗しました（{{code}}）。"
+      }
+    },
+    "capabilityList": "アシスタントの機能"
   },
   "capability": {
     "router": {
-      "clarify": "申し訳ございません、理解できませんでした。別の言い方でお願いできますか。",
+      "gibberish": "やり取りに問題があったようです。この内容を理解できません。",
       "offtopic": "このサイトとそのサービスに関することのみ、お手伝いできます。",
       "abuse": "丁寧なやりとりをお願いいたします。",
       "blocked": "この会話は現在終了しています。",
@@ -153,15 +506,82 @@
       "title": "合うものを探す",
       "description": "探しているものを説明して提案を受ける（「乾燥肌向けのもの」「母へのプレゼント」）",
       "input": {
+        "table": {
+          "title": "テーブル"
+        },
         "text": {
           "title": "何をお探しですか。"
         }
       },
-      "empty": "ご希望に合うものは見つかりませんでした。"
+      "empty": "ご希望に合うものは見つかりませんでした。",
+      "found": "最も合うものを、関連度の高い順にご紹介します。"
     },
-    "orders": {
-      "title": "ご注文",
-      "description": "ご自身の注文や注文状況についての質問（「注文はどこにありますか」「発送されましたか」）"
+    "browse": {
+      "title": "行の一覧",
+      "description": "テーブルの行を、フィールドで絞り込み並べ替えて、ページごとに一覧表示します。",
+      "input": {
+        "table": {
+          "title": "テーブル"
+        },
+        "where": {
+          "title": "フィルター",
+          "description": "すべての行が満たす条件",
+          "fields": {
+            "field": {
+              "title": "フィールド"
+            },
+            "op": {
+              "title": "比較"
+            },
+            "value": {
+              "title": "値",
+              "description": "「in」の場合は値のリスト"
+            }
+          }
+        },
+        "orderBy": {
+          "title": "並べ替え"
+        },
+        "direction": {
+          "title": "順序",
+          "options": {
+            "asc": "昇順",
+            "desc": "降順"
+          }
+        }
+      },
+      "found": "見つかったものはこちらです。",
+      "empty": "表示するものはありません。"
+    },
+    "get": {
+      "title": "行の読み取り",
+      "description": "テーブルの行をIDで1件読み取ります。表示できるすべてのフィールド付き。",
+      "input": {
+        "table": {
+          "title": "テーブル"
+        },
+        "id": {
+          "title": "ID",
+          "description": "行のID"
+        }
+      }
+    },
+    "update": {
+      "title": "行の編集",
+      "description": "テーブルの行1件のフィールドをIDで変更します。",
+      "input": {
+        "table": {
+          "title": "テーブル"
+        },
+        "id": {
+          "title": "ID",
+          "description": "行のID"
+        },
+        "fields": {
+          "title": "変更内容",
+          "description": "変更するフィールドとその新しい値"
+        }
+      }
     },
     "contact": {
       "title": "お問い合わせ",
@@ -178,20 +598,39 @@
     },
     "problem": {
       "title": "問題を報告する",
-      "description": "当社で購入した商品、製品、サービスに関する問題の報告（「荷物が破損して届きました」「商品が1点足りません」）",
+      "description": "当社で購入した商品、製品、サービスに関する問題の報告（「問題があります」「荷物が届きません」「荷物が破損して届きました」「商品が1点足りません」「違う商品が届きました」）",
       "done": "報告を送信しました。追ってご連絡いたします。",
       "none": "報告できるご購入が見つかりません。お問い合わせください。",
       "unknown": "このご購入は選択できません。",
+      "unknownItem": "この商品は選択できません。",
+      "textRequired": "問題を簡単にご説明ください。",
       "ask": {
         "purchase": "どのご購入についてですか。",
         "guest": "ご注文番号と、購入時に使用したメールアドレスをお知らせください。"
       },
       "input": {
+        "purchase": {
+          "title": "ご購入"
+        },
+        "reason": {
+          "title": "どのような問題ですか？",
+          "options": {
+            "delivery": "未着または遅延",
+            "missing": "商品が足りない",
+            "damaged": "商品の破損",
+            "wrongItem": "商品違い",
+            "return": "商品の返品",
+            "other": "その他"
+          }
+        },
+        "items": {
+          "title": "対象の商品はどれですか？"
+        },
         "text": {
           "title": "何がありましたか。"
         },
-        "purchase": {
-          "title": "ご購入"
+        "photos": {
+          "title": "写真を追加"
         },
         "orderNumber": {
           "title": "ご注文番号"
@@ -200,6 +639,9 @@
           "title": "購入時のメールアドレス"
         }
       }
+    },
+    "files": {
+      "failed": "ファイルを送信できませんでした。もう一度お試しください。"
     },
     "bug": {
       "title": "不具合を報告する",
@@ -216,10 +658,6 @@
           "title": "アプリのバージョン"
         }
       }
-    },
-    "taskStatus": {
-      "title": "リクエストの状況",
-      "unknown": "このリクエストが見つかりません。"
     },
     "approve": {
       "title": "承認する",
@@ -271,8 +709,11 @@
         "text": "メッセージ",
         "email": "メールアドレス",
         "purchase": "ご購入",
+        "items": "商品",
         "page": "ページ",
-        "appVersion": "アプリのバージョン"
+        "appVersion": "アプリのバージョン",
+        "reason": "理由",
+        "photos": "写真"
       }
     },
     "reports": {
@@ -347,6 +788,11 @@
     },
     "approvals": {
       "title": "承認待ちのリクエスト",
+      "input": {
+        "contextId": {
+          "title": "会話"
+        }
+      },
       "output": {
         "tasks": {
           "title": "リクエスト",
@@ -385,11 +831,37 @@
     "conversations": {
       "title": "会話一覧",
       "input": {
+        "from": {
+          "title": "開始"
+        },
+        "to": {
+          "title": "終了"
+        },
         "rating": {
           "title": "評価",
           "options": {
+            "up": "高評価あり",
             "down": "低評価あり"
           }
+        },
+        "capability": {
+          "title": "アクション"
+        },
+        "outcome": {
+          "title": "結果区分",
+          "options": {
+            "gibberish": "理解不能",
+            "offtopic": "話題外",
+            "abuse": "不適切な内容",
+            "blocked": "ブロック済み",
+            "unavailable": "利用不可"
+          }
+        },
+        "reported": {
+          "title": "レポートあり"
+        },
+        "search": {
+          "title": "検索"
         }
       },
       "output": {
@@ -419,10 +891,14 @@
             },
             "ratingsDown": {
               "title": "低評価"
+            },
+            "reports": {
+              "title": "レポート"
             }
           }
         }
-      }
+      },
+      "range": "開始日が終了日より後です。"
     },
     "conversation": {
       "title": "会話",
@@ -460,7 +936,7 @@
             "outcome": {
               "title": "結果区分",
               "options": {
-                "clarify": "不明瞭",
+                "gibberish": "理解不能",
                 "offtopic": "話題外",
                 "abuse": "不適切な内容",
                 "blocked": "ブロック済み",
@@ -496,6 +972,85 @@
             },
             "language": {
               "title": "言語"
+            },
+            "message": {
+              "title": "送信されたままの回答"
+            }
+          }
+        },
+        "reports": {
+          "title": "レポート",
+          "fields": {
+            "reportId": {
+              "title": "レポート"
+            },
+            "kind": {
+              "title": "種類",
+              "options": {
+                "contact": "お問い合わせフォーム",
+                "problem": "問題",
+                "bug": "バグ"
+              }
+            },
+            "status": {
+              "title": "ステータス",
+              "options": {
+                "open": "未対応",
+                "replied": "返信済み"
+              }
+            },
+            "createdAt": {
+              "title": "受信日時"
+            },
+            "contextId": {
+              "title": "会話"
+            },
+            "sub": {
+              "title": "アカウント"
+            },
+            "language": {
+              "title": "言語"
+            },
+            "email": {
+              "title": "メールアドレス"
+            },
+            "text": {
+              "title": "メッセージ"
+            },
+            "purchase": {
+              "title": "購入"
+            },
+            "page": {
+              "title": "ページ"
+            },
+            "appVersion": {
+              "title": "アプリのバージョン"
+            },
+            "reply": {
+              "title": "返信"
+            },
+            "repliedAt": {
+              "title": "返信済み"
+            }
+          }
+        },
+        "capabilities": {
+          "title": "アクション",
+          "fields": {
+            "name": {
+              "title": "名前"
+            },
+            "title": {
+              "title": "タイトル"
+            },
+            "done": {
+              "title": "完了時のメッセージ"
+            },
+            "browser": {
+              "title": "ページ内で実行"
+            },
+            "readOnly": {
+              "title": "読み取り専用"
             }
           }
         }
@@ -547,7 +1102,7 @@
             "outcome": {
               "title": "結果区分",
               "options": {
-                "clarify": "不明瞭",
+                "gibberish": "理解不能",
                 "offtopic": "話題外",
                 "abuse": "不適切な内容",
                 "blocked": "ブロック済み",
@@ -558,6 +1113,64 @@
               "title": "件数"
             }
           }
+        },
+        "until": {
+          "title": "終了日"
+        },
+        "errors": {
+          "title": "エラー"
+        },
+        "openReports": {
+          "title": "未対応のレポート"
+        },
+        "previous": {
+          "title": "前の期間",
+          "fields": {
+            "since": {
+              "title": "開始日"
+            },
+            "until": {
+              "title": "終了日"
+            },
+            "conversations": {
+              "title": "会話一覧"
+            },
+            "calls": {
+              "title": "実行されたアクション"
+            },
+            "routes": {
+              "title": "入力されたメッセージ"
+            },
+            "errors": {
+              "title": "エラー"
+            },
+            "ratingsUp": {
+              "title": "高評価"
+            },
+            "ratingsDown": {
+              "title": "低評価"
+            }
+          }
+        },
+        "unanswered": {
+          "title": "回答できなかった質問",
+          "fields": {
+            "text": {
+              "title": "質問"
+            },
+            "count": {
+              "title": "件数"
+            },
+            "lastAt": {
+              "title": "最後の質問日時"
+            },
+            "contextId": {
+              "title": "会話"
+            },
+            "language": {
+              "title": "言語"
+            }
+          }
         }
       }
     },
@@ -566,6 +1179,9 @@
       "input": {
         "language": {
           "title": "言語"
+        },
+        "key": {
+          "title": "キー"
         }
       },
       "output": {
@@ -616,46 +1232,6 @@
         }
       }
     },
-    "faqEntrySave": {
-      "title": "FAQエントリを保存",
-      "fed": "このエントリはアプリまたはサイトから取り込まれています。変更はそちらで行ってください。",
-      "input": {
-        "language": {
-          "title": "言語"
-        },
-        "key": {
-          "title": "キー"
-        },
-        "question": {
-          "title": "質問"
-        },
-        "answer": {
-          "title": "回答"
-        },
-        "permission": {
-          "title": "権限"
-        },
-        "actions": {
-          "title": "続きのボタン",
-          "fields": {
-            "name": {
-              "title": "アクション"
-            },
-            "arguments": {
-              "title": "引数"
-            },
-            "title": {
-              "title": "ラベル"
-            }
-          }
-        }
-      },
-      "output": {
-        "saved": {
-          "title": "保存済み"
-        }
-      }
-    },
     "faqEntryDelete": {
       "title": "FAQエントリを削除",
       "unknown": "このキーのエディタエントリはありません。",
@@ -670,6 +1246,22 @@
       "output": {
         "deleted": {
           "title": "削除済み"
+        }
+      }
+    },
+    "unansweredHandled": {
+      "title": "未回答の質問を対応済みにする",
+      "input": {
+        "text": {
+          "title": "質問"
+        },
+        "language": {
+          "title": "言語"
+        }
+      },
+      "output": {
+        "handled": {
+          "title": "対応済みにしたメッセージ"
         }
       }
     },
@@ -694,6 +1286,34 @@
             },
             "retentionDays": {
               "title": "会話の保存期間（日数）"
+            },
+            "welcome": {
+              "title": "ウェルカムのボタン",
+              "fields": {
+                "name": {
+                  "title": "アクション"
+                },
+                "arguments": {
+                  "title": "引数"
+                },
+                "title": {
+                  "title": "ラベル"
+                }
+              }
+            },
+            "scope": {
+              "title": "理解できないときのボタン",
+              "fields": {
+                "name": {
+                  "title": "アクション"
+                },
+                "arguments": {
+                  "title": "引数"
+                },
+                "title": {
+                  "title": "ラベル"
+                }
+              }
             }
           }
         },
@@ -715,6 +1335,34 @@
             },
             "retentionDays": {
               "title": "会話の保存期間（日数）"
+            },
+            "welcome": {
+              "title": "ウェルカムのボタン",
+              "fields": {
+                "name": {
+                  "title": "アクション"
+                },
+                "arguments": {
+                  "title": "引数"
+                },
+                "title": {
+                  "title": "ラベル"
+                }
+              }
+            },
+            "scope": {
+              "title": "理解できないときのボタン",
+              "fields": {
+                "name": {
+                  "title": "アクション"
+                },
+                "arguments": {
+                  "title": "引数"
+                },
+                "title": {
+                  "title": "ラベル"
+                }
+              }
             }
           }
         },
@@ -726,18 +1374,73 @@
     "botSettingsSave": {
       "title": "ボット設定の下書きを保存",
       "input": {
-        "disabled": {
-          "title": "無効にしたアクション"
-        },
-        "approval": {
-          "title": "アクションごとの承認",
-          "options": {
-            "auto": "自動",
-            "manual": "手動"
+        "textEdits": {
+          "title": "テキストの変更",
+          "fields": {
+            "language": {
+              "title": "言語"
+            },
+            "key": {
+              "title": "キー"
+            },
+            "text": {
+              "title": "テキスト"
+            }
           }
         },
-        "texts": {
-          "title": "上書きしたテキスト"
+        "welcomeEdit": {
+          "title": "ウェルカムのボタンの変更",
+          "fields": {
+            "id": {
+              "title": "ウェルカムメッセージ"
+            },
+            "actions": {
+              "title": "ボタン",
+              "fields": {
+                "name": {
+                  "title": "アクション"
+                },
+                "arguments": {
+                  "title": "引数"
+                },
+                "title": {
+                  "title": "ラベル"
+                }
+              }
+            }
+          }
+        },
+        "capabilityEdits": {
+          "title": "アクションの変更",
+          "fields": {
+            "name": {
+              "title": "アクション"
+            },
+            "enabled": {
+              "title": "有効"
+            },
+            "approval": {
+              "title": "承認",
+              "options": {
+                "auto": "自動",
+                "manual": "手動"
+              }
+            }
+          }
+        },
+        "scope": {
+          "title": "理解できないときのボタン",
+          "fields": {
+            "name": {
+              "title": "アクション"
+            },
+            "arguments": {
+              "title": "引数"
+            },
+            "title": {
+              "title": "ラベル"
+            }
+          }
         },
         "retentionDays": {
           "title": "会話の保存期間（日数）"
@@ -747,13 +1450,701 @@
         "saved": {
           "title": "保存済み"
         }
-      }
+      },
+      "agentApproval": "「{{name}}」は手動承認です。自動に切り替えられるのは人だけです。"
     },
     "botSettingsPublish": {
       "title": "ボット設定を公開",
       "output": {
         "publishedAt": {
           "title": "公開日"
+        },
+        "versionId": {
+          "title": "バージョン"
+        }
+      },
+      "unknownText": "キー「{{key}}」（{{language}}）のテキストはありません。表示されることはありません。",
+      "unknownWelcome": "ID「{{id}}」のウェルカムメッセージはありません。",
+      "unknownCapability": "ボタンの行き先「{{name}}」はボットのアクションではありません。",
+      "apiCapability": "ボタンの行き先「{{name}}」は API と MCP からのみ呼び出せ、チャットでは使えません。",
+      "unknownEntry": "ボタンの行き先のFAQエントリ「{{entry}}」は存在しません。",
+      "noEntry": "FAQボタンにエントリが指定されていません。",
+      "noApproval": "「{{name}}」は手動で承認できません。このアクションには承認ステップがありません。",
+      "input": {
+        "note": {
+          "title": "変更内容"
+        }
+      }
+    },
+    "botVersions": {
+      "title": "公開済みバージョン",
+      "output": {
+        "versions": {
+          "title": "バージョン",
+          "fields": {
+            "versionId": {
+              "title": "バージョン"
+            },
+            "note": {
+              "title": "メモ"
+            },
+            "author": {
+              "title": "公開者"
+            },
+            "publishedAt": {
+              "title": "公開日"
+            }
+          }
+        }
+      }
+    },
+    "botVersion": {
+      "title": "公開済みバージョン",
+      "unknown": "このIDの公開済みバージョンはありません。",
+      "input": {
+        "versionId": {
+          "title": "バージョン"
+        }
+      },
+      "output": {
+        "versionId": {
+          "title": "バージョン"
+        },
+        "note": {
+          "title": "メモ"
+        },
+        "author": {
+          "title": "公開者"
+        },
+        "publishedAt": {
+          "title": "公開日"
+        },
+        "settings": {
+          "title": "このバージョンの設定",
+          "fields": {
+            "disabled": {
+              "title": "無効にしたアクション"
+            },
+            "approval": {
+              "title": "アクションごとの承認",
+              "options": {
+                "auto": "自動",
+                "manual": "手動"
+              }
+            },
+            "texts": {
+              "title": "上書きしたテキスト"
+            },
+            "retentionDays": {
+              "title": "会話の保存期間（日数）"
+            },
+            "welcome": {
+              "title": "ウェルカムのボタン",
+              "fields": {
+                "name": {
+                  "title": "アクション"
+                },
+                "arguments": {
+                  "title": "引数"
+                },
+                "title": {
+                  "title": "ラベル"
+                }
+              }
+            },
+            "scope": {
+              "title": "理解できないときのボタン",
+              "fields": {
+                "name": {
+                  "title": "アクション"
+                },
+                "arguments": {
+                  "title": "引数"
+                },
+                "title": {
+                  "title": "ラベル"
+                }
+              }
+            }
+          }
+        },
+        "current": {
+          "title": "現在公開中",
+          "fields": {
+            "disabled": {
+              "title": "無効にしたアクション"
+            },
+            "approval": {
+              "title": "アクションごとの承認",
+              "options": {
+                "auto": "自動",
+                "manual": "手動"
+              }
+            },
+            "texts": {
+              "title": "上書きしたテキスト"
+            },
+            "retentionDays": {
+              "title": "会話の保存期間（日数）"
+            },
+            "welcome": {
+              "title": "ウェルカムのボタン",
+              "fields": {
+                "name": {
+                  "title": "アクション"
+                },
+                "arguments": {
+                  "title": "引数"
+                },
+                "title": {
+                  "title": "ラベル"
+                }
+              }
+            },
+            "scope": {
+              "title": "理解できないときのボタン",
+              "fields": {
+                "name": {
+                  "title": "アクション"
+                },
+                "arguments": {
+                  "title": "引数"
+                },
+                "title": {
+                  "title": "ラベル"
+                }
+              }
+            }
+          }
+        },
+        "currentPublishedAt": {
+          "title": "現在の設定の公開日時"
+        }
+      }
+    },
+    "botSettingsRestore": {
+      "title": "バージョンを下書きに復元",
+      "unknown": "このIDの公開済みバージョンはありません。",
+      "input": {
+        "versionId": {
+          "title": "バージョン"
+        },
+        "approval": {
+          "title": "承認モードも復元する"
+        }
+      },
+      "output": {
+        "restored": {
+          "title": "復元済み"
+        },
+        "approvalDiffers": {
+          "title": "承認モードがバージョンと異なります"
+        }
+      }
+    },
+    "botTexts": {
+      "title": "ボットのテキスト",
+      "input": {
+        "key": {
+          "title": "キー"
+        },
+        "search": {
+          "title": "検索"
+        },
+        "language": {
+          "title": "言語"
+        },
+        "capability": {
+          "title": "アクション"
+        },
+        "overridden": {
+          "title": "上書き済み"
+        },
+        "missing": {
+          "title": "未翻訳の言語"
+        }
+      },
+      "output": {
+        "texts": {
+          "title": "テキスト",
+          "fields": {
+            "key": {
+              "title": "キー"
+            },
+            "capability": {
+              "title": "アクション"
+            },
+            "code": {
+              "title": "コード内のテキスト"
+            },
+            "orphan": {
+              "title": "不明なキー"
+            },
+            "overridden": {
+              "title": "上書き済み"
+            },
+            "values": {
+              "title": "言語ごと",
+              "fields": {
+                "language": {
+                  "title": "言語"
+                },
+                "default": {
+                  "title": "デフォルト"
+                },
+                "draft": {
+                  "title": "下書き"
+                },
+                "published": {
+                  "title": "公開済み"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "botScript": {
+      "title": "ボットのシナリオ",
+      "output": {
+        "personas": {
+          "title": "ペルソナ",
+          "fields": {
+            "id": {
+              "title": "ID"
+            },
+            "label": {
+              "title": "名前"
+            },
+            "facts": {
+              "title": "ファクト"
+            }
+          }
+        },
+        "welcome": {
+          "title": "ウェルカムメッセージ",
+          "fields": {
+            "id": {
+              "title": "ID"
+            },
+            "when": {
+              "title": "条件"
+            },
+            "text": {
+              "title": "テキストのキー"
+            },
+            "audiences": {
+              "title": "表示対象"
+            },
+            "undecided": {
+              "title": "表示される可能性"
+            },
+            "code": {
+              "title": "コード内のボタン",
+              "fields": {
+                "name": {
+                  "title": "アクション"
+                },
+                "arguments": {
+                  "title": "引数"
+                },
+                "title": {
+                  "title": "ラベルのキー"
+                },
+                "label": {
+                  "title": "ラベル"
+                },
+                "entry": {
+                  "title": "FAQエントリ"
+                },
+                "broken": {
+                  "title": "行き先なし",
+                  "options": {
+                    "capability": "不明なアクション",
+                    "api": "API専用のアクション",
+                    "entry": "不明なエントリ"
+                  }
+                }
+              }
+            },
+            "draft": {
+              "title": "下書きのボタン",
+              "fields": {
+                "name": {
+                  "title": "アクション"
+                },
+                "arguments": {
+                  "title": "引数"
+                },
+                "title": {
+                  "title": "ラベルのキー"
+                },
+                "label": {
+                  "title": "ラベル"
+                },
+                "entry": {
+                  "title": "FAQエントリ"
+                },
+                "broken": {
+                  "title": "行き先なし",
+                  "options": {
+                    "capability": "不明なアクション",
+                    "api": "API専用のアクション",
+                    "entry": "不明なエントリ"
+                  }
+                }
+              }
+            },
+            "published": {
+              "title": "公開済みのボタン",
+              "fields": {
+                "name": {
+                  "title": "アクション"
+                },
+                "arguments": {
+                  "title": "引数"
+                },
+                "title": {
+                  "title": "ラベルのキー"
+                },
+                "label": {
+                  "title": "ラベル"
+                },
+                "entry": {
+                  "title": "FAQエントリ"
+                },
+                "broken": {
+                  "title": "行き先なし",
+                  "options": {
+                    "capability": "不明なアクション",
+                    "api": "API専用のアクション",
+                    "entry": "不明なエントリ"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "scope": {
+          "title": "理解できないときのボタン",
+          "fields": {
+            "code": {
+              "title": "コード内のボタン",
+              "fields": {
+                "name": {
+                  "title": "アクション"
+                },
+                "arguments": {
+                  "title": "引数"
+                },
+                "title": {
+                  "title": "ラベルのキー"
+                },
+                "label": {
+                  "title": "ラベル"
+                },
+                "entry": {
+                  "title": "FAQエントリ"
+                },
+                "broken": {
+                  "title": "行き先なし",
+                  "options": {
+                    "capability": "不明なアクション",
+                    "api": "API専用のアクション",
+                    "entry": "不明なエントリ"
+                  }
+                }
+              }
+            },
+            "draft": {
+              "title": "下書きのボタン",
+              "fields": {
+                "name": {
+                  "title": "アクション"
+                },
+                "arguments": {
+                  "title": "引数"
+                },
+                "title": {
+                  "title": "ラベルのキー"
+                },
+                "label": {
+                  "title": "ラベル"
+                },
+                "entry": {
+                  "title": "FAQエントリ"
+                },
+                "broken": {
+                  "title": "行き先なし",
+                  "options": {
+                    "capability": "不明なアクション",
+                    "api": "API専用のアクション",
+                    "entry": "不明なエントリ"
+                  }
+                }
+              }
+            },
+            "published": {
+              "title": "公開済みのボタン",
+              "fields": {
+                "name": {
+                  "title": "アクション"
+                },
+                "arguments": {
+                  "title": "引数"
+                },
+                "title": {
+                  "title": "ラベルのキー"
+                },
+                "label": {
+                  "title": "ラベル"
+                },
+                "entry": {
+                  "title": "FAQエントリ"
+                },
+                "broken": {
+                  "title": "行き先なし",
+                  "options": {
+                    "capability": "不明なアクション",
+                    "api": "API専用のアクション",
+                    "entry": "不明なエントリ"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "entries": {
+          "title": "FAQエントリ",
+          "fields": {
+            "language": {
+              "title": "言語"
+            },
+            "key": {
+              "title": "キー"
+            },
+            "question": {
+              "title": "質問"
+            },
+            "answer": {
+              "title": "回答"
+            },
+            "permission": {
+              "title": "権限"
+            },
+            "feeder": {
+              "title": "取得元",
+              "options": {
+                "app": "アプリ",
+                "editor": "エディタ",
+                "crawl": "サイト"
+              }
+            },
+            "editable": {
+              "title": "編集可能"
+            },
+            "buttons": {
+              "title": "ボタン",
+              "fields": {
+                "name": {
+                  "title": "アクション"
+                },
+                "arguments": {
+                  "title": "引数"
+                },
+                "title": {
+                  "title": "ラベルのキー"
+                },
+                "label": {
+                  "title": "ラベル"
+                },
+                "entry": {
+                  "title": "FAQエントリ"
+                },
+                "broken": {
+                  "title": "行き先なし",
+                  "options": {
+                    "capability": "不明なアクション",
+                    "api": "API専用のアクション",
+                    "entry": "不明なエントリ"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "checks": {
+          "title": "チェック",
+          "fields": {
+            "brokenButtons": {
+              "title": "行き先のないボタン",
+              "fields": {
+                "at": {
+                  "title": "場所"
+                },
+                "name": {
+                  "title": "アクション"
+                },
+                "entry": {
+                  "title": "FAQエントリ"
+                },
+                "broken": {
+                  "title": "行き先なし",
+                  "options": {
+                    "capability": "不明なアクション",
+                    "api": "API専用のアクション",
+                    "entry": "不明なエントリ"
+                  }
+                }
+              }
+            },
+            "unknownWelcome": {
+              "title": "削除されたウェルカムメッセージのボタン",
+              "fields": {
+                "id": {
+                  "title": "ID"
+                },
+                "layer": {
+                  "title": "バージョン",
+                  "options": {
+                    "draft": "下書き",
+                    "published": "公開済み"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "botCapabilities": {
+      "title": "ボットのアクション",
+      "input": {
+        "days": {
+          "title": "期間（日数）"
+        }
+      },
+      "output": {
+        "personas": {
+          "title": "ペルソナ",
+          "fields": {
+            "id": {
+              "title": "ID"
+            },
+            "label": {
+              "title": "名前"
+            }
+          }
+        },
+        "canTest": {
+          "title": "ボットをテストできる"
+        },
+        "capabilities": {
+          "title": "アクション",
+          "fields": {
+            "name": {
+              "title": "名前"
+            },
+            "title": {
+              "title": "タイトル"
+            },
+            "description": {
+              "title": "説明"
+            },
+            "browser": {
+              "title": "ページ内で実行"
+            },
+            "api": {
+              "title": "API と MCP のみ"
+            },
+            "readOnly": {
+              "title": "読み取り専用"
+            },
+            "destructive": {
+              "title": "破壊的"
+            },
+            "openWorld": {
+              "title": "外部サービスを使用"
+            },
+            "when": {
+              "title": "条件"
+            },
+            "audiences": {
+              "title": "対象"
+            },
+            "undecided": {
+              "title": "対象の可能性"
+            },
+            "dependsOn": {
+              "title": "依存先"
+            },
+            "enabled": {
+              "title": "有効",
+              "fields": {
+                "draft": {
+                  "title": "下書き"
+                },
+                "published": {
+                  "title": "公開済み"
+                }
+              }
+            },
+            "approval": {
+              "title": "承認",
+              "fields": {
+                "draft": {
+                  "title": "下書き",
+                  "options": {
+                    "auto": "自動",
+                    "manual": "手動"
+                  }
+                },
+                "published": {
+                  "title": "公開済み",
+                  "options": {
+                    "auto": "自動",
+                    "manual": "手動"
+                  }
+                },
+                "draftSource": {
+                  "title": "下書きの設定元",
+                  "options": {
+                    "code": "コード",
+                    "editor": "エディター"
+                  }
+                },
+                "publishedSource": {
+                  "title": "公開版の設定元",
+                  "options": {
+                    "code": "コード",
+                    "editor": "エディター"
+                  }
+                },
+                "code": {
+                  "title": "コードの既定",
+                  "options": {
+                    "auto": "自動",
+                    "manual": "手動"
+                  }
+                },
+                "manual": {
+                  "title": "手動承認が可能"
+                }
+              }
+            },
+            "calls": {
+              "title": "実行回数"
+            },
+            "errors": {
+              "title": "エラー"
+            },
+            "inputSchema": {
+              "title": "入力スキーマ"
+            },
+            "outputSchema": {
+              "title": "出力スキーマ"
+            }
+          }
         }
       }
     },
@@ -774,6 +2165,34 @@
         "title": "最後の項目",
         "description": "このページの最後の項目：次のページを読むには「開始位置」として渡します"
       }
+    },
+    "testMode": {
+      "blocked": "テスト：「{{name}}」は実行されませんでした（書き込むアクションはテストモードでは無効です）。"
+    },
+    "personOnly": {
+      "refused": "これは人だけが行えます。エージェントにはできません。"
+    },
+    "entity": {
+      "browse": {
+        "title": "{{entities}}：一覧",
+        "description": "{{entities}}を、フィールドで絞り込み並べ替えて、ページごとに一覧表示（照合する説明なし）"
+      },
+      "search": {
+        "title": "{{entities}}：合うものを探す",
+        "description": "探している{{entities}}を説明して、最も合うものを得る"
+      },
+      "get": {
+        "title": "{{entity}}：詳細",
+        "description": "{{entity}}：IDで1件を読み取ります。表示できるすべてのフィールド付き。"
+      },
+      "update": {
+        "title": "{{entity}}：編集",
+        "description": "{{entity}}：IDで指定した1件のフィールドを変更します。"
+      },
+      "notFound": "このIDでは何も見つかりません。",
+      "invalid": "この値はフィールドに合いません。",
+      "duplicate": "この値はすでに別の行にあります。",
+      "nothingToUpdate": "変更するものがありません。少なくとも1つのフィールドを送ってください。"
     }
   }
 }

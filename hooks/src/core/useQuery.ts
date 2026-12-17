@@ -22,13 +22,14 @@
  * @author AMBROISE PARK Consulting
  */
 
-import { useQuery as tanstackUseQuery, isServer } from '@tanstack/react-query';
+import { useQuery as tanstackUseQuery, useQueryClient, isServer } from '@tanstack/react-query';
 import type { UseQueryOptions, UseQueryResult } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
 
 import { handleError } from '@donotdev/utils';
 
 import { useAppConfig } from '../providers/AppConfigProvider';
+import { readForNavigation } from './navigationReads';
 
 /**
  * Framework default query options (fallback when no config)
@@ -63,6 +64,10 @@ const frameworkDefaults = {
  * **SSR Safety:**
  * - Automatically disables queries on server if `ssr: false` is set
  * - Preserves SSR behavior by default
+ *
+ * **In-app navigation:**
+ * - The next page's first reads start while it renders off screen; the layout keeps the
+ *   current page, with the progress bar, until they settle (navigationReads.ts)
  *
  * @template TData - Query data type
  * @template TError - Error type (defaults to Error)
@@ -160,7 +165,9 @@ export function useQuery<TData = unknown, TError = Error>(
     enabled: shouldEnable,
   };
 
+  const client = useQueryClient();
   const result = tanstackUseQuery<TData, TError>(mergedOptions);
+  if (shouldEnable) readForNavigation(client, mergedOptions);
 
   // Handle errors via useEffect (TanStack Query v5 doesn't support onError in options)
   useEffect(() => {

@@ -119,7 +119,7 @@ export class SEOHandler extends BaseNextHandler {
 
     // SEO explicitly disabled (appConfig.seo: false): no-op handler
     if (options.disabled === true) {
-      logger.info('SEO generation disabled (disabled: true)');
+      logger.verbose('SEO generation disabled (disabled: true)');
       this.disabled = true;
       return;
     }
@@ -145,7 +145,7 @@ export class SEOHandler extends BaseNextHandler {
 
     // If required config is missing, show helpful error and disable handler
     if (missingConfig.length > 0) {
-      logger.warn('⚠️  SEO Handler disabled - missing required configuration:');
+      logger.warn('SEO Handler disabled - missing required configuration:');
       missingConfig.forEach((config) => logger.warn(`     - ${config}`));
       logger.warn('');
       logger.warn('   To fix:');
@@ -188,6 +188,17 @@ export class SEOHandler extends BaseNextHandler {
   }
 
   /**
+   * Whether this build serves llms.txt (SEO on, a usable URL and site name, `llmsTxt` not
+   * false): the agents' page hint points to it (`next/agentAccess.js`).
+   *
+   * @returns {boolean}
+   * @since 0.5.0
+   */
+  servesLlmsTxt() {
+    return !this.disabled && this._llmsTxtEnabled === true;
+  }
+
+  /**
    * Get handler defaults - SEO-specific paths
    */
   getHandlerDefaults() {
@@ -195,6 +206,9 @@ export class SEOHandler extends BaseNextHandler {
       manifestPath: 'public/seo-manifest.json',
       // The app's Next `trailingSlash`: sitemap and llms.txt URLs end with `/` when true
       trailingSlash: false,
+      // The app's `ai` function has an MCP server (set by defineNextConfig): llms.txt gets
+      // its « For AI agents » section, read from the function at request time
+      agents: false,
     };
   }
 
@@ -287,17 +301,17 @@ export class SEOHandler extends BaseNextHandler {
         blogPosts
       );
       if (results.robotsTxt && !results.robotsTxt.skipped) {
-        this.logger.info(
-          `🤖 robots.txt: ${results.robotsTxt.disallowedPaths || 0} disallowed paths`
+        this.logger.verbose(
+          `robots.txt: ${results.robotsTxt.disallowedPaths || 0} disallowed paths`
         );
       }
       if (results.rss && !results.rss.skipped) {
-        this.logger.info(
-          `📡 rss.xml: ${results.rss.postCount || 0} blog posts`
+        this.logger.verbose(
+          `rss.xml: ${results.rss.postCount || 0} blog posts`
         );
       }
       if (results.manifest && !results.manifest.skipped) {
-        this.logger.info(`📄 seo-manifest.json`);
+        this.logger.verbose(`seo-manifest.json`);
       }
     }, this.logger);
 
@@ -330,7 +344,7 @@ export class SEOHandler extends BaseNextHandler {
               llmsFullContent,
               'llms-full.txt'
             );
-            this.logger.info('📄 llms-full.txt');
+            this.logger.verbose('llms-full.txt');
           }
         }, this.logger);
       }
@@ -405,8 +419,8 @@ export async function GET(): Promise<Response> {
     if (this.pathResolver.pathExists(staleSitemap)) {
       await this.pathResolver.remove(staleSitemap);
     }
-    this.logger.info(
-      `🗺️ sitemap: ${describeRoutes(sitemapRoutes)} (${SITEMAP_ROUTE}); URL count printed by dndev build`
+    this.logger.verbose(
+      `sitemap: ${describeRoutes(sitemapRoutes)} (${SITEMAP_ROUTE}); URL count printed by dndev build`
     );
   }
 
@@ -452,9 +466,11 @@ export async function GET(): Promise<Response> {
       language: this._languageRouting.defaultLanguage,
       // appConfig.seo.defaultNamespace, as the metadata manifest (RouteHandler.defaultNamespace)
       defaultNamespace: this.options.defaultNamespace || 'home',
+      agents: this.options.agents === true,
     });
     // The URL is resolved at request time (BASE_URL), never written into the source
     const { baseUrl: _buildUrl, ...sourceWithoutUrl } = source;
+    const agents = Boolean(source.agents);
     // The reader imports the app's `entities` package (read schemas, record titles) only
     // for entity routes, and fails the build without one: no entity route, no import (an
     // app's `entities` package without exports, e.g. comments only, is no module)
@@ -465,14 +481,21 @@ export async function GET(): Promise<Response> {
 // dynamic route's entity. Keep a page out with \`seo: { noindex: true }\`.
 
 ${importLine('@donotdev/core/server', ['deriveEntitySeo', 'formatTrailingSlash'], reader)}
-${importLine('@donotdev/core/next', ['appBaseUrl', 'buildLlmsTxt'], reader)}
+${importLine('@donotdev/core/next', ['appBaseUrl', 'buildLlmsTxt', ...(agents ? ['agentsSummaryUrl'] : [])], reader)}
 import type { LlmsTxtSource } from '@donotdev/core/next';
 ${reader.imports}
-// Published records: ${this.revalidateLabel()} (appConfig.revalidate, same as the pages).
-export const revalidate = ${this.revalidate()};
+${agents ? `// Rendered per request, never at build: it reads the deployed "ai" function, which a build
+// must not depend on (a git push builds the site before the functions are deployed). The CDN
+// keeps the answer for appConfig.revalidate, as the pages.
+export const dynamic = 'force-dynamic';` : `// Published records: ${this.revalidateLabel()} (appConfig.revalidate, same as the pages).
+export const revalidate = ${this.revalidate()};`}
 
 const BASE_URL = ${this._baseUrlExpr};
-
+${agents ? `
+// For AI agents: the "ai" function's public summary (its MCP server, what a connected agent
+// can do), read at request time; its MCP resource must be this site's /mcp
+const AGENTS_URL = agentsSummaryUrl(process.env.NEXT_PUBLIC_SUPABASE_URL);
+` : ''}
 const SOURCE: Omit<LlmsTxtSource, 'baseUrl'> = ${JSON.stringify(sourceWithoutUrl, null, 2)};
 
 // next.config trailingSlash: page URLs end with \`/\` when true
@@ -485,16 +508,16 @@ export async function GET(): Promise<Response> {
     trailingSlash: TRAILING_SLASH,
     formatTrailingSlash,
     entities: ${reader.expr ? 'entities' : '{}'},
-    deriveEntitySeo,${reader.expr ? `\n    crud: ${reader.expr},\n    readSchemas: ${reader.schemas},\n    readRules: ${reader.rules},` : ''}
+    deriveEntitySeo,${agents ? '\n    agentsUrl: AGENTS_URL,' : ''}${reader.expr ? `\n    crud: ${reader.expr},\n    readSchemas: ${reader.schemas},\n    readRules: ${reader.rules},` : ''}
   });
   return new Response(body, {
-    headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+    headers: { 'Content-Type': 'text/plain; charset=utf-8'${agents ? `, 'Cache-Control': 'public, s-maxage=${this.revalidate() || 31536000}'` : ''} },
   });
 }
 `;
     this.writeGeneratedFile(LLMS_TXT_ROUTE, content, 'llms.txt route');
-    this.logger.info(
-      `📄 llms.txt: ${describeRoutes(source.routes)} (${LLMS_TXT_ROUTE})`
+    this.logger.verbose(
+      `llms.txt: ${describeRoutes(source.routes)}${agents ? ' + For AI agents (MCP)' : ''} (${LLMS_TXT_ROUTE})`
     );
   }
 

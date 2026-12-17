@@ -19,6 +19,7 @@ import { isBuildComplete, runDiscoveries } from '../discoveryOrchestrator.js';
 
 const logger = {
   info: () => {},
+  verbose: () => {},
   warn: () => {},
   error: () => {},
   debug: () => {},

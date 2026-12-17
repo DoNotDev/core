@@ -3,9 +3,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
   assertPublicBaseUrl,
   isDeployBuild,
+  isIndexableRoute,
   publishedBaseUrl,
   SEOGenerator,
 } from '../SEOGenerator.js';
+import { PAGE_AUTH_SHAPES } from './pageAuthShapes';
 
 // Mock PathResolver
 const mockPathExists = vi.fn(() => false);
@@ -479,6 +481,12 @@ describe('SEOGenerator', () => {
       });
       expect(() => gen.generateRobotsTxtContent({})).toThrow('robotsTxtLines');
     });
+  });
+});
+
+describe('isIndexableRoute (sitemap, llms.txt): public pages only (core pageAuth.ts)', () => {
+  it.each(PAGE_AUTH_SHAPES)('auth %s', (_, auth, guarded) => {
+    expect(isIndexableRoute({ path: '/compte', auth })).toBe(!guarded);
   });
 });
 

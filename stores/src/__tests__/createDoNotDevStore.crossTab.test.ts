@@ -76,6 +76,35 @@ describe('persistOptions.syncAcrossTabs', () => {
     expect(a.getState().lines).toEqual(['serum', 'toner']);
   });
 
+  // REGRESSION: a guest's chat answer vanished with two tabs open: the other tab, having read the
+  // conversation mid-turn, wrote that copy back when its own unpersisted state changed
+  it('never writes another tab\'s value back: a write needs a persisted field changed here', () => {
+    interface Chat { messages: string[]; shown: number }
+    const chat = (name: string) => createDoNotDevStore<Chat>({
+      name, lifecycle: false, createStore: () => ({ messages: [], shown: 0 }),
+      persistOptions: {
+        name: 'chat', storage: createJSONStorage(() => storage), syncAcrossTabs: true,
+        partialize: ({ messages }) => ({ messages }),
+      },
+    });
+    const a = chat('chat-a');
+    const b = chat('chat-b');
+    a.setState({ messages: ['question'] });
+    otherTabWrote('chat');
+    a.setState({ messages: ['question', 'answer'] });
+    // b has not heard of the answer yet
+    b.setState({ shown: 1 });
+    expect(JSON.parse(saved.get('chat') ?? '').state).toEqual({ messages: ['question', 'answer'] });
+    otherTabWrote('chat');
+    expect(b.getState()).toEqual({ messages: ['question', 'answer'], shown: 1 });
+    b.setState({ messages: [] });
+    expect(JSON.parse(saved.get('chat') ?? '').state).toEqual({ messages: [] });
+    // removed: the next change writes again
+    persistence(b).clearStorage();
+    b.setState({ shown: 2 });
+    expect(JSON.parse(saved.get('chat') ?? '').state).toEqual({ messages: [] });
+  });
+
   it('ignores storage events for another key', () => {
     const b = tab('tab-b');
     saved.set('other', JSON.stringify({ state: { lines: ['x'] }, version: 0 }));

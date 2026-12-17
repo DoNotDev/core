@@ -12,6 +12,7 @@
  */
 
 import { isRTLLanguage } from '@donotdev/components';
+import type { PreloadIntentProps } from '@donotdev/components';
 import { useLanguageStore } from '@donotdev/stores';
 import type { LanguageData } from '@donotdev/types';
 import {
@@ -24,24 +25,43 @@ import {
 import { useTranslation } from '../hooks/useTranslation';
 import { getI18nInstance } from '../instance.vite';
 import { getLanguageRouting, hasLanguageUrls } from './initialLanguage';
-import { useLanguageNavigate } from './languageNavigation';
+import { useLanguageNavigate, useLanguagePrefetch } from './languageNavigation';
 import type { LanguageNavigate } from './languageNavigation';
 import { getSupportedLanguages } from './languages';
+import { loadNamespacesInUse } from './namespaceLoading';
 
-/**
- * Next with 2+ languages: open the current page in another language, its URL (`/en/…`,
- * the root for the default language). Records the choice in the language cookie first,
- * so the proxy does not send the visitor back. Client-side through the Next router
- * (LanguageNavigationProvider): the page re-renders in that language, no document reload.
- */
-function openInLanguage(lng: string, navigate: LanguageNavigate): void {
+/** Next with 2+ languages: the current page's URL in `lng` (`/en/…`, the root for the default language). */
+function languageUrl(lng: string): string {
   const routing = getLanguageRouting();
   const { path } = splitLanguagePath(window.location.pathname, routing);
+  return `${localizePath(path, lng, routing)}${window.location.search}${window.location.hash}`;
+}
+
+/**
+ * Next with 2+ languages: open the current page in another language, its URL. Records
+ * the choice in the language cookie first, so the proxy does not send the visitor back.
+ * Client-side through the Next router (LanguageNavigationProvider): the page re-renders
+ * in that language, no document reload.
+ */
+function openInLanguage(lng: string, navigate: LanguageNavigate): void {
   setCookie(LANGUAGE_COOKIE, lng, { sameSite: 'lax' });
-  navigate(
-    `${localizePath(path, lng, routing)}${window.location.search}${window.location.hash}`,
-    lng
-  );
+  navigate(languageUrl(lng), lng);
+}
+
+/**
+ * Loads the translations a switch to `language` needs: the namespaces in use (asked for
+ * by a component since the page loaded), in that language. A switch waits for them
+ * (`changeLanguage` does it too); the language pickers start it on hover / focus.
+ * Never rejects (a failed chunk is left to the render that needs it).
+ *
+ * @param language - Target language code
+ *
+ * @version 0.1.0
+ * @since 0.4.3
+ * @author AMBROISE PARK Consulting
+ */
+export function preloadLanguage(language: string): Promise<void> {
+  return loadNamespacesInUse(getI18nInstance(), language);
 }
 
 /**
@@ -73,7 +93,7 @@ function openInLanguage(lng: string, navigate: LanguageNavigate): void {
  *
  * @public
  *
- * @version 0.3.0
+ * @version 0.4.0
  * @since 0.0.1
  * @author AMBROISE PARK Consulting
  */
@@ -96,6 +116,7 @@ export function useLanguageSelector() {
 
   const isLoading = storeReady ? storeLoading : false;
   const navigateToLanguage = useLanguageNavigate();
+  const prefetchLanguagePage = useLanguagePrefetch();
 
   /**
    * Change the current language
@@ -135,6 +156,22 @@ export function useLanguageSelector() {
     }
   };
 
+  /**
+   * The visitor points at `lng` in a picker (hover, focus, touch): its translations in
+   * use start loading, and (Next, language URLs) the router prefetches its page, so the
+   * click that usually follows switches at once.
+   */
+  const preloadIntent = (lng: string): PreloadIntentProps => {
+    const run = () => {
+      if (lng === currentLanguage) return;
+      void preloadLanguage(lng);
+      if (hasLanguageUrls(getLanguageRouting().languages)) {
+        prefetchLanguagePage(languageUrl(lng), lng);
+      }
+    };
+    return { onPointerEnter: run, onFocus: run, onTouchStart: run };
+  };
+
   // Determine selector mode based on language count
   const mode =
     languages.length <= 1
@@ -156,6 +193,8 @@ export function useLanguageSelector() {
     currentLanguage,
     /** Function to change the current language */
     changeLanguage,
+    /** Props for a control leading to a language (spread them): load it ahead on intent */
+    preloadIntent,
     /** Whether a language change is in progress */
     isLoading,
     /** Selector mode: 'none' (0-1 langs), 'toggle' (2 langs), 'dropdown' (3+ langs) */

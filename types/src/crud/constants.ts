@@ -28,7 +28,9 @@
  * (`BASE_FIELD_VISIBILITY`: id, status, createdAt, updatedAt, createdById, updatedById)
  * are readable by whoever can read the document; an app field with any visibility other
  * than `guest` makes the entity refused on a direct adapter.
- * - owner: Visible only when request.auth.uid matches one of entity.ownership.ownerFields on the document
+ * - owner: the audience `{ owner: true }`: the row's owners (`ownership.ownerFields`), and admins
+ *
+ * A field's `visibility` also takes an audience rule or list of rules (`FieldVisibility`).
  */
 export const VISIBILITY = {
   GUEST: 'guest',
@@ -188,6 +190,20 @@ export const HIDDEN_STATUSES = BUILT_IN_STATUSES.filter(
 ) as readonly HiddenStatus[];
 
 /**
+ * Statuses whose stored rows may hold empty required fields (`STATUS_MATRIX` `holdIncomplete`:
+ * draft, deleted). The required rule of a stored row skips them: the generated Supabase
+ * `required` CHECK and the stored-row check of stores without it (`storedRequiredIssues`).
+ * Not a read rule: who reads a status is {@link HIDDEN_STATUSES}.
+ *
+ * @version 0.1.0
+ * @since 0.6.0
+ * @author AMBROISE PARK Consulting
+ */
+export const INCOMPLETE_STATUSES = BUILT_IN_STATUSES.filter(
+  (status) => STATUS_MATRIX[status].holdIncomplete
+) as readonly StatusesThat<'holdIncomplete'>[];
+
+/**
  * Fields that are TRULY backend-generated (cannot be set by user)
  * These are stripped from create operations - backend creates them automatically
  * (write class `never` in the field semantics).
@@ -285,6 +301,11 @@ export const BASE_FIELD_VISIBILITY = {
  * Supported filter operators for query where clauses.
  * Use these in framework code for consistency. Consumers can use string literals
  * (e.g. operator: 'in') — CrudOperator accepts them; no need to import CRUD_OPERATORS.
+ *
+ * `contains`: the text column holds the value, any case (SQL `ILIKE '%value%'`, the value's
+ * `%`, `_` and `\` matched as themselves). Only on an adapter declaring
+ * `ICrudAdapter.supportsContains` (Supabase; Firestore has no substring query): search UIs
+ * offer it only there.
  */
 export const CRUD_OPERATORS = {
   EQ: '==',
@@ -297,6 +318,7 @@ export const CRUD_OPERATORS = {
   NOT_IN: 'not-in',
   ARRAY_CONTAINS: 'array-contains',
   ARRAY_CONTAINS_ANY: 'array-contains-any',
+  CONTAINS: 'contains',
 } as const;
 
 /** Union of operator string literals. Consumer apps may use e.g. operator: 'in' without importing CRUD_OPERATORS. */
@@ -372,6 +394,7 @@ export const FIELD_TYPES = [
   'time',
   'timestamp',
   'url',
+  'vector',
   'week',
   'year',
 ] as const;

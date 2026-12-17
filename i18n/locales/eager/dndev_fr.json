@@ -660,14 +660,27 @@
       "loading": "Chargement de l'authentification..."
     },
     "oauthConsent": {
-      "title": "Autoriser {{client}} ?",
-      "description": "{{client}} demande à agir pour vous sur ce compte.",
-      "rights": "Cette application pourra faire tout ce que vous pouvez faire ici, en votre nom.",
-      "redirect": "Votre réponse est envoyée à : {{host}}",
-      "approve": "Autoriser",
-      "deny": "Refuser",
+      "heading": "Autoriser une application",
+      "title": "{{client}} veut se connecter à {{app}}",
+      "rights": "Il pourra faire tout ce que vous pouvez faire dans {{app}}.",
+      "signedInAs": "Connecté en tant que",
+      "approve": "Connecter",
+      "deny": "Annuler",
+      "disconnectNote": "Vous pouvez le déconnecter à tout moment dans Mon compte.",
+      "redirect": "Vous serez renvoyé vers {{host}}",
       "loading": "Chargement de la demande...",
       "invalid": "Cette demande d'autorisation est absente, inconnue ou expirée. Recommencez depuis l'application qui vous a envoyé ici."
+    },
+    "connectedAgents": {
+      "title": "Agents connectés",
+      "description": "Les applications d'IA que vous avez autorisées à agir pour vous sur ce compte, avec vos droits.",
+      "empty": "Aucun agent n'est connecté à votre compte.",
+      "grantedAt": "Connecté le {{date}}",
+      "disconnect": "Déconnecter",
+      "disconnected": "{{client}} est déconnecté : il ne peut plus agir pour vous.",
+      "loadFailed": "Les agents connectés n'ont pas pu être chargés.",
+      "disconnectFailed": "{{client}} n'a pas pu être déconnecté. Réessayez.",
+      "loading": "Chargement des agents connectés..."
     }
   },
   "canvas": {
@@ -707,7 +720,13 @@
   },
   "seo": {
     "llmsPages": "Pages",
-    "llmsBlog": "Blog"
+    "llmsBlog": "Blog",
+    "llmsAgents": "Pour les agents IA",
+    "llmsAgentsIntro": "Ce site a un serveur MCP : {{url}}. Un agent IA connecté agit pour un compte du site, avec exactement les droits de ce compte.",
+    "llmsAgentsConnect": "Pour vous connecter, ajoutez cette URL à votre client MCP (Claude Code : `claude mcp add --transport http {{name}} {{url}}`). Le client ouvre ensuite la page de connexion du site (OAuth) : le titulaire du compte se connecte et autorise l'agent.",
+    "llmsAgentsAccounts": "Comptes : {{audiences}}. Connexion ou création de compte : {{url}}.",
+    "llmsAgentsSignIn": "Connexion ou création de compte : {{url}}.",
+    "llmsAgentsCapabilities": "Ce qu'un agent connecté peut faire :"
   },
   "adminLanding": {
     "contactSupport": "Contacter le support",

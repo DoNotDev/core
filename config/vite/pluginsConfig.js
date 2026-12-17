@@ -15,6 +15,7 @@ import { createViteAssetPlugin } from './plugins/AssetPlugin.js';
 import { createViteBlogPlugin } from './plugins/BlogPlugin.js';
 import { createViteEnvPlugin } from './plugins/EnvPlugin.js';
 import { createViteFaviconPlugin } from './plugins/FaviconPlugin.js';
+import { createViteFirstLoadPlugin } from './plugins/FirstLoadPlugin.js';
 import { createFontPlanStore, createViteFontPlugin } from './plugins/FontPlugin.js';
 import { createViteHostHeadersPlugin } from './plugins/HostHeadersPlugin.js';
 import { createI18nStore, createViteI18nPlugin } from './plugins/I18nPlugin.js';
@@ -31,6 +32,7 @@ import {
   SERVER_ONLY_PACKAGES,
 } from '../utils/discoverAppPackages.js';
 import { createLogger } from '../utils/debugLog.js';
+import { createStartupSummary } from '../utils/startupSummary.js';
 import { PathResolver } from '../utils/PathResolver.js';
 import { createRouteManifestStore } from '../utils/routeParser.js';
 
@@ -65,6 +67,13 @@ export function createVitePlugins(options = {}) {
     const i18nDebug = i18nOptions.debug ?? debug;
     const assetDebug = assetOptions.debug ?? debug;
     const serverShimDebug = serverShimOptions.debug ?? debug;
+
+    // Verbose cascades the same way
+    const verboseOf = (pluginOptions) =>
+      pluginOptions.verbose ?? pluginFactoryOptions.verbose ?? verbose;
+
+    // The one line printed at startup: counts of the four discoveries below
+    const startupSummary = createStartupSummary(logger);
 
     const plugins = [];
 
@@ -290,6 +299,8 @@ export function createVitePlugins(options = {}) {
         ...pluginFactoryOptions,
         ...routeOptions,
         debug: routeDebug,
+        verbose: verboseOf(routeOptions),
+        startupSummary,
         routeManifest,
       })
     );
@@ -299,6 +310,8 @@ export function createVitePlugins(options = {}) {
         ...pluginFactoryOptions,
         ...themeOptions,
         debug: themeDebug,
+        verbose: verboseOf(themeOptions),
+        startupSummary,
       })
     );
 
@@ -307,6 +320,8 @@ export function createVitePlugins(options = {}) {
         ...pluginFactoryOptions,
         ...i18nOptions,
         debug: i18nDebug,
+        verbose: verboseOf(i18nOptions),
+        startupSummary,
         i18nStore,
       })
     );
@@ -316,6 +331,8 @@ export function createVitePlugins(options = {}) {
         ...pluginFactoryOptions,
         ...assetOptions,
         debug: assetDebug,
+        verbose: verboseOf(assetOptions),
+        startupSummary,
         i18nStore,
         // The route discovery's entities resolver: tel-field flags
         routeManifest,
@@ -340,6 +357,7 @@ export function createVitePlugins(options = {}) {
         ...seoOptions,
         routeManifest,
         debug: debug,
+        verbose,
         isDev: isDev,
         // Note: appUrl removed - plugin reads process.env.VITE_APP_URL directly
       })
@@ -360,6 +378,7 @@ export function createVitePlugins(options = {}) {
       createViteFontPlugin({
         appConfig,
         debug,
+        verbose,
         i18nStore,
         fontPlan,
       })
@@ -371,6 +390,9 @@ export function createVitePlugins(options = {}) {
     // CSS handled natively by Vite (blocking, but reliable)
     // Removed non-blocking CSS plugin - causes issues on redirects
     // SPA fallback not needed - React Router v7 + Vite handle routing natively
+
+    // Each page's first-load JS (raw and gzip) at the end of a production build
+    plugins.push(createViteFirstLoadPlugin({ routeManifest, logger }));
 
     // Build summary — log asset counts after build completes
     let isBuildMode = false;

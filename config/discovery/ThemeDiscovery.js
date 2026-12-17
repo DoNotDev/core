@@ -228,7 +228,7 @@ export class ThemeDiscovery extends BaseDiscovery {
         this.cssExtractor.extractKeyframes(content, this.discovered);
 
         this.logger.debug(
-          `✅ Processed framework: ${this.pathResolver.getRelativePath(normalizedFile)}`
+          `Processed framework: ${this.pathResolver.getRelativePath(normalizedFile)}`
         );
       } catch (err) {
         this.logger.debug(
@@ -269,7 +269,7 @@ export class ThemeDiscovery extends BaseDiscovery {
         );
 
         this.logger.debug(
-          `✅ Processed consumer: ${this.pathResolver.getRelativePath(normalizedFile)}`
+          `Processed consumer: ${this.pathResolver.getRelativePath(normalizedFile)}`
         );
       } catch (err) {
         this.logger.debug(

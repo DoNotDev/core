@@ -19,7 +19,12 @@ export type UploadProgressCallback = (percent: number) => void;
 
 /** Options for file upload */
 export interface UploadOptions {
-  /** Folder path within the storage bucket (e.g. 'photos/2024'). Omit to upload to bucket root. */
+  /**
+   * Folder path within the storage bucket (e.g. 'photos/2024'). Omit to upload to bucket root.
+   * An entity file goes under its entity's folder, `<collection>/[<tenant>/][<owner>/][<sub-folder>]`
+   * (crud's upload fields build it, `useUploadFolder`; `uploadFolder` of @donotdev/core): the
+   * Supabase CRUD service and storage policies refuse any other.
+   */
   storagePath?: string;
   /**
    * Bucket of the upload (the field's `fieldSpecific.bucket`). Omit for the adapter's

@@ -660,14 +660,27 @@
       "loading": "Caricamento dell'autenticazione..."
     },
     "oauthConsent": {
-      "title": "Consentire a {{client}}?",
-      "description": "{{client}} chiede di agire per te su questo account.",
-      "rights": "Potrà fare qui tutto ciò che puoi fare tu, a tuo nome.",
-      "redirect": "La tua risposta viene inviata a: {{host}}",
-      "approve": "Consenti",
-      "deny": "Rifiuta",
+      "heading": "Autorizzare un'app",
+      "title": "{{client}} vuole collegarsi a {{app}}",
+      "rights": "Potrà fare tutto ciò che puoi fare in {{app}}.",
+      "signedInAs": "Accesso effettuato come",
+      "approve": "Collega",
+      "deny": "Annulla",
+      "disconnectNote": "Puoi scollegarlo in qualsiasi momento in Il mio account.",
+      "redirect": "Verrai rimandato a {{host}}",
       "loading": "Caricamento della richiesta...",
       "invalid": "Questa richiesta di autorizzazione è assente, sconosciuta o scaduta. Ricomincia dall'app che ti ha mandato qui."
+    },
+    "connectedAgents": {
+      "title": "Agenti collegati",
+      "description": "Le app di IA che hai autorizzato ad agire per te su questo account, con i tuoi diritti.",
+      "empty": "Nessun agente è collegato al tuo account.",
+      "grantedAt": "Collegato il {{date}}",
+      "disconnect": "Scollega",
+      "disconnected": "{{client}} è scollegato: non può più agire per te.",
+      "loadFailed": "Impossibile caricare gli agenti collegati.",
+      "disconnectFailed": "Impossibile scollegare {{client}}. Riprova.",
+      "loading": "Caricamento degli agenti collegati..."
     }
   },
   "canvas": {
@@ -707,7 +720,13 @@
   },
   "seo": {
     "llmsPages": "Pagine",
-    "llmsBlog": "Blog"
+    "llmsBlog": "Blog",
+    "llmsAgents": "Per gli agenti IA",
+    "llmsAgentsIntro": "Questo sito ha un server MCP: {{url}}. Un agente IA collegato agisce per un account del sito, con esattamente i diritti di quell'account.",
+    "llmsAgentsConnect": "Per collegarti, aggiungi questo URL al tuo client MCP (Claude Code: `claude mcp add --transport http {{name}} {{url}}`). Il client apre poi la pagina di accesso del sito (OAuth): il titolare dell'account accede e autorizza l'agente.",
+    "llmsAgentsAccounts": "Account: {{audiences}}. Accedi o creane uno su {{url}}.",
+    "llmsAgentsSignIn": "Accedi o crea un account su {{url}}.",
+    "llmsAgentsCapabilities": "Cosa può fare un agente collegato:"
   },
   "adminLanding": {
     "contactSupport": "Contatta l'assistenza",

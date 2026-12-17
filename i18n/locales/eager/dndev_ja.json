@@ -656,14 +656,27 @@
       "loading": "認証を読み込み中..."
     },
     "oauthConsent": {
-      "title": "{{client}} を許可しますか？",
-      "description": "{{client}} がこのアカウントであなたの代わりに操作することを求めています。",
-      "rights": "あなたがここでできることはすべて、あなたとして実行できるようになります。",
-      "redirect": "回答の送信先: {{host}}",
-      "approve": "許可",
-      "deny": "拒否",
+      "heading": "アプリを承認",
+      "title": "{{client}} が {{app}} への接続を求めています",
+      "rights": "{{app}} であなたができることはすべて実行できるようになります。",
+      "signedInAs": "ログイン中のアカウント",
+      "approve": "接続する",
+      "deny": "キャンセル",
+      "disconnectNote": "接続はマイアカウントでいつでも解除できます。",
+      "redirect": "{{host}} に戻ります",
       "loading": "リクエストを読み込み中...",
       "invalid": "この認可リクエストは存在しないか、不明か、期限切れです。ここへ案内したアプリからやり直してください。"
+    },
+    "connectedAgents": {
+      "title": "接続済みエージェント",
+      "description": "このアカウントで、あなたの権限であなたの代わりに操作することを許可した AI アプリです。",
+      "empty": "アカウントに接続しているエージェントはありません。",
+      "grantedAt": "{{date}} に接続",
+      "disconnect": "接続を解除",
+      "disconnected": "{{client}} の接続を解除しました。今後あなたの代わりに操作することはできません。",
+      "loadFailed": "接続済みエージェントを読み込めませんでした。",
+      "disconnectFailed": "{{client}} の接続を解除できませんでした。もう一度お試しください。",
+      "loading": "接続済みエージェントを読み込み中..."
     }
   },
   "canvas": {
@@ -703,7 +716,13 @@
   },
   "seo": {
     "llmsPages": "ページ",
-    "llmsBlog": "ブログ"
+    "llmsBlog": "ブログ",
+    "llmsAgents": "AIエージェント向け",
+    "llmsAgentsIntro": "このサイトには MCP サーバーがあります: {{url}}。接続した AI エージェントは、サイトの 1 つのアカウントの代わりに、そのアカウントと同じ権限で操作します。",
+    "llmsAgentsConnect": "接続するには、この URL を MCP クライアントに追加してください（Claude Code: `claude mcp add --transport http {{name}} {{url}}`）。クライアントがサイトのログインページ（OAuth）を開き、アカウントの所有者がログインしてエージェントを許可します。",
+    "llmsAgentsAccounts": "アカウント: {{audiences}}。{{url}} でログインまたは作成できます。",
+    "llmsAgentsSignIn": "{{url}} でログインまたはアカウントを作成できます。",
+    "llmsAgentsCapabilities": "接続したエージェントができること:"
   },
   "adminLanding": {
     "contactSupport": "サポートに問い合わせ",

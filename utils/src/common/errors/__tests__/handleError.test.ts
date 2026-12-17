@@ -6,6 +6,7 @@ import {
   showNotification,
 } from '../handleError';
 import { wrapCrudError } from '../../adapters/errorUtils';
+import { DoNotDevError } from '../doNotDevError';
 
 describe('handleError', () => {
   it('returns a DoNotDevError', () => {
@@ -127,6 +128,24 @@ describe('handleError logging', () => {
     expect(spy).toHaveBeenCalledWith(
       expect.any(String),
       expect.objectContaining({ cause: 'Missing or insufficient permissions.' })
+    );
+    spy.mockRestore();
+  });
+
+  it("logs what the server answered as cause, before the client library's own message", () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const refused = new DoNotDevError('Request failed.', 'internal', {
+      details: {
+        originalMessage: 'Edge Function returned a non-2xx status code',
+        serverMessage: 'new row violates check constraint "pro_accounts_phone_pattern"',
+      },
+    });
+    handleError(refused, { reportToSentry: false });
+    expect(spy).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({
+        cause: 'new row violates check constraint "pro_accounts_phone_pattern"',
+      })
     );
     spy.mockRestore();
   });

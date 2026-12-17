@@ -7,7 +7,7 @@
     "characterCount": "{{count}}/{{max}}",
     "newMessage": "{{title}}：{{text}}",
     "typePlaceholder": "输入您的消息",
-    "typeClosed": "请选择上方的回答",
+    "typeClosed": "请选择一个回答",
     "send": "发送",
     "dismissTeaser": "关闭",
     "transcript": {
@@ -21,6 +21,10 @@
     },
     "unread_other": "{{count}} 条新消息",
     "typingLimit": "本次对话的消息数已达上限：请使用按钮，或开始新的对话。",
+    "unavailable": {
+      "text": "助手暂时不可用。",
+      "retry": "重试"
+    },
     "handoff": {
       "subject": "来自助手的咨询",
       "body": "您好，\n\n\n\n对话编号：{{ref}}"
@@ -63,6 +67,7 @@
       "no": "否",
       "confirm": "确认",
       "skip": "跳过",
+      "optional": "选填",
       "cancel": "取消",
       "submit": "发送",
       "summary": "这是您的回答。请检查后发送："
@@ -73,28 +78,28 @@
       "pattern": "此回答与预期不符。",
       "range": "此数字超出允许范围。",
       "length": "此回答过短或过长。",
-      "option": "请从下方的回答中选择一个。"
+      "option": "请从下方的回答中选择一个。",
+      "file": "无法使用此文件：请检查其类型和大小。"
     },
     "error": {
       "forbidden": "这里我无法继续帮您了。",
       "in-progress": "您的请求仍在处理中，请稍候。",
       "key-reused": "此请求已使用其他回答发送过。请重新开始。",
       "network": "请稍等：一分钟后再试。",
-      "server": "这里我无法继续帮您了。",
+      "server": "由于技术问题，我暂时无法回答。请重试，或联系我们。",
       "invalid-limit": "我不太理解。您也可以联系我们。"
+    },
+    "files": {
+      "camera": "拍照",
+      "attach": "附加文件"
     }
   },
   "chatbotAdmin": {
-    "error": "无法加载。",
-    "retry": "重试",
     "empty": "没有可显示的内容。",
     "more": "加载更多",
     "show": "显示",
     "done": "已完成。",
     "failed": "操作失败，请重试。",
-    "pages": {
-      "editor": "助手编辑器"
-    },
     "unavailable": {
       "feature": "助手",
       "description": "此应用未安装助手。"
@@ -102,11 +107,359 @@
     "notConfigured": {
       "title": "未配置助手",
       "description": "应用的 ai 函数没有响应：请部署应用的函数（dndev deploy）后再使用这些页面。"
-    }
+    },
+    "console": {
+      "nav": "助手栏目",
+      "empty": "没有可供你使用的助手栏目。",
+      "sections": {
+        "overview": "概览",
+        "inbox": "收件箱",
+        "script": "流程",
+        "texts": "文本",
+        "capabilities": "能力",
+        "history": "历史",
+        "test": "测试"
+      },
+      "descriptions": {
+        "overview": "助手在该期间的表现，以及它没能回答的问题。",
+        "inbox": "访客所见的对话、他们的报告，以及等待审批的请求。",
+        "script": "每位访客首先看到什么，以及每个按钮通向哪里。",
+        "texts": "助手及其 API 的每一处措辞：默认文本和你的修改。",
+        "capabilities": "助手和 API 能做什么、面向谁、是否开启。",
+        "history": "每个已发布版本：它改变了什么，以及将其恢复到草稿。",
+        "test": "像访客一样试用助手，使用草稿或已发布的设置，并查看每一轮做了什么。"
+      },
+      "period": {
+        "label": "期间",
+        "days": "最近 {{days}} 天"
+      },
+      "none": "—",
+      "everyone": "所有人",
+      "open": "打开",
+      "cancel": "取消",
+      "discard": "放弃",
+      "refresh": "刷新",
+      "saveDraft": "保存到草稿",
+      "saved": "已保存到草稿。发布后生效。",
+      "saveFailed": "无法保存，请重试。",
+      "saveRefused": "无法保存：",
+      "draft": {
+        "pending": "草稿",
+        "live": "已发布",
+        "clean": "草稿与已发布版本相同。",
+        "parts": {
+          "texts": "文本：{{count}}",
+          "capabilities": "能力：{{count}}",
+          "approval": "审批：{{count}}",
+          "welcome": "欢迎按钮：{{count}}",
+          "scope": "超出范围时的按钮",
+          "retention": "保留期"
+        },
+        "publishedAt": "上次发布：{{date}}",
+        "neverPublished": "从未发布：访客使用代码中的设置。",
+        "publish": "发布",
+        "publishing": "正在发布…",
+        "published": "已发布：访客从现在起使用这些设置。",
+        "refused": "发布被拒绝。请先修正：",
+        "confirmTitle": "发布草稿？",
+        "confirmText": "访客和 API 客户端会立即获得草稿中的文本、按钮、开关和审批设置。",
+        "note": "改了什么？",
+        "notePlaceholder": "例如：新增退货 FAQ，退款需要审批",
+        "noteHint": "显示在历史中。最多 {{max}} 个字符。",
+        "noteMissing": "发布前请说明改了什么。",
+        "publishFailed": "发布失败。草稿已保留：请重试。",
+        "settings": "助手的设置"
+      },
+      "texts": {
+        "search": "搜索键和文本",
+        "language": "语言",
+        "show": "显示",
+        "filters": {
+          "all": "全部文本",
+          "overridden": "已修改",
+          "missing": "{{language}} 中缺失",
+          "anyCapability": "全部能力"
+        },
+        "columns": {
+          "key": "键",
+          "usedBy": "使用者",
+          "reference": "参考（{{language}}）",
+          "text": "文本"
+        },
+        "missing": "此语言中没有",
+        "orphan": "未知的键",
+        "overridden": "已修改",
+        "unpublished": "未发布",
+        "reset": "恢复默认",
+        "defaultIs": "默认：{{text}}",
+        "noDefault": "此语言没有默认文本：访客将看到备用语言。",
+        "publishedIs": "已发布：{{text}}",
+        "unknownKey": "没有文本使用此键。",
+        "pending": "未保存的修改：{{count}}",
+        "empty": "没有符合这些筛选条件的文本。"
+      },
+      "script": {
+        "outline": "流程",
+        "select": "在流程中选择一个步骤即可查看和修改。",
+        "welcome": "欢迎：{{id}}",
+        "scope": "超出范围时的按钮",
+        "scopeHint": "助手无法理解问题或认为问题超出范围时提供的按钮。",
+        "cards": "卡片按钮",
+        "cardsHint": "表中每张卡片上的按钮，以及按钮使用的卡片字段。它们来自应用代码。",
+        "table": "表",
+        "cardField": "{{argument}} ← {{field}}",
+        "cardEdit": "此按钮来自应用代码：由开发人员修改。",
+        "entries": "引导回答",
+        "entriesHint": "引导回答用于回应按钮或输入的问题。可在此添加、编辑或删除；回答的按钮随回答一起编辑。",
+        "repeated": "已在上方显示",
+        "when": "显示条件",
+        "audiences": "面向",
+        "undecided": "可能面向",
+        "message": "消息",
+        "buttons": "按钮",
+        "noButtons": "没有按钮。",
+        "layer": {
+          "code": "来自代码",
+          "draft": "已在草稿中修改"
+        },
+        "add": "添加按钮",
+        "entryTarget": "引导回答：{{question}}",
+        "leadsTo": "通向 {{target}}",
+        "up": "上移 {{label}}",
+        "down": "下移 {{label}}",
+        "remove": "移除 {{label}}",
+        "save": "保存按钮",
+        "useCode": "使用代码中的按钮",
+        "broken": {
+          "capability": "未知能力",
+          "api": "仅限 API",
+          "entry": "回答不存在"
+        },
+        "target": "通向",
+        "problem": "问题",
+        "editList": "编辑所在列表",
+        "label": "标签",
+        "key": "键",
+        "source": "来源",
+        "sources": {
+          "app": "应用代码",
+          "editor": "在此编写",
+          "crawl": "网站页面"
+        },
+        "languages": "语言",
+        "openEntry": "打开回答",
+        "entryEdit": {
+          "app": "此回答来自应用代码：由开发者修改。",
+          "editor": "在此编辑其按钮，在下方的引导回答中编辑问题和回答。",
+          "crawl": "此回答读取自网站页面：请修改页面，然后刷新回答。"
+        },
+        "checks": {
+          "clean": "流程中未发现问题。",
+          "count_other": "{{count}} 项待修正",
+          "broken": {
+            "capability": "有按钮通向 {{name}}，但应用中没有此能力。",
+            "api": "有按钮通向 {{name}}，但它只能由 API 和 MCP 调用，不能在聊天中使用。",
+            "entry": "有按钮打开一个不存在的引导回答（{{entry}}）。"
+          },
+          "unknownWelcome": {
+            "draft": "草稿修改了代码中已不存在的欢迎 {{id}}。",
+            "published": "已发布的设置修改了代码中已不存在的欢迎 {{id}}。"
+          },
+          "show": "查看",
+          "removeOverride": "移除此修改"
+        },
+        "entryLive": "引导回答没有草稿：保存的按钮会立即生效。"
+      },
+      "capabilities": {
+        "columns": {
+          "capability": "能力",
+          "audiences": "面向",
+          "kind": "类型",
+          "use": "调用",
+          "where": "位置",
+          "enabled": "开启",
+          "approval": "审批",
+          "table": "表"
+        },
+        "kind": {
+          "read": "读取",
+          "write": "写入",
+          "destructive": "破坏性",
+          "browser": "在浏览器中",
+          "api": "仅限 API",
+          "openWorld": "外部"
+        },
+        "errors": "错误：{{count}}",
+        "on": "开启",
+        "off": "关闭",
+        "publishedIs": "已发布：{{state}}",
+        "toggle": "{{title}}：{{state}}",
+        "open": "查看 {{title}} 的详情",
+        "approvalOf": "{{title}} 的审批",
+        "approval": {
+          "auto": "自动",
+          "manual": "人工",
+          "none": "无审批步骤"
+        },
+        "detail": {
+          "forWhom": "面向谁",
+          "whereSet": "在哪里设置",
+          "whereSetText": "在应用的 AI 定义中设置（能力“{{name}}”），规则为：",
+          "whereSetChange": "修改它属于代码变更：请联系开发人员，然后重新部署。",
+          "technical": "技术详情（集成人员）",
+          "name": "MCP 工具",
+          "path": "HTTP API",
+          "dependsOn": "取决于",
+          "editTexts": "编辑其文本",
+          "input": "输入",
+          "output": "输出"
+        },
+        "approvalSource": {
+          "code": "来自代码",
+          "editor": "在此设置"
+        },
+        "useCode": "使用代码的模式（{{mode}}）",
+        "approvalPublished": {
+          "code": "{{mode}}，来自代码",
+          "editor": "{{mode}}，在此设置"
+        },
+        "groups": {
+          "tables": "表",
+          "actions": "操作",
+          "conversation": "对话"
+        },
+        "channel": {
+          "button": "按钮",
+          "chat": "聊天",
+          "api": "API"
+        },
+        "verbs": {
+          "browse": "浏览",
+          "search": "搜索",
+          "get": "读取",
+          "update": "更新"
+        }
+      },
+      "overview": {
+        "kpis": {
+          "conversations": "对话",
+          "calls": "已执行的操作",
+          "errors": "错误",
+          "downRate": "👎 比例",
+          "openReports": "未处理的报告"
+        },
+        "percent": "{{value}}%",
+        "trend": {
+          "percent": "{{value}}%",
+          "points": "{{value}} 个百分点",
+          "count": "{{value}}",
+          "flat": "持平",
+          "tooltip": "与相同长度的上一期间相比"
+        },
+        "unansweredHelp": "访客输入但助手没有理解或认为离题的内容，按出现次数从多到少排列。",
+        "allAnswered": "该期间每个问题都得到了回答。",
+        "fix": "处理",
+        "editReplies": "编辑回复",
+        "editScope": "编辑按钮",
+        "repliesShort": "回复",
+        "buttonsShort": "按钮",
+        "openConversation": "打开对话",
+        "topCapabilities": "最常用的操作",
+        "allCapabilities": "全部能力",
+        "noCalls": "该期间没有执行任何操作。",
+        "hide": "不再显示",
+        "addLesson": "添加课程",
+        "lessonShort": "课程"
+      },
+      "inbox": {
+        "any": "全部",
+        "reported": {
+          "yes": "有报告",
+          "no": "无报告"
+        },
+        "clear": "清除筛选",
+        "empty": "没有匹配的对话。",
+        "signedIn": "已登录",
+        "ratings": "👍 {{up}} · 👎 {{down}}",
+        "startedAt": "开始于 {{date}}",
+        "improve": "改进此回答",
+        "repliedAt": "回复于 {{date}}",
+        "send": "发送回复",
+        "requested": "请求于 {{date}} · {{expires}} 过期",
+        "approveConfirm": "按请求执行“{{action}}”？",
+        "refuseConfirm": "拒绝“{{action}}”？它将不会执行。",
+        "waiting": "等待审批：{{count}}"
+      },
+      "history": {
+        "empty": "尚未发布任何内容。",
+        "pick": "选择一个版本查看它的改动。",
+        "comparedWith": "与 {{date}} 发布的设置相比。",
+        "comparedWithCode": "当前没有已发布的设置：与代码中的设置相比。",
+        "same": "与当前发布的设置相同。",
+        "parts": {
+          "texts": "修改的文本",
+          "welcome": "欢迎按钮",
+          "scope": "无法理解时的按钮",
+          "capabilities": "操作开启或关闭",
+          "approval": "审批",
+          "retention": "对话保留"
+        },
+        "item": "项目",
+        "now": "当前",
+        "version": "此版本",
+        "noOverride": "未修改（默认文本）",
+        "codeButtons": "代码中的按钮",
+        "on": "开启",
+        "off": "关闭",
+        "keptForever": "保留至删除",
+        "days": "{{days}} 天",
+        "restoreHelp": "将此版本复制到草稿：发布之前访客不会看到任何变化。除非勾选该框，草稿的审批模式保持不变：恢复绝不会自行把手动审批改回自动。",
+        "restore": "恢复到草稿",
+        "confirm": "用此版本替换草稿，并保留草稿的审批模式？",
+        "confirmWithApproval": "用此版本替换草稿，包括审批模式？",
+        "restored": "已恢复到草稿。发布后生效。",
+        "approvalDiffers": "草稿保留了与此版本不同的审批模式。勾选“同时恢复其审批模式”并再次恢复即可找回。",
+        "codeApproval": "代码的模式"
+      },
+      "test": {
+        "persona": "查看身份",
+        "self": "我自己",
+        "settings": "测试的设置",
+        "restart": "新对话",
+        "hint": "测试对话：写入和邮件从不执行，不计入统计和收件箱，也不会影响你自己的聊天。",
+        "debug": "每一轮做了什么",
+        "empty": "每一轮都会显示在这里，最新的在前。",
+        "kind": {
+          "open": "开场",
+          "route": "输入的文字",
+          "call": "操作",
+          "browser": "浏览器按钮"
+        },
+        "welcome": "展示的欢迎语",
+        "pick": "路由器的选择",
+        "pickNone": "未选择",
+        "confidence": "{{target}}（{{percent}}%）",
+        "candidates": "候选项",
+        "texts": "使用的文本",
+        "textsShow": "全部显示 ({{count}})",
+        "gates": "规则：{{total}} 条中允许 {{count}} 条",
+        "gate": {
+          "allowed": "允许",
+          "off": "关闭",
+          "denied": "拒绝"
+        },
+        "blocked": "已拦截：测试中写入从不执行。这是它本会发出的调用。",
+        "browser": "未执行：测试中浏览器按钮只在这里显示。",
+        "denied": "只有应用的测试人员可以使用测试模式。",
+        "noAnswer": "没有服务器响应。",
+        "failed": "请求失败（{{code}}）。"
+      }
+    },
+    "capabilityList": "助手的功能"
   },
   "capability": {
     "router": {
-      "clarify": "抱歉，我没有理解您的意思。能请您换一种说法吗？",
+      "gibberish": "我想我们的沟通出了点问题：我无法理解这条消息。",
       "offtopic": "我只能为您解答与本网站及其服务相关的问题。",
       "abuse": "请保持礼貌交流。",
       "blocked": "此对话目前已关闭。",
@@ -153,15 +506,82 @@
       "title": "找到合适的商品",
       "description": "描述想找的东西以获得推荐（“适合干性皮肤的产品”“送给妈妈的礼物”）",
       "input": {
+        "table": {
+          "title": "表"
+        },
         "text": {
           "title": "您在找什么？"
         }
       },
-      "empty": "我没有找到符合您描述的内容。"
+      "empty": "我没有找到符合您描述的内容。",
+      "found": "以下是最匹配的结果，按相关度排序。"
     },
-    "orders": {
-      "title": "我的订单",
-      "description": "询问自己的订单或订单状态（“我的订单到哪里了？”“发货了吗？”）"
+    "browse": {
+      "title": "列出行",
+      "description": "列出一个表的行，按字段筛选并排序，逐页显示。",
+      "input": {
+        "table": {
+          "title": "表"
+        },
+        "where": {
+          "title": "筛选",
+          "description": "每一行都必须满足的条件",
+          "fields": {
+            "field": {
+              "title": "字段"
+            },
+            "op": {
+              "title": "比较"
+            },
+            "value": {
+              "title": "值",
+              "description": "“in” 时为值列表"
+            }
+          }
+        },
+        "orderBy": {
+          "title": "排序字段"
+        },
+        "direction": {
+          "title": "顺序",
+          "options": {
+            "asc": "升序",
+            "desc": "降序"
+          }
+        }
+      },
+      "found": "这是我找到的内容。",
+      "empty": "没有可显示的内容。"
+    },
+    "get": {
+      "title": "读取一行",
+      "description": "按 ID 读取表中的一行，包含你可以看到的所有字段。",
+      "input": {
+        "table": {
+          "title": "表"
+        },
+        "id": {
+          "title": "ID",
+          "description": "行的 ID"
+        }
+      }
+    },
+    "update": {
+      "title": "编辑一行",
+      "description": "按 ID 修改表中一行的字段。",
+      "input": {
+        "table": {
+          "title": "表"
+        },
+        "id": {
+          "title": "ID",
+          "description": "行的 ID"
+        },
+        "fields": {
+          "title": "更改",
+          "description": "要更改的字段及其新值"
+        }
+      }
     },
     "contact": {
       "title": "联系我们",
@@ -178,20 +598,39 @@
     },
     "problem": {
       "title": "反馈问题",
-      "description": "反馈在我们这里购买的商品、产品或服务的问题（“我的包裹破损了”“少了一件商品”）",
+      "description": "反馈在我们这里购买的商品、产品或服务的问题（“我有一个问题要反馈”“我没有收到包裹”“我的包裹破损了”“少了一件商品”“收到的商品不对”）",
       "done": "谢谢，您的反馈已发送。我们会尽快回复您。",
       "none": "我找不到可供反馈的购买记录。您可以联系我们。",
       "unknown": "无法选择此购买记录。",
+      "unknownItem": "无法选择此商品。",
+      "textRequired": "请用几句话描述问题。",
       "ask": {
         "purchase": "请问是哪一笔购买？",
         "guest": "请提供您的订单号以及购买时使用的电子邮箱。"
       },
       "input": {
+        "purchase": {
+          "title": "购买记录"
+        },
+        "reason": {
+          "title": "遇到了什么问题？",
+          "options": {
+            "delivery": "未送达或延迟",
+            "missing": "商品缺失",
+            "damaged": "商品损坏",
+            "wrongItem": "商品发错",
+            "return": "退货",
+            "other": "其他"
+          }
+        },
+        "items": {
+          "title": "涉及哪些商品？"
+        },
         "text": {
           "title": "发生了什么？"
         },
-        "purchase": {
-          "title": "购买记录"
+        "photos": {
+          "title": "添加照片"
         },
         "orderNumber": {
           "title": "订单号"
@@ -200,6 +639,9 @@
           "title": "购买时使用的电子邮箱"
         }
       }
+    },
+    "files": {
+      "failed": "文件发送失败，请重试。"
     },
     "bug": {
       "title": "报告故障",
@@ -216,10 +658,6 @@
           "title": "应用版本"
         }
       }
-    },
-    "taskStatus": {
-      "title": "请求状态",
-      "unknown": "找不到此请求。"
     },
     "approve": {
       "title": "批准",
@@ -271,8 +709,11 @@
         "text": "消息",
         "email": "电子邮箱",
         "purchase": "购买记录",
+        "items": "商品",
         "page": "页面",
-        "appVersion": "应用版本"
+        "appVersion": "应用版本",
+        "reason": "原因",
+        "photos": "照片"
       }
     },
     "reports": {
@@ -347,6 +788,11 @@
     },
     "approvals": {
       "title": "待审批的请求",
+      "input": {
+        "contextId": {
+          "title": "对话"
+        }
+      },
       "output": {
         "tasks": {
           "title": "请求",
@@ -385,11 +831,37 @@
     "conversations": {
       "title": "对话列表",
       "input": {
+        "from": {
+          "title": "从"
+        },
+        "to": {
+          "title": "到"
+        },
         "rating": {
           "title": "评分",
           "options": {
+            "up": "好评",
             "down": "差评"
           }
+        },
+        "capability": {
+          "title": "操作"
+        },
+        "outcome": {
+          "title": "处理结果",
+          "options": {
+            "gibberish": "无法理解",
+            "offtopic": "偏离主题",
+            "abuse": "滥用",
+            "blocked": "已拦截",
+            "unavailable": "不可用"
+          }
+        },
+        "reported": {
+          "title": "有报告"
+        },
+        "search": {
+          "title": "搜索"
         }
       },
       "output": {
@@ -419,10 +891,14 @@
             },
             "ratingsDown": {
               "title": "点踩"
+            },
+            "reports": {
+              "title": "报告"
             }
           }
         }
-      }
+      },
+      "range": "开始日期晚于结束日期。"
     },
     "conversation": {
       "title": "对话",
@@ -460,7 +936,7 @@
             "outcome": {
               "title": "处理结果",
               "options": {
-                "clarify": "不明确",
+                "gibberish": "无法理解",
                 "offtopic": "偏离主题",
                 "abuse": "滥用",
                 "blocked": "已拦截",
@@ -496,6 +972,85 @@
             },
             "language": {
               "title": "语言"
+            },
+            "message": {
+              "title": "发送时的原始回答"
+            }
+          }
+        },
+        "reports": {
+          "title": "报告",
+          "fields": {
+            "reportId": {
+              "title": "报告"
+            },
+            "kind": {
+              "title": "类型",
+              "options": {
+                "contact": "联系表单",
+                "problem": "问题",
+                "bug": "缺陷"
+              }
+            },
+            "status": {
+              "title": "状态",
+              "options": {
+                "open": "待处理",
+                "replied": "已回复"
+              }
+            },
+            "createdAt": {
+              "title": "接收时间"
+            },
+            "contextId": {
+              "title": "对话"
+            },
+            "sub": {
+              "title": "账户"
+            },
+            "language": {
+              "title": "语言"
+            },
+            "email": {
+              "title": "电子邮件"
+            },
+            "text": {
+              "title": "消息"
+            },
+            "purchase": {
+              "title": "购买"
+            },
+            "page": {
+              "title": "页面"
+            },
+            "appVersion": {
+              "title": "应用版本"
+            },
+            "reply": {
+              "title": "回复"
+            },
+            "repliedAt": {
+              "title": "已回复"
+            }
+          }
+        },
+        "capabilities": {
+          "title": "操作",
+          "fields": {
+            "name": {
+              "title": "名称"
+            },
+            "title": {
+              "title": "标题"
+            },
+            "done": {
+              "title": "完成后的消息"
+            },
+            "browser": {
+              "title": "在页面中运行"
+            },
+            "readOnly": {
+              "title": "只读"
             }
           }
         }
@@ -547,7 +1102,7 @@
             "outcome": {
               "title": "处理结果",
               "options": {
-                "clarify": "不明确",
+                "gibberish": "无法理解",
                 "offtopic": "偏离主题",
                 "abuse": "滥用",
                 "blocked": "已拦截",
@@ -558,6 +1113,64 @@
               "title": "数量"
             }
           }
+        },
+        "until": {
+          "title": "截止时间"
+        },
+        "errors": {
+          "title": "错误"
+        },
+        "openReports": {
+          "title": "未处理的报告"
+        },
+        "previous": {
+          "title": "上一周期",
+          "fields": {
+            "since": {
+              "title": "起始时间"
+            },
+            "until": {
+              "title": "截止时间"
+            },
+            "conversations": {
+              "title": "对话列表"
+            },
+            "calls": {
+              "title": "已执行的操作"
+            },
+            "routes": {
+              "title": "手动输入的消息"
+            },
+            "errors": {
+              "title": "错误"
+            },
+            "ratingsUp": {
+              "title": "点赞"
+            },
+            "ratingsDown": {
+              "title": "点踩"
+            }
+          }
+        },
+        "unanswered": {
+          "title": "未回答的问题",
+          "fields": {
+            "text": {
+              "title": "问题"
+            },
+            "count": {
+              "title": "数量"
+            },
+            "lastAt": {
+              "title": "最近一次"
+            },
+            "contextId": {
+              "title": "对话"
+            },
+            "language": {
+              "title": "语言"
+            }
+          }
         }
       }
     },
@@ -566,6 +1179,9 @@
       "input": {
         "language": {
           "title": "语言"
+        },
+        "key": {
+          "title": "键"
         }
       },
       "output": {
@@ -616,46 +1232,6 @@
         }
       }
     },
-    "faqEntrySave": {
-      "title": "保存常见问题条目",
-      "fed": "此条目来自应用或网站：请在那里修改。",
-      "input": {
-        "language": {
-          "title": "语言"
-        },
-        "key": {
-          "title": "键"
-        },
-        "question": {
-          "title": "问题"
-        },
-        "answer": {
-          "title": "答案"
-        },
-        "permission": {
-          "title": "权限"
-        },
-        "actions": {
-          "title": "后续按钮",
-          "fields": {
-            "name": {
-              "title": "操作"
-            },
-            "arguments": {
-              "title": "参数"
-            },
-            "title": {
-              "title": "标签"
-            }
-          }
-        }
-      },
-      "output": {
-        "saved": {
-          "title": "已保存"
-        }
-      }
-    },
     "faqEntryDelete": {
       "title": "删除常见问题条目",
       "unknown": "没有使用此键的编辑器条目。",
@@ -670,6 +1246,22 @@
       "output": {
         "deleted": {
           "title": "已删除"
+        }
+      }
+    },
+    "unansweredHandled": {
+      "title": "将未回答的问题标记为已处理",
+      "input": {
+        "text": {
+          "title": "问题"
+        },
+        "language": {
+          "title": "语言"
+        }
+      },
+      "output": {
+        "handled": {
+          "title": "标记为已处理的消息"
         }
       }
     },
@@ -694,6 +1286,34 @@
             },
             "retentionDays": {
               "title": "对话保留时间（天）"
+            },
+            "welcome": {
+              "title": "欢迎按钮",
+              "fields": {
+                "name": {
+                  "title": "操作"
+                },
+                "arguments": {
+                  "title": "参数"
+                },
+                "title": {
+                  "title": "标签"
+                }
+              }
+            },
+            "scope": {
+              "title": "未能理解时的按钮",
+              "fields": {
+                "name": {
+                  "title": "操作"
+                },
+                "arguments": {
+                  "title": "参数"
+                },
+                "title": {
+                  "title": "标签"
+                }
+              }
             }
           }
         },
@@ -715,6 +1335,34 @@
             },
             "retentionDays": {
               "title": "对话保留时间（天）"
+            },
+            "welcome": {
+              "title": "欢迎按钮",
+              "fields": {
+                "name": {
+                  "title": "操作"
+                },
+                "arguments": {
+                  "title": "参数"
+                },
+                "title": {
+                  "title": "标签"
+                }
+              }
+            },
+            "scope": {
+              "title": "未能理解时的按钮",
+              "fields": {
+                "name": {
+                  "title": "操作"
+                },
+                "arguments": {
+                  "title": "参数"
+                },
+                "title": {
+                  "title": "标签"
+                }
+              }
             }
           }
         },
@@ -726,18 +1374,73 @@
     "botSettingsSave": {
       "title": "保存机器人设置草稿",
       "input": {
-        "disabled": {
-          "title": "已关闭的操作"
-        },
-        "approval": {
-          "title": "按操作审批",
-          "options": {
-            "auto": "自动",
-            "manual": "手动"
+        "textEdits": {
+          "title": "文本修改",
+          "fields": {
+            "language": {
+              "title": "语言"
+            },
+            "key": {
+              "title": "键"
+            },
+            "text": {
+              "title": "文本"
+            }
           }
         },
-        "texts": {
-          "title": "覆盖的文本"
+        "welcomeEdit": {
+          "title": "欢迎按钮修改",
+          "fields": {
+            "id": {
+              "title": "欢迎消息"
+            },
+            "actions": {
+              "title": "按钮",
+              "fields": {
+                "name": {
+                  "title": "操作"
+                },
+                "arguments": {
+                  "title": "参数"
+                },
+                "title": {
+                  "title": "标签"
+                }
+              }
+            }
+          }
+        },
+        "capabilityEdits": {
+          "title": "操作修改",
+          "fields": {
+            "name": {
+              "title": "操作"
+            },
+            "enabled": {
+              "title": "已开启"
+            },
+            "approval": {
+              "title": "审批",
+              "options": {
+                "auto": "自动",
+                "manual": "手动"
+              }
+            }
+          }
+        },
+        "scope": {
+          "title": "未能理解时的按钮",
+          "fields": {
+            "name": {
+              "title": "操作"
+            },
+            "arguments": {
+              "title": "参数"
+            },
+            "title": {
+              "title": "标签"
+            }
+          }
         },
         "retentionDays": {
           "title": "对话保留时间（天）"
@@ -747,13 +1450,701 @@
         "saved": {
           "title": "已保存"
         }
-      }
+      },
+      "agentApproval": "“{{name}}”需要人工批准：只有人可以将其改为自动。"
     },
     "botSettingsPublish": {
       "title": "发布机器人设置",
       "output": {
         "publishedAt": {
           "title": "发布时间"
+        },
+        "versionId": {
+          "title": "版本"
+        }
+      },
+      "unknownText": "没有键为“{{key}}”的文本（{{language}}）：它永远不会显示。",
+      "unknownWelcome": "没有 ID 为“{{id}}”的欢迎消息。",
+      "unknownCapability": "某个按钮指向“{{name}}”，但它不是机器人的操作。",
+      "apiCapability": "某个按钮指向“{{name}}”，但它只能由 API 和 MCP 调用，不能在聊天中使用。",
+      "unknownEntry": "某个按钮指向常见问题条目“{{entry}}”，但该条目不存在。",
+      "noEntry": "某个常见问题按钮未指定条目。",
+      "noApproval": "“{{name}}”无法手动审批：此操作没有审批步骤。",
+      "input": {
+        "note": {
+          "title": "改了什么？"
+        }
+      }
+    },
+    "botVersions": {
+      "title": "已发布版本",
+      "output": {
+        "versions": {
+          "title": "版本",
+          "fields": {
+            "versionId": {
+              "title": "版本"
+            },
+            "note": {
+              "title": "备注"
+            },
+            "author": {
+              "title": "发布者"
+            },
+            "publishedAt": {
+              "title": "发布时间"
+            }
+          }
+        }
+      }
+    },
+    "botVersion": {
+      "title": "已发布版本",
+      "unknown": "没有此 ID 的已发布版本。",
+      "input": {
+        "versionId": {
+          "title": "版本"
+        }
+      },
+      "output": {
+        "versionId": {
+          "title": "版本"
+        },
+        "note": {
+          "title": "备注"
+        },
+        "author": {
+          "title": "发布者"
+        },
+        "publishedAt": {
+          "title": "发布时间"
+        },
+        "settings": {
+          "title": "此版本的设置",
+          "fields": {
+            "disabled": {
+              "title": "已关闭的操作"
+            },
+            "approval": {
+              "title": "按操作审批",
+              "options": {
+                "auto": "自动",
+                "manual": "手动"
+              }
+            },
+            "texts": {
+              "title": "覆盖的文本"
+            },
+            "retentionDays": {
+              "title": "对话保留时间（天）"
+            },
+            "welcome": {
+              "title": "欢迎按钮",
+              "fields": {
+                "name": {
+                  "title": "操作"
+                },
+                "arguments": {
+                  "title": "参数"
+                },
+                "title": {
+                  "title": "标签"
+                }
+              }
+            },
+            "scope": {
+              "title": "未能理解时的按钮",
+              "fields": {
+                "name": {
+                  "title": "操作"
+                },
+                "arguments": {
+                  "title": "参数"
+                },
+                "title": {
+                  "title": "标签"
+                }
+              }
+            }
+          }
+        },
+        "current": {
+          "title": "当前已发布",
+          "fields": {
+            "disabled": {
+              "title": "已关闭的操作"
+            },
+            "approval": {
+              "title": "按操作审批",
+              "options": {
+                "auto": "自动",
+                "manual": "手动"
+              }
+            },
+            "texts": {
+              "title": "覆盖的文本"
+            },
+            "retentionDays": {
+              "title": "对话保留时间（天）"
+            },
+            "welcome": {
+              "title": "欢迎按钮",
+              "fields": {
+                "name": {
+                  "title": "操作"
+                },
+                "arguments": {
+                  "title": "参数"
+                },
+                "title": {
+                  "title": "标签"
+                }
+              }
+            },
+            "scope": {
+              "title": "未能理解时的按钮",
+              "fields": {
+                "name": {
+                  "title": "操作"
+                },
+                "arguments": {
+                  "title": "参数"
+                },
+                "title": {
+                  "title": "标签"
+                }
+              }
+            }
+          }
+        },
+        "currentPublishedAt": {
+          "title": "当前设置的发布时间"
+        }
+      }
+    },
+    "botSettingsRestore": {
+      "title": "将版本恢复到草稿",
+      "unknown": "没有此 ID 的已发布版本。",
+      "input": {
+        "versionId": {
+          "title": "版本"
+        },
+        "approval": {
+          "title": "同时恢复其审批模式"
+        }
+      },
+      "output": {
+        "restored": {
+          "title": "已恢复"
+        },
+        "approvalDiffers": {
+          "title": "审批模式与该版本不同"
+        }
+      }
+    },
+    "botTexts": {
+      "title": "机器人文本",
+      "input": {
+        "key": {
+          "title": "键"
+        },
+        "search": {
+          "title": "搜索"
+        },
+        "language": {
+          "title": "语言"
+        },
+        "capability": {
+          "title": "操作"
+        },
+        "overridden": {
+          "title": "已覆盖"
+        },
+        "missing": {
+          "title": "缺少的语言"
+        }
+      },
+      "output": {
+        "texts": {
+          "title": "文本",
+          "fields": {
+            "key": {
+              "title": "键"
+            },
+            "capability": {
+              "title": "操作"
+            },
+            "code": {
+              "title": "代码中的文本"
+            },
+            "orphan": {
+              "title": "未知的键"
+            },
+            "overridden": {
+              "title": "已覆盖"
+            },
+            "values": {
+              "title": "按语言",
+              "fields": {
+                "language": {
+                  "title": "语言"
+                },
+                "default": {
+                  "title": "默认"
+                },
+                "draft": {
+                  "title": "草稿"
+                },
+                "published": {
+                  "title": "已发布"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "botScript": {
+      "title": "机器人脚本",
+      "output": {
+        "personas": {
+          "title": "用户画像",
+          "fields": {
+            "id": {
+              "title": "ID"
+            },
+            "label": {
+              "title": "名称"
+            },
+            "facts": {
+              "title": "事实"
+            }
+          }
+        },
+        "welcome": {
+          "title": "欢迎消息",
+          "fields": {
+            "id": {
+              "title": "ID"
+            },
+            "when": {
+              "title": "条件"
+            },
+            "text": {
+              "title": "文本键"
+            },
+            "audiences": {
+              "title": "显示给"
+            },
+            "undecided": {
+              "title": "可能显示给"
+            },
+            "code": {
+              "title": "代码中的按钮",
+              "fields": {
+                "name": {
+                  "title": "操作"
+                },
+                "arguments": {
+                  "title": "参数"
+                },
+                "title": {
+                  "title": "标签键"
+                },
+                "label": {
+                  "title": "标签"
+                },
+                "entry": {
+                  "title": "常见问题条目"
+                },
+                "broken": {
+                  "title": "没有目标",
+                  "options": {
+                    "capability": "未知操作",
+                    "api": "仅限 API 的操作",
+                    "entry": "未知条目"
+                  }
+                }
+              }
+            },
+            "draft": {
+              "title": "草稿中的按钮",
+              "fields": {
+                "name": {
+                  "title": "操作"
+                },
+                "arguments": {
+                  "title": "参数"
+                },
+                "title": {
+                  "title": "标签键"
+                },
+                "label": {
+                  "title": "标签"
+                },
+                "entry": {
+                  "title": "常见问题条目"
+                },
+                "broken": {
+                  "title": "没有目标",
+                  "options": {
+                    "capability": "未知操作",
+                    "api": "仅限 API 的操作",
+                    "entry": "未知条目"
+                  }
+                }
+              }
+            },
+            "published": {
+              "title": "已发布的按钮",
+              "fields": {
+                "name": {
+                  "title": "操作"
+                },
+                "arguments": {
+                  "title": "参数"
+                },
+                "title": {
+                  "title": "标签键"
+                },
+                "label": {
+                  "title": "标签"
+                },
+                "entry": {
+                  "title": "常见问题条目"
+                },
+                "broken": {
+                  "title": "没有目标",
+                  "options": {
+                    "capability": "未知操作",
+                    "api": "仅限 API 的操作",
+                    "entry": "未知条目"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "scope": {
+          "title": "未能理解时的按钮",
+          "fields": {
+            "code": {
+              "title": "代码中的按钮",
+              "fields": {
+                "name": {
+                  "title": "操作"
+                },
+                "arguments": {
+                  "title": "参数"
+                },
+                "title": {
+                  "title": "标签键"
+                },
+                "label": {
+                  "title": "标签"
+                },
+                "entry": {
+                  "title": "常见问题条目"
+                },
+                "broken": {
+                  "title": "没有目标",
+                  "options": {
+                    "capability": "未知操作",
+                    "api": "仅限 API 的操作",
+                    "entry": "未知条目"
+                  }
+                }
+              }
+            },
+            "draft": {
+              "title": "草稿中的按钮",
+              "fields": {
+                "name": {
+                  "title": "操作"
+                },
+                "arguments": {
+                  "title": "参数"
+                },
+                "title": {
+                  "title": "标签键"
+                },
+                "label": {
+                  "title": "标签"
+                },
+                "entry": {
+                  "title": "常见问题条目"
+                },
+                "broken": {
+                  "title": "没有目标",
+                  "options": {
+                    "capability": "未知操作",
+                    "api": "仅限 API 的操作",
+                    "entry": "未知条目"
+                  }
+                }
+              }
+            },
+            "published": {
+              "title": "已发布的按钮",
+              "fields": {
+                "name": {
+                  "title": "操作"
+                },
+                "arguments": {
+                  "title": "参数"
+                },
+                "title": {
+                  "title": "标签键"
+                },
+                "label": {
+                  "title": "标签"
+                },
+                "entry": {
+                  "title": "常见问题条目"
+                },
+                "broken": {
+                  "title": "没有目标",
+                  "options": {
+                    "capability": "未知操作",
+                    "api": "仅限 API 的操作",
+                    "entry": "未知条目"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "entries": {
+          "title": "常见问题条目",
+          "fields": {
+            "language": {
+              "title": "语言"
+            },
+            "key": {
+              "title": "键"
+            },
+            "question": {
+              "title": "问题"
+            },
+            "answer": {
+              "title": "答案"
+            },
+            "permission": {
+              "title": "权限"
+            },
+            "feeder": {
+              "title": "来源",
+              "options": {
+                "app": "应用",
+                "editor": "编辑器",
+                "crawl": "网站"
+              }
+            },
+            "editable": {
+              "title": "可编辑"
+            },
+            "buttons": {
+              "title": "按钮",
+              "fields": {
+                "name": {
+                  "title": "操作"
+                },
+                "arguments": {
+                  "title": "参数"
+                },
+                "title": {
+                  "title": "标签键"
+                },
+                "label": {
+                  "title": "标签"
+                },
+                "entry": {
+                  "title": "常见问题条目"
+                },
+                "broken": {
+                  "title": "没有目标",
+                  "options": {
+                    "capability": "未知操作",
+                    "api": "仅限 API 的操作",
+                    "entry": "未知条目"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "checks": {
+          "title": "检查",
+          "fields": {
+            "brokenButtons": {
+              "title": "没有目标的按钮",
+              "fields": {
+                "at": {
+                  "title": "位置"
+                },
+                "name": {
+                  "title": "操作"
+                },
+                "entry": {
+                  "title": "常见问题条目"
+                },
+                "broken": {
+                  "title": "没有目标",
+                  "options": {
+                    "capability": "未知操作",
+                    "api": "仅限 API 的操作",
+                    "entry": "未知条目"
+                  }
+                }
+              }
+            },
+            "unknownWelcome": {
+              "title": "已删除欢迎消息的按钮",
+              "fields": {
+                "id": {
+                  "title": "ID"
+                },
+                "layer": {
+                  "title": "版本",
+                  "options": {
+                    "draft": "草稿",
+                    "published": "已发布"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "botCapabilities": {
+      "title": "机器人操作",
+      "input": {
+        "days": {
+          "title": "周期（天）"
+        }
+      },
+      "output": {
+        "personas": {
+          "title": "用户画像",
+          "fields": {
+            "id": {
+              "title": "ID"
+            },
+            "label": {
+              "title": "名称"
+            }
+          }
+        },
+        "canTest": {
+          "title": "可以测试机器人"
+        },
+        "capabilities": {
+          "title": "操作",
+          "fields": {
+            "name": {
+              "title": "名称"
+            },
+            "title": {
+              "title": "标题"
+            },
+            "description": {
+              "title": "描述"
+            },
+            "browser": {
+              "title": "在页面中运行"
+            },
+            "api": {
+              "title": "仅限 API 和 MCP"
+            },
+            "readOnly": {
+              "title": "只读"
+            },
+            "destructive": {
+              "title": "破坏性"
+            },
+            "openWorld": {
+              "title": "使用外部服务"
+            },
+            "when": {
+              "title": "条件"
+            },
+            "audiences": {
+              "title": "适用于"
+            },
+            "undecided": {
+              "title": "可能适用于"
+            },
+            "dependsOn": {
+              "title": "取决于"
+            },
+            "enabled": {
+              "title": "已开启",
+              "fields": {
+                "draft": {
+                  "title": "草稿"
+                },
+                "published": {
+                  "title": "已发布"
+                }
+              }
+            },
+            "approval": {
+              "title": "审批",
+              "fields": {
+                "draft": {
+                  "title": "草稿",
+                  "options": {
+                    "auto": "自动",
+                    "manual": "手动"
+                  }
+                },
+                "published": {
+                  "title": "已发布",
+                  "options": {
+                    "auto": "自动",
+                    "manual": "手动"
+                  }
+                },
+                "draftSource": {
+                  "title": "草稿设置来源",
+                  "options": {
+                    "code": "代码",
+                    "editor": "编辑器"
+                  }
+                },
+                "publishedSource": {
+                  "title": "已发布设置来源",
+                  "options": {
+                    "code": "代码",
+                    "editor": "编辑器"
+                  }
+                },
+                "code": {
+                  "title": "代码默认值",
+                  "options": {
+                    "auto": "自动",
+                    "manual": "手动"
+                  }
+                },
+                "manual": {
+                  "title": "可手动审批"
+                }
+              }
+            },
+            "calls": {
+              "title": "执行次数"
+            },
+            "errors": {
+              "title": "错误"
+            },
+            "inputSchema": {
+              "title": "输入架构"
+            },
+            "outputSchema": {
+              "title": "输出架构"
+            }
+          }
         }
       }
     },
@@ -774,6 +2165,34 @@
         "title": "最后条目",
         "description": "此页的最后一个条目：作为“起始位置”传入即可读取下一页"
       }
+    },
+    "testMode": {
+      "blocked": "测试：“{{name}}”未执行（写入类操作在测试模式下关闭）。"
+    },
+    "personOnly": {
+      "refused": "只有人可以执行此操作，代理不能。"
+    },
+    "entity": {
+      "browse": {
+        "title": "{{entities}}：列表",
+        "description": "列出{{entities}}，按字段筛选并排序，逐页显示（无需匹配描述）"
+      },
+      "search": {
+        "title": "{{entities}}：找到合适的",
+        "description": "描述在{{entities}}中寻找的内容，以获得最合适的结果"
+      },
+      "get": {
+        "title": "{{entity}}：详情",
+        "description": "{{entity}}：按 ID 读取一条，包含你可以看到的所有字段。"
+      },
+      "update": {
+        "title": "{{entity}}：编辑",
+        "description": "{{entity}}：按 ID 修改一条的字段。"
+      },
+      "notFound": "未找到此 ID 对应的内容。",
+      "invalid": "此值不适合该字段。",
+      "duplicate": "另一行已有此值。",
+      "nothingToUpdate": "没有要修改的内容：请至少发送一个字段。"
     }
   }
 }

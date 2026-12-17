@@ -84,9 +84,7 @@ export class NextBlogContentHandler extends BaseNextHandler {
     try {
       const data = await this.getDiscoveryData();
 
-      if (this.options.verbose) {
-        this.logDiscoveryResults(data);
-      }
+      this.logDiscoveryResults(data);
 
       await this.generateSpecificFiles(data);
 
@@ -111,7 +109,7 @@ export class NextBlogContentHandler extends BaseNextHandler {
   }
 
   logDiscoveryResults(data) {
-    this.logger.info(`📝 Blog: ${data.files.length} .md file(s) found`);
+    this.logger.verbose(`Blog: ${data.files.length} .md file(s) found`);
   }
 
   getGenerationSummary(data) {

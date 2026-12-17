@@ -11,6 +11,9 @@
  *   schema; leaving draft for a visible status checks the whole record.
  * - Rule 6: any other status (custom included) is strict.
  * - Rule 8: keys the entity does not have are reported (`unknownKeys`), not written.
+ * - Rule 9: a required field the caller may not write is neither demanded by the publish
+ *   check nor refused empty: sites that know the caller validate with its schemas
+ *   (`writeSchemasFor`, writer.ts, on the stored row).
  *
  * The status only changes when the patch sends one: the row's status is then the stored
  * one, so the stored row is needed unless the patch sends a hidden non-draft status.
@@ -82,7 +85,8 @@ export function updateCheck(
 /**
  * Validates one update (rules 2, 5, 6, 8).
  *
- * @param schemas - `createSchemas(entity)` (or the form's projection of it)
+ * @param schemas - `createSchemas(entity)` (or the form's projection of it); the caller's
+ *   (`writeSchemasFor`, rule 9) where the caller is known
  * @param input - Id, patch, stored row
  * @returns The prepared write: `written` holds the parsed values of the sent keys (never `id`)
  * @throws {DoNotDevError} `internal` when the stored row is needed and missing (a caller bug: read it first)

@@ -9,6 +9,9 @@
  * @author AMBROISE PARK Consulting
  */
 
+/** Set by `dndev dev --verbose`. */
+const VERBOSE = process.env.DNDEV_VERBOSE === 'true';
+
 /**
  * Shared defaults for options that are identical across Vite and Next.js.
  * Both vite/options.js and next/options.js spread these into their DEFAULT_OPTIONS.
@@ -21,12 +24,12 @@ export const SHARED_DEFAULTS = {
    */
   debug: false,
   /**
-   * Verbose logging (opt-out)
-   * - Configuration/search paths: WHERE we're looking (PathResolver values, resolved paths)
+   * Verbose logging (opt-in)
+   * - What each discovery found, configuration and search paths
    * - NOT individual discovered items (those are debug level)
-   * - Default: true (shown by default), auto-disabled in CI for clean logs
+   * - Default: false; `dndev dev --verbose` turns it on (DNDEV_VERBOSE)
    */
-  verbose: process.env.CI !== 'true',
+  verbose: VERBOSE,
 
   /** SEO options — shared across Vite and Next.js */
   seo: {
@@ -51,7 +54,7 @@ export const SHARED_DEFAULTS = {
 
   /** Discovery options */
   discovery: {
-    verbose: true,
+    verbose: VERBOSE,
     cacheTimeout: 60000, // 1 minute default
     fileLogging: false,
     logDir: '.dndev-logs',

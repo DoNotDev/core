@@ -874,6 +874,24 @@ export interface OAuthConsentRequest {
 }
 
 /**
+ * An OAuth client (an agent) the signed-in user allowed to act for them, as their account page
+ * lists it (`AuthProvider.listOAuthGrants`). The name is the client's own claim; its site
+ * (`clientUri`) is shown with it.
+ *
+ * @since 0.5.0
+ */
+export interface OAuthGrant {
+  /** The client's id: what `revokeOAuthGrant` takes */
+  clientId: string;
+  /** The client's name, as it registered */
+  clientName: string;
+  /** The client's site, as it registered; null when it gave none */
+  clientUri: string | null;
+  /** When the user allowed it (ISO 8601) */
+  grantedAt: string;
+}
+
+/**
  * Response of the admin-only `listAuthUsers` server function: every account.
  *
  * @since 0.3.3
@@ -1094,6 +1112,26 @@ export interface AuthProvider {
    * @since 0.5.0
    */
   denyOAuthConsent?(authorizationId: string): Promise<void>;
+
+  /**
+   * The OAuth clients (agents) the signed-in user allowed (Supabase:
+   * `auth.oauth.listGrants`); absent for providers without an OAuth 2.1 server.
+   *
+   * @returns The grants, newest first
+   * @throws DoNotDevError (via `wrapAuthError`; no session, server off)
+   * @since 0.5.0
+   */
+  listOAuthGrants?(): Promise<OAuthGrant[]>;
+
+  /**
+   * Take back a grant (Supabase: `auth.oauth.revokeGrant`): the client's sessions end and its
+   * tokens stop working at once.
+   *
+   * @param clientId - The grant's `clientId`
+   * @throws DoNotDevError (via `wrapAuthError`)
+   * @since 0.5.0
+   */
+  revokeOAuthGrant?(clientId: string): Promise<void>;
 
   sendSignInLinkToEmail(
     email: string,
@@ -1318,6 +1356,13 @@ export interface AuthAPI {
    */
   approveOAuthConsent: (authorizationId: string) => Promise<void>;
   denyOAuthConsent: (authorizationId: string) => Promise<void>;
+  /**
+   * The agents the signed-in user allowed (`AuthProvider.listOAuthGrants`), and taking one
+   * back (`AuthProvider.revokeOAuthGrant`). Throw when the provider does not implement them.
+   * @since 0.5.0
+   */
+  listOAuthGrants: () => Promise<OAuthGrant[]>;
+  revokeOAuthGrant: (clientId: string) => Promise<void>;
   getEmailVerificationStatus: () => Promise<{ status: string }>;
   isEmailVerificationEnabled: () => Promise<boolean>;
   sendSignInLinkToEmail: (email: string, settings?: any) => Promise<void>;

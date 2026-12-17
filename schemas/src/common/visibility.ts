@@ -117,10 +117,9 @@ import {
 // Import from: import { isFieldVisible, getVisibleFields } from '@donotdev/utils';
 // Or for server: import { isFieldVisible, getVisibleFields } from '@donotdev/utils/server';
 //
-// Uses hasRoleAccess() for hierarchical visibility check:
-// - guest < user < admin < super
-// - technical: admins+ only
-// - hidden: never exposed
+// A field's visibility is an audience evaluated for a Caller (`audienceVerdict`, utils
+// audience.ts): role shorthands keep the hierarchy guest < user < admin < super;
+// technical: admins+ only; hidden: never exposed; rule form: role, tier, owner, tenantRole.
 
 /**
  * Type-safe base fields that all entities inherit

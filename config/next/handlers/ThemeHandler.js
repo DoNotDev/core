@@ -65,8 +65,8 @@ export class NextThemeHandler extends BaseNextHandler {
       );
     }
 
-    this.logger.info(
-      `🎨 Themes: ${totalThemes} discovered${customThemes > 0 ? ` (${customThemes} custom)` : ''}`
+    this.logger.verbose(
+      `Themes: ${totalThemes} discovered${customThemes > 0 ? ` (${customThemes} custom)` : ''}`
     );
   }
 

@@ -658,14 +658,27 @@
       "loading": "Loading authentication..."
     },
     "oauthConsent": {
-      "title": "Allow {{client}}?",
-      "description": "{{client}} asks to act for you on this account.",
-      "rights": "This app will be able to do everything you can do here, as you.",
-      "redirect": "Your answer is sent to: {{host}}",
-      "approve": "Allow",
-      "deny": "Deny",
+      "heading": "Authorize an app",
+      "title": "{{client}} wants to connect to {{app}}",
+      "rights": "It will be able to do everything you can do in {{app}}.",
+      "signedInAs": "Signed in as",
+      "approve": "Connect",
+      "deny": "Cancel",
+      "disconnectNote": "You can disconnect it at any time in My account.",
+      "redirect": "You'll be sent back to {{host}}",
       "loading": "Loading the request...",
       "invalid": "This authorization request is missing, unknown or expired. Start again from the app that sent you here."
+    },
+    "connectedAgents": {
+      "title": "Connected agents",
+      "description": "AI apps you allowed to act for you on this account, with your rights.",
+      "empty": "No agent is connected to your account.",
+      "grantedAt": "Connected on {{date}}",
+      "disconnect": "Disconnect",
+      "disconnected": "{{client}} is disconnected: it can no longer act for you.",
+      "loadFailed": "The connected agents could not be loaded.",
+      "disconnectFailed": "{{client}} could not be disconnected. Try again.",
+      "loading": "Loading the connected agents..."
     }
   },
   "canvas": {
@@ -705,7 +718,13 @@
   },
   "seo": {
     "llmsPages": "Pages",
-    "llmsBlog": "Blog"
+    "llmsBlog": "Blog",
+    "llmsAgents": "For AI agents",
+    "llmsAgentsIntro": "This site has an MCP server: {{url}}. A connected AI agent acts for one account of the site, with exactly that account's rights.",
+    "llmsAgentsConnect": "To connect, add this URL to your MCP client (Claude Code: `claude mcp add --transport http {{name}} {{url}}`). The client then opens the site's sign-in page (OAuth): the account holder signs in and allows the agent.",
+    "llmsAgentsAccounts": "Accounts: {{audiences}}. Sign in or create one at {{url}}.",
+    "llmsAgentsSignIn": "Sign in or create an account at {{url}}.",
+    "llmsAgentsCapabilities": "What a connected agent can do:"
   },
   "adminLanding": {
     "contactSupport": "Contact Support",

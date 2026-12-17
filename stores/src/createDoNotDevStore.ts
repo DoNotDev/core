@@ -11,8 +11,8 @@
 
 import { create } from 'zustand';
 import type { Mutate, StateCreator, StoreApi, UseBoundStore } from 'zustand';
-import { devtools, persist } from 'zustand/middleware';
-import type { PersistOptions } from 'zustand/middleware';
+import { createJSONStorage, devtools, persist } from 'zustand/middleware';
+import type { PersistOptions, PersistStorage } from 'zustand/middleware';
 
 import type { BaseStoreActions, BaseStoreState } from '@donotdev/types';
 import { isClient, isDev } from '@donotdev/utils';
@@ -44,7 +44,10 @@ export interface DoNotDevPersistOptions {
    * store's first completed hydration are ignored (`skipHydration` is respected).
    * Lifecycle stores keep `_hasHydrated: true` through the sync, and actions keep
    * their identity (saved JSON holds no functions; the merge keeps current ones).
-   * A rehydration never writes storage, so tabs cannot echo each other.
+   * A tab writes storage only when a persisted field changed in that tab: neither a
+   * rehydration nor a later change of unpersisted state writes another tab's value back,
+   * which would undo what that tab wrote since. A field counts as unchanged when
+   * `partialize` returns the same value for it (by reference).
    *
    * Requires a `localStorage`-backed storage (Zustand's default): `sessionStorage`
    * is per tab, and custom storages (IndexedDB, cookies) fire no `storage` event.
@@ -80,6 +83,64 @@ function rehydrateOnOtherTabWrites(
   window.addEventListener('storage', (event: StorageEvent) => {
     if (event.key === key && canSync()) void rehydrate();
   });
+}
+
+/** Same persisted fields, each the same value (by reference). */
+function sameFields(a: object, b: object): boolean {
+  const left = Object.entries(a);
+  const right = new Map(Object.entries(b));
+  return left.length === right.size && left.every(([key, value]) => right.has(key) && Object.is(right.get(key), value));
+}
+
+/**
+ * Persist options of a store kept in step across tabs: it writes only what this tab changed.
+ * Zustand writes on every `set`, persisted field or not: a tab that had just read another
+ * tab's write wrote that copy back, over what the other tab had written meanwhile.
+ *
+ * @param options - The store's Zustand persist options
+ * @returns The same options, their storage skipping a write that changes nothing
+ */
+function writingOwnChanges<S extends object>(
+  options: PersistOptions<S, Partial<S>>
+): PersistOptions<S, Partial<S>> {
+  const storage = options.storage ?? createJSONStorage<Partial<S>>(() => window.localStorage);
+  // no storage (server): persist warns on a write, as without this
+  if (!storage) return options;
+  const partialize = options.partialize ?? ((state: S): Partial<S> => state);
+  /** The persisted fields as last read from or written to storage by this tab. */
+  let stored: { fields: Partial<S>; version?: number } | null = null;
+  let found = false;
+  const own: PersistStorage<Partial<S>> = {
+    getItem: (name) => {
+      const read = (value: Awaited<ReturnType<typeof storage.getItem>>) => {
+        found = value !== null;
+        return value;
+      };
+      const value = storage.getItem(name);
+      return value && 'then' in value ? value.then(read) : read(value);
+    },
+    setItem: (name, value) => {
+      if (stored && stored.version === value.version && sameFields(stored.fields, value.state)) return;
+      const written = storage.setItem(name, value);
+      stored = { fields: value.state, version: value.version };
+      return written;
+    },
+    removeItem: (name) => {
+      stored = null;
+      return storage.removeItem(name);
+    },
+  };
+  return {
+    ...options,
+    storage: own,
+    onRehydrateStorage: (before) => {
+      const after = options.onRehydrateStorage?.(before);
+      return (state, error) => {
+        stored = state && found ? { fields: partialize({ ...state }), version: options.version ?? 0 } : null;
+        after?.(state, error);
+      };
+    },
+  };
 }
 
 /**
@@ -195,7 +256,8 @@ export function createDoNotDevStore<T extends object>(
 
     let store: UseBoundStore<StoreApi<T>>;
     if (persistOptions) {
-      const { syncAcrossTabs, ...zustandOptions } = persistOptions;
+      const { syncAcrossTabs, ...given } = persistOptions;
+      const zustandOptions = syncAcrossTabs ? writingOwnChanges(given) : given;
       const persisted =
         isDev() && isClient()
           ? create<T>()(devtools(persist(creator, zustandOptions), { name }))
@@ -333,7 +395,8 @@ export function createDoNotDevStore<T extends object>(
   let store: UseBoundStore<StoreApi<T & DoNotDevStore>>;
 
   if (persistOptions) {
-    const { syncAcrossTabs, ...zustandOptions } = persistOptions;
+    const { syncAcrossTabs, ...given } = persistOptions;
+    const zustandOptions = syncAcrossTabs ? writingOwnChanges(given) : given;
     const persistedCreator = persist(wrappedCreator, {
       ...zustandOptions,
       // Hydration status belongs to this factory, never to a saved snapshot.

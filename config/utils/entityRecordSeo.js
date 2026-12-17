@@ -112,7 +112,8 @@ export function entityReadSchemas(entities, routes, createSchemas) {
  * READ_RULES.notices.filter(new Date()); // [{ field: 'status', operator: 'not-in', ... }, { field: 'endsOn', operator: '>=', value: '2026-12-07' }]
  */
 export function entityReadRules(entities, routes, core, onExpiry) {
-  const guest = { role: 'guest', uid: null };
+  // A signed-out visitor (`guestCaller()` of @donotdev/core): no session, lowest tier, no tenant
+  const guest = { uid: null, role: 'guest', tier: 'free', memberships: [] };
   // No prototype: any collection name (`__proto__` included) is an own key
   const rules = Object.create(null);
   for (const route of routes) {

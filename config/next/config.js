@@ -13,6 +13,14 @@ import {
   buildFinalConfig,
 } from './configBuilder.js';
 import { runDiscoveries, isBuildComplete } from './discoveryOrchestrator.js';
+import {
+  agentLinkHeaderRule,
+  agentRewrites,
+  hasAgentServer,
+  MCP_PATH_ENV,
+  withAgentRewrites,
+} from './agentAccess.js';
+import { applyBrowserslistDefault } from './browserslistDefault.js';
 import { createHandlers } from './handlerFactory.js';
 import { migrateNextFiles } from './nextFiles.js';
 import { mergeOptions, normalizeOptions } from './options.js';
@@ -31,6 +39,7 @@ import { PathResolver } from '../utils/PathResolver.js';
 import { isDeployBuild } from '../utils/SEOGenerator.js';
 import { resolveAppMoneyFormat } from '../utils/moneyFormat.js';
 import { resolveAppTimeZone } from '../utils/timeZone.js';
+import { MCP_PATH } from '../utils/agentAccess.js';
 
 /**
  * Module-level cache for Next.js config.
@@ -154,16 +163,18 @@ function defineNextConfig(userOptions = {}) {
 
   // CRITICAL: Resolve appRoot BEFORE creating handlers
   const { appRoot, appRootSet } = resolveAppRoot({ logger, debug });
+  // Browser support floor: framework default unless the app has its own browserslist
+  if (appRootSet) applyBrowserslistDefault(appRoot);
   // Routing mode resolved once (SSOT) — build log, Next file marker and pageExtensions.
   const routingMode = routeOptions?.routingMode || 'app';
 
   // Framework-level logging (skip on Turbopack's second worker — marker already set)
   const isSecondPass = appRootSet && isBuildComplete(appRoot);
   if (!isSecondPass) {
-    logger.info(
-      `\n🏗️  DnDev Framework - Building for ${mode}${buildId ? ` [build:${buildId}]` : ''}`
+    logger.verbose(
+      `\nDnDev Framework - Building for ${mode}${buildId ? ` [build:${buildId}]` : ''}`
     );
-    logger.info(`   Platform: Next.js | Routing: ${routingMode}\n`);
+    logger.verbose(`   Platform: Next.js | Routing: ${routingMode}\n`);
   }
 
   // Set NEXT_PUBLIC_APP_URL for dev mode only
@@ -189,6 +200,26 @@ function defineNextConfig(userOptions = {}) {
   // manifest carries it to the SEO head, the generated sitemap / llms.txt routes to their URLs.
   const trailingSlash = nextConfigOptions.trailingSlash === true;
 
+  // Agent access (decision 2026-12-14-agent-access, agentAccess.js): the app's `ai` function
+  // serves an MCP server, so the framework routes /mcp (before the app's own rewrites, which
+  // the generated proxy then passes through too), writes llms.txt's « For AI agents » and the
+  // page hint, and tells the client (the account page's connected agents).
+  const agentServer = appRootSet && hasAgentServer(PathResolver.getInstance());
+  const appRewrites = agentServer
+    ? withAgentRewrites(
+        nextConfigOptions.rewrites,
+        agentRewrites(process.env.NEXT_PUBLIC_SUPABASE_URL)
+      )
+    : nextConfigOptions.rewrites;
+  if (agentServer) {
+    process.env[MCP_PATH_ENV] = MCP_PATH;
+    if (nextConfigOptions.output === 'export') {
+      throw new Error(
+        `[dndev] output: 'export' cannot serve ${MCP_PATH}: a static export has no rewrites, and the app's "ai" function has an MCP server.`
+      );
+    }
+  }
+
   // Create all handlers
   const handlers = createHandlers({
     debug,
@@ -213,20 +244,30 @@ function defineNextConfig(userOptions = {}) {
       // Link-preview image of pages without one (same default as AutoMetaTags)
       defaultImage: appConfig?.seo?.defaultImage,
       defaultNamespace: appConfig?.seo?.defaultNamespace,
-      // The app's own rewrites: the generated proxy must let their sources through
-      appRewrites: nextConfigOptions.rewrites,
+      // The app's own rewrites (and the MCP server's): the generated proxy must let their sources through
+      appRewrites,
     },
     themeOptions,
     i18nOptions: appI18nOptions,
     assetOptions,
-    // Same cache lifetime for the sitemap / llms.txt routes as for the pages
-    seoOptions: { ...seoOptions, revalidate: appConfig?.revalidate, trailingSlash },
+    // Same cache lifetime for the sitemap / llms.txt routes as for the pages; `agents`: the
+    // « For AI agents » section of llms.txt
+    seoOptions: {
+      ...seoOptions,
+      revalidate: appConfig?.revalidate,
+      trailingSlash,
+      agents: agentServer,
+    },
     // appConfig.app feeds the web app manifest (name, short_name, description)
     pwaOptions: { ...pwaOptions, app: extractedApp },
     isDev,
     logger,
     // Note: appUrl removed - handlers read from process.env.NEXT_PUBLIC_APP_URL directly
   });
+
+  // The page hint points to llms.txt: only when the app serves one (SEO on, llms.txt on)
+  const agentHint = agentServer && handlers.seoHandler.servesLlmsTxt();
+  handlers.routeHandler?.useAgentHint(agentHint);
 
   // Build Next.js configuration function. Next calls it with (phase, { defaultConfig }):
   // the app's own Next options are the passthrough keys of defineNextConfig (nextConfigOptions).
@@ -250,6 +291,8 @@ function defineNextConfig(userOptions = {}) {
       );
     }
 
+    const isFirstRun = appRootSet && !isBuildComplete(appRoot);
+
     // Run all discoveries (once per build)
     // runDiscoveries() handles its own guard via .dndev-build marker file
     // (works across Turbopack's separate worker processes).
@@ -272,14 +315,17 @@ function defineNextConfig(userOptions = {}) {
     const safeNextConfigOptions = nextConfigOptions;
 
     const {
-      rewrites: originalRewrites,
+      rewrites: _appRewrites,
       redirects: originalRedirects,
       headers: originalHeaders,
       ...restNextConfig
     } = safeNextConfigOptions;
 
+    // The app's rewrites, the MCP server's first: an app rewrite of an MCP source fails here
+    // (createRewritesConfig would log it and serve none)
+    if (agentServer) await appRewrites();
     const rewritesConfig = createRewritesConfig({
-      originalRewrites,
+      originalRewrites: appRewrites,
       handlers: [
         handlers.routeHandler,
         handlers.themeHandler,
@@ -325,7 +371,10 @@ function defineNextConfig(userOptions = {}) {
     const headersConfig = isStaticExport
       ? null
       : createHeadersConfig({
-          policyRules: isDev ? [] : policyRules,
+          // The agents' page hint as a Link header, after the policy's (agentAccess.js)
+          policyRules: isDev
+            ? []
+            : [...policyRules, ...(agentHint ? [agentLinkHeaderRule()] : [])],
           originalHeaders,
         });
 
@@ -359,14 +408,14 @@ function defineNextConfig(userOptions = {}) {
 
     logger.debug('Next.js config generated');
 
-    // Log final paths (skip on second Turbopack worker)
-    if (appRootSet && !isSecondPass) {
+    // Final paths, once (Next calls this function again after the discoveries)
+    if (isFirstRun) {
       const appName = extractedApp?.name || 'app';
-      logger.info(`Name: ${appName}`);
-      logger.info(
+      logger.verbose(`Name: ${appName}`);
+      logger.verbose(
         `URL: ${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}`
       );
-      logger.info(`App root (final): ${pathResolver.getAppRoot()}`);
+      logger.verbose(`App root (final): ${pathResolver.getAppRoot()}`);
     }
 
     return mergedConfig;

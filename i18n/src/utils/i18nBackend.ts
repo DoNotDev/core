@@ -2,24 +2,19 @@
 
 /**
  * @fileoverview Unified i18next backend
- * @description Single backend class for translation loading — replaces PatternBackend + PatternBasedLoader + TranslationCache.
+ * @description i18next's entry to the translation sources, for the loads i18next starts
+ * itself (`loadNamespaces`, react-i18next): inline content (eager namespaces) at once,
+ * lazy chunks through the shared loader (`fetchTranslations`, one request per namespace
+ * and language however many callers). The framework's own loads (render, idle, language
+ * switch, chunk failure recovery) live in `namespaceLoading.ts`.
  *
- * Handles:
- * - Inline content (eager namespaces) → returned synchronously from config
- * - Lazy content → loaded via import() loaders from virtual module
- * - In-flight dedup → prevents duplicate requests for same ns+lang
- * - Error TTL caching → prevents retry-storm on broken chunks (5min circuit breaker)
- *
- * @version 0.1.0
+ * @version 0.2.0
  * @since 0.0.1
  * @author AMBROISE PARK Consulting
  */
 
-import {
-  getTranslationContent,
-  getTranslationLoaders,
-  unwrapTranslationModule,
-} from './config';
+import { getTranslationContent } from './config';
+import { fetchTranslations } from './namespaceLoading';
 
 interface ReadCallback {
   (error: Error | null, data: unknown): void;
@@ -35,9 +30,6 @@ interface ReadCallback {
 export class I18nBackend {
   type: 'backend' = 'backend';
 
-  private loading = new Map<string, Promise<unknown>>();
-  private errors = new Map<string, { error: Error; ts: number }>();
-
   /** Required by i18next backend protocol — called during instance.init() */
   init() {}
 
@@ -45,10 +37,9 @@ export class I18nBackend {
    * Load translations for a namespace+language pair
    *
    * Resolution order:
-   * 1. Error cache (5min TTL) — fast-fail for known-broken chunks
-   * 2. Inline content — eager namespaces already in config.content
-   * 3. In-flight dedup — join existing load for same ns+lang
-   * 4. Lazy loader — import() call from virtual module → async chunk
+   * 1. Inline content — eager namespaces already in config.content
+   * 2. Lazy chunk — the shared loader (joins a request in flight); a namespace
+   *    without any chunk in that language reads as empty
    */
   read(language: string, namespace: string, callback: ReadCallback) {
     if (!language || !namespace) {
@@ -58,41 +49,14 @@ export class I18nBackend {
       );
     }
 
-    // 1. Check error cache (5min TTL circuit breaker)
-    const key = `${language}:${namespace}`;
-    const cached = this.errors.get(key);
-    if (cached && Date.now() - cached.ts < 5 * 60 * 1000) {
-      return callback(cached.error, {});
-    }
-
-    // 2. Check inline content (eager namespaces)
     const inline = getTranslationContent()?.[namespace]?.[language];
     if (inline) return callback(null, inline);
 
-    // 3. Deduplicate in-flight requests
-    const existing = this.loading.get(key);
-    if (existing) {
-      existing.then((d) => callback(null, d)).catch((e) => callback(e, {}));
-      return;
-    }
-
-    // 4. Load from lazy loaders (import() calls from virtual module)
-    const loader = getTranslationLoaders()?.[namespace]?.[language];
-    if (!loader || typeof loader !== 'function') return callback(null, {});
-
-    const promise = loader()
-      .then((m: unknown) => {
-        const data = unwrapTranslationModule(m);
-        this.loading.delete(key);
-        callback(null, data);
-        return data;
-      })
-      .catch((error: Error) => {
-        this.loading.delete(key);
-        this.errors.set(key, { error, ts: Date.now() });
-        callback(error, {});
-      });
-
-    this.loading.set(key, promise);
+    const request = fetchTranslations(namespace, language);
+    if (!request) return callback(null, {});
+    request.then(
+      (translations) => callback(null, translations),
+      (error: Error) => callback(error, {})
+    );
   }
 }

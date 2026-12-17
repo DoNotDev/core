@@ -9,6 +9,8 @@
  * @author AMBROISE PARK Consulting
  */
 
+import { isPublicPage } from './pageAuth.js';
+
 /**
  * Expand dynamic blog routes (/blog/:slug) into concrete route objects with SEO metadata
  * from the posts' frontmatter: the blog index, then one route per post.
@@ -100,7 +102,7 @@ export function createRouteManifestStore() {
 }
 
 /**
- * Filter routes to only public (non-auth, non-dynamic) routes
+ * Filter routes to only public (`isPublicPage`, core `pageAuth.ts`), non-dynamic routes
  * @param {Array} routes - Parsed route objects
  * @returns {string[]} Array of public route paths
  */
@@ -108,8 +110,8 @@ export function getPublicStaticRoutes(routes) {
   return routes
     .filter((route) => {
       const path = route.path || route;
-      // Skip auth-protected routes
-      if (route.auth && route.auth.required) return false;
+      // Skip guarded routes
+      if (!isPublicPage(route.auth)) return false;
       // Skip dynamic :param routes
       if (typeof path === 'string' && path.includes(':')) return false;
       return true;

@@ -1,0 +1,4 @@
+{
+  "name": "引导回答",
+  "namePlural": "$t(ai:chatbotAdmin.console.script.entries)"
+}

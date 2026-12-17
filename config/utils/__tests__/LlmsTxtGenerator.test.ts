@@ -340,6 +340,73 @@ describe('llms.txt route (Next): build source → runtime buildLlmsTxt', () => {
       expect(url.startsWith(`](${BASE}/`)).toBe(true);
     }
   });
+
+  // Decision 2026-12-14-agent-access (D1): the app's ai function has an MCP server
+  it('with agents: « For AI agents » first, from the ai function’s summary read at request time', async () => {
+    const agentsLabels = {
+      llmsAgents: 'Pour les agents IA',
+      llmsAgentsIntro: 'Serveur MCP : {{url}}.',
+      llmsAgentsConnect: '`claude mcp add --transport http {{name}} {{url}}`',
+      llmsAgentsAccounts: 'Comptes : {{audiences}}. {{url}}',
+      llmsAgentsSignIn: 'Connexion : {{url}}',
+      llmsAgentsCapabilities: 'Ce qu’un agent connecté peut faire :',
+    };
+    const translations = {
+      ...TRANSLATIONS,
+      dndev: { fr: { seo: { ...TRANSLATIONS.dndev.fr.seo, ...agentsLabels } } },
+    };
+    const source = getLlmsTxtSource({
+      siteName: 'Boutique SOHEE',
+      baseUrl: BASE,
+      sitemapRoutes: [{ path: '/' }],
+      routes: [ROUTES[0]],
+      translations,
+      language: 'fr',
+      defaultNamespace: 'home',
+      agents: true,
+    });
+    expect(source.agents).toMatchObject({ heading: 'Pour les agents IA', name: 'boutique-sohee' });
+    // A missing label fails the build
+    expect(() =>
+      getLlmsTxtSource({
+        siteName: 'Boutique',
+        baseUrl: BASE,
+        sitemapRoutes: [],
+        routes: [],
+        translations: TRANSLATIONS,
+        language: 'fr',
+        defaultNamespace: 'home',
+        agents: true,
+      })
+    ).toThrow(/seo\.llmsAgents missing/);
+
+    const fetch = vi.fn(async () =>
+      new Response(
+        JSON.stringify({ resource: `${BASE}/mcp`, accounts: [{ label: 'Pro' }], capabilities: [{ title: 'Mes commandes', audiences: ['Pro'] }] })
+      )
+    );
+    vi.stubGlobal('fetch', fetch);
+    try {
+      const context = {
+        trailingSlash: false,
+        formatTrailingSlash,
+        entities: {},
+        deriveEntitySeo,
+      };
+      const text = await buildLlmsTxt({
+        ...JSON.parse(JSON.stringify(source)),
+        ...context,
+        agentsUrl: 'https://x.supabase.co/functions/v1/ai/agents',
+      });
+      expect(text.startsWith(['# Boutique SOHEE', '', '## Pour les agents IA', '', `Serveur MCP : ${BASE}/mcp.`].join('\n'))).toBe(true);
+      expect(text).toContain(`\`claude mcp add --transport http boutique-sohee ${BASE}/mcp\``);
+      expect(text).toContain('- **Mes commandes** (Pro)');
+      expect(text.indexOf('## Pour les agents IA')).toBeLessThan(text.indexOf('## Pages'));
+      await expect(buildLlmsTxt({ ...source, ...context })).rejects.toThrow(/no agentsUrl/);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
 
 describe('formatLlmsTxt', () => {

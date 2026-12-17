@@ -171,7 +171,7 @@ export default envData;
   logStats: (envData, icon, logger) => {
     const count = Object.keys(envData.env).length;
     if (logger) {
-      logger.info(`${icon} Env: ${count} VITE_* variables`);
+      logger.verbose(`Env: ${count} VITE_* variables`);
     }
   },
 };

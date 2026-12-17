@@ -20,7 +20,7 @@ import { PathResolver } from '../../utils/PathResolver.js';
  * @returns {Object} Vite plugin
  */
 export function createPeerDependencyResolverPlugin(options = {}) {
-  const { debug = false, verbose = true } = options;
+  const { debug = false, verbose = false } = options;
   const logger = createLogger('peer-dependency-resolver', debug, verbose);
 
   return {

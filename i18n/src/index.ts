@@ -21,12 +21,22 @@ export { getI18nInstance } from './instance.vite';
 export * from './components';
 
 // Utils
-export { useLanguageSelector } from './utils/languageSelector';
+export { preloadLanguage, useLanguageSelector } from './utils/languageSelector';
 export {
   LanguageNavigationProvider,
   useLanguageNavigate,
+  useLanguagePrefetch,
 } from './utils/languageNavigation';
-export type { LanguageNavigate } from './utils/languageNavigation';
+export type {
+  LanguageNavigate,
+  LanguagePrefetch,
+} from './utils/languageNavigation';
+// Server render → hydration: the lazy namespaces a server render read, in the page's HTML
+export {
+  createTranslationRecorder,
+  TRANSLATION_SCRIPT_ATTRIBUTE,
+} from './utils/namespaceLoading';
+export type { TranslationRecorder } from './utils/namespaceLoading';
 export { getSupportedLanguages } from './utils/languages';
 export {
   getLanguageRouting,

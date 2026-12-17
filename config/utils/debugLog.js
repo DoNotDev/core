@@ -1,6 +1,6 @@
 /**
  * @fileoverview Debug Logging Utility
- * @description Enterprise-grade logging system with multiple log levels for debugging, verbose output, info, warnings, and errors. Uses @clack/prompts for CLI output (not stripped by bundler unlike console.log).
+ * @description Enterprise-grade logging system with multiple log levels for debugging, verbose output, info, warnings, and errors. One plain line per message through @clack/prompts (not stripped by bundler unlike console.log), without its rail.
  *
  * @version 0.0.1
  * @since 0.0.1
@@ -43,13 +43,35 @@ function colorize(text, color) {
   return `${color}${text}${colors.reset}`;
 }
 
+/** Print a message as is: no rail, no blank line around it. */
+function print(text) {
+  clack.log.message(text, { withGuide: false, spacing: 0 });
+}
+
+/** Information, aligned under the lines `dn` prints. */
+function printInfo(text) {
+  print(text.replace(/^\n+|\s+$/g, '').replace(/^/gm, '   '));
+}
+
+/** A warning: `▲` on a terminal, `WARN` when the output is read by a program. */
+function printWarning(text) {
+  const mark = process.stdout.isTTY === true ? '▲' : 'WARN';
+  print(colorize(`${mark} ${text.trim()}`, colors.brightYellow));
+}
+
+/** An error: `■` on a terminal, `ERROR` when the output is read by a program. */
+function printError(text) {
+  const mark = process.stdout.isTTY === true ? '■' : 'ERROR';
+  print(colorize(`${mark} ${text.trim()}`, colors.brightRed));
+}
+
 /**
  * Creates a debug logger for a specific namespace
  *
  * Enterprise-grade logging system with 5 levels:
  * - debug (opt-in): Detailed troubleshooting - individual files, timing, internal operations
- * - verbose (opt-out): Configuration/search paths - WHERE we're looking, NOT individual items
- * - info (always): High-level operations and discoveries - WHAT was found (counts, summaries)
+ * - verbose (opt-in, `dndev dev --verbose`): what each discovery found, configuration and search paths
+ * - info (always): the startup line and build results
  * - warn (always): Potential problems
  * - error (always): Failures
  *
@@ -125,7 +147,7 @@ export function createLogger(namespace, debug, verbose, options = {}) {
         if (fileLogging) {
           writeToFile('DEBUG', msg, args);
         } else {
-          clack.log.message(colorize(formatMsg(msg, args), colors.gray));
+          printInfo(colorize(formatMsg(msg, args), colors.gray));
         }
       }
     },
@@ -139,7 +161,7 @@ export function createLogger(namespace, debug, verbose, options = {}) {
         if (fileLogging) {
           writeToFile('VERBOSE', msg, args);
         } else {
-          clack.log.message(formatMsg(msg, args));
+          printInfo(formatMsg(msg, args));
         }
       }
     },
@@ -151,7 +173,7 @@ export function createLogger(namespace, debug, verbose, options = {}) {
       if (fileLogging) {
         writeToFile('INFO', msg, args);
       } else {
-        clack.log.info(colorize(formatMsg(msg, args), colors.brightCyan));
+        printInfo(formatMsg(msg, args));
       }
     },
 
@@ -162,7 +184,7 @@ export function createLogger(namespace, debug, verbose, options = {}) {
       if (debug && fileLogging) {
         writeToFile('WARN', msg, args);
       } else {
-        clack.log.warn(colorize(formatMsg(msg, args), colors.brightYellow));
+        printWarning(formatMsg(msg, args));
       }
     },
 
@@ -173,7 +195,7 @@ export function createLogger(namespace, debug, verbose, options = {}) {
       if (debug && fileLogging) {
         writeToFile('ERROR', msg, args);
       } else {
-        clack.log.error(colorize(formatMsg(msg, args), colors.brightRed));
+        printError(formatMsg(msg, args));
       }
     },
 
@@ -184,7 +206,7 @@ export function createLogger(namespace, debug, verbose, options = {}) {
       if (debug && fileLogging) {
         writeToFile('SUCCESS', msg, args);
       } else {
-        clack.log.success(colorize(formatMsg(msg, args), colors.brightGreen));
+        printInfo(colorize(formatMsg(msg, args), colors.brightGreen));
       }
     },
 
@@ -199,29 +221,29 @@ export function createLogger(namespace, debug, verbose, options = {}) {
           switch (level) {
             case 'verbose':
               if (verbose) {
-                clack.log.message(formatted);
+                printInfo(formatted);
                 writeToFile('VERBOSE', msg, args);
               }
               break;
             case 'info':
-              clack.log.info(colorize(formatted, colors.brightCyan));
+              printInfo(formatted);
               writeToFile('INFO', msg, args);
               break;
             case 'warn':
-              clack.log.warn(colorize(formatted, colors.brightYellow));
+              printWarning(formatted);
               writeToFile('WARN', msg, args);
               break;
             case 'error':
-              clack.log.error(colorize(formatted, colors.brightRed));
+              printError(formatted);
               writeToFile('ERROR', msg, args);
               break;
             case 'success':
-              clack.log.success(colorize(formatted, colors.brightGreen));
+              printInfo(colorize(formatted, colors.brightGreen));
               writeToFile('SUCCESS', msg, args);
               break;
             default:
               if (debug) {
-                clack.log.message(colorize(formatted, colors.gray));
+                printInfo(colorize(formatted, colors.gray));
                 writeToFile('DEBUG', msg, args);
               }
           }
@@ -258,7 +280,7 @@ export function createStepLogger(namespace, debug, verbose, options = {}) {
       stepCount++;
       if (debug) {
         const argsStr = args.length > 0 ? ' ' + args.join(' ') : '';
-        clack.log.step(
+        printInfo(
           colorize(`${namespace} [${stepCount}] ${msg}${argsStr}`, colors.gray)
         );
       }
@@ -297,7 +319,7 @@ export function createGroupLogger(namespace, debug, verbose, options = {}) {
       if (debug) {
         const indent = '  '.repeat(groupDepth);
         const argsStr = args.length > 0 ? ' ' + args.join(' ') : '';
-        clack.log.message(`${indent}▼ ${namespace} ${title}${argsStr}`);
+        printInfo(`${indent}▼ ${namespace} ${title}${argsStr}`);
         groupDepth++;
       }
     },
@@ -309,7 +331,7 @@ export function createGroupLogger(namespace, debug, verbose, options = {}) {
       if (debug) {
         const indent = '  '.repeat(groupDepth);
         const argsStr = args.length > 0 ? ' ' + args.join(' ') : '';
-        clack.log.message(`${indent}▶ ${namespace} ${title}${argsStr}`);
+        printInfo(`${indent}▶ ${namespace} ${title}${argsStr}`);
         groupDepth++;
       }
     },

@@ -95,6 +95,7 @@ import type { Metadata } from 'next';
 import type {
   AnyEntity,
   BreadcrumbRoute,
+  Caller,
   EntityDescriptor,
   EntitySeo,
   EntitySeoOptions,
@@ -103,7 +104,6 @@ import type {
   LanguageRouting,
   OperationSchemas,
   QueryWhereClause,
-  ReadCaller,
   buildBreadcrumbJsonLd,
   dndevSchema,
   formatTrailingSlash,
@@ -215,6 +215,24 @@ export interface LlmsTxtSource {
   language: string;
   /** Entity namespaces and `crud` in `language` (namespace → translation JSON) */
   translations: Readonly<Record<string, Record<string, unknown>>>;
+  /**
+   * The « For AI agents » texts in `language` (`seo.llmsAgents*`) and the MCP server name for
+   * `claude mcp add`: present when the app's `ai` function has an MCP server (Next + Supabase)
+   * @since 0.5.0
+   */
+  agents?: LlmsTxtAgentsTexts;
+}
+
+/** The « For AI agents » texts of llms.txt; `{{url}}`, `{{name}}`, `{{audiences}}` filled at request time. @since 0.5.0 */
+export interface LlmsTxtAgentsTexts {
+  heading: string;
+  intro: string;
+  connect: string;
+  accounts: string;
+  signIn: string;
+  capabilities: string;
+  /** MCP server name from the site name (`claude mcp add … <name> <url>`) */
+  name: string;
 }
 
 /** What the generated llms.txt route passes besides the build-written source. */
@@ -237,15 +255,34 @@ export interface LlmsTxtContext {
   ) => EntitySeo;
   /** {@link entityReadRules} of the app's entities; required when a route lists records */
   readRules?: EntityReadRules;
+  /**
+   * {@link agentsSummaryUrl} of the app's Supabase project; required when the source has
+   * `agents` (its summary is read when the route renders)
+   * @since 0.5.0
+   */
+  agentsUrl?: string;
 }
+
+/**
+ * URL of the `ai` function's public agents summary (`GET ai/agents`), read by the generated
+ * llms.txt route for « For AI agents »: `agentsSummaryUrl(process.env.NEXT_PUBLIC_SUPABASE_URL)`.
+ *
+ * @throws When the Supabase URL is unset
+ * @since 0.5.0
+ */
+export function agentsSummaryUrl(supabaseUrl: string | undefined): string;
 
 /**
  * Build the app's llms.txt: the sitemap's pages, static ones under the pages heading,
  * entity records under their entity's plural name with their `deriveEntitySeo` title
- * (the site name for a record without one, as its page).
+ * (the site name for a record without one, as its page). With `agents`, a first « For AI
+ * agents » section: the MCP server, how to connect and what a connected agent can do, from
+ * the `ai` function's public summary (`agentsUrl`).
  *
  * @throws When a collection has no entity definition or heading, a static route of the
- *   source has no title (a source not from `getLlmsTxtSource`), or the read fails
+ *   source has no title (a source not from `getLlmsTxtSource`), or the read fails; with
+ *   `agents`, without `agentsUrl`, when the summary cannot be read or its MCP server is not
+ *   this site's `/mcp`
  */
 export function buildLlmsTxt(
   source: LlmsTxtSource & LlmsTxtContext
@@ -287,7 +324,7 @@ export type EntityReadRules = Readonly<Record<string, PublicReadRule>>;
 /** The read functions of @donotdev/core/server {@link entityReadRules} builds the rules with. */
 export interface EntityReadCore {
   describeEntity: (entity: AnyEntity) => EntityDescriptor;
-  readFilterOf: (descriptor: EntityDescriptor, caller: ReadCaller, at: Date) => QueryWhereClause[];
+  readFilterOf: (descriptor: EntityDescriptor, caller: Caller, at: Date) => QueryWhereClause[];
   readExpiryOf: (descriptor: EntityDescriptor, rows: readonly Record<string, unknown>[], at: Date) => Date | null;
   hasTimeCondition: (descriptor: EntityDescriptor) => boolean;
 }

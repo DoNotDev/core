@@ -13,7 +13,7 @@
  * @author AMBROISE PARK Consulting
  */
 
-import { QueryClient, isServer } from '@tanstack/react-query';
+import { QueryClient, isServer, notifyManager } from '@tanstack/react-query';
 
 import type { QueryConfig } from '@donotdev/types';
 
@@ -138,8 +138,13 @@ let cacheIdentity: string | null | undefined = undefined;
  * Track the signed-in identity the browser query cache serves. When it changes
  * (signed out → user, user → signed out, user → other user), every cached query is
  * reset before the new identity renders: data fetched under the previous identity (or
- * as anonymous with a dead session) is never served to the new one, and active queries
- * refetch with the new session.
+ * as anonymous with a dead session) is never served to the new one.
+ *
+ * Active queries refetch in the next task, once React has rendered the new identity:
+ * components read the auth state in that render, so a query that only the previous user
+ * had (disabled now, or keyed on the new user) is no longer active and is never asked
+ * again. Refetched at once, it went out anonymous on sign-out and answered 401. Only what
+ * is still reset is refetched: a query the new identity already loaded is its own.
  *
  * The first identity known is adopted without a reset: the request snapshot during
  * hydration (seed), else the auth provider's first state. So a server render and a
@@ -167,8 +172,20 @@ export function syncQueryCacheIdentity(
   }
   if (seed || cacheIdentity === userId) return;
   cacheIdentity = userId;
-  // Synchronous state reset (data gone before the next render), then active refetch
-  void browserQueryClient?.resetQueries();
+  const client = browserQueryClient;
+  if (client) {
+    // Data gone before the next render. Not resetQueries(): it refetches the active queries
+    // now, as the previous identity's components still declare them.
+    notifyManager.batch(() => {
+      for (const query of client.getQueryCache().getAll()) query.reset();
+    });
+    // The auth store's update renders in a microtask (useSyncExternalStore), effects included.
+    setTimeout(
+      () =>
+        void client.refetchQueries({ type: 'active', predicate: (query) => query.state.dataUpdateCount === 0 }),
+      0
+    );
+  }
   for (const listener of identityListeners) listener(userId);
 }
 

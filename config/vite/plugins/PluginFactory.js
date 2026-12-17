@@ -51,6 +51,8 @@ export function createDiscoveryPlugin(config) {
       routeManifest,
       // The build's discovery result, shared with other plugins (i18n: createI18nStore)
       discoveryStore,
+      // The startup line (createStartupSummary), fed by the routes, i18n, themes and assets plugins
+      startupSummary,
       ...userDiscoveryOptions
     } = options;
 
@@ -329,7 +331,7 @@ export function createDiscoveryPlugin(config) {
         // Add dev mode cache clearing instructions (debug only)
         if (isDevMode) {
           logger.debug(
-            `💡 Dev mode: Press 'r' in terminal to restart, or use global.__DNDEV_CLEAR_CACHE__() in console`
+            `Dev mode: Press 'r' in terminal to restart, or use global.__DNDEV_CLEAR_CACHE__() in console`
           );
         }
 
@@ -372,7 +374,7 @@ export function createDiscoveryPlugin(config) {
         // load() can run before configResolved if virtual module is imported early
         if (!isAppRootReady()) {
           logger.warn(
-            `⚠️  load() called before appRoot is set - waiting for config resolution`
+            `load() called before appRoot is set - waiting for config resolution`
           );
           // Wait for appRoot to be set (with timeout)
           let waitCount = 0;
@@ -396,7 +398,7 @@ export function createDiscoveryPlugin(config) {
           } else {
             // This should rarely happen - discovery should run in buildStart first
             logger.warn(
-              `⚠️  No cached discovery data found for ${pluginName} - running discovery in load() hook. ` +
+              `No cached discovery data found for ${pluginName} - running discovery in load() hook. ` +
                 `This may indicate buildStart() hook did not run or failed. ` +
                 `Performance may be impacted.`
             );
@@ -429,12 +431,13 @@ export function createDiscoveryPlugin(config) {
 
       async buildStart() {
         isDiscoveryComplete = false; // Disable HMR during discovery
+        startupSummary?.start();
 
         // CRITICAL: Wait for appRoot to be set before running discovery
         // buildStart should run after configResolved, but we guard just in case
         if (!isAppRootReady()) {
           logger.warn(
-            `⚠️  buildStart() called before appRoot is set - waiting for config resolution`
+            `buildStart() called before appRoot is set - waiting for config resolution`
           );
           // Wait for appRoot to be set (with timeout)
           let waitCount = 0;
@@ -464,6 +467,8 @@ export function createDiscoveryPlugin(config) {
             const allRoutes = [
               ...data.routes.map((route) => ({
                 path: route.path,
+                // The page module: the first-load report finds the page's chunk with it
+                importPath: route.importPath,
                 auth: route.auth,
                 meta: route.meta,
               })),
@@ -477,18 +482,20 @@ export function createDiscoveryPlugin(config) {
           }
 
           // ===================================================================
-          // TIER 1 LOGGING - ALWAYS SHOWN (Discovery summaries - business metrics)
-          // Show WHAT was found (counts, summaries) - these are always shown
+          // TIER 2 LOGGING - VERBOSE (what this discovery found); its counts are always
+          // shown, in the startup line
           // ===================================================================
           if (templates.logStats) {
             templates.logStats(data, icon, logger);
           }
+          startupSummary?.add(configKey, data);
         } catch (error) {
           // A misconfigured app (createBuildError) fails the build with its message
           if (isBuildError(error)) throw error;
           logger.error(
             `${pluginName} discovery failed during file scanning: ${error.message}`
           );
+          startupSummary?.add(configKey, null);
           logger.error(`Stack: ${error.stack || 'No stack trace available'}`);
           // Use DRY utility from TemplateEngine for consistent error handling
           // generateEmpty() returns module code (string), not data object

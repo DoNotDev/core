@@ -7,6 +7,7 @@ const env = vi.hoisted(() => ({
   setLanguage: vi.fn(async () => {}),
   vite: false,
   storeReady: true,
+  loadNamespacesInUse: vi.fn(async () => {}),
 }));
 
 vi.mock('@donotdev/utils', async (importOriginal) => ({
@@ -35,6 +36,9 @@ vi.mock('../../hooks/useTranslation', () => ({
 }));
 vi.mock('../../instance.vite', () => ({ getI18nInstance: vi.fn() }));
 vi.mock('../languages', () => ({ getSupportedLanguages: () => [] }));
+vi.mock('../namespaceLoading', () => ({
+  loadNamespacesInUse: env.loadNamespacesInUse,
+}));
 vi.mock('../initialLanguage', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../initialLanguage')>()),
   getLanguageRouting: () => env.routing,
@@ -44,14 +48,17 @@ import { LanguageNavigationProvider } from '../languageNavigation';
 import { useLanguageSelector } from '../languageSelector';
 
 const navigate = vi.fn();
+const prefetch = vi.fn();
 const wrapper = ({ children }: { children: ReactNode }) => (
-  <LanguageNavigationProvider navigate={navigate}>
+  <LanguageNavigationProvider navigate={navigate} prefetch={prefetch}>
     {children}
   </LanguageNavigationProvider>
 );
 
 beforeEach(() => {
   navigate.mockReset();
+  prefetch.mockReset();
+  env.loadNamespacesInUse.mockClear();
   env.setLanguage.mockClear();
   env.routing = { languages: ['fr', 'en'], defaultLanguage: 'fr' };
   env.vite = false;
@@ -113,5 +120,41 @@ describe('useLanguageSelector().currentLanguage', () => {
     env.storeReady = false;
     const { result } = renderHook(() => useLanguageSelector(), { wrapper });
     expect(result.current.currentLanguage).toBe('fr');
+  });
+});
+
+// Decision 2026-12-13-bundle-next-steps D3 A: pointing at a language in a picker loads it ahead
+describe('useLanguageSelector().preloadIntent', () => {
+  it('Next, 2+ languages: loads the namespaces in use in that language and prefetches its page', () => {
+    window.history.replaceState(null, '', '/produits/serum?page=2');
+    const { result } = renderHook(() => useLanguageSelector(), { wrapper });
+    const intent = result.current.preloadIntent('en');
+
+    act(() => intent.onPointerEnter());
+
+    expect(env.loadNamespacesInUse).toHaveBeenCalledWith(undefined, 'en');
+    expect(prefetch).toHaveBeenCalledWith('/en/produits/serum?page=2', 'en');
+    // Focus and touch-down start the same preload
+    expect(intent.onFocus).toBe(intent.onPointerEnter);
+    expect(intent.onTouchStart).toBe(intent.onPointerEnter);
+  });
+
+  it('Vite: loads the namespaces in use, no page to prefetch', () => {
+    env.vite = true;
+    const { result } = renderHook(() => useLanguageSelector(), { wrapper });
+
+    act(() => result.current.preloadIntent('en').onPointerEnter());
+
+    expect(env.loadNamespacesInUse).toHaveBeenCalledWith(undefined, 'en');
+    expect(prefetch).not.toHaveBeenCalled();
+  });
+
+  it('the current language: nothing to load', () => {
+    const { result } = renderHook(() => useLanguageSelector(), { wrapper });
+
+    act(() => result.current.preloadIntent('fr').onPointerEnter());
+
+    expect(env.loadNamespacesInUse).not.toHaveBeenCalled();
+    expect(prefetch).not.toHaveBeenCalled();
   });
 });

@@ -48,6 +48,7 @@ export function createViteSEOPlugin(options = {}) {
     llmsTxt = true, // Already merged from DEFAULT_OPTIONS.seo
     redirects: seoRedirects, // From appConfig.seo.redirects
     isDev,
+    verbose = false,
     routeManifest, // The build's route manifest (createRouteManifestStore), set by the route plugin
     ...pluginOptions
   } = options;
@@ -62,7 +63,7 @@ export function createViteSEOPlugin(options = {}) {
   }
 
   // Initialize utilities
-  const logger = createLogger('SEO Plugin', debug, true);
+  const logger = createLogger('SEO Plugin', debug, verbose);
   const pathResolver = PathResolver.getInstance();
 
   // Deferred resolution - will happen in configResolved hook after env vars are loaded
@@ -133,7 +134,7 @@ export function createViteSEOPlugin(options = {}) {
       if (missingConfig.length > 0) {
         isDisabled = true;
         logger.warn(
-          '⚠️  SEO Plugin disabled - missing required configuration:'
+          'SEO Plugin disabled - missing required configuration:'
         );
         missingConfig.forEach((cfg) => logger.warn(`     - ${cfg}`));
         logger.warn('');
@@ -203,15 +204,15 @@ export function createViteSEOPlugin(options = {}) {
 
         // Log generation results
         if (results.robotsTxt && !results.robotsTxt.skipped) {
-          logger.info(
-            `🤖 robots.txt: ${results.robotsTxt.disallowedPaths || 0} disallowed paths`
+          logger.verbose(
+            `robots.txt: ${results.robotsTxt.disallowedPaths || 0} disallowed paths`
           );
         }
         if (results.rss && !results.rss.skipped) {
-          logger.info(`📡 rss.xml: ${results.rss.postCount || 0} blog posts`);
+          logger.verbose(`rss.xml: ${results.rss.postCount || 0} blog posts`);
         }
         if (results.manifest && !results.manifest.skipped) {
-          logger.info(`📄 seo-manifest.json`);
+          logger.verbose(`seo-manifest.json`);
         }
       }, logger);
 
@@ -229,7 +230,7 @@ export function createViteSEOPlugin(options = {}) {
           });
           if (llmsFullContent) {
             await writeFile('llms-full.txt', llmsFullContent);
-            logger.info('📄 llms-full.txt');
+            logger.verbose('llms-full.txt');
           }
         }, logger);
       }
@@ -264,8 +265,8 @@ export function createViteSEOPlugin(options = {}) {
 
           if (validRedirects.length > 0) {
             await writeFile('_redirects', validRedirects.join('\n') + '\n');
-            logger.info(
-              `📎 _redirects: ${validRedirects.length} redirect${validRedirects.length > 1 ? 's' : ''}`
+            logger.verbose(
+              `_redirects: ${validRedirects.length} redirect${validRedirects.length > 1 ? 's' : ''}`
             );
           }
         }, logger);

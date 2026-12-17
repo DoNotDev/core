@@ -288,11 +288,11 @@ export default discoveredAssets;
 
     if (logger) {
       if (generatedAssets > 0) {
-        logger.info(
-          `${icon} Assets: ${totalAssets} found, ${generatedAssets} generated`
+        logger.verbose(
+          `Assets: ${totalAssets} found, ${generatedAssets} generated`
         );
       } else {
-        logger.info(`${icon} Assets: ${totalAssets} found`);
+        logger.verbose(`Assets: ${totalAssets} found`);
       }
     }
   },

@@ -317,13 +317,13 @@ export function readI18nSeoMeta(t: TFunction, ns: string): I18nSeoMeta {
 }
 
 /**
- * `<meta name="robots">` content of a page. Auth-only pages (PageMeta `auth`) are noindex
- * by default: robots.txt never blocks a page (a crawler must fetch it to read its noindex,
+ * `<meta name="robots">` content of a page. Auth-only pages (guarded by PageMeta `auth`:
+ * `isPublicPage`, `pageAuth.ts`) are noindex by default: robots.txt never blocks a page (a crawler must fetch it to read its noindex,
  * and a blocked URL can still be indexed from links), so the tag keeps it out of the index.
  *
  * @param noindex - PageMeta `seo.noindex` (top-level `noindex` when unset): `true` =
  *   `noindex, nofollow`, `false` = indexable even when auth-only (explicit opt-in)
- * @param authOnly - The route is auth-only
+ * @param authOnly - The route is auth-only (`!isPublicPage(auth)`, `pageAuth.ts`)
  * @returns Tag content, or null for none
  *
  * @version 0.1.0

@@ -477,8 +477,8 @@ export default {
         .length || 0;
 
     if (logger) {
-      logger.info(
-        `${icon} I18n: ${languages.length} languages, ${namespaces} namespaces`
+      logger.verbose(
+        `I18n: ${languages.length} languages, ${namespaces} namespaces`
       );
     }
   },
@@ -579,7 +579,7 @@ function i18nDiscoveryOptions(options = {}) {
  *   additionalPaths: ['../../entities/locales']
  * })
  */
-export function createViteI18nPlugin({ i18nStore, ...options } = {}) {
+export function createViteI18nPlugin({ i18nStore, startupSummary, ...options } = {}) {
   if (!i18nStore) {
     throw new Error(
       "[dndev] createViteI18nPlugin: options.i18nStore is required (createVitePlugins passes it, createI18nStore)."
@@ -639,6 +639,7 @@ export function createViteI18nPlugin({ i18nStore, ...options } = {}) {
     ...options,
     // This build's discovery, read by the lazy-loader, asset, font and prerender plugins
     discoveryStore: i18nStore,
+    startupSummary,
     hmrSmartDetection: false, // Disable smart detection for i18n - we want .json files to trigger HMR
   });
 

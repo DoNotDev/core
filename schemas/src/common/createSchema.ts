@@ -20,7 +20,7 @@ import type {
   EntityField,
   FieldType,
   FieldValueOf,
-  Visibility,
+  FieldVisibility,
   dndevSchema,
 } from '@donotdev/types';
 import {
@@ -46,7 +46,7 @@ export interface SchemaWithVisibility extends v.BaseSchema<
   unknown,
   v.BaseIssue<unknown>
 > {
-  visibility?: Visibility;
+  visibility?: FieldVisibility;
 }
 
 /**
@@ -57,7 +57,7 @@ export interface SchemaWithVisibility extends v.BaseSchema<
  * that see it, like an entity field.
  */
 export type ViewField = Pick<EntityField<FieldType>, 'type' | 'validation'> & {
-  visibility?: Visibility;
+  visibility?: FieldVisibility;
 };
 
 /**
@@ -102,7 +102,7 @@ export interface OperationSchemas {
  */
 function withVisibility<
   T extends v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>,
->(schema: T, visibility: Visibility): T & { visibility: Visibility } {
+>(schema: T, visibility: FieldVisibility): T & { visibility: FieldVisibility } {
   return Object.assign(schema, { visibility });
 }
 
@@ -118,6 +118,9 @@ function withMetadata<T>(
     metadata: {
       collection: entity.collection,
       entity: entity.name,
+      // Owner and tenant fields: owner / tenant visibilities read them (filterVisibleFields)
+      ...(entity.ownership && { owners: [...entity.ownership.ownerFields] }),
+      ...(entity.scope && { scope: entity.scope.field }),
       // Propagate uniqueKeys for backend CRUD functions
       ...(entity.uniqueKeys && { uniqueKeys: entity.uniqueKeys }),
       // Propagate security so CrudService can encrypt/decrypt piiFields

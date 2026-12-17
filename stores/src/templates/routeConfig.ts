@@ -87,29 +87,6 @@ export function resolvePageMeta(
 }
 
 /**
- * Determine auth requirements with simple defaults
- * Default: false (public) - developer must explicitly specify auth requirements
- *
- * @version 0.1.0
- * @since 0.0.1
- * @author AMBROISE PARK Consulting
- */
-export function resolveAuthConfig(
-  path: string,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- why: exported signature; narrowing it is a breaking change for importers (deferred to a major, any-audit 2026-11-11)
-  pageModule: any
-): RouteData['auth'] {
-  // Explicit meta always wins
-  if (pageModule?.meta?.auth !== undefined) {
-    return pageModule.meta.auth;
-  }
-
-  // Simple rule: No meta = public by default
-  // It's the developer's job to tell us what they want
-  return false;
-}
-
-/**
  * Get route data from globals (following i18n pattern)
  *
  * Reads the build-generated route mapping from `globalThis._DNDEV_CONFIG_` on the server
@@ -133,6 +110,20 @@ export function getRoutes(): RouteData[] {
 
   const routes = config.routes?.mapping || [];
   return routes;
+}
+
+/**
+ * Field types the app's entities declare, read from the build-generated route config
+ * (`routes.fieldTypes`, written by route discovery from the `entities` package). Static
+ * build data like {@link getRoutes}: same on the server and the client. Returns `[]` when
+ * no route config is loaded.
+ *
+ * @version 0.1.0
+ * @since 0.4.3
+ * @author AMBROISE PARK Consulting
+ */
+export function getEntityFieldTypes(): readonly string[] {
+  return getDndevConfig()?.routes?.fieldTypes ?? [];
 }
 
 /**

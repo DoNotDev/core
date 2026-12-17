@@ -658,14 +658,27 @@
       "loading": "Indlæser godkendelse..."
     },
     "oauthConsent": {
-      "title": "Tillad {{client}}?",
-      "description": "{{client}} beder om at handle for dig på denne konto.",
-      "rights": "Den vil kunne gøre alt, hvad du kan gøre her, i dit navn.",
-      "redirect": "Dit svar sendes til: {{host}}",
-      "approve": "Tillad",
-      "deny": "Afvis",
+      "heading": "Godkend en app",
+      "title": "{{client}} vil oprette forbindelse til {{app}}",
+      "rights": "Den vil kunne gøre alt, hvad du kan gøre i {{app}}.",
+      "signedInAs": "Logget ind som",
+      "approve": "Forbind",
+      "deny": "Annuller",
+      "disconnectNote": "Du kan til enhver tid afbryde forbindelsen under Min konto.",
+      "redirect": "Du sendes tilbage til {{host}}",
       "loading": "Indlæser anmodningen...",
       "invalid": "Denne godkendelsesanmodning mangler, er ukendt eller udløbet. Start forfra fra den app, der sendte dig hertil."
+    },
+    "connectedAgents": {
+      "title": "Forbundne agenter",
+      "description": "AI-apps, du har tilladt at handle for dig på denne konto, med dine rettigheder.",
+      "empty": "Ingen agent er forbundet til din konto.",
+      "grantedAt": "Forbundet {{date}}",
+      "disconnect": "Afbryd forbindelse",
+      "disconnected": "{{client}} er afbrudt: den kan ikke længere handle for dig.",
+      "loadFailed": "De forbundne agenter kunne ikke indlæses.",
+      "disconnectFailed": "{{client}} kunne ikke afbrydes. Prøv igen.",
+      "loading": "Indlæser forbundne agenter..."
     }
   },
   "canvas": {
@@ -705,7 +718,13 @@
   },
   "seo": {
     "llmsPages": "Sider",
-    "llmsBlog": "Blog"
+    "llmsBlog": "Blog",
+    "llmsAgents": "Til AI-agenter",
+    "llmsAgentsIntro": "Dette websted har en MCP-server: {{url}}. En forbundet AI-agent handler for én konto på webstedet, med præcis den kontos rettigheder.",
+    "llmsAgentsConnect": "For at forbinde skal du tilføje denne URL til din MCP-klient (Claude Code: `claude mcp add --transport http {{name}} {{url}}`). Klienten åbner derefter webstedets login-side (OAuth): kontoindehaveren logger ind og tillader agenten.",
+    "llmsAgentsAccounts": "Konti: {{audiences}}. Log ind eller opret en på {{url}}.",
+    "llmsAgentsSignIn": "Log ind eller opret en konto på {{url}}.",
+    "llmsAgentsCapabilities": "Hvad en forbundet agent kan gøre:"
   },
   "adminLanding": {
     "contactSupport": "Kontakt support",

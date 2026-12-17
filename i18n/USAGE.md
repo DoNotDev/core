@@ -127,14 +127,14 @@ src/
 **Available framework namespaces:**
 
 - `dndev` - Core framework UI translations (buttons, messages, errors, the default labels of `@donotdev/components` and `@donotdev/ui`) - **Always available (eager)**
-- Lazy (loaded when needed): `ai`, `auth`, `billing`, `blog`, `cookies`, `crud`, `homeTemplate`, `legalNotice`, `oauth`, `privacy`, `terms`
+- Lazy (loaded when needed): `ai`, `auth`, `billing`, `blog`, `cookies`, `crud`, `entity-aifaqentry` (the name of `@donotdev/ai`'s faq entry entity, `aiFaqEntryEntity`), `homeTemplate`, `legalNotice`, `oauth`, `privacy`, `terms`
 
 **Framework translations are automatically discovered from:**
 
 ```
 packages/core/i18n/locales/
 ├── eager/dndev_<lang>.json
-└── lazy/<namespace>_<lang>.json   # the 11 lazy namespaces above
+└── lazy/<namespace>_<lang>.json   # the 12 lazy namespaces above
 ```
 
 **Rules for framework locale files:**

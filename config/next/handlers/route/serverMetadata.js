@@ -8,6 +8,7 @@
  * @author AMBROISE PARK Consulting
  */
 
+import { GENERATED_PATHS } from '../../../constants.js';
 import { routeParams } from '../../../utils/publicPages.js';
 import { routeAncestors } from '../../../utils/routeAncestors.js';
 import { publicRecordsRoute } from '../../../utils/SEOGenerator.js';
@@ -275,7 +276,7 @@ export async function generateStaticParams() {
     const multilingual = this.isMultilingual();
     const type = route.meta?.seo?.type ?? 'website';
     const i18nConfig = this.calculateRelativeImportPath(
-      'src/config/dndev-config-i18n.js',
+      GENERATED_PATHS.next.configI18nServer,
       route.path
     );
     const siteName = this.options.siteName;

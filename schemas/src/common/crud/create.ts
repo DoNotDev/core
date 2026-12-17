@@ -10,6 +10,8 @@
  * - Rule 7: no status sent → `DEFAULT_STATUS` (`STATUS_MATRIX` `isDefault`); the caller overrides
  *   it with `defaultValues.status` or the payload's `status`.
  * - Rule 8: keys the entity does not have are reported (`unknownKeys`), not written.
+ * - Rule 9: a required field is demanded from a caller who may write it only: sites that know
+ *   the caller validate with its schemas (`writeSchemasFor`, writer.ts).
  *
  * Isomorphic code (client and server).
  *
@@ -49,7 +51,8 @@ export function createStatus(
 /**
  * Validates one create (rules 1, 5, 6, 7, 8).
  *
- * @param schemas - `createSchemas(entity)` (or the form's projection of it): `create`, `draft`
+ * @param schemas - `createSchemas(entity)` (or the form's projection of it): `create`, `draft`;
+ *   the caller's (`writeSchemasFor`, rule 9) where the caller is known
  * @param values - The create payload as sent; a client `id` is not validated nor written (the site keeps it)
  * @returns The prepared write: `written` holds the parse output with the resulting status
  *

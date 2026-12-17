@@ -327,11 +327,11 @@ export default discoveredThemes;
       // But if it is, log a warning instead of throwing (essential themes should be present)
       if (totalThemes === 0) {
         logger.warn(
-          `${icon} No themes discovered - using framework essential themes fallback`
+          `No themes discovered - using framework essential themes fallback`
         );
       } else {
-        logger.info(
-          `${icon} Themes: ${totalThemes} discovered${customThemes > 0 ? ` (${customThemes} custom)` : ''}`
+        logger.verbose(
+          `Themes: ${totalThemes} discovered${customThemes > 0 ? ` (${customThemes} custom)` : ''}`
         );
       }
     }

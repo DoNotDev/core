@@ -7,6 +7,7 @@
  * @author AMBROISE PARK Consulting
  */
 
+import { FUNCTIONS_INLINED_PACKAGES } from '../constants.js';
 import { getWorkspaceAliases } from './workspace.js';
 import { getEsbuildShimConfig } from '../utils/esbuildShim.js';
 import { PathResolver } from '../utils/PathResolver.js';
@@ -329,8 +330,13 @@ export function createFunctionsConfig(options = {}) {
           return null; // Let esbuild handle it
         }
 
-        // Bundle valibot to avoid version mismatch between bundled schemas and external parser
-        if (args.path === 'valibot' || args.path.startsWith('valibot/')) {
+        // Packages every functions bundle inlines (valibot: same version as the bundled
+        // schemas; i18next: core's text translator), FUNCTIONS_INLINED_PACKAGES
+        if (
+          FUNCTIONS_INLINED_PACKAGES.some(
+            (pkg) => args.path === pkg || args.path.startsWith(`${pkg}/`)
+          )
+        ) {
           return null; // Let esbuild bundle it
         }
 

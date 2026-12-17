@@ -19,7 +19,8 @@ import type { ListOptions } from '../hooks';
 export type { SchemaMetadata, dndevSchema };
 
 /**
- * Valid operators for database queries
+ * Valid operators for database queries (`contains`: a case-insensitive substring of a text
+ * column, on adapters declaring `supportsContains`: see `CRUD_OPERATORS`)
  *
  * @version 0.1.0
  * @since 0.0.1
@@ -35,7 +36,8 @@ export type WhereOperator =
   | 'array-contains'
   | 'array-contains-any'
   | 'in'
-  | 'not-in';
+  | 'not-in'
+  | 'contains';
 
 /**
  * Firestore where clause tuple

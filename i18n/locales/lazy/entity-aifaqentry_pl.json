@@ -1,0 +1,4 @@
+{
+  "name": "Odpowiedź prowadzona",
+  "namePlural": "$t(ai:chatbotAdmin.console.script.entries)"
+}

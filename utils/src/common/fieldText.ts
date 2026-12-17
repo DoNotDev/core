@@ -107,6 +107,15 @@ export function effectivePrice(value: unknown): number | null {
 }
 
 /**
+ * The field types that hold an amount of money: what the entity SEO offer and the assistant's
+ * `search` read as a price.
+ *
+ * @version 0.1.0
+ * @since 0.5.0
+ */
+export const PRICE_FIELD_TYPES: ReadonlySet<string> = new Set(['price', 'currency']);
+
+/**
  * The discount a `price` field value applies, as {@link effectivePrice} applies it:
  * `discountPercent` (a number or numeric text) clamped to 0-100; 0 when there is none
  * (missing, empty, not a finite number) or the value is not a price object. Formatters

@@ -185,25 +185,3 @@ export function hasGenerateMetadataExport(code) {
     code
   );
 }
-
-/**
- * Extract auth configuration from meta object
- * @param {object} meta - The meta object
- * @returns {object} - The auth configuration
- */
-export function extractAuthFromMeta(meta) {
-  if (!meta || typeof meta !== 'object') {
-    return { required: false };
-  }
-
-  // Handle different auth formats
-  if (meta.auth === true) {
-    return { required: true };
-  } else if (meta.auth === false) {
-    return { required: false };
-  } else if (meta.auth && typeof meta.auth === 'object') {
-    return meta.auth;
-  }
-
-  return { required: false };
-}

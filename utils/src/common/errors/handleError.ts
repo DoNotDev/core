@@ -109,7 +109,8 @@ export interface HandleErrorOptions {
  * When the user message (or a mapped default) replaces the original message, the log
  * line carries the original as `cause` (all environments), so the real error is never
  * reduced to e.g. 'Query failed'; an adapter error (`wrapCrudError`: 'Request failed.')
- * logs its `details.originalMessage` as `cause`.
+ * logs its `details.originalMessage` as `cause`, and a refused callable what the server
+ * answered (`details.serverMessage`).
  *
  * @param error - The original error from any source
  * @param optionsOrMessage - Optional configuration or user-friendly message
@@ -194,10 +195,12 @@ export function handleError(
       isDev() || (typeof window !== 'undefined' && window.__DNDEV_DEBUG);
 
     // The underlying error's message when the user message (or a mapped default) replaced
-    // it, or the cause an adapter kept in `details.originalMessage` behind its generic
-    // 'Request failed.' (wrapCrudError): the log keeps the real cause, the returned error
-    // keeps the user-facing message.
-    const wrappedMessage = standardError.details?.originalMessage;
+    // it, or the cause an adapter kept behind its generic message: what the server answered
+    // (`details.serverMessage`, a callable), else `details.originalMessage` ('Request failed.',
+    // wrapCrudError). The log keeps the real cause, the returned error the user-facing message.
+    const wrappedMessage =
+      standardError.details?.serverMessage ??
+      standardError.details?.originalMessage;
     const cause =
       error instanceof Error && error.message !== standardError.message
         ? error.message

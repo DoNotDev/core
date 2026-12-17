@@ -109,6 +109,21 @@ export const DEGRADED_AUTH_API: AuthAPI = {
       { source: 'auth' }
     );
   },
+  // Fails loud: no provider must never look like "no agent connected".
+  listOAuthGrants: async () => {
+    throw new DoNotDevError(
+      'Authentication is unavailable',
+      ERROR_CODES.UNAVAILABLE,
+      { source: 'auth' }
+    );
+  },
+  revokeOAuthGrant: async () => {
+    throw new DoNotDevError(
+      'Authentication is unavailable',
+      ERROR_CODES.UNAVAILABLE,
+      { source: 'auth' }
+    );
+  },
   getEmailVerificationStatus: async () => ({ status: 'pending' as const }),
   isEmailVerificationEnabled: async () => false,
   sendSignInLinkToEmail: async () => {},
@@ -183,6 +198,10 @@ export const DEGRADED_CHATBOT_API: ChatbotAPI = {
   conversationId: null,
   ratings: {},
   history: null,
+  historyView: null,
+  seen: null,
+  reopened: [],
+  dictation: { status: 'idle', support: {} },
   open: () => {},
   close: () => {},
   toggle: () => {},
@@ -192,6 +211,10 @@ export const DEGRADED_CHATBOT_API: ChatbotAPI = {
   cancel: () => {},
   restart: async () => {},
   rate: async () => {},
+  see: () => {},
+  reopen: () => {},
+  setDictation: () => {},
+  retry: async () => {},
 };
 
 /**

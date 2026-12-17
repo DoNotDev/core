@@ -24,7 +24,9 @@ import type {
 } from './constants';
 import type {
   AnyEntity,
+  AudienceRules,
   BuiltInFieldType,
+  Caller,
   FieldTypeToValue,
 } from './schemas';
 
@@ -38,6 +40,7 @@ import type {
  * - `date` (`YYYY-MM-DD`), `time` (`HH:mm[:ss]`), `timestamp` (ISO date-time)
  * - `json`: objects and arrays (files, images, price, address, multiselect, ...)
  * - `ref`: id of a document of another collection (`FieldValue.ref`)
+ * - `vector`: a fixed-length list of numbers (`vector` fields, `options.fieldSpecific.dimensions`)
  *
  * @version 0.1.0
  * @since 0.2.5
@@ -52,7 +55,8 @@ export type ValueKind =
   | 'time'
   | 'timestamp'
   | 'json'
-  | 'ref';
+  | 'ref'
+  | 'vector';
 
 /**
  * Presence rule of a field.
@@ -70,7 +74,7 @@ export type FieldRequirement = 'always' | 'conditional' | 'never';
  * Who writes a field.
  * - `never`: `visibility: 'hidden'`, `editable: 'generated'`, a mirror (`mirror`), backend names
  *   (`id`, `createdAt`, `updatedAt`, `createdById`, `updatedById`): excluded from write schemas
- * - `program`: `editable: false`: in write schemas, written by app code, never a form input
+ * - `program`: `editable: false`, or a `vector` field: in write schemas, written by app code, never a form input
  * - `derived`: `editable: 'computed'`: in write schemas, computed from other fields
  * - `user`: `true` / omitted / role / `'create-only'`: a form input when `editableFor` says so
  *
@@ -90,15 +94,18 @@ export type FieldWriteClass = 'never' | 'program' | 'derived' | 'user';
 export type FieldOperation = 'create' | 'edit';
 
 /**
- * Editability check of a descriptor: whether `role` edits the field as an input for `op`.
+ * Editability check of a descriptor: whether `caller` edits the field as an input for `op`,
+ * on `row` when given (the stored row on edit, the form values on create). Without the row,
+ * a rule that needs it (owner, tenant role) does not admit the caller.
  *
- * @version 0.1.0
+ * @version 0.2.0
  * @since 0.2.5
  * @author AMBROISE PARK Consulting
  */
 export type EditableForCheck = (
-  role: string | undefined,
-  op: FieldOperation
+  caller: Caller,
+  op: FieldOperation,
+  row?: Readonly<Record<string, unknown>>
 ) => boolean;
 
 /**
@@ -114,17 +121,18 @@ export type EditableForCheck = (
 export type FieldLock = 'never' | 'program' | 'technical' | 'create-only';
 
 /**
- * Who writes a field in one operation, as data: `{ role }` the lowest role that edits it
- * (`'guest'`: anyone), or `{ locked }` no role below admin does (the write check lets admin
- * and above through, like server code). `editableFor(role, op)` is derived from it: true
- * only for `{ role }` reached by `role`.
+ * Who writes a field in one operation, as data: `{ audience }` the callers that edit it
+ * (normalized, `[{ role: 'guest' }]`: anyone; a derived field: the row's create / update
+ * audience, `derived: true`), or `{ locked }` no caller below admin does (the write check
+ * lets admin and above through, like server code). `editableFor(caller, op, row)` is derived
+ * from it: true only for an `{ audience }` (not derived) that admits the caller.
  *
- * @version 0.1.0
+ * @version 0.2.0
  * @since 0.3.16
  * @author AMBROISE PARK Consulting
  */
 export type FieldEditRule =
-  | { readonly role: string; readonly derived?: true }
+  | { readonly audience: AudienceRules; readonly derived?: true }
   | { readonly locked: FieldLock };
 
 /**
@@ -151,21 +159,28 @@ export interface FieldEditRules {
  * @author AMBROISE PARK Consulting
  */
 export interface EntityAccessDescriptor {
-  /** Lowest role per operation (`access`, `DEFAULT_ENTITY_ACCESS` applied) */
-  readonly roles: {
-    readonly create: string;
-    readonly read: string;
-    readonly update: string;
-    readonly delete: string;
+  /**
+   * Audience per operation (`access`, `DEFAULT_ENTITY_ACCESS` applied), normalized
+   * (`normalizeAudience`): role shorthands spelled as rules, the admin branch and the
+   * owners' read branch added, `'server'` as `[]`.
+   */
+  readonly audience: {
+    readonly create: AudienceRules;
+    readonly read: AudienceRules;
+    readonly update: AudienceRules;
+    readonly delete: AudienceRules;
   };
   /**
-   * Fields holding the ids of a row's owners (`ownership.ownerFields`, empty: none).
-   * Owners read their rows; below admin, update and delete need them (a caller changes
-   * only the rows one of these fields names).
+   * Fields holding the ids of a row's owners (`ownership.ownerFields`, empty: none): what
+   * an `owner` rule reads. Owners read their rows whatever the status and read conditions.
    */
   readonly owners: readonly string[];
-  /** Fields holding each row's page-access rule (`access.rowAuth`), or null. A read rule only. */
-  readonly rowAuth: Readonly<{ required: string; role?: string; tier?: string }> | null;
+  /**
+   * Field holding a row's tenant (`scope.field`), or null: what a `tenantRole` rule reads.
+   * Below admin a caller reads and writes only rows of their tenants (memberships, or a
+   * visitor's site tenant).
+   */
+  readonly scope: string | null;
   /**
    * Fields the write check covers, in entity order: every field but the base fields
    * the backend stamps (`BACKEND_GENERATED_FIELD_NAMES`) and `status` (the status rules
@@ -177,12 +192,37 @@ export interface EntityAccessDescriptor {
   readonly checked: readonly string[];
   /**
    * Conditions a caller below admin must pass to read a row, all of them (`access.readWhen`;
-   * empty: none). Like the hidden statuses and `rowAuth`: admins read every row, owners
+   * empty: none). Like the hidden statuses: admins read every row, owners
    * (`owners`) read their own outside the conditions. A row whose condition field is empty
    * is not read (fail closed).
    */
   readonly readWhen: readonly RowCondition[];
+  /**
+   * Scope folders of the entity's files, in path order ({@link UploadFolderScope}): a file of
+   * one of its upload fields is stored at `<collection>/[<tenant>/][<owner>/][<storagePath>/]<file>`,
+   * every segment known before the row is inserted. Empty: `<collection>/[<storagePath>/]<file>`.
+   * The CRUD service (`upload_<bucket>`) and the bucket's storage rules check those folders
+   * with the entity's rules (`uploadPathRefusal`); the upload fields build them (`uploadFolder`).
+   */
+  readonly files: readonly UploadFolderScope[];
 }
+
+/**
+ * A scope folder of an entity file's path ({@link EntityAccessDescriptor.files}):
+ * - `tenant`: a scoped entity (`scope.field`): the tenant the row belongs to (the client's
+ *   current scope, the value it writes in the scope field). Checked like the row's tenant:
+ *   one of the caller's tenants (a visitor's site tenant), any for an admin; a `tenantRole`
+ *   rule needs that role in it.
+ * - `owner`: an entity with owner fields whose create or update audience has an `owner`
+ *   rule: the row owner's id (the first owner field's value; several owner fields: only the
+ *   first keys the folder). An `owner` rule passes in the caller's own folder only; a rule
+ *   without owner part (a role, admins) in any.
+ *
+ * @version 0.1.0
+ * @since 0.6.0
+ * @author AMBROISE PARK Consulting
+ */
+export type UploadFolderScope = 'tenant' | 'owner';
 
 /**
  * Operator of a read condition ({@link RowCondition}): the comparisons of the CRUD query
@@ -318,6 +358,7 @@ export type FieldTypeToKind = {
   time: 'time';
   timestamp: 'timestamp';
   url: 'text';
+  vector: 'vector';
   week: 'text';
   year: 'number';
 };
@@ -698,106 +739,13 @@ export type FieldWriteClassOf<K, F> = F extends { visibility: 'hidden' }
         ? 'never'
         : F extends { editable: false }
           ? 'program'
-          : F extends { editable: 'computed' }
-            ? 'derived'
-            : 'user';
-
-/** Roles each role requirement admits (`hasRoleAccess`: guest < user < admin < super) */
-type RolesAdmittedBy = {
-  guest: 'guest' | 'user' | 'admin' | 'super';
-  user: 'user' | 'admin' | 'super';
-  admin: 'admin' | 'super';
-  super: 'super';
-};
-
-/** `hasRoleAccess(Role, Required)` at type level; an unknown requirement admits no role */
-type HasRoleAccessOf<Role, Required> = Required extends keyof RolesAdmittedBy
-  ? Role extends RolesAdmittedBy[Required]
-    ? true
-    : false
-  : false;
-
-/**
- * Type twin of a descriptor's `editableFor(role, op)`: whether `Role` edits field
- * `K` as an input for `Op`. Only the `user` write class is editable: `editable`
- * omitted / `true` → yes unless `visibility: 'technical'`; `'create-only'` → on
- * create; a role → `hasRoleAccess(Role, editable)`. Proven equal to the runtime per
- * role and operation by the parity fixtures.
- *
- * @template K - Field name
- * @template F - Field definition (literal)
- * @template Role - Viewer role (`guest` | `user` | `admin` | `super`)
- * @template Op - Form operation
- *
- * @version 0.1.0
- * @since 0.2.5
- * @author AMBROISE PARK Consulting
- */
-export type EditableForOf<
-  K,
-  F,
-  Role extends string,
-  Op extends FieldOperation,
-> = FieldWriteClassOf<K, F> extends 'user'
-  ? EditableOf<F> extends undefined | true
-    ? VisibilityOf<F> extends 'technical'
-      ? false
-      : true
-    : EditableOf<F> extends 'create-only'
-      ? Op extends 'create'
-        ? true
-        : false
-      : EditableOf<F> extends string
-        ? HasRoleAccessOf<Role, EditableOf<F>>
-        : false
-  : false;
+          : F extends { type: 'vector' }
+            ? 'program'
+            : F extends { editable: 'computed' }
+              ? 'derived'
+              : 'user';
 
 /** `{ ref }` when the field references a collection */
-/** Role per operation of an entity's access (`access` as `defineEntity` resolves it) */
-type AccessRoles = { readonly create: string; readonly update: string };
-
-/** Default access of {@link EditRuleOf} / {@link DescribeField} outside an entity (`DEFAULT_ENTITY_ACCESS`) */
-type DefaultAccessRoles = { readonly create: 'admin'; readonly update: 'admin' };
-
-/** Edit rule of field `K` for one operation, before the write class (see {@link EditRuleOf}) */
-type UserEditRuleOf<F, Op extends FieldOperation> = EditableOf<F> extends undefined | true
-  ? VisibilityOf<F> extends 'technical'
-    ? { readonly locked: 'technical' }
-    : { readonly role: 'guest' }
-  : EditableOf<F> extends 'create-only'
-    ? Op extends 'create'
-      ? { readonly role: 'guest' }
-      : { readonly locked: 'create-only' }
-    : EditableOf<F> extends string
-      ? { readonly role: EditableOf<F> }
-      : { readonly locked: 'program' };
-
-/**
- * Type twin of a descriptor's `editRule[op]` ({@link FieldEditRule}): a `derived` field
- * (`editable: 'computed'`) is written by whoever writes the row, `{ role: access.create,
- * derived: true }` on create, `{ role: access.update, derived: true }` on edit (the owner
- * rule of the row applies); `never` / `program` are locked by their class; a `user` field:
- * `editable` omitted / `true` → `{ role: 'guest' }` (technical: locked), `'create-only'` →
- * `{ role: 'guest' }` on create, locked on edit, a role → `{ role }`.
- *
- * @template K - Field name
- * @template F - Field definition (literal)
- * @template Op - Form operation (`create` → `editRule.create`, `edit` → `editRule.edit`)
- * @template A - The entity's access roles (`E['access']`; default: admin, as `DEFAULT_ENTITY_ACCESS`)
- *
- * @version 0.1.0
- * @since 0.3.16
- * @author AMBROISE PARK Consulting
- */
-export type EditRuleOf<K, F, Op extends FieldOperation, A extends AccessRoles = DefaultAccessRoles> =
-  FieldWriteClassOf<K, F> extends infer W
-    ? W extends 'user'
-      ? UserEditRuleOf<F, Op>
-      : W extends 'derived'
-        ? { readonly role: Op extends 'create' ? A['create'] : A['update']; readonly derived: true }
-        : { readonly locked: W }
-    : never;
-
 type RefPart<F> = ReferenceOf<F> extends string
   ? { readonly ref: ReferenceOf<F> }
   : unknown;
@@ -823,18 +771,19 @@ type MirrorPart<F, M> = F extends { mirror: { of: infer O extends string; field:
 // ============================================================================
 
 /**
- * Type twin of `describeField(name, field)`: same keys, literal values.
+ * Type twin of `describeField(name, field)`: same keys; the value, presence, write class,
+ * declared visibility, companion and mirror literal; the edit rules and normalized
+ * audiences as their data types (audiences are data, read at run time).
  *
  * @template K - Field name
  * @template F - Field definition (literal, as `defineEntity` returns it)
- * @template A - The entity's access roles (derived fields' `editRule`; default: admin)
  * @template M - The entity's field map (a mirror field's `collection`, read from its `of` field)
  *
- * @version 0.1.0
+ * @version 0.2.0
  * @since 0.2.5
  * @author AMBROISE PARK Consulting
  */
-export type DescribeField<K extends string, F, A extends AccessRoles = DefaultAccessRoles, M = {}> = Simplify<
+export type DescribeField<K extends string, F, M = {}> = Simplify<
   {
     readonly value: Simplify<
       {
@@ -844,28 +793,26 @@ export type DescribeField<K extends string, F, A extends AccessRoles = DefaultAc
     >;
     readonly required: FieldRequirementOf<F>;
     readonly write: FieldWriteClassOf<K, F>;
-    readonly editRule: {
-      readonly create: EditRuleOf<K, F, 'create', A>;
-      readonly edit: EditRuleOf<K, F, 'edit', A>;
-    };
+    readonly editRule: FieldEditRules;
     readonly editableFor: EditableForCheck;
     readonly visibleAt: VisibilityOf<F>;
+    readonly visibleTo: AudienceRules;
   } & CompanionPart<K, F> & MirrorPart<F, M>
 >;
 
 /**
  * Descriptor of every field of a field map, keyed by field name.
  *
- * @version 0.1.0
+ * @version 0.2.0
  * @since 0.2.5
  * @author AMBROISE PARK Consulting
  */
-export type DescribeFields<F, A extends AccessRoles = DefaultAccessRoles> = {
-  readonly [K in keyof F & string]: DescribeField<K, F[K], A, F>;
+export type DescribeFields<F> = {
+  readonly [K in keyof F & string]: DescribeField<K, F[K], F>;
 };
 
 /**
- * Type twin of `describeEntity(entity)` (`@donotdev/schemas`): same shape, literal.
+ * Type twin of `describeEntity(entity)` (`@donotdev/schemas`): same shape.
  * Proven equal to the runtime by the parity fixtures.
  *
  * @template E - Entity from `defineEntity()`
@@ -876,41 +823,37 @@ export type DescribeFields<F, A extends AccessRoles = DefaultAccessRoles> = {
  * type PriceKind = D['fields']['price']['value']['kind']; // 'number'
  * ```
  *
- * @version 0.1.0
+ * @version 0.2.0
  * @since 0.2.5
  * @author AMBROISE PARK Consulting
  */
 export type DescribeEntity<E extends AnyEntity> = {
   readonly name: E['name'];
   readonly collection: E['collection'];
-  readonly fields: DescribeFields<E['fields'], E['access']>;
+  readonly fields: DescribeFields<E['fields']>;
   readonly access: DescribeAccess<E>;
 };
 
 /**
- * Type twin of a descriptor's `access` ({@link EntityAccessDescriptor}): roles per
- * operation as `defineEntity` resolved them, owner fields, row rule; `checked` stays
- * `readonly string[]`.
+ * Type twin of a descriptor's `access` ({@link EntityAccessDescriptor}): the normalized
+ * audiences and the scope field as their data types, owner fields and read conditions
+ * literal; `checked` stays `readonly string[]`.
  *
  * @template E - Entity from `defineEntity()`
  *
- * @version 0.1.0
+ * @version 0.2.0
  * @since 0.3.16
  * @author AMBROISE PARK Consulting
  */
 export type DescribeAccess<E extends AnyEntity> = {
-  readonly roles: {
-    readonly create: E['access']['create'];
-    readonly read: E['access']['read'];
-    readonly update: E['access']['update'];
-    readonly delete: E['access']['delete'];
-  };
+  readonly audience: EntityAccessDescriptor['audience'];
   readonly owners: E extends { ownership: { ownerFields: infer O extends readonly string[] } }
     ? O
     : readonly [];
-  readonly rowAuth: E['access'] extends { rowAuth: infer R extends object } ? R : null;
+  readonly scope: string | null;
   readonly checked: readonly string[];
   readonly readWhen: E['access'] extends { readWhen: infer W extends readonly RowCondition[] } ? W : readonly [];
+  readonly files: EntityAccessDescriptor['files'];
 };
 
 // ============================================================================
@@ -1070,13 +1013,47 @@ type WriteCompanions<F> = {
     : never]?: CompanionValue<FieldValueOf<F[K]>>;
 };
 
+/**
+ * Whether some caller does not supply field `K` for `Op` (`editRule`: a role / owner / tier
+ * audience other than `'guest'`, or a lock), so a required one is not demanded from every
+ * writer (CRUD rule 9, `writeSchemasFor`, `fieldSupplied`). The type cannot know the caller:
+ * such a field is typed as for one who does not supply it. A locked field is supplied by
+ * nobody (program, database or server code fills it), admins included. Open fields
+ * (`editable` unset / `true` / `'guest'`, `'create-only'` on create) and derived fields
+ * (whoever writes the row) are not gated.
+ */
+type IsCallerGated<F, K, Op> = Desc<F, K>['write'] extends 'derived'
+  ? false
+  : Desc<F, K>['write'] extends 'user'
+    ? EditableOf<F[K & keyof F]> extends undefined | true
+      ? VisibilityOf<F[K & keyof F]> extends 'technical'
+        ? true
+        : false
+      : EditableOf<F[K & keyof F]> extends 'create-only'
+        ? Op extends 'create'
+          ? false
+          : true
+        : EditableOf<F[K & keyof F]> extends 'guest'
+          ? false
+          : true
+    : true;
+
+/** Required, and demanded from every writer of `Op` (CRUD rule 9); `status` keeps the status rules */
+type IsDemanded<F, K, Op> = IsRequired<F, K> extends true
+  ? K extends 'status'
+    ? true
+    : IsCallerGated<F, K, Op> extends true
+      ? false
+      : true
+  : false;
+
 // `status` is optional on create (CRUD rule 7: none sent → `DEFAULT_STATUS_VALUE`).
 type CreateShape<F> = Simplify<
   {
     [K in keyof F & string as K extends 'status'
       ? never
       : IsWritten<F, K> extends true
-        ? IsRequired<F, K> extends true
+        ? IsDemanded<F, K, 'create'> extends true
           ? K
           : never
         : never]: FieldValueOf<F[K]>;
@@ -1084,7 +1061,7 @@ type CreateShape<F> = Simplify<
     [K in keyof F & string as IsWritten<F, K> extends true
       ? K extends 'status'
         ? K
-        : IsRequired<F, K> extends true
+        : IsDemanded<F, K, 'create'> extends true
           ? never
           : K
       : never]?: FieldValueOf<F[K]> | null;
@@ -1108,13 +1085,13 @@ type DraftShape<F> = Simplify<
 type UpdateShape<F> = Simplify<
   {
     [K in keyof F & string as IsWritten<F, K> extends true
-      ? IsRequired<F, K> extends true
+      ? IsDemanded<F, K, 'edit'> extends true
         ? K
         : never
       : never]?: FieldValueOf<F[K]>;
   } & {
     [K in keyof F & string as IsWritten<F, K> extends true
-      ? IsRequired<F, K> extends true
+      ? IsDemanded<F, K, 'edit'> extends true
         ? never
         : K
       : never]?: FieldValueOf<F[K]> | null;
@@ -1123,9 +1100,10 @@ type UpdateShape<F> = Simplify<
 
 /**
  * Create payload (`createSchemas(e).create`): write classes `user`, `derived`,
- * `program`. Required → key required, `V`; optional / conditional → key optional,
- * `V | null`. Companions optional. `status` is optional (CRUD rule 7: none sent →
- * `available`).
+ * `program`. Required and open to every writer → key required, `V`; optional / conditional,
+ * or required but gated by its `editable` (a role / owner / tier audience, a lock: not
+ * demanded from a caller who may not write it, CRUD rule 9) → key optional, `V | null`.
+ * Companions optional. `status` is optional (CRUD rule 7: none sent → `available`).
  *
  * @template E - Entity from `defineEntity()`
  *
@@ -1153,8 +1131,9 @@ export type DraftInput<E extends AnyEntity> = string extends keyof E['fields']
 
 /**
  * Update patch (`createSchemas(e).update`, without the `id` the service adds): every
- * written field key optional; a required one sent is `V` (no `null`), optional ones
- * `V | null`. A stored draft is patched with {@link DraftInput} (the CRUD rules).
+ * written field key optional; a required one open to every writer sent is `V` (no `null`),
+ * optional ones and required ones gated by their `editable` (CRUD rule 9) `V | null`. A
+ * stored draft is patched with {@link DraftInput} (the CRUD rules).
  *
  * @template E - Entity from `defineEntity()`
  *
@@ -1187,9 +1166,7 @@ type FormMode<F, K, Op> = [Op, VisibilityOf<F[K & keyof F]>] extends [
           ? Op extends 'create'
             ? 'written'
             : 'none'
-          : EditableOf<F[K & keyof F]> extends string
-            ? 'gated'
-            : 'none'
+          : 'gated'
       : 'none';
 
 /** Form-written field: required and always written → key required */

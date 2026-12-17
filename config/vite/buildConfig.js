@@ -11,6 +11,7 @@ import strip from '@rollup/plugin-strip';
 import { visualizer } from 'rollup-plugin-visualizer';
 
 import { getChunkingConfig } from './chunking.js';
+import { ESBUILD_TARGETS } from '../utils/browserSupport.js';
 import { createLogger } from '../utils/debugLog.js';
 import { PathResolver } from '../utils/PathResolver.js';
 
@@ -42,7 +43,7 @@ export function createViteBuildConfig(options = {}) {
     mode = 'development',
     chunkingOptions = {},
     debug,
-    verbose = true,
+    verbose = false,
     isDev,
     isDebug,
     shouldAnalyze,
@@ -63,7 +64,7 @@ export function createViteBuildConfig(options = {}) {
 
   // Bundle analyzer notification
   if (shouldAnalyze) {
-    logger.info('📊 Bundle analysis enabled');
+    logger.info('Bundle analysis enabled');
     logger.info('   Visual treemap will open after build (stats.html)\n');
   }
 
@@ -73,7 +74,7 @@ export function createViteBuildConfig(options = {}) {
     // Production builds have no source maps for 100% Lighthouse score
     sourcemap: isDev || isDebug,
     cacheDir: 'node_modules/.vite',
-    target: 'baseline-widely-available',
+    target: [...ESBUILD_TARGETS],
     minify: isDebug ? false : 'esbuild',
     // Enterprise-grade: Clean output, visual tools for details
     reportCompressedSize: false, // Skip gzip calculations - faster builds, use stats.html instead
@@ -420,7 +421,7 @@ function shouldUsePolling(userPreference, logger) {
 
   if (isDocker || isWSL2 || isBun) {
     const env = isDocker ? 'Docker' : isWSL2 ? 'WSL2' : 'Bun';
-    logger.info(
+    logger.verbose(
       `Detected ${env} environment - enabling polling mode for file watching`
     );
     return true;

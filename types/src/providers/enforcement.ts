@@ -4,7 +4,7 @@
  * @fileoverview Enforcement provider contract
  * @description Core defines the rules, each backend provider implements their enforcement.
  * The rules are the entity descriptor (`describeEntity`: per-field edit rules, visibility
- * and mirror, entity access roles, owners, row rule, read conditions) and the upload storage rule
+ * and mirror, entity audiences per operation, owners, tenant field, read conditions) and the upload storage rule
  * (`uploadStorageOf`), defined once in `@donotdev/core`. A backend provider turns them into
  * what its backend enforces (Supabase: tables, CHECKs, policies, grants, triggers, storage
  * rules, `@donotdev/supabase/enforcement`; Firebase: Firestore / Storage rules,
@@ -13,11 +13,16 @@
  * contract: it loads the app's entities and rules, writes the artifacts, and hands each
  * provider the transport to its backend; it holds no backend knowledge.
  *
+ * An adapter enforces every rule of an entity, or says which it cannot
+ * ({@link EnforcementCapabilities}): `dn deploy` refuses such an entity with the reason,
+ * never deploys it half enforced.
+ *
  * @version 0.1.0
  * @since 0.3.16
  * @author AMBROISE PARK Consulting
  */
 
+import type { AudienceRules, FieldVisibility } from '../crud/schemas';
 import type {
   EntityAccessDescriptor,
   FieldEditRules,
@@ -56,8 +61,10 @@ export interface EnforcedFieldDescriptor {
   write: FieldWriteClass;
   /** Who writes the field on create / on edit */
   editRule: FieldEditRules;
-  /** Lowest visibility level that sees the field (a role name of the app, or a lock level) */
-  visibleAt: string;
+  /** The field's declared visibility (a shorthand, or audience rules) */
+  visibleAt: FieldVisibility;
+  /** Who sees the field, normalized (`'technical'`: admins; `'hidden'`: `[]`) */
+  visibleTo: AudienceRules;
   /** Companion field holding the other languages (`<name>I18n`), when translated */
   companion?: string;
   /** The field of another entity it copies (`mirror`), when it is a mirror */
@@ -126,6 +133,8 @@ export interface EnforcementRules {
   uploadStorageOf: EnforcedUploadRuleOf;
   /** `HIDDEN_STATUSES` (`draft`, `deleted`) */
   hiddenStatuses: readonly string[];
+  /** `INCOMPLETE_STATUSES` (`draft`, `deleted`): statuses that may hold an incomplete row (`STATUS_MATRIX` `holdIncomplete`), the ones that relax `required` */
+  incompleteStatuses: readonly string[];
   /** `DEFAULT_STATUS_VALUE` (`available`) */
   defaultStatus: string;
   /** `REMOVED_STATUS` (`deleted`): the status `remove(id)` writes */
@@ -255,6 +264,44 @@ export interface EnforcementApplyOptions {
 }
 
 // =============================================================================
+// What an adapter cannot enforce
+// =============================================================================
+
+/**
+ * One rule of an entity an adapter cannot enforce, server side, for every caller.
+ *
+ * @version 0.1.0
+ * @since 0.5.0
+ */
+export interface EntityEnforcementGap {
+  /** Entity name */
+  entity: string;
+  /** The rule, as the entity declares it (e.g. `access.read`, `fields.notes.visibility`, `scope`) */
+  rule: string;
+  /** Why the adapter cannot enforce it, and what the app can change */
+  reason: string;
+}
+
+/**
+ * What an adapter enforces: every rule of an entity, or the list of rules it cannot
+ * (`dn deploy` refuses an entity with a gap, naming each reason). Never a silent subset.
+ *
+ * @version 0.1.0
+ * @since 0.5.0
+ */
+export interface EnforcementCapabilities {
+  /**
+   * The rules of `entity` this adapter cannot enforce; `[]` when it enforces them all. A
+   * read-only view entity (`view`: a declared SELECT) is one such rule for a backend that
+   * cannot serve a declared query (Firebase: gap with rule `view`).
+   *
+   * @param entity - One entity of the app
+   * @param rules - The app's rules (`describeEntity` and the constants)
+   */
+  unenforceable(entity: EnforcementEntity, rules: EnforcementRules): readonly EntityEnforcementGap[];
+}
+
+// =============================================================================
 // The contract
 // =============================================================================
 
@@ -276,7 +323,7 @@ export interface EnforcementApplyOptions {
  * @version 0.1.0
  * @since 0.3.16
  */
-export interface EnforcementProvider<TTarget> {
+export interface EnforcementProvider<TTarget> extends EnforcementCapabilities {
   /** Backend it enforces on */
   readonly backend: EnforcementBackend;
   /**

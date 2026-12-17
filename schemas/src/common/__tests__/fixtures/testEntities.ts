@@ -425,7 +425,8 @@ export const uppercaseCodeEntity = defineEntity({
   name: 'BulkPatchProbe',
   collection: 'bulk_patch_probe',
   fields: {
-    title: { name: 'title', label: 'Title', type: 'text', visibility: 'user', validation: { required: true } },
+    // Every caller may write it: the client CRUD service demands it (CRUD rule 9, guest rule).
+    title: { name: 'title', label: 'Title', type: 'text', visibility: 'user', validation: { required: true }, editable: 'guest' },
     rooms: { name: 'rooms', label: 'Rooms', type: 'number', visibility: 'user' },
     code: {
       name: 'code',
@@ -1144,20 +1145,17 @@ export const inquiryEntity = defineEntity({
 });
 
 // =============================================================================
-// Access: rows per page-access rule, guest creates, create rate limit
+// Access: rows per tier audience, guest creates, create rate limit
 // (SQL generator row-level security, Supabase adapter guest writes)
 // =============================================================================
 
-/** Rows each carrying their own page-access rule (`access.rowAuth`); the rule fields are admin-only. */
+/** Rows read by callers on the pro tier or above (a tier audience), and admins. */
 export const ruleTipEntity = defineEntity({
   name: 'RuleTip',
   collection: 'rule_tips',
-  access: { read: 'guest', rowAuth: { required: 'ruleRequired', role: 'ruleRole', tier: 'ruleTier' } },
+  access: { read: { tier: 'pro' } },
   fields: {
     body: { name: 'body', label: 'body', type: 'text', visibility: 'guest', validation: { required: true } },
-    ruleRequired: { name: 'ruleRequired', label: 'ruleRequired', type: 'boolean', visibility: 'admin', validation: { required: true } },
-    ruleRole: { name: 'ruleRole', label: 'ruleRole', type: 'text', visibility: 'admin' },
-    ruleTier: { name: 'ruleTier', label: 'ruleTier', type: 'text', visibility: 'admin' },
   },
 });
 
@@ -1346,23 +1344,20 @@ export const readCampaignEntity = defineEntity({
 });
 
 /**
- * A campaign item signed-in users read when its row rule passes and its campaign is available:
- * `rowAuth` and `readWhen` combine; the mirror of an admin-only status is pinned to one value.
+ * A campaign item signed-in users on the pro tier read when its campaign is available: a
+ * tier audience and `readWhen` combine; the mirror of an admin-only status is pinned to one value.
  */
 export const readCampaignItemEntity = defineEntity({
   name: 'ReadCampaignItem',
   collection: 'read_campaign_items',
   access: {
-    read: 'user',
-    rowAuth: { required: 'ruleRequired', tier: 'ruleTier' },
+    read: { role: 'user', tier: 'pro' },
     readWhen: [{ field: 'campaignStatus', operator: '==', value: 'available' }],
   },
   fields: {
     label: { name: 'label', label: 'label', type: 'text', visibility: 'user' },
     campaignId: { name: 'campaignId', label: 'campaignId', type: 'reference', visibility: 'user', validation: { reference: 'read_campaigns' } },
     campaignStatus: { name: 'campaignStatus', label: 'campaignStatus', type: 'text', visibility: 'user', mirror: { of: 'campaignId', field: 'status' } },
-    ruleRequired: { name: 'ruleRequired', label: 'ruleRequired', type: 'boolean', visibility: 'admin', validation: { required: true } },
-    ruleTier: { name: 'ruleTier', label: 'ruleTier', type: 'text', visibility: 'admin' },
   },
 });
 
@@ -1431,6 +1426,7 @@ export const fieldClassesEntity = defineEntity({
   name: 'Listing',
   collection: 'semantic_listings',
   scope: { field: 'companyId' },
+  ownership: { ownerFields: ['createdById'] },
   fields: {
     title: { name: 'title', label: 'Title', type: 'text', visibility: 'guest', validation: { required: true }, i18n: true },
     price: { name: 'price', label: 'Price', type: 'currency', visibility: 'guest' },
@@ -1485,6 +1481,7 @@ export const parityListingEntity = defineEntity({
   collection: 'parity_listings',
   access: { read: 'user' },
   scope: { field: 'companyId', provider: 'company' },
+  ownership: { ownerFields: ['createdById'] },
   fields: {
     title: { name: 'title', label: 'Title', type: 'text', visibility: 'guest', validation: { required: true }, i18n: true },
     summary: { name: 'summary', label: 'Summary', type: 'textarea', visibility: 'user' },
@@ -1562,6 +1559,7 @@ export const parityAllTypesEntity = defineEntity({
     f_badge: { name: 'f_badge', label: 'L', type: 'badge', visibility: 'user' },
     f_submit: { name: 'f_submit', label: 'L', type: 'submit', visibility: 'user' },
     f_reset: { name: 'f_reset', label: 'L', type: 'reset', visibility: 'user' },
+    f_vector: { name: 'f_vector', label: 'L', type: 'vector', visibility: 'user', options: { fieldSpecific: { dimensions: 3 } } },
   },
 });
 
@@ -1658,6 +1656,27 @@ export const weightedProductEntity = defineEntity({
   },
 });
 
+const addressDiffers = when('sameAddress').equals(false);
+const hasNumber = when('inCreation').notEquals(true);
+
+/**
+ * Fields required by a condition on the row (`conditions.required`, rule 9): `city` from its
+ * owner, `review` from an admin; `siret` by `inCreation`, a form-only value (no field).
+ */
+export const conditionalAddressEntity = defineEntity({
+  name: 'ConditionalAddress',
+  collection: 'conditional_addresses',
+  access: { create: 'user', read: 'user', update: 'user', delete: 'user' },
+  ownership: { ownerFields: ['createdById'] },
+  fields: {
+    sameAddress: { name: 'sameAddress', label: 'sameAddress', type: 'checkbox', visibility: 'user' },
+    city: { name: 'city', label: 'city', type: 'text', visibility: 'user', conditions: { visible: addressDiffers, required: addressDiffers } },
+    note: { name: 'note', label: 'note', type: 'text', visibility: 'user' },
+    review: { name: 'review', label: 'review', type: 'text', visibility: 'user', editable: 'admin', conditions: { required: addressDiffers } },
+    siret: { name: 'siret', label: 'siret', type: 'text', visibility: 'user', conditions: { visible: hasNumber, required: hasNumber } },
+  },
+});
+
 /** Postgres CHECK violations mapped back to the field (`<table>_<column>_<rule>`): one optional camelCase number. */
 export const weightCheckEntity = defineEntity({
   name: 'Product',
@@ -1721,8 +1740,8 @@ export const payloadEntity = defineEntity({
   },
 });
 
-/** Built-in types a payload sample exists for (no reference, no button). */
-const SAMPLE_TYPES = FIELD_TYPES.filter((type) => !['reference', 'submit', 'reset'].includes(type));
+/** Built-in types a payload sample exists for (no reference, no button, no vector: written by program code). */
+const SAMPLE_TYPES = FIELD_TYPES.filter((type) => !['reference', 'submit', 'reset', 'vector'].includes(type));
 
 /** Payload samples per kind: one optional guest field per built-in type (`field-array` → `fieldArray`). */
 export const sampleTypesEntity = defineEntity({

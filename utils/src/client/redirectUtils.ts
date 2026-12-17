@@ -13,21 +13,38 @@
 import { handleError } from './errors';
 import { isClient } from './platformDetection';
 
+/** Resolves when this page, left for another, is shown again from the browser's memory. */
+function restoredPage(): Promise<void> {
+  return new Promise((resolve) => {
+    const onShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      window.removeEventListener('pageshow', onShow);
+      resolve();
+    };
+    window.addEventListener('pageshow', onShow);
+  });
+}
+
 /**
  * Safely redirect to an external URL
  *
  * SSR-safe utility for redirecting to external URLs (Stripe, OAuth providers, etc.)
  * Handles validation, error cases, and provides proper error feedback.
  *
- * @version 0.1.0
+ * The promise stays pending while the browser leaves the page, so a caller's loading state holds
+ * until the new page shows. It resolves when the visitor comes back to this page restored from the
+ * browser's memory (Back): reset the loading state in a `finally`.
+ *
+ * @version 0.2.0
  * @since 0.0.1
  * @author AMBROISE PARK Consulting
  * @param url - External URL to redirect to
  * @param options - Redirect options
- * @returns Promise that resolves when redirect is initiated
+ * @returns Promise that resolves once the new tab is open, an app link (not http) is followed, or this page is restored after the redirect
  *
  * @example
  * ```tsx
+ * setLoading(true);
  * try {
  *   await redirectToExternalUrl('https://checkout.stripe.com/pay/...');
  * } catch (error) {
@@ -36,6 +53,8 @@ import { isClient } from './platformDetection';
  *     userMessage: 'Failed to redirect to payment page',
  *     showNotification: true,
  *   });
+ * } finally {
+ *   setLoading(false);
  * }
  * ```
  */
@@ -86,8 +105,11 @@ export async function redirectToExternalUrl(
         throw new Error('Failed to open new tab - popup may be blocked');
       }
     } else {
-      // Redirect current window
+      // Redirect current window. A link to an app (a native client's scheme) leaves the page in place.
+      const leaves = /^https?:$/.test(new URL(url, window.location.href).protocol);
+      const back = leaves ? restoredPage() : undefined;
       window.location.href = url;
+      await back;
     }
   } catch (error) {
     // Handle browser security restrictions

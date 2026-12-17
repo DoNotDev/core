@@ -111,7 +111,6 @@ export const DEFAULT_OPTIONS = {
     reactCore: [],
   },
   pluginFactory: {
-    verbose: true,
     disableHmr: false, // HMR enabled - framework must support native HMR
     hmrSmartDetection: true,
     hmrDebounceMs: 500,

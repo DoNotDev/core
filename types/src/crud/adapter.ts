@@ -11,7 +11,7 @@
  */
 
 import type { ListSchemaType } from './constants';
-import type { dndevSchema } from './schemas';
+import type { Caller, dndevSchema } from './schemas';
 import type {
   BulkOperations,
   BulkResult,
@@ -71,12 +71,35 @@ export interface ICrudAdapter {
   readonly dbLevelSecurity?: boolean;
 
   /**
+   * When true, the adapter runs the `contains` where operator (a part of a text column,
+   * any case: SQL `ILIKE '%value%'`) in the database. Supabase: true. Firestore, the
+   * Firebase functions, GraphQL, REST and demo adapters: absent (no substring query).
+   * Search UIs read it (`CrudService.supportsContains()`) and offer a server text search
+   * only when true; without it they offer none (`EntityList` keeps its client search).
+   * Defaults to false.
+   */
+  readonly supportsContains?: boolean;
+
+  /**
    * A view of this adapter whose reads run as the holder of `accessToken` (the
    * visitor's session during the server render). Only for adapters whose backend
    * verifies the token itself (`dbLevelSecurity`), so a forged token reads nothing.
    * Absent: the server render does not prefetch signed-in visitors' data.
    */
   forAccessToken?(accessToken: string): ICrudAdapter;
+
+  /**
+   * The signed-in caller this adapter's own session gives (uid, role, tier; a guest signed
+   * out), for adapters whose browser writes reach the store directly (Firestore: from the ID
+   * token claims, the caller its write check reads). The CRUD service validates a write for it
+   * (CRUD rule 9: a required field is demanded from a caller who supplies it). UX pre-check
+   * only: never sent as authority. Absent on adapters that write through a server: the service
+   * then demands what every caller (the guest) must send, and the server decides with the
+   * verified caller.
+   *
+   * @since 0.6.0
+   */
+  caller?(): Promise<Caller>;
 
   /** Fetch a single document by ID. Returns null if not found. */
   get<T>(

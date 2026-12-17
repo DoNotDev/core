@@ -5,7 +5,8 @@
  * @description CRUD wire schemas (bulk) and the CRUD rules: one module per operation
  * (`create`, `update` with the logical delete `remove`, `read`), their result (`prepared`),
  * the write access rule (`access`) and the shared status rule (`status`). Every CRUD site applies the rules through these
- * functions only.
+ * functions only. What a caller must send (`writer`, CRUD rule 9) narrows the write schemas
+ * per caller.
  *
  * @version 0.2.0
  * @since 0.2.0
@@ -28,10 +29,22 @@ export {
   resolveOperand,
   ROW_CONDITION_OPERATORS,
 } from './read';
-export type { ReadAccessCheck, ReadAccessRefusal, ReadCaller } from './read';
+export type { ReadAccessCheck, ReadAccessRefusal } from './read';
 export type { UpdateInput } from './update';
 export { assertWrite } from './prepared';
-export { assertCanWrite, writeAccessRefusal } from './access';
+export { assertCanWrite, assertNotView, fieldSupplied, fieldWritable, writeAccessRefusal } from './access';
+export { requiredByConditions, storedRequired, storedRequiredIssues, unwritableRequired, writeSchemasFor } from './writer';
+export type { CallerWrite, StoredRequirement } from './writer';
+export { UPLOAD_PATH_SEGMENT, uploadFolder, uploadPathRefusal, uploadPathRow } from './uploadPath';
+export type {
+  UploadFolderOwner,
+  UploadPathCheck,
+  UploadPathEntity,
+  UploadPathOperation,
+  UploadPathRefusal,
+} from './uploadPath';
+export { serviceWriteName, serviceWrites } from './serviceWrites';
+export type { ServiceWriteOp, ServiceWriteRequests, ServiceWrites } from './serviceWrites';
 export type {
   WriteAccessCheck,
   WriteAccessOperation,

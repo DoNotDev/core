@@ -102,17 +102,18 @@ export function createFontPlanStore() {
  * @param {ReturnType<import('./I18nPlugin.js').createI18nStore>} options.i18nStore - This build's i18n discovery (languages), set by the i18n plugin
  * @param {ReturnType<typeof createFontPlanStore>} options.fontPlan - Receives the plan (read by the prerender)
  * @param {boolean} [options.debug]
+ * @param {boolean} [options.verbose] - Lists the weights the browser synthesizes
  * @returns {import('vite').Plugin}
  * @throws {Error} When a store is missing
  * @since 0.3.3
  */
-export function createViteFontPlugin({ appConfig, i18nStore, fontPlan, debug = false }) {
+export function createViteFontPlugin({ appConfig, i18nStore, fontPlan, debug = false, verbose = false }) {
   if (!i18nStore || !fontPlan) {
     throw new Error(
       "[dndev] createViteFontPlugin: options.i18nStore and options.fontPlan are required (createVitePlugins passes the i18n plugin's createI18nStore and createFontPlanStore)."
     );
   }
-  const logger = createLogger('fonts', debug, false);
+  const logger = createLogger('fonts', debug, verbose);
   let publicPath = '';
   let defaultLanguage = null;
 
@@ -140,7 +141,7 @@ export function createViteFontPlugin({ appConfig, i18nStore, fontPlan, debug = f
     logger.debug(
       `Font plan: ${plan.families.map(({ family }) => family).join(', ') || 'system fonts only'} (${plan.files.length} files)`
     );
-    for (const notice of plan.notices) logger.info(`🔤 ${notice}`);
+    for (const notice of plan.notices) logger.verbose(notice);
   }
 
   return {

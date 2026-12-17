@@ -15,7 +15,7 @@
  * <Trans ns="kickstart" i18nKey="hero.title" />
  * ```
  *
- * @version 0.1.0
+ * @version 0.2.0
  * @since 0.0.4
  * @author AMBROISE PARK Consulting
  */
@@ -23,6 +23,8 @@
 import type { ReactElement } from 'react';
 import { Trans as I18nTrans } from 'react-i18next';
 import type { TransProps } from 'react-i18next';
+
+import { DNDEV_DEFAULT_NAMESPACE, useTranslation } from '../hooks/useTranslation';
 
 // The tags' colours (.dndev-trans-*) are in the stylesheet every app loads (@donotdev/ui styles/index.css), so the
 // server HTML paints them on the first frame. They were injected from JavaScript: the accents
@@ -84,9 +86,17 @@ export type DoNotDevTransProps = Omit<
  * />
  * ```
  */
-export function Trans({ components, ...props }: DoNotDevTransProps) {
+export function Trans({ components, ns, t, ...props }: DoNotDevTransProps) {
+  // The framework hook: the namespace is loaded before the text renders (never keys),
+  // and the server render and hydration pass translate in the request language
+  const { t: translate } = useTranslation(ns ?? DNDEV_DEFAULT_NAMESPACE);
   return (
-    <I18nTrans {...props} components={{ ...TRANS_COMPONENTS, ...components }} />
+    <I18nTrans
+      {...props}
+      ns={ns}
+      t={t ?? translate}
+      components={{ ...TRANS_COMPONENTS, ...components }}
+    />
   );
 }
 

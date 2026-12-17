@@ -22,8 +22,8 @@ export interface BuildConfig {
   /** Minification strategy */
   minify?: boolean | 'esbuild' | 'lightningcss';
   mode?: 'development' | 'production' | string;
-  /** Build target (default: 'baseline-widely-available') */
-  target?: string;
+  /** Build target (default: the framework browser support floor, see utils/browserSupport.js) */
+  target?: string | string[];
   /** esbuild minification options */
   esbuildOptions?: Record<string, any>;
   chunkSizeWarningLimit?: number;
@@ -170,7 +170,7 @@ export interface I18nVirtualMappingOptions {
 export interface BaseDiscoveryOptions {
   /** Debug logging (default: false) - cascades from global debug */
   debug?: boolean;
-  /** Verbose logging (default: true) - cascades from global verbose */
+  /** Verbose logging (default: false) - cascades from global verbose */
   verbose?: boolean;
 }
 
@@ -453,7 +453,7 @@ export interface ConfigOptions {
   appConfig: import('@donotdev/types').AppConfig;
   /** Debug mode - disables minification, enables sourcemaps, preserves console logs */
   debug?: boolean;
-  /** Verbose logging - shows config/search paths (opt-out, auto-disabled in CI) */
+  /** Verbose logging - what each discovery found, config/search paths (default: false; `dndev dev --verbose`) */
   verbose?: boolean;
   /** Base public path */
   base?: string;
@@ -906,7 +906,7 @@ export interface NextConfigOptions {
   appConfig: import('@donotdev/types').AppConfig;
   /** Debug mode - enables detailed debug logging */
   debug?: boolean;
-  /** Verbose logging - shows config/search paths (opt-out, auto-disabled in CI) */
+  /** Verbose logging - what each discovery found, config/search paths (default: false; `dndev dev --verbose`) */
   verbose?: boolean;
   /** Route discovery configuration (uses DRY RouteDiscoveryOptions) */
   routes?: RouteDiscoveryOptions & {

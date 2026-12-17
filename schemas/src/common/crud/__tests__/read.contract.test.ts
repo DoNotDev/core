@@ -8,7 +8,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { DoNotDevError, type QueryWhereClause } from '@donotdev/types';
+import { DoNotDevError, type Caller, type QueryWhereClause } from '@donotdev/types';
 
 import {
   CONTRACT_READ_CALLERS,
@@ -39,16 +39,19 @@ const YESTERDAY = '2026-12-06';
 const TOMORROW = '2026-12-08';
 const HOUR = 3_600_000;
 
-const caller = (who: ContractReadCaller): { role: string; uid: string | null } => {
+/** A caller of a role and id (lowest tier, no tenant) */
+const as = (role: string, uid: string | null): Caller => ({ uid, role, tier: 'free', memberships: [] });
+
+const caller = (who: ContractReadCaller): Caller => {
   switch (who) {
     case 'guest':
-      return { role: 'guest', uid: null };
+      return as('guest', null);
     case 'user':
-      return { role: 'user', uid: OTHER };
+      return as('user', OTHER);
     case 'owner':
-      return { role: 'user', uid: OWNER };
+      return as('user', OWNER);
     default:
-      return { role: who, uid: '22222222-2222-2222-2222-222222222222' };
+      return as(who, '22222222-2222-2222-2222-222222222222');
   }
 };
 
@@ -109,13 +112,13 @@ describe('read contract: callers x row states', () => {
       const row = (ROWS[entityKey] as Record<string, Record<string, unknown>>)[state]!;
       it.each(CONTRACT_READ_CALLERS)(`${entityKey} ${state}: %s`, (who) => {
         const expected = readers.includes(who);
-        const check = { ...caller(who), row, at: AT };
+        const check = { caller: caller(who), row, at: AT };
         expect(readAccessRefusal(descriptor, check) === null).toBe(expected);
         if (expected) expect(() => assertCanRead(descriptor, check)).not.toThrow();
         else expect(() => assertCanRead(descriptor, check)).toThrow(DoNotDevError);
         // The list filter gives the same rows to callers who own none of them
-        const owns = descriptor.access.owners.some((field) => row[field] === check.uid);
-        const reachesRead = who === 'admin' || who === 'super' || descriptor.access.roles.read !== 'admin';
+        const owns = descriptor.access.owners.some((field) => row[field] === check.caller.uid);
+        const reachesRead = who === 'admin' || who === 'super' || !descriptor.access.audience.read.some((rule) => rule.role === 'admin');
         if (!owns && reachesRead) expect(matches(row, readFilterOf(descriptor, caller(who), AT))).toBe(expected);
       });
     }
@@ -125,8 +128,8 @@ describe('read contract: callers x row states', () => {
 describe('readFilterOf', () => {
   it('admins get no filter; others the hidden statuses and the resolved conditions', () => {
     const descriptor = describeEntity(readNoticeEntity);
-    expect(readFilterOf(descriptor, { role: 'admin', uid: 'a' }, AT)).toEqual([]);
-    expect(readFilterOf(descriptor, { role: 'guest', uid: null }, AT)).toEqual([
+    expect(readFilterOf(descriptor, as('admin', 'a'), AT)).toEqual([]);
+    expect(readFilterOf(descriptor, as('guest', null), AT)).toEqual([
       { field: 'status', operator: 'not-in', value: ['draft', 'deleted'] },
       { field: 'startsOn', operator: '<=', value: TODAY },
       { field: 'endsOn', operator: '>=', value: TODAY },
@@ -136,21 +139,21 @@ describe('readFilterOf', () => {
 
   it('an entity without conditions keeps the hidden-status clause alone', () => {
     const descriptor = describeEntity(readOrderLineEntity);
-    expect(readFilterOf(descriptor, { role: 'user', uid: OWNER }, AT)).toEqual([
+    expect(readFilterOf(descriptor, as('user', OWNER), AT)).toEqual([
       { field: 'status', operator: 'not-in', value: ['draft', 'deleted'] },
     ]);
   });
 });
 
 describe('assertCanRead', () => {
-  it('below the read role: permission-denied; a hidden row: not-found', () => {
+  it('outside the read audience: permission-denied; a hidden row: not-found', () => {
     const descriptor = describeEntity(readOrderLineEntity);
     const row = ROWS.orderLine.otherOrder;
-    expect(() => assertCanRead(descriptor, { role: 'user', uid: OWNER, row, at: AT })).toThrow(
+    expect(() => assertCanRead(descriptor, { caller: as('user', OWNER), row, at: AT })).toThrow(
       expect.objectContaining({ code: 'permission-denied' })
     );
     const notices = describeEntity(readNoticeEntity);
-    expect(() => assertCanRead(notices, { role: 'guest', uid: null, row: ROWS.notice.after, at: AT })).toThrow(
+    expect(() => assertCanRead(notices, { caller: as('guest', null), row: ROWS.notice.after, at: AT })).toThrow(
       expect.objectContaining({ code: 'not-found', details: expect.objectContaining({ reason: 'condition', field: 'endsOn' }) })
     );
   });

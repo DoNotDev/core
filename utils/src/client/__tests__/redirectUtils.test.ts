@@ -18,6 +18,10 @@ const mockIsClient = vi.mocked(isClient);
 // Use a URL that will never match happy-dom's default origin
 const EXTERNAL_URL = 'https://stripe.com/checkout/abc123';
 
+/** The page shown again: from the browser's memory (`persisted`), or loaded. */
+const pageShow = (persisted: boolean) =>
+  window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted }));
+
 describe('redirectUtils', () => {
   beforeEach(() => {
     mockIsClient.mockReturnValue(true);
@@ -53,9 +57,20 @@ describe('redirectUtils', () => {
       );
     });
 
-    it('does not throw for valid external URL', async () => {
+    it('stays pending while the page leaves, resolves when Back restores it', async () => {
+      const done = vi.fn();
+      const redirect = redirectToExternalUrl(EXTERNAL_URL).then(done);
+      pageShow(false);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(done).not.toHaveBeenCalled();
+      pageShow(true);
+      await redirect;
+      expect(done).toHaveBeenCalledOnce();
+    });
+
+    it('resolves at once for an app link, which leaves the page in place', async () => {
       await expect(
-        redirectToExternalUrl(EXTERNAL_URL)
+        redirectToExternalUrl('claude://callback?code=1', { validateUrl: false })
       ).resolves.toBeUndefined();
     });
 
@@ -89,9 +104,9 @@ describe('redirectUtils', () => {
     it('skips validation when validateUrl is false', async () => {
       // Same-origin URL would fail validation, but we skip it
       const sameOriginUrl = window.location.origin + '/path';
-      await expect(
-        redirectToExternalUrl(sameOriginUrl, { validateUrl: false })
-      ).resolves.toBeUndefined();
+      const redirect = redirectToExternalUrl(sameOriginUrl, { validateUrl: false });
+      pageShow(true);
+      await expect(redirect).resolves.toBeUndefined();
     });
   });
 });

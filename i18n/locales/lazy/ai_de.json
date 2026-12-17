@@ -7,7 +7,7 @@
     "characterCount": "{{count}}/{{max}}",
     "newMessage": "{{title}} sagt: {{text}}",
     "typePlaceholder": "Nachricht eingeben",
-    "typeClosed": "Wählen Sie oben eine Antwort",
+    "typeClosed": "Wählen Sie eine Antwort",
     "send": "Senden",
     "dismissTeaser": "Ausblenden",
     "transcript": {
@@ -23,6 +23,10 @@
     "unread_one": "{{count}} neue Nachricht",
     "unread_other": "{{count}} neue Nachrichten",
     "typingLimit": "Nachrichtenlimit für dieses Gespräch erreicht: Nutzen Sie die Schaltflächen oder starten Sie das Gespräch neu.",
+    "unavailable": {
+      "text": "Die Assistentin ist gerade nicht verfügbar.",
+      "retry": "Erneut versuchen"
+    },
     "handoff": {
       "subject": "Frage aus dem Chat der Assistentin",
       "body": "Guten Tag,\n\n\n\nReferenz der Unterhaltung: {{ref}}"
@@ -65,6 +69,7 @@
       "no": "Nein",
       "confirm": "Bestätigen",
       "skip": "Überspringen",
+      "optional": "optional",
       "cancel": "Abbrechen",
       "submit": "Senden",
       "summary": "Hier sind Ihre Antworten. Prüfen Sie sie und senden Sie sie dann ab:"
@@ -75,28 +80,28 @@
       "pattern": "Diese Antwort entspricht nicht dem Erwarteten.",
       "range": "Diese Zahl liegt außerhalb des zulässigen Bereichs.",
       "length": "Diese Antwort ist zu kurz oder zu lang.",
-      "option": "Bitte wählen Sie eine der Antworten unten."
+      "option": "Bitte wählen Sie eine der Antworten unten.",
+      "file": "Diese Datei kann nicht verwendet werden: Prüfen Sie Typ und Größe."
     },
     "error": {
       "forbidden": "Hier kann ich nicht weiterhelfen.",
       "in-progress": "Ihre Anfrage wird noch bearbeitet. Bitte warten Sie einen Moment.",
       "key-reused": "Diese Anfrage wurde bereits mit anderen Antworten gesendet. Bitte beginnen Sie erneut.",
       "network": "Einen Moment bitte: Versuchen Sie es in einer Minute erneut.",
-      "server": "Hier kann ich nicht weiterhelfen.",
+      "server": "Ein technisches Problem hindert mich daran zu antworten. Versuchen Sie es erneut oder kontaktieren Sie uns.",
       "invalid-limit": "Ich verstehe Sie leider nicht. Sie können uns stattdessen kontaktieren."
+    },
+    "files": {
+      "camera": "Foto aufnehmen",
+      "attach": "Datei anhängen"
     }
   },
   "chatbotAdmin": {
-    "error": "Das konnte nicht geladen werden.",
-    "retry": "Erneut versuchen",
     "empty": "Nichts anzuzeigen.",
     "more": "Mehr laden",
     "show": "Anzeigen",
     "done": "Erledigt.",
     "failed": "Das hat nicht geklappt. Bitte erneut versuchen.",
-    "pages": {
-      "editor": "Editor des Assistenten"
-    },
     "unavailable": {
       "feature": "Assistent",
       "description": "Der Assistent ist in dieser App nicht installiert."
@@ -104,11 +109,360 @@
     "notConfigured": {
       "title": "Kein Assistent eingerichtet",
       "description": "Die ai-Funktion der App antwortet nicht: Stellen Sie die Funktionen der App bereit (dndev deploy), um diese Ansichten zu nutzen."
-    }
+    },
+    "console": {
+      "nav": "Bereiche des Assistenten",
+      "empty": "Kein Bereich des Assistenten ist für Sie verfügbar.",
+      "sections": {
+        "overview": "Übersicht",
+        "inbox": "Posteingang",
+        "script": "Abläufe",
+        "texts": "Texte",
+        "capabilities": "Fähigkeiten",
+        "history": "Verlauf",
+        "test": "Test"
+      },
+      "descriptions": {
+        "overview": "Wie der Assistent im Zeitraum abgeschnitten hat und was er nicht beantworten konnte.",
+        "inbox": "Gespräche, wie Besucher sie gesehen haben, ihre Meldungen und Anfragen, die auf Freigabe warten.",
+        "script": "Was jeder Besucher zuerst sieht und wohin jede Schaltfläche führt.",
+        "texts": "Jede Formulierung des Assistenten und seiner API: der Standard und Ihre Anpassung.",
+        "capabilities": "Was der Assistent und die API können, für wen, an oder aus.",
+        "history": "Jede veröffentlichte Version: was sie ändert, und ihre Wiederherstellung in den Entwurf.",
+        "test": "Probieren Sie den Assistenten wie ein Besucher aus, mit dem Entwurf oder den veröffentlichten Einstellungen, und sehen Sie, was jeder Schritt bewirkt hat."
+      },
+      "period": {
+        "label": "Zeitraum",
+        "days": "Letzte {{days}} Tage"
+      },
+      "none": "—",
+      "everyone": "Alle",
+      "open": "Öffnen",
+      "cancel": "Abbrechen",
+      "discard": "Verwerfen",
+      "refresh": "Aktualisieren",
+      "saveDraft": "Im Entwurf speichern",
+      "saved": "Im Entwurf gespeichert. Veröffentlichen Sie, um es anzuwenden.",
+      "saveFailed": "Speichern nicht möglich. Bitte erneut versuchen.",
+      "saveRefused": "Speichern nicht möglich:",
+      "draft": {
+        "pending": "Entwurf",
+        "live": "Veröffentlicht",
+        "clean": "Der Entwurf entspricht der veröffentlichten Version.",
+        "parts": {
+          "texts": "Texte: {{count}}",
+          "capabilities": "Fähigkeiten: {{count}}",
+          "approval": "Freigaben: {{count}}",
+          "welcome": "Begrüßungsschaltflächen: {{count}}",
+          "scope": "Schaltflächen außerhalb des Themas",
+          "retention": "Aufbewahrung"
+        },
+        "publishedAt": "Zuletzt veröffentlicht am {{date}}",
+        "neverPublished": "Nie veröffentlicht: Besucher erhalten die Einstellungen des Codes.",
+        "publish": "Veröffentlichen",
+        "publishing": "Wird veröffentlicht…",
+        "published": "Veröffentlicht: Besucher erhalten ab jetzt diese Einstellungen.",
+        "refused": "Veröffentlichung abgelehnt. Beheben Sie zuerst:",
+        "confirmTitle": "Entwurf veröffentlichen?",
+        "confirmText": "Besucher und API-Clients erhalten sofort die Texte, Schaltflächen, Schalter und Freigaben des Entwurfs.",
+        "note": "Was hat sich geändert?",
+        "notePlaceholder": "z. B. Neue Rückgabe-FAQ, Erstattungen brauchen Freigabe",
+        "noteHint": "Wird im Verlauf angezeigt. Höchstens {{max}} Zeichen.",
+        "noteMissing": "Geben Sie vor dem Veröffentlichen an, was sich geändert hat.",
+        "publishFailed": "Veröffentlichen fehlgeschlagen. Der Entwurf bleibt erhalten: Versuchen Sie es erneut.",
+        "settings": "die Einstellungen des Assistenten"
+      },
+      "texts": {
+        "search": "Schlüssel und Texte suchen",
+        "language": "Sprache",
+        "show": "Anzeigen",
+        "filters": {
+          "all": "Alle Texte",
+          "overridden": "Angepasst",
+          "missing": "Fehlt auf {{language}}",
+          "anyCapability": "Alle Fähigkeiten"
+        },
+        "columns": {
+          "key": "Schlüssel",
+          "usedBy": "Verwendet von",
+          "reference": "Referenz ({{language}})",
+          "text": "Text"
+        },
+        "missing": "Keiner in dieser Sprache",
+        "orphan": "Unbekannter Schlüssel",
+        "overridden": "Angepasst",
+        "unpublished": "Nicht veröffentlicht",
+        "reset": "Auf Standard zurücksetzen",
+        "defaultIs": "Standard: {{text}}",
+        "noDefault": "Kein Standard in dieser Sprache: Besucher lesen die Ersatzsprache.",
+        "publishedIs": "Veröffentlicht: {{text}}",
+        "unknownKey": "Kein Text hat diesen Schlüssel.",
+        "pending": "Ungespeicherte Änderungen: {{count}}",
+        "empty": "Kein Text entspricht diesen Filtern."
+      },
+      "script": {
+        "outline": "Abläufe",
+        "select": "Wählen Sie einen Schritt, um ihn zu sehen und zu ändern.",
+        "welcome": "Begrüßung: {{id}}",
+        "scope": "Schaltflächen außerhalb des Themas",
+        "scopeHint": "Die Schaltflächen, die angeboten werden, wenn der Assistent eine Frage nicht versteht oder sie für themenfremd hält.",
+        "cards": "Karten-Schaltflächen",
+        "cardsHint": "Die Schaltflächen auf jeder Karte einer Tabelle, mit den Kartenfeldern, die sie übernehmen. Sie stammen aus dem Code der App.",
+        "table": "Tabelle",
+        "cardField": "{{argument}} ← {{field}}",
+        "cardEdit": "Diese Schaltfläche stammt aus dem Code der App: Ein Entwickler ändert sie.",
+        "entries": "Geführte Antworten",
+        "entriesHint": "Geführte Antworten reagieren auf eine Schaltfläche oder eine getippte Frage. Fügen Sie sie hier hinzu, ändern oder löschen Sie sie; die Schaltflächen einer Antwort werden mit ihr bearbeitet.",
+        "repeated": "weiter oben gezeigt",
+        "when": "Angezeigt wenn",
+        "audiences": "Für",
+        "undecided": "Vielleicht für",
+        "message": "Nachricht",
+        "buttons": "Schaltflächen",
+        "noButtons": "Keine Schaltflächen.",
+        "layer": {
+          "code": "Aus dem Code",
+          "draft": "Im Entwurf geändert"
+        },
+        "add": "Schaltfläche hinzufügen",
+        "entryTarget": "Geführte Antwort: {{question}}",
+        "leadsTo": "Führt zu {{target}}",
+        "up": "{{label}} nach oben",
+        "down": "{{label}} nach unten",
+        "remove": "{{label}} entfernen",
+        "save": "Schaltflächen speichern",
+        "useCode": "Schaltflächen des Codes verwenden",
+        "broken": {
+          "capability": "Unbekannte Fähigkeit",
+          "api": "Nur API",
+          "entry": "Fehlende Antwort"
+        },
+        "target": "Führt zu",
+        "problem": "Problem",
+        "editList": "Liste bearbeiten",
+        "label": "Beschriftung",
+        "key": "Schlüssel",
+        "source": "Herkunft",
+        "sources": {
+          "app": "Der Code der App",
+          "editor": "Hier geschrieben",
+          "crawl": "Die Seiten der Website"
+        },
+        "languages": "Sprachen",
+        "openEntry": "Antwort öffnen",
+        "entryEdit": {
+          "app": "Diese Antwort stammt aus dem Code der App: ein Entwickler ändert sie.",
+          "editor": "Bearbeiten Sie ihre Schaltflächen hier, Frage und Antwort in den geführten Antworten weiter unten.",
+          "crawl": "Diese Antwort wird von den Seiten der Website gelesen: ändern Sie die Seite und aktualisieren Sie dann die Antworten."
+        },
+        "checks": {
+          "clean": "Kein Problem in den Abläufen gefunden.",
+          "count_one": "{{count}} Punkt zu korrigieren",
+          "count_other": "{{count}} Punkte zu korrigieren",
+          "broken": {
+            "capability": "Eine Schaltfläche führt zu {{name}}, das die App nicht hat.",
+            "api": "Eine Schaltfläche führt zu {{name}}, das nur die API und MCP aufrufen können, nie der Chat.",
+            "entry": "Eine Schaltfläche öffnet eine geführte Antwort, die es nicht gibt ({{entry}})."
+          },
+          "unknownWelcome": {
+            "draft": "Der Entwurf ändert die Begrüßung {{id}}, die der Code nicht mehr hat.",
+            "published": "Die veröffentlichten Einstellungen ändern die Begrüßung {{id}}, die der Code nicht mehr hat."
+          },
+          "show": "Anzeigen",
+          "removeOverride": "Diese Änderung entfernen"
+        },
+        "entryLive": "Geführte Antworten haben keinen Entwurf: gespeicherte Schaltflächen gelten sofort."
+      },
+      "capabilities": {
+        "columns": {
+          "capability": "Fähigkeit",
+          "audiences": "Für",
+          "kind": "Art",
+          "use": "Aufrufe",
+          "where": "Wo",
+          "enabled": "An",
+          "approval": "Freigabe",
+          "table": "Tabelle"
+        },
+        "kind": {
+          "read": "Lesen",
+          "write": "Schreiben",
+          "destructive": "Destruktiv",
+          "browser": "Im Browser",
+          "api": "Nur API",
+          "openWorld": "Extern"
+        },
+        "errors": "Fehler: {{count}}",
+        "on": "an",
+        "off": "aus",
+        "publishedIs": "Veröffentlicht: {{state}}",
+        "toggle": "{{title}}: {{state}}",
+        "open": "Details zu {{title}} ansehen",
+        "approvalOf": "Freigabe von {{title}}",
+        "approval": {
+          "auto": "Automatisch",
+          "manual": "Manuell",
+          "none": "Kein Freigabeschritt"
+        },
+        "detail": {
+          "forWhom": "Für wen",
+          "whereSet": "Wo es festgelegt ist",
+          "whereSetText": "Festgelegt in der KI-Definition der App (Fähigkeit „{{name}}“), durch die Regel:",
+          "whereSetChange": "Sie zu ändern ist eine Code-Änderung: beim Entwickler anfragen, dann neu bereitstellen.",
+          "technical": "Technische Details (Integratoren)",
+          "name": "MCP-Werkzeug",
+          "path": "HTTP-API",
+          "dependsOn": "Hängt ab von",
+          "editTexts": "Texte bearbeiten",
+          "input": "Eingabe",
+          "output": "Ausgabe"
+        },
+        "approvalSource": {
+          "code": "Aus dem Code",
+          "editor": "Hier festgelegt"
+        },
+        "useCode": "Modus des Codes verwenden ({{mode}})",
+        "approvalPublished": {
+          "code": "{{mode}}, aus dem Code",
+          "editor": "{{mode}}, hier festgelegt"
+        },
+        "groups": {
+          "tables": "Tabellen",
+          "actions": "Aktionen",
+          "conversation": "Gespräch"
+        },
+        "channel": {
+          "button": "Schaltfläche",
+          "chat": "Chat",
+          "api": "API"
+        },
+        "verbs": {
+          "browse": "Durchsuchen",
+          "search": "Suchen",
+          "get": "Lesen",
+          "update": "Ändern"
+        }
+      },
+      "overview": {
+        "kpis": {
+          "conversations": "Gespräche",
+          "calls": "Ausgeführte Aktionen",
+          "errors": "Fehler",
+          "downRate": "👎-Quote",
+          "openReports": "Offene Meldungen"
+        },
+        "percent": "{{value}} %",
+        "trend": {
+          "percent": "{{value}} %",
+          "points": "{{value}} Pkt.",
+          "count": "{{value}}",
+          "flat": "Unverändert",
+          "tooltip": "Im Vergleich zum vorherigen, gleich langen Zeitraum"
+        },
+        "unansweredHelp": "Was Besucher eingegeben haben und der Assistent nicht verstanden oder als themenfremd eingestuft hat, die häufigsten zuerst.",
+        "allAnswered": "Jede Frage wurde im Zeitraum beantwortet.",
+        "fix": "Beheben",
+        "editReplies": "Antworten bearbeiten",
+        "editScope": "Schaltflächen bearbeiten",
+        "repliesShort": "Antworten",
+        "buttonsShort": "Schaltflächen",
+        "openConversation": "Gespräch öffnen",
+        "topCapabilities": "Meistgenutzte Aktionen",
+        "allCapabilities": "Alle Fähigkeiten",
+        "noCalls": "Im Zeitraum wurde keine Aktion ausgeführt.",
+        "hide": "Ausblenden",
+        "addLesson": "Lektion hinzufügen",
+        "lessonShort": "Lektion"
+      },
+      "inbox": {
+        "any": "Alle",
+        "reported": {
+          "yes": "Mit Meldung",
+          "no": "Ohne Meldung"
+        },
+        "clear": "Filter zurücksetzen",
+        "empty": "Kein Gespräch passt.",
+        "signedIn": "Angemeldet",
+        "ratings": "👍 {{up}} · 👎 {{down}}",
+        "startedAt": "Begonnen am {{date}}",
+        "improve": "Diese Antwort verbessern",
+        "repliedAt": "Beantwortet am {{date}}",
+        "send": "Antwort senden",
+        "requested": "Angefragt am {{date}} · läuft ab am {{expires}}",
+        "approveConfirm": "„{{action}}“ wie angefragt ausführen?",
+        "refuseConfirm": "„{{action}}“ ablehnen? Die Aktion wird nicht ausgeführt.",
+        "waiting": "Wartet auf Freigabe: {{count}}"
+      },
+      "history": {
+        "empty": "Noch nichts veröffentlicht.",
+        "pick": "Wählen Sie eine Version, um zu sehen, was sie ändert.",
+        "comparedWith": "Verglichen mit den am {{date}} veröffentlichten Einstellungen.",
+        "comparedWithCode": "Derzeit ist nichts veröffentlicht: verglichen mit den Einstellungen des Codes.",
+        "same": "Dieselben Einstellungen wie die derzeit veröffentlichten.",
+        "parts": {
+          "texts": "Geänderte Texte",
+          "welcome": "Begrüßungsschaltflächen",
+          "scope": "Schaltflächen bei Unverständnis",
+          "capabilities": "Aktionen an oder aus",
+          "approval": "Freigabe",
+          "retention": "Aufbewahrung der Gespräche"
+        },
+        "item": "Was",
+        "now": "Jetzt",
+        "version": "Diese Version",
+        "noOverride": "Keine Änderung (Standardtext)",
+        "codeButtons": "Die Schaltflächen des Codes",
+        "on": "An",
+        "off": "Aus",
+        "keptForever": "Bis zur Löschung aufbewahrt",
+        "days": "{{days}} Tage",
+        "restoreHelp": "Kopiert diese Version in den Entwurf: Für Besucher ändert sich nichts, bis Sie veröffentlichen. Die Freigabemodi des Entwurfs bleiben erhalten, es sei denn, Sie setzen das Häkchen: Eine Wiederherstellung stellt eine manuelle Freigabe nie von selbst auf automatisch zurück.",
+        "restore": "In den Entwurf wiederherstellen",
+        "confirm": "Den Entwurf durch diese Version ersetzen und seine Freigabemodi behalten?",
+        "confirmWithApproval": "Den Entwurf durch diese Version ersetzen, Freigabemodi eingeschlossen?",
+        "restored": "In den Entwurf wiederhergestellt. Veröffentlichen Sie ihn, um ihn anzuwenden.",
+        "approvalDiffers": "Der Entwurf hat Freigabemodi behalten, die von denen dieser Version abweichen. Setzen Sie das Häkchen bei „Auch ihre Genehmigungsmodi wiederherstellen“ und stellen Sie erneut wieder her, um sie zurückzuholen.",
+        "codeApproval": "Der Modus des Codes"
+      },
+      "test": {
+        "persona": "Ansehen als",
+        "self": "Ich selbst",
+        "settings": "Getestete Einstellungen",
+        "restart": "Neues Gespräch",
+        "hint": "Ein Testgespräch: Schreibvorgänge und E-Mails laufen nie, es bleibt außerhalb der Statistik und des Posteingangs, und Ihr eigener Chat bleibt unberührt.",
+        "debug": "Was jeder Schritt bewirkt hat",
+        "empty": "Jeder Schritt erscheint hier, der neueste zuerst.",
+        "kind": {
+          "open": "Eröffnung",
+          "route": "Eingegebener Text",
+          "call": "Aktion",
+          "browser": "Browser-Schaltfläche"
+        },
+        "welcome": "Ausgelieferte Begrüßung",
+        "pick": "Wahl des Routers",
+        "pickNone": "Keine Wahl",
+        "confidence": "{{target}} ({{percent}} %)",
+        "candidates": "Kandidaten",
+        "texts": "Verwendete Texte",
+        "textsShow": "Alle anzeigen ({{count}})",
+        "gates": "Regeln: {{count}} von {{total}} erlaubt",
+        "gate": {
+          "allowed": "Erlaubt",
+          "off": "Aus",
+          "denied": "Verweigert"
+        },
+        "blocked": "Blockiert: Ein Schreibvorgang läuft in einem Test nie. Das ist der Aufruf, den er gemacht hätte.",
+        "browser": "Nicht ausgeführt: In einem Test erscheint eine Browser-Schaltfläche nur hier.",
+        "denied": "Nur die Tester der App können den Testmodus verwenden.",
+        "noAnswer": "Kein Server hat geantwortet.",
+        "failed": "Die Anfrage ist fehlgeschlagen ({{code}})."
+      }
+    },
+    "capabilityList": "die Fähigkeiten des Assistenten"
   },
   "capability": {
     "router": {
-      "clarify": "Entschuldigung, das habe ich nicht verstanden. Könnten Sie es anders formulieren?",
+      "gibberish": "Ich glaube, bei der Kommunikation ist etwas schiefgelaufen: Ich kann das nicht verstehen.",
       "offtopic": "Ich kann Ihnen nur zu dieser Website und ihren Leistungen helfen.",
       "abuse": "Bitte bleiben wir höflich.",
       "blocked": "Dieses Gespräch ist vorerst geschlossen.",
@@ -155,15 +509,82 @@
       "title": "Das Passende finden",
       "description": "Beschreiben, wonach man sucht, um Vorschläge zu erhalten („etwas für trockene Haut“, „ein Geschenk für meine Mutter“)",
       "input": {
+        "table": {
+          "title": "Tabelle"
+        },
         "text": {
           "title": "Wonach suchen Sie?"
         }
       },
-      "empty": "Ich habe nichts gefunden, das zu Ihrer Beschreibung passt."
+      "empty": "Ich habe nichts gefunden, das zu Ihrer Beschreibung passt.",
+      "found": "Hier sind die besten Treffer, nach Relevanz sortiert."
     },
-    "orders": {
-      "title": "Meine Bestellungen",
-      "description": "Eine Frage zu den eigenen Bestellungen oder zum Status einer Bestellung („wo ist meine Bestellung?“, „wurde sie versendet?“)"
+    "browse": {
+      "title": "Zeilen auflisten",
+      "description": "Listet die Zeilen einer Tabelle, nach ihren Feldern gefiltert und sortiert, Seite für Seite.",
+      "input": {
+        "table": {
+          "title": "Tabelle"
+        },
+        "where": {
+          "title": "Filter",
+          "description": "Bedingungen, die jede Zeile erfüllen muss",
+          "fields": {
+            "field": {
+              "title": "Feld"
+            },
+            "op": {
+              "title": "Vergleich"
+            },
+            "value": {
+              "title": "Wert",
+              "description": "Eine Liste von Werten für „in“"
+            }
+          }
+        },
+        "orderBy": {
+          "title": "Sortieren nach"
+        },
+        "direction": {
+          "title": "Reihenfolge",
+          "options": {
+            "asc": "Aufsteigend",
+            "desc": "Absteigend"
+          }
+        }
+      },
+      "found": "Das habe ich gefunden.",
+      "empty": "Es gibt nichts anzuzeigen."
+    },
+    "get": {
+      "title": "Zeile lesen",
+      "description": "Liest eine Zeile einer Tabelle über ihre ID, mit allen Feldern, die Sie sehen dürfen.",
+      "input": {
+        "table": {
+          "title": "Tabelle"
+        },
+        "id": {
+          "title": "ID",
+          "description": "Die ID der Zeile"
+        }
+      }
+    },
+    "update": {
+      "title": "Zeile bearbeiten",
+      "description": "Ändert Felder einer Zeile einer Tabelle über ihre ID.",
+      "input": {
+        "table": {
+          "title": "Tabelle"
+        },
+        "id": {
+          "title": "ID",
+          "description": "Die ID der Zeile"
+        },
+        "fields": {
+          "title": "Änderungen",
+          "description": "Die zu ändernden Felder und ihre neuen Werte"
+        }
+      }
     },
     "contact": {
       "title": "Kontakt aufnehmen",
@@ -180,20 +601,39 @@
     },
     "problem": {
       "title": "Ein Problem melden",
-      "description": "Ein Problem mit einem bei uns gekauften Artikel, einem Produkt oder einer Leistung melden („mein Paket kam beschädigt an“, „ein Artikel fehlt“)",
+      "description": "Ein Problem mit einem bei uns gekauften Artikel, einem Produkt oder einer Leistung melden („ich habe ein Problem“, „mein Paket ist nicht angekommen“, „mein Paket kam beschädigt an“, „ein Artikel fehlt“, „ich habe den falschen Artikel erhalten“)",
       "done": "Vielen Dank, Ihre Meldung wurde gesendet. Wir melden uns bei Ihnen.",
       "none": "Ich finde keinen Kauf, zu dem Sie etwas melden könnten. Sie können uns kontaktieren.",
       "unknown": "Dieser Kauf kann nicht ausgewählt werden.",
+      "unknownItem": "Dieser Artikel kann nicht ausgewählt werden.",
+      "textRequired": "Bitte beschreiben Sie das Problem in wenigen Worten.",
       "ask": {
         "purchase": "Um welchen Kauf geht es?",
         "guest": "Bitte geben Sie Ihre Bestellnummer und die beim Kauf verwendete E-Mail-Adresse an."
       },
       "input": {
+        "purchase": {
+          "title": "Kauf"
+        },
+        "reason": {
+          "title": "Was ist das Problem?",
+          "options": {
+            "delivery": "Nicht geliefert oder verspätet",
+            "missing": "Artikel fehlt",
+            "damaged": "Artikel beschädigt",
+            "wrongItem": "Falscher Artikel",
+            "return": "Artikel zurücksenden",
+            "other": "Sonstiges"
+          }
+        },
+        "items": {
+          "title": "Welche Artikel sind betroffen?"
+        },
         "text": {
           "title": "Was ist passiert?"
         },
-        "purchase": {
-          "title": "Kauf"
+        "photos": {
+          "title": "Fotos hinzufügen"
         },
         "orderNumber": {
           "title": "Bestellnummer"
@@ -202,6 +642,9 @@
           "title": "E-Mail-Adresse des Kaufs"
         }
       }
+    },
+    "files": {
+      "failed": "Die Datei konnte nicht gesendet werden. Bitte versuchen Sie es erneut."
     },
     "bug": {
       "title": "Einen Fehler melden",
@@ -218,10 +661,6 @@
           "title": "App-Version"
         }
       }
-    },
-    "taskStatus": {
-      "title": "Status der Anfrage",
-      "unknown": "Diese Anfrage wurde nicht gefunden."
     },
     "approve": {
       "title": "Genehmigen",
@@ -273,8 +712,11 @@
         "text": "Nachricht",
         "email": "E-Mail",
         "purchase": "Kauf",
+        "items": "Artikel",
         "page": "Seite",
-        "appVersion": "App-Version"
+        "appVersion": "App-Version",
+        "reason": "Grund",
+        "photos": "Fotos"
       }
     },
     "reports": {
@@ -349,6 +791,11 @@
     },
     "approvals": {
       "title": "Zu genehmigende Anfragen",
+      "input": {
+        "contextId": {
+          "title": "Unterhaltung"
+        }
+      },
       "output": {
         "tasks": {
           "title": "Anfragen",
@@ -387,11 +834,37 @@
     "conversations": {
       "title": "Unterhaltungen",
       "input": {
+        "from": {
+          "title": "Von"
+        },
+        "to": {
+          "title": "Bis"
+        },
         "rating": {
           "title": "Bewertung",
           "options": {
+            "up": "Gut bewertet",
             "down": "Schlecht bewertet"
           }
+        },
+        "capability": {
+          "title": "Aktion"
+        },
+        "outcome": {
+          "title": "Ausgang",
+          "options": {
+            "gibberish": "Unverständlich",
+            "offtopic": "Themenfremd",
+            "abuse": "Missbrauch",
+            "blocked": "Gesperrt",
+            "unavailable": "Nicht verfügbar"
+          }
+        },
+        "reported": {
+          "title": "Mit Meldung"
+        },
+        "search": {
+          "title": "Suche"
         }
       },
       "output": {
@@ -421,10 +894,14 @@
             },
             "ratingsDown": {
               "title": "Daumen runter"
+            },
+            "reports": {
+              "title": "Meldungen"
             }
           }
         }
-      }
+      },
+      "range": "Das Startdatum liegt nach dem Enddatum."
     },
     "conversation": {
       "title": "Unterhaltung",
@@ -462,7 +939,7 @@
             "outcome": {
               "title": "Ausgang",
               "options": {
-                "clarify": "Unklar",
+                "gibberish": "Unverständlich",
                 "offtopic": "Themenfremd",
                 "abuse": "Missbrauch",
                 "blocked": "Gesperrt",
@@ -498,6 +975,85 @@
             },
             "language": {
               "title": "Sprache"
+            },
+            "message": {
+              "title": "Antwort wie gesendet"
+            }
+          }
+        },
+        "reports": {
+          "title": "Meldungen",
+          "fields": {
+            "reportId": {
+              "title": "Meldung"
+            },
+            "kind": {
+              "title": "Art",
+              "options": {
+                "contact": "Kontaktformular",
+                "problem": "Problem",
+                "bug": "Fehler"
+              }
+            },
+            "status": {
+              "title": "Status",
+              "options": {
+                "open": "Offen",
+                "replied": "Beantwortet"
+              }
+            },
+            "createdAt": {
+              "title": "Eingegangen"
+            },
+            "contextId": {
+              "title": "Unterhaltung"
+            },
+            "sub": {
+              "title": "Konto"
+            },
+            "language": {
+              "title": "Sprache"
+            },
+            "email": {
+              "title": "E-Mail"
+            },
+            "text": {
+              "title": "Nachricht"
+            },
+            "purchase": {
+              "title": "Kauf"
+            },
+            "page": {
+              "title": "Seite"
+            },
+            "appVersion": {
+              "title": "App-Version"
+            },
+            "reply": {
+              "title": "Antwort"
+            },
+            "repliedAt": {
+              "title": "Beantwortet"
+            }
+          }
+        },
+        "capabilities": {
+          "title": "Aktionen",
+          "fields": {
+            "name": {
+              "title": "Name"
+            },
+            "title": {
+              "title": "Titel"
+            },
+            "done": {
+              "title": "Nachricht nach Abschluss"
+            },
+            "browser": {
+              "title": "Läuft in der Seite"
+            },
+            "readOnly": {
+              "title": "Nur lesend"
             }
           }
         }
@@ -549,7 +1105,7 @@
             "outcome": {
               "title": "Ausgang",
               "options": {
-                "clarify": "Unklar",
+                "gibberish": "Unverständlich",
                 "offtopic": "Themenfremd",
                 "abuse": "Missbrauch",
                 "blocked": "Gesperrt",
@@ -560,6 +1116,64 @@
               "title": "Anzahl"
             }
           }
+        },
+        "until": {
+          "title": "Bis"
+        },
+        "errors": {
+          "title": "Fehler"
+        },
+        "openReports": {
+          "title": "Offene Meldungen"
+        },
+        "previous": {
+          "title": "Vorheriger Zeitraum",
+          "fields": {
+            "since": {
+              "title": "Seit"
+            },
+            "until": {
+              "title": "Bis"
+            },
+            "conversations": {
+              "title": "Unterhaltungen"
+            },
+            "calls": {
+              "title": "Ausgeführte Aktionen"
+            },
+            "routes": {
+              "title": "Eingetippte Nachrichten"
+            },
+            "errors": {
+              "title": "Fehler"
+            },
+            "ratingsUp": {
+              "title": "Daumen hoch"
+            },
+            "ratingsDown": {
+              "title": "Daumen runter"
+            }
+          }
+        },
+        "unanswered": {
+          "title": "Unbeantwortete Fragen",
+          "fields": {
+            "text": {
+              "title": "Frage"
+            },
+            "count": {
+              "title": "Anzahl"
+            },
+            "lastAt": {
+              "title": "Zuletzt gefragt"
+            },
+            "contextId": {
+              "title": "Unterhaltung"
+            },
+            "language": {
+              "title": "Sprache"
+            }
+          }
         }
       }
     },
@@ -568,6 +1182,9 @@
       "input": {
         "language": {
           "title": "Sprache"
+        },
+        "key": {
+          "title": "Schlüssel"
         }
       },
       "output": {
@@ -618,46 +1235,6 @@
         }
       }
     },
-    "faqEntrySave": {
-      "title": "FAQ-Eintrag speichern",
-      "fed": "Dieser Eintrag stammt aus der App oder der Website: Ändern Sie ihn dort.",
-      "input": {
-        "language": {
-          "title": "Sprache"
-        },
-        "key": {
-          "title": "Schlüssel"
-        },
-        "question": {
-          "title": "Frage"
-        },
-        "answer": {
-          "title": "Antwort"
-        },
-        "permission": {
-          "title": "Berechtigung"
-        },
-        "actions": {
-          "title": "Folge-Schaltflächen",
-          "fields": {
-            "name": {
-              "title": "Aktion"
-            },
-            "arguments": {
-              "title": "Argumente"
-            },
-            "title": {
-              "title": "Beschriftung"
-            }
-          }
-        }
-      },
-      "output": {
-        "saved": {
-          "title": "Gespeichert"
-        }
-      }
-    },
     "faqEntryDelete": {
       "title": "FAQ-Eintrag löschen",
       "unknown": "Es gibt keinen Editor-Eintrag mit diesem Schlüssel.",
@@ -672,6 +1249,22 @@
       "output": {
         "deleted": {
           "title": "Gelöscht"
+        }
+      }
+    },
+    "unansweredHandled": {
+      "title": "Unbeantwortete Frage als erledigt markieren",
+      "input": {
+        "text": {
+          "title": "Frage"
+        },
+        "language": {
+          "title": "Sprache"
+        }
+      },
+      "output": {
+        "handled": {
+          "title": "Als erledigt markierte Nachrichten"
         }
       }
     },
@@ -696,6 +1289,34 @@
             },
             "retentionDays": {
               "title": "Unterhaltungen aufbewahren (Tage)"
+            },
+            "welcome": {
+              "title": "Schaltflächen der Begrüßung",
+              "fields": {
+                "name": {
+                  "title": "Aktion"
+                },
+                "arguments": {
+                  "title": "Argumente"
+                },
+                "title": {
+                  "title": "Beschriftung"
+                }
+              }
+            },
+            "scope": {
+              "title": "Schaltflächen bei Unverständnis",
+              "fields": {
+                "name": {
+                  "title": "Aktion"
+                },
+                "arguments": {
+                  "title": "Argumente"
+                },
+                "title": {
+                  "title": "Beschriftung"
+                }
+              }
             }
           }
         },
@@ -717,6 +1338,34 @@
             },
             "retentionDays": {
               "title": "Unterhaltungen aufbewahren (Tage)"
+            },
+            "welcome": {
+              "title": "Schaltflächen der Begrüßung",
+              "fields": {
+                "name": {
+                  "title": "Aktion"
+                },
+                "arguments": {
+                  "title": "Argumente"
+                },
+                "title": {
+                  "title": "Beschriftung"
+                }
+              }
+            },
+            "scope": {
+              "title": "Schaltflächen bei Unverständnis",
+              "fields": {
+                "name": {
+                  "title": "Aktion"
+                },
+                "arguments": {
+                  "title": "Argumente"
+                },
+                "title": {
+                  "title": "Beschriftung"
+                }
+              }
             }
           }
         },
@@ -728,18 +1377,73 @@
     "botSettingsSave": {
       "title": "Entwurf der Bot-Einstellungen speichern",
       "input": {
-        "disabled": {
-          "title": "Deaktivierte Aktionen"
-        },
-        "approval": {
-          "title": "Genehmigung pro Aktion",
-          "options": {
-            "auto": "Automatisch",
-            "manual": "Manuell"
+        "textEdits": {
+          "title": "Textänderungen",
+          "fields": {
+            "language": {
+              "title": "Sprache"
+            },
+            "key": {
+              "title": "Schlüssel"
+            },
+            "text": {
+              "title": "Text"
+            }
           }
         },
-        "texts": {
-          "title": "Überschriebene Texte"
+        "welcomeEdit": {
+          "title": "Änderung der Begrüßungs-Schaltflächen",
+          "fields": {
+            "id": {
+              "title": "Begrüßungsnachricht"
+            },
+            "actions": {
+              "title": "Schaltflächen",
+              "fields": {
+                "name": {
+                  "title": "Aktion"
+                },
+                "arguments": {
+                  "title": "Argumente"
+                },
+                "title": {
+                  "title": "Beschriftung"
+                }
+              }
+            }
+          }
+        },
+        "capabilityEdits": {
+          "title": "Aktionsänderungen",
+          "fields": {
+            "name": {
+              "title": "Aktion"
+            },
+            "enabled": {
+              "title": "Aktiv"
+            },
+            "approval": {
+              "title": "Genehmigung",
+              "options": {
+                "auto": "Automatisch",
+                "manual": "Manuell"
+              }
+            }
+          }
+        },
+        "scope": {
+          "title": "Schaltflächen bei Unverständnis",
+          "fields": {
+            "name": {
+              "title": "Aktion"
+            },
+            "arguments": {
+              "title": "Argumente"
+            },
+            "title": {
+              "title": "Beschriftung"
+            }
+          }
         },
         "retentionDays": {
           "title": "Unterhaltungen aufbewahren (Tage)"
@@ -749,13 +1453,701 @@
         "saved": {
           "title": "Gespeichert"
         }
-      }
+      },
+      "agentApproval": "„{{name}}“ ist auf manuelle Genehmigung gestellt: Nur eine Person kann auf automatisch umstellen."
     },
     "botSettingsPublish": {
       "title": "Bot-Einstellungen veröffentlichen",
       "output": {
         "publishedAt": {
           "title": "Veröffentlicht am"
+        },
+        "versionId": {
+          "title": "Version"
+        }
+      },
+      "unknownText": "Kein Text hat den Schlüssel „{{key}}“ ({{language}}): Er würde nie angezeigt.",
+      "unknownWelcome": "Keine Begrüßung hat die ID „{{id}}“.",
+      "unknownCapability": "Eine Schaltfläche führt zu „{{name}}“, das keine Aktion des Bots ist.",
+      "apiCapability": "Eine Schaltfläche führt zu „{{name}}“, das nur die API und MCP aufrufen können, nie der Chat.",
+      "unknownEntry": "Eine Schaltfläche führt zum FAQ-Eintrag „{{entry}}“, den es nicht gibt.",
+      "noEntry": "Eine FAQ-Schaltfläche nennt keinen Eintrag.",
+      "noApproval": "„{{name}}“ kann nicht von Hand freigegeben werden: Diese Aktion hat keinen Freigabeschritt.",
+      "input": {
+        "note": {
+          "title": "Was hat sich geändert?"
+        }
+      }
+    },
+    "botVersions": {
+      "title": "Veröffentlichte Versionen",
+      "output": {
+        "versions": {
+          "title": "Versionen",
+          "fields": {
+            "versionId": {
+              "title": "Version"
+            },
+            "note": {
+              "title": "Notiz"
+            },
+            "author": {
+              "title": "Veröffentlicht von"
+            },
+            "publishedAt": {
+              "title": "Veröffentlicht am"
+            }
+          }
+        }
+      }
+    },
+    "botVersion": {
+      "title": "Veröffentlichte Version",
+      "unknown": "Keine veröffentlichte Version hat diese ID.",
+      "input": {
+        "versionId": {
+          "title": "Version"
+        }
+      },
+      "output": {
+        "versionId": {
+          "title": "Version"
+        },
+        "note": {
+          "title": "Notiz"
+        },
+        "author": {
+          "title": "Veröffentlicht von"
+        },
+        "publishedAt": {
+          "title": "Veröffentlicht am"
+        },
+        "settings": {
+          "title": "Einstellungen dieser Version",
+          "fields": {
+            "disabled": {
+              "title": "Deaktivierte Aktionen"
+            },
+            "approval": {
+              "title": "Genehmigung pro Aktion",
+              "options": {
+                "auto": "Automatisch",
+                "manual": "Manuell"
+              }
+            },
+            "texts": {
+              "title": "Überschriebene Texte"
+            },
+            "retentionDays": {
+              "title": "Unterhaltungen aufbewahren (Tage)"
+            },
+            "welcome": {
+              "title": "Schaltflächen der Begrüßung",
+              "fields": {
+                "name": {
+                  "title": "Aktion"
+                },
+                "arguments": {
+                  "title": "Argumente"
+                },
+                "title": {
+                  "title": "Beschriftung"
+                }
+              }
+            },
+            "scope": {
+              "title": "Schaltflächen bei Unverständnis",
+              "fields": {
+                "name": {
+                  "title": "Aktion"
+                },
+                "arguments": {
+                  "title": "Argumente"
+                },
+                "title": {
+                  "title": "Beschriftung"
+                }
+              }
+            }
+          }
+        },
+        "current": {
+          "title": "Aktuell veröffentlicht",
+          "fields": {
+            "disabled": {
+              "title": "Deaktivierte Aktionen"
+            },
+            "approval": {
+              "title": "Genehmigung pro Aktion",
+              "options": {
+                "auto": "Automatisch",
+                "manual": "Manuell"
+              }
+            },
+            "texts": {
+              "title": "Überschriebene Texte"
+            },
+            "retentionDays": {
+              "title": "Unterhaltungen aufbewahren (Tage)"
+            },
+            "welcome": {
+              "title": "Schaltflächen der Begrüßung",
+              "fields": {
+                "name": {
+                  "title": "Aktion"
+                },
+                "arguments": {
+                  "title": "Argumente"
+                },
+                "title": {
+                  "title": "Beschriftung"
+                }
+              }
+            },
+            "scope": {
+              "title": "Schaltflächen bei Unverständnis",
+              "fields": {
+                "name": {
+                  "title": "Aktion"
+                },
+                "arguments": {
+                  "title": "Argumente"
+                },
+                "title": {
+                  "title": "Beschriftung"
+                }
+              }
+            }
+          }
+        },
+        "currentPublishedAt": {
+          "title": "Aktuelle Einstellungen veröffentlicht am"
+        }
+      }
+    },
+    "botSettingsRestore": {
+      "title": "Eine Version in den Entwurf wiederherstellen",
+      "unknown": "Keine veröffentlichte Version hat diese ID.",
+      "input": {
+        "versionId": {
+          "title": "Version"
+        },
+        "approval": {
+          "title": "Auch ihre Genehmigungsmodi wiederherstellen"
+        }
+      },
+      "output": {
+        "restored": {
+          "title": "Wiederhergestellt"
+        },
+        "approvalDiffers": {
+          "title": "Genehmigungsmodi weichen von der Version ab"
+        }
+      }
+    },
+    "botTexts": {
+      "title": "Bot-Texte",
+      "input": {
+        "key": {
+          "title": "Schlüssel"
+        },
+        "search": {
+          "title": "Suche"
+        },
+        "language": {
+          "title": "Sprache"
+        },
+        "capability": {
+          "title": "Aktion"
+        },
+        "overridden": {
+          "title": "Überschrieben"
+        },
+        "missing": {
+          "title": "Fehlt in"
+        }
+      },
+      "output": {
+        "texts": {
+          "title": "Texte",
+          "fields": {
+            "key": {
+              "title": "Schlüssel"
+            },
+            "capability": {
+              "title": "Aktion"
+            },
+            "code": {
+              "title": "Text im Code"
+            },
+            "orphan": {
+              "title": "Unbekannter Schlüssel"
+            },
+            "overridden": {
+              "title": "Überschrieben"
+            },
+            "values": {
+              "title": "Pro Sprache",
+              "fields": {
+                "language": {
+                  "title": "Sprache"
+                },
+                "default": {
+                  "title": "Standard"
+                },
+                "draft": {
+                  "title": "Entwurf"
+                },
+                "published": {
+                  "title": "Veröffentlicht"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "botScript": {
+      "title": "Bot-Ablauf",
+      "output": {
+        "personas": {
+          "title": "Personas",
+          "fields": {
+            "id": {
+              "title": "ID"
+            },
+            "label": {
+              "title": "Name"
+            },
+            "facts": {
+              "title": "Fakten"
+            }
+          }
+        },
+        "welcome": {
+          "title": "Begrüßungen",
+          "fields": {
+            "id": {
+              "title": "ID"
+            },
+            "when": {
+              "title": "Bedingung"
+            },
+            "text": {
+              "title": "Textschlüssel"
+            },
+            "audiences": {
+              "title": "Angezeigt für"
+            },
+            "undecided": {
+              "title": "Eventuell angezeigt für"
+            },
+            "code": {
+              "title": "Schaltflächen im Code",
+              "fields": {
+                "name": {
+                  "title": "Aktion"
+                },
+                "arguments": {
+                  "title": "Argumente"
+                },
+                "title": {
+                  "title": "Schlüssel der Beschriftung"
+                },
+                "label": {
+                  "title": "Beschriftung"
+                },
+                "entry": {
+                  "title": "FAQ-Eintrag"
+                },
+                "broken": {
+                  "title": "Führt ins Leere",
+                  "options": {
+                    "capability": "Unbekannte Aktion",
+                    "api": "Nur-API-Aktion",
+                    "entry": "Unbekannter Eintrag"
+                  }
+                }
+              }
+            },
+            "draft": {
+              "title": "Schaltflächen im Entwurf",
+              "fields": {
+                "name": {
+                  "title": "Aktion"
+                },
+                "arguments": {
+                  "title": "Argumente"
+                },
+                "title": {
+                  "title": "Schlüssel der Beschriftung"
+                },
+                "label": {
+                  "title": "Beschriftung"
+                },
+                "entry": {
+                  "title": "FAQ-Eintrag"
+                },
+                "broken": {
+                  "title": "Führt ins Leere",
+                  "options": {
+                    "capability": "Unbekannte Aktion",
+                    "api": "Nur-API-Aktion",
+                    "entry": "Unbekannter Eintrag"
+                  }
+                }
+              }
+            },
+            "published": {
+              "title": "Veröffentlichte Schaltflächen",
+              "fields": {
+                "name": {
+                  "title": "Aktion"
+                },
+                "arguments": {
+                  "title": "Argumente"
+                },
+                "title": {
+                  "title": "Schlüssel der Beschriftung"
+                },
+                "label": {
+                  "title": "Beschriftung"
+                },
+                "entry": {
+                  "title": "FAQ-Eintrag"
+                },
+                "broken": {
+                  "title": "Führt ins Leere",
+                  "options": {
+                    "capability": "Unbekannte Aktion",
+                    "api": "Nur-API-Aktion",
+                    "entry": "Unbekannter Eintrag"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "scope": {
+          "title": "Schaltflächen bei Unverständnis",
+          "fields": {
+            "code": {
+              "title": "Schaltflächen im Code",
+              "fields": {
+                "name": {
+                  "title": "Aktion"
+                },
+                "arguments": {
+                  "title": "Argumente"
+                },
+                "title": {
+                  "title": "Schlüssel der Beschriftung"
+                },
+                "label": {
+                  "title": "Beschriftung"
+                },
+                "entry": {
+                  "title": "FAQ-Eintrag"
+                },
+                "broken": {
+                  "title": "Führt ins Leere",
+                  "options": {
+                    "capability": "Unbekannte Aktion",
+                    "api": "Nur-API-Aktion",
+                    "entry": "Unbekannter Eintrag"
+                  }
+                }
+              }
+            },
+            "draft": {
+              "title": "Schaltflächen im Entwurf",
+              "fields": {
+                "name": {
+                  "title": "Aktion"
+                },
+                "arguments": {
+                  "title": "Argumente"
+                },
+                "title": {
+                  "title": "Schlüssel der Beschriftung"
+                },
+                "label": {
+                  "title": "Beschriftung"
+                },
+                "entry": {
+                  "title": "FAQ-Eintrag"
+                },
+                "broken": {
+                  "title": "Führt ins Leere",
+                  "options": {
+                    "capability": "Unbekannte Aktion",
+                    "api": "Nur-API-Aktion",
+                    "entry": "Unbekannter Eintrag"
+                  }
+                }
+              }
+            },
+            "published": {
+              "title": "Veröffentlichte Schaltflächen",
+              "fields": {
+                "name": {
+                  "title": "Aktion"
+                },
+                "arguments": {
+                  "title": "Argumente"
+                },
+                "title": {
+                  "title": "Schlüssel der Beschriftung"
+                },
+                "label": {
+                  "title": "Beschriftung"
+                },
+                "entry": {
+                  "title": "FAQ-Eintrag"
+                },
+                "broken": {
+                  "title": "Führt ins Leere",
+                  "options": {
+                    "capability": "Unbekannte Aktion",
+                    "api": "Nur-API-Aktion",
+                    "entry": "Unbekannter Eintrag"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "entries": {
+          "title": "FAQ-Einträge",
+          "fields": {
+            "language": {
+              "title": "Sprache"
+            },
+            "key": {
+              "title": "Schlüssel"
+            },
+            "question": {
+              "title": "Frage"
+            },
+            "answer": {
+              "title": "Antwort"
+            },
+            "permission": {
+              "title": "Berechtigung"
+            },
+            "feeder": {
+              "title": "Quelle",
+              "options": {
+                "app": "App",
+                "editor": "Editor",
+                "crawl": "Website"
+              }
+            },
+            "editable": {
+              "title": "Bearbeitbar"
+            },
+            "buttons": {
+              "title": "Schaltflächen",
+              "fields": {
+                "name": {
+                  "title": "Aktion"
+                },
+                "arguments": {
+                  "title": "Argumente"
+                },
+                "title": {
+                  "title": "Schlüssel der Beschriftung"
+                },
+                "label": {
+                  "title": "Beschriftung"
+                },
+                "entry": {
+                  "title": "FAQ-Eintrag"
+                },
+                "broken": {
+                  "title": "Führt ins Leere",
+                  "options": {
+                    "capability": "Unbekannte Aktion",
+                    "api": "Nur-API-Aktion",
+                    "entry": "Unbekannter Eintrag"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "checks": {
+          "title": "Prüfungen",
+          "fields": {
+            "brokenButtons": {
+              "title": "Schaltflächen ins Leere",
+              "fields": {
+                "at": {
+                  "title": "Stelle"
+                },
+                "name": {
+                  "title": "Aktion"
+                },
+                "entry": {
+                  "title": "FAQ-Eintrag"
+                },
+                "broken": {
+                  "title": "Führt ins Leere",
+                  "options": {
+                    "capability": "Unbekannte Aktion",
+                    "api": "Nur-API-Aktion",
+                    "entry": "Unbekannter Eintrag"
+                  }
+                }
+              }
+            },
+            "unknownWelcome": {
+              "title": "Schaltflächen einer entfernten Begrüßung",
+              "fields": {
+                "id": {
+                  "title": "ID"
+                },
+                "layer": {
+                  "title": "Version",
+                  "options": {
+                    "draft": "Entwurf",
+                    "published": "Veröffentlicht"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "botCapabilities": {
+      "title": "Aktionen des Bots",
+      "input": {
+        "days": {
+          "title": "Zeitraum (Tage)"
+        }
+      },
+      "output": {
+        "personas": {
+          "title": "Personas",
+          "fields": {
+            "id": {
+              "title": "ID"
+            },
+            "label": {
+              "title": "Name"
+            }
+          }
+        },
+        "canTest": {
+          "title": "Darf den Bot testen"
+        },
+        "capabilities": {
+          "title": "Aktionen",
+          "fields": {
+            "name": {
+              "title": "Name"
+            },
+            "title": {
+              "title": "Titel"
+            },
+            "description": {
+              "title": "Beschreibung"
+            },
+            "browser": {
+              "title": "Läuft in der Seite"
+            },
+            "api": {
+              "title": "Nur API und MCP"
+            },
+            "readOnly": {
+              "title": "Nur lesend"
+            },
+            "destructive": {
+              "title": "Destruktiv"
+            },
+            "openWorld": {
+              "title": "Nutzt externe Dienste"
+            },
+            "when": {
+              "title": "Bedingung"
+            },
+            "audiences": {
+              "title": "Für"
+            },
+            "undecided": {
+              "title": "Eventuell für"
+            },
+            "dependsOn": {
+              "title": "Hängt ab von"
+            },
+            "enabled": {
+              "title": "Aktiv",
+              "fields": {
+                "draft": {
+                  "title": "Entwurf"
+                },
+                "published": {
+                  "title": "Veröffentlicht"
+                }
+              }
+            },
+            "approval": {
+              "title": "Genehmigung",
+              "fields": {
+                "draft": {
+                  "title": "Entwurf",
+                  "options": {
+                    "auto": "Automatisch",
+                    "manual": "Manuell"
+                  }
+                },
+                "published": {
+                  "title": "Veröffentlicht",
+                  "options": {
+                    "auto": "Automatisch",
+                    "manual": "Manuell"
+                  }
+                },
+                "draftSource": {
+                  "title": "Entwurf festgelegt von",
+                  "options": {
+                    "code": "Code",
+                    "editor": "Editor"
+                  }
+                },
+                "publishedSource": {
+                  "title": "Veröffentlicht festgelegt von",
+                  "options": {
+                    "code": "Code",
+                    "editor": "Editor"
+                  }
+                },
+                "code": {
+                  "title": "Standard im Code",
+                  "options": {
+                    "auto": "Automatisch",
+                    "manual": "Manuell"
+                  }
+                },
+                "manual": {
+                  "title": "Manuelle Genehmigung möglich"
+                }
+              }
+            },
+            "calls": {
+              "title": "Ausführungen"
+            },
+            "errors": {
+              "title": "Fehler"
+            },
+            "inputSchema": {
+              "title": "Eingabeschema"
+            },
+            "outputSchema": {
+              "title": "Ausgabeschema"
+            }
+          }
         }
       }
     },
@@ -776,6 +2168,34 @@
         "title": "Letzter Eintrag",
         "description": "Der letzte Eintrag dieser Seite: als „Beginnen nach“ übergeben, um die nächste Seite zu lesen"
       }
+    },
+    "testMode": {
+      "blocked": "Test: „{{name}}“ wurde nicht ausgeführt (schreibende Aktionen sind im Testmodus aus)."
+    },
+    "personOnly": {
+      "refused": "Nur eine Person kann das tun, kein Agent."
+    },
+    "entity": {
+      "browse": {
+        "title": "{{entities}}: Liste",
+        "description": "{{entities}} auflisten, nach ihren Feldern gefiltert und sortiert, Seite für Seite (keine Beschreibung abzugleichen)"
+      },
+      "search": {
+        "title": "{{entities}}: das Passende finden",
+        "description": "Beschreiben, was man unter den {{entities}} sucht, um das Passendste zu erhalten"
+      },
+      "get": {
+        "title": "{{entity}}: Details",
+        "description": "{{entity}}: einen Eintrag über seine ID lesen, mit allen Feldern, die Sie sehen dürfen."
+      },
+      "update": {
+        "title": "{{entity}}: bearbeiten",
+        "description": "{{entity}}: Felder eines Eintrags über seine ID ändern."
+      },
+      "notFound": "Nichts mit dieser ID gefunden.",
+      "invalid": "Dieser Wert passt nicht zum Feld.",
+      "duplicate": "Eine andere Zeile hat diesen Wert bereits.",
+      "nothingToUpdate": "Nichts zu ändern: Senden Sie mindestens ein Feld."
     }
   }
 }

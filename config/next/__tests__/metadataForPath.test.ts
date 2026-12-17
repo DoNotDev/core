@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DEFAULT_OG_IMAGE } from '../../constants.js';
 import { PathResolver } from '../../utils/PathResolver.js';
+import { PAGE_AUTH_SHAPES } from '../../utils/__tests__/pageAuthShapes';
 import { clearMetadataCache, getMetadataForPath } from '../getMetadataForPath.js';
 import { NextRouteHandler } from '../handlers/RouteHandler.js';
 
@@ -63,6 +64,20 @@ describe('getMetadataForPath: AutoMetaTags defaults', () => {
     expect((await metadataOf('/brouillon')).robots).toEqual({ index: false, follow: false });
     expect((await metadataOf('/')).robots).toBeUndefined();
   });
+
+  it.each(PAGE_AUTH_SHAPES)(
+    'noindex exactly the guarded pages (core pageAuth.ts): auth %s',
+    async (_, auth, guarded) => {
+      const handler = new NextRouteHandler({});
+      handler.useI18n({ supportedLanguages: ['en'], fallbackLanguage: 'en', content: {} });
+      await handler.generateMetadataManifest({
+        routes: [{ path: '/compte', meta: {}, metaExport: {}, auth }],
+      });
+      clearMetadataCache();
+      const { robots } = getMetadataForPath('/compte') as { robots?: unknown };
+      expect(robots).toEqual(guarded ? { index: false } : undefined);
+    }
+  );
 
   it('pages without an image get appConfig.seo.defaultImage, else DEFAULT_OG_IMAGE', async () => {
     expect((await metadataOf('/')).openGraph?.images).toEqual([DEFAULT_OG_IMAGE]);

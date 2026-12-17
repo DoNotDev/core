@@ -95,6 +95,7 @@ const LanguageSelector = ({
     languages,
     currentLanguage,
     changeLanguage,
+    preloadIntent,
     isLoading,
     mode,
     otherLanguage,
@@ -129,6 +130,7 @@ const LanguageSelector = ({
     return (
       <Button
         variant={variant}
+        {...preloadIntent(otherLanguage.id)}
         onClick={() => changeLanguage(otherLanguage.id)}
         disabled={isLoading}
         display={display}

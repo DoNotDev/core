@@ -58,6 +58,9 @@ export const CONFIG_KEYS = {
   routes: 'routes',
   themes: 'themes',
   i18n: 'i18n',
+  // Every translation (all namespaces × languages), server graph only: the generated
+  // dndev-config-i18n-server.js (Next) registers it; the server render reads it
+  i18nServerContent: 'i18nServerContent',
   assets: 'assets',
   env: 'env',
 };
@@ -117,7 +120,11 @@ export const GENERATED_PATHS = {
     // Config files (one per handler to avoid overwrites)
     configRoute: 'src/config/dndev-config-route.js',
     configTheme: 'src/config/dndev-config-theme.js',
+    // Browser + server: eager translations inline, lazy ones as per-namespace chunks
+    // (src/config/dndev-config-i18n.<namespace>.<language>.js)
     configI18n: 'src/config/dndev-config-i18n.js',
+    // Server graph only (imported by the generated layouts): every translation
+    configI18nServer: 'src/config/dndev-config-i18n-server.js',
     configPwa: 'src/config/dndev-config-pwa.js',
     configAsset: 'src/config/dndev-config-asset.js',
     configSeo: 'src/config/dndev-config-seo.js',
@@ -294,6 +301,16 @@ export const SCAN_PATTERNS = {
 // ⚠️ SYNC REQUIRED: When adding/removing optional features, also update:
 //    - packages/cli/dependencies-matrix.json (scaffolding source of truth)
 //    - Both files must list the same feature packages
+/**
+ * npm packages every functions bundle inlines (Firebase / Vercel Node bundles and Supabase
+ * Edge bundles), never left to the deployed function's own install:
+ * - `valibot`: the bundled schemas and the parser must be the same version.
+ * - `i18next`: `createTextTranslator` (`@donotdev/core`, used by server capabilities) imports it;
+ *   the browser shares the app's copy, a function has no other copy to rely on.
+ * SSOT for core/config/functions/functions.js and tooling's bundle-edge-function.ts.
+ */
+export const FUNCTIONS_INLINED_PACKAGES = Object.freeze(['valibot', 'i18next']);
+
 export const BUNDLING = {
   // Mandatory third-party dependencies - required for framework to function
   // These are always included in optimizeDeps.include

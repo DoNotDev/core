@@ -656,14 +656,27 @@
       "loading": "正在加载身份验证..."
     },
     "oauthConsent": {
-      "title": "允许 {{client}}？",
-      "description": "{{client}} 请求在此账户上代表你操作。",
-      "rights": "它将能以你的身份完成你在这里能做的一切。",
-      "redirect": "你的答复将发送至：{{host}}",
-      "approve": "允许",
-      "deny": "拒绝",
+      "heading": "授权应用",
+      "title": "{{client}} 想要连接到 {{app}}",
+      "rights": "它将能够在 {{app}} 中执行您能执行的所有操作。",
+      "signedInAs": "当前登录账户",
+      "approve": "连接",
+      "deny": "取消",
+      "disconnectNote": "您可以随时在“我的账户”中断开连接。",
+      "redirect": "您将返回到 {{host}}",
       "loading": "正在加载请求...",
       "invalid": "此授权请求缺失、未知或已过期。请从将你引导至此的应用重新开始。"
+    },
+    "connectedAgents": {
+      "title": "已连接的代理",
+      "description": "你已允许在此账户上以你的权限代你操作的 AI 应用。",
+      "empty": "你的账户没有已连接的代理。",
+      "grantedAt": "连接于 {{date}}",
+      "disconnect": "断开连接",
+      "disconnected": "{{client}} 已断开连接：它不能再代你操作。",
+      "loadFailed": "无法加载已连接的代理。",
+      "disconnectFailed": "无法断开 {{client}} 的连接。请重试。",
+      "loading": "正在加载已连接的代理..."
     }
   },
   "canvas": {
@@ -703,7 +716,13 @@
   },
   "seo": {
     "llmsPages": "页面",
-    "llmsBlog": "博客"
+    "llmsBlog": "博客",
+    "llmsAgents": "面向 AI 代理",
+    "llmsAgentsIntro": "本网站提供 MCP 服务器：{{url}}。已连接的 AI 代理代表网站上的一个账户操作，权限与该账户完全相同。",
+    "llmsAgentsConnect": "要连接，请将此 URL 添加到你的 MCP 客户端（Claude Code：`claude mcp add --transport http {{name}} {{url}}`）。客户端随后会打开网站的登录页面（OAuth）：账户持有人登录并允许该代理。",
+    "llmsAgentsAccounts": "账户：{{audiences}}。在 {{url}} 登录或创建账户。",
+    "llmsAgentsSignIn": "在 {{url}} 登录或创建账户。",
+    "llmsAgentsCapabilities": "已连接的代理可以做什么："
   },
   "adminLanding": {
     "contactSupport": "联系支持团队",

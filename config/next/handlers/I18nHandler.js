@@ -1,16 +1,68 @@
 /**
  * @fileoverview Next.js I18n Handler - Platform Adapter
- * @description Transforms pure i18n data from I18nDiscovery into Next.js compatible format. Follows Vite pattern: populates globalThis._DNDEV_CONFIG_ instead of generating files.
+ * @description Transforms the i18n data from I18nDiscovery into the Next.js config files,
+ * the same split as the Vite plugin's build:
+ * - `src/config/dndev-config-i18n.js` (browser and server, imported by the app's
+ *   ClientLayout): the eager namespaces inline, every other namespace as a static
+ *   `import()` loader of its own chunk; populates `globalThis._DNDEV_CONFIG_.i18n`.
+ * - `src/config/dndev-config-i18n.<namespace>.<language>.js`: one lazy namespace in one
+ *   language (`export default {…}`), framework texts merged with the app's overrides.
+ * - `src/config/dndev-config-i18n-server.js` (server graph only, imported by the
+ *   generated layouts and entity pages): every translation, registered on
+ *   `globalThis._DNDEV_CONFIG_.i18nServerContent` for the server render.
+ * Dev and production generate the same files: real files on disk, so `import()` works
+ * in `next dev` (unlike Vite's virtual modules, which Vite dev inlines).
  *
- * @version 0.0.1
+ * @version 0.1.0
  * @since 0.0.1
  * @author AMBROISE PARK Consulting
  */
 
 import { BaseNextHandler } from './BaseNextHandler.js';
-import { CONFIG_KEYS } from '../../constants.js';
+import { CONFIG_KEYS, GENERATED_PATHS } from '../../constants.js';
 import { I18nDiscovery } from '../../discovery/I18nDiscovery.js';
 import { DEFAULT_OPTIONS } from '../../next/options.js';
+
+/** Directory of the generated i18n config files, relative to the app root. */
+const CONFIG_DIR = 'src/config';
+
+/** Lazy namespace chunk file names: `dndev-config-i18n.<namespace>.<language>.js`. */
+const NAMESPACE_FILE = /^dndev-config-i18n\..+\.[^.]+\.js$/;
+
+/**
+ * File name of one lazy namespace in one language. Matches the apps' ignore rule for
+ * generated config files (`src/config/dndev-config-*.js`).
+ *
+ * @param {string} namespace - Namespace
+ * @param {string} language - Language code
+ * @returns {string} File name inside `src/config`
+ */
+export function i18nNamespaceFileName(namespace, language) {
+  return `dndev-config-i18n.${namespace}.${language}.js`;
+}
+
+/**
+ * The lazy (namespace, language) pairs: every discovered translation outside the eager
+ * namespaces, in discovery order.
+ *
+ * @param {{ content?: Record<string, Record<string, unknown>>, eagerNamespaces: string[] }} i18nData
+ * @returns {Array<{ namespace: string, language: string, file: string }>}
+ */
+function lazyTranslations({ content = {}, eagerNamespaces }) {
+  const eager = new Set(eagerNamespaces);
+  const pairs = [];
+  for (const [namespace, languages] of Object.entries(content)) {
+    if (eager.has(namespace)) continue;
+    for (const language of Object.keys(languages)) {
+      pairs.push({
+        namespace,
+        language,
+        file: i18nNamespaceFileName(namespace, language),
+      });
+    }
+  }
+  return pairs;
+}
 
 export class NextI18nHandler extends BaseNextHandler {
   constructor(options = {}) {
@@ -50,8 +102,8 @@ export class NextI18nHandler extends BaseNextHandler {
       Object.keys(i18nData.mapping || {}).filter((ns) => ns !== 'default')
         .length || 0;
 
-    this.logger.info(
-      `🌐 I18n: ${languages.length} languages, ${namespaces} namespaces`
+    this.logger.verbose(
+      `I18n: ${languages.length} languages, ${namespaces} namespaces`
     );
   }
 
@@ -62,22 +114,9 @@ export class NextI18nHandler extends BaseNextHandler {
   }
 
   getAPIRewrites() {
-    return {
-      beforeFiles: [],
-      afterFiles: [
-        {
-          source: '/api/i18n',
-          destination: '/api/i18n/route',
-        },
-        {
-          source: '/api/translations/:namespace/:language',
-          destination: '/api/translations/[namespace]/[language]/route',
-        },
-      ],
-      fallback: [],
-    };
+    // Translations ship as generated modules (config + per-namespace chunks): no API route
+    return { beforeFiles: [], afterFiles: [], fallback: [] };
   }
-
 
   createManifestContent(i18nData) {
     return {
@@ -98,13 +137,10 @@ export class NextI18nHandler extends BaseNextHandler {
   }
 
   // === FILE GENERATION ===
-  // Remove provider generation - only generate manifest and API routes
 
   async generateSpecificFiles() {
-    // Nothing beyond the config file and the manifest (BaseNextHandler.generateFiles)
+    // Nothing beyond the config files (generateConfigFile) and the manifest (BaseNextHandler.generateFiles)
   }
-
-  // I18n provider generation handled by framework
 
   // === DIRECT CONFIG GENERATION ===
 
@@ -113,11 +149,50 @@ export class NextI18nHandler extends BaseNextHandler {
     await this.generateConfigFile(i18nData);
   }
 
+  /**
+   * Writes the browser config, one module per lazy namespace and language, and the
+   * server module; removes the namespace modules of a previous run that no longer exist.
+   *
+   * @param {Object} i18nData - I18nDiscovery results
+   */
   async generateConfigFile(i18nData) {
-    // Use parent class implementation which reads from constants
-    return super.generateConfigFile(i18nData);
+    await super.generateConfigFile(i18nData);
+
+    const lazy = lazyTranslations(i18nData);
+    const written = new Set();
+    for (const { namespace, language, file } of lazy) {
+      this.writeGeneratedFile(
+        `${CONFIG_DIR}/${file}`,
+        this.generateNamespaceContent(
+          namespace,
+          language,
+          i18nData.content[namespace][language]
+        ),
+        `i18n ${namespace} (${language})`
+      );
+      written.add(file);
+    }
+    this.writeGeneratedFile(
+      GENERATED_PATHS.next.configI18nServer,
+      this.generateServerContent(i18nData),
+      'DnDev i18n server config'
+    );
+
+    const dir = this.pathResolver.resolveAppPath(CONFIG_DIR);
+    for (const file of this.pathResolver.readdirSync(dir)) {
+      if (NAMESPACE_FILE.test(file) && !written.has(file)) {
+        this.pathResolver.removeSync(`${dir}/${file}`);
+      }
+    }
   }
 
+  /**
+   * Browser + server config: eager namespaces inline, the others as `import()` loaders
+   * (one chunk per namespace and language, fetched when a page needs it).
+   *
+   * @param {Object} i18nData - I18nDiscovery results
+   * @returns {string} Module source
+   */
   generateConfigContent(i18nData) {
     const {
       mapping,
@@ -126,12 +201,33 @@ export class NextI18nHandler extends BaseNextHandler {
       fallbackLanguage,
       timeZone,
       moneyFormat,
-      content,
+      content = {},
     } = i18nData;
+
+    const eagerContent = {};
+    for (const namespace of eagerNamespaces) {
+      if (content[namespace]) eagerContent[namespace] = content[namespace];
+    }
+    const loaders = {};
+    for (const { namespace, language, file } of lazyTranslations(i18nData)) {
+      loaders[namespace] ??= [];
+      loaders[namespace].push(
+        `    ${JSON.stringify(language)}: () => import('./${file}')`
+      );
+    }
+    const loadersCode = Object.entries(loaders)
+      .map(
+        ([namespace, entries]) =>
+          `  ${JSON.stringify(namespace)}: {\n${entries.join(',\n')}\n  }`
+      )
+      .join(',\n');
 
     return `// Auto-generated DnDev config by @donotdev/config
 // Generated at: ${new Date().toISOString()}
-// Populates _DNDEV_CONFIG_ with discovery results
+// Populates _DNDEV_CONFIG_ with discovery results. Browser and server (the app's
+// ClientLayout imports it): the eager namespaces inline, every other namespace loaded
+// on demand from its own chunk. The server render reads every translation from
+// dndev-config-i18n-server.js (generated layouts).
 
 const i18nConfig = {
   mapping: ${JSON.stringify(mapping, null, 2)},
@@ -142,7 +238,8 @@ const i18nConfig = {
   timeZone: ${JSON.stringify(timeZone)},
   // The app's money formats (i18n.moneyFormat): formatCurrency() reads them, server and browser
   moneyFormat: ${JSON.stringify(moneyFormat)},
-  content: ${JSON.stringify(content || {}, null, 2)},
+  // Eager namespaces only (every language)
+  content: ${JSON.stringify(eagerContent, null, 2)},
   storage: {
     type: 'localStorage',
     prefix: 'dndev_i18n_',
@@ -164,6 +261,11 @@ const i18nConfig = {
   debug: ${this.options.debug},
 };
 
+// Lazy namespaces: one chunk per namespace and language (static import() calls)
+const loaders = {
+${loadersCode}
+};
+
 // Populate unified DnDev config for runtime access (universal CSR/SSR)
 if (typeof globalThis !== 'undefined') {
   if (!globalThis._DNDEV_CONFIG_) {
@@ -175,11 +277,68 @@ if (typeof globalThis !== 'undefined') {
       timestamp: Date.now(),
     };
   }
-  globalThis._DNDEV_CONFIG_.${CONFIG_KEYS.i18n} = i18nConfig;
+  globalThis._DNDEV_CONFIG_.${CONFIG_KEYS.i18n} = { ...i18nConfig, loaders };
 }
 
-// Export for compatibility
+// Eager content and settings (dndev-config-i18n-server.js reads them)
 export default i18nConfig;
+`;
+  }
+
+  /**
+   * One lazy namespace in one language (framework texts merged with the app's).
+   *
+   * @param {string} namespace - Namespace
+   * @param {string} language - Language code
+   * @param {unknown} translations - Texts
+   * @returns {string} Module source
+   */
+  generateNamespaceContent(namespace, language, translations) {
+    return `// Auto-generated by @donotdev/config - DO NOT EDIT
+// Translations of "${namespace}" (${language}): a chunk dndev-config-i18n.js loads when a page needs it
+
+export default ${JSON.stringify(translations ?? {})};
+`;
+  }
+
+  /**
+   * Server graph module: every translation (eager from the browser config, lazy from the
+   * namespace modules), registered for the server render. Imported by the generated
+   * layouts only, never by client code: the browser never downloads it.
+   *
+   * @param {Object} i18nData - I18nDiscovery results
+   * @returns {string} Module source
+   */
+  generateServerContent(i18nData) {
+    const lazy = lazyTranslations(i18nData);
+    const imports = lazy
+      .map(({ file }, index) => `import t${index} from './${file}';`)
+      .join('\n');
+    const byNamespace = {};
+    lazy.forEach(({ namespace, language }, index) => {
+      byNamespace[namespace] ??= [];
+      byNamespace[namespace].push(`${JSON.stringify(language)}: t${index}`);
+    });
+    const entries = Object.entries(byNamespace)
+      .map(
+        ([namespace, languages]) =>
+          `  ${JSON.stringify(namespace)}: { ${languages.join(', ')} },`
+      )
+      .join('\n');
+
+    return `// Auto-generated by @donotdev/config - DO NOT EDIT
+// Server graph only (generated layouts, entity pages): every translation, read
+// synchronously by the server render (server components and the SSR of client
+// components). Its own key, ${CONFIG_KEYS.i18nServerContent}: dndev-config-i18n.js, evaluated again
+// for the SSR of client components in the same process, rewrites ${CONFIG_KEYS.i18n}.
+
+import i18nConfig from './dndev-config-i18n.js';
+${imports}
+
+globalThis._DNDEV_CONFIG_.${CONFIG_KEYS.i18nServerContent} = {
+  ...i18nConfig.content,
+${entries}
+};
 `;
   }
 }

@@ -12,6 +12,7 @@
 export * from './queryClient';
 export * from './queryTypes';
 export * from './useQuery';
+export { pendingNavigationReads } from './navigationReads';
 export * from './useMutation';
 export * from './useClickOutside';
 export * from './useDebounce';

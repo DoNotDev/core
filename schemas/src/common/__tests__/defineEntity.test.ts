@@ -2,7 +2,9 @@ import { describe, it, expect, vi } from 'vitest';
 
 import { EDITABLE } from '@donotdev/types';
 
+import { assertCanWrite, assertNotView } from '../crud/access';
 import { defineEntity } from '../defineEntity';
+import { describeEntity } from '../fieldSemantics';
 import { DEFAULT_STATUS_OPTIONS, baseFields } from '../visibility';
 
 /** Minimal valid entity for tests */
@@ -270,67 +272,98 @@ describe('defineEntity', () => {
     });
   });
 
-  describe('validation — access.rowAuth', () => {
-    const ruleFields = {
-      ruleRequired: { type: 'boolean', visibility: 'admin' },
-      ruleRole: { type: 'text', visibility: 'admin' },
-      ruleTier: { type: 'select', visibility: 'admin', validation: { options: [{ value: 'free', label: 'free' }] } },
-      rank: { type: 'number', visibility: 'admin' },
-    };
-    const withRule = (rowAuth: unknown) =>
-      minimalEntity({ fields: ruleFields, access: { read: 'guest', rowAuth } });
+  describe('validation — audiences', () => {
+    const owned = { ownership: { ownerFields: ['createdById'] } };
 
-    it('keeps required, role and tier (with the merged role thresholds)', () => {
-      const result = defineEntity(withRule({ required: 'ruleRequired', role: 'ruleRole', tier: 'ruleTier' }));
-      expect(result.access).toEqual({
-        create: 'admin',
-        read: 'guest',
-        update: 'admin',
-        delete: 'admin',
-        rowAuth: { required: 'ruleRequired', role: 'ruleRole', tier: 'ruleTier' },
-      });
+    it('keeps rule-form audiences as given and normalizes them in the descriptor', () => {
+      const entity = defineEntity(minimalEntity({ access: { read: { tier: 'pro' }, update: [{ role: 'user', owner: true }] }, ...owned }));
+      expect(entity.access).toEqual({ create: 'admin', read: { tier: 'pro' }, update: [{ role: 'user', owner: true }], delete: 'admin' });
+      const { audience } = describeEntity(entity).access;
+      expect(audience.read).toEqual([{ tier: 'pro' }, { role: 'admin' }, { owner: true }]);
+      expect(audience.update).toEqual([{ role: 'user', owner: true }, { role: 'admin' }]);
     });
 
-    it('accepts required alone', () => {
-      expect(defineEntity(withRule({ required: 'ruleRequired' })).access.rowAuth).toEqual({ required: 'ruleRequired' });
+    it('accepts rule-form field visibility and editable', () => {
+      const fields = {
+        proNote: { type: 'text', visibility: { tier: 'pro' }, editable: [{ role: 'user', tier: 'ai' }] },
+        ownNote: { type: 'text', visibility: 'owner', editable: { owner: true } },
+      };
+      const { fields: described } = describeEntity(defineEntity(minimalEntity({ fields, ...owned })));
+      expect(described.proNote!.visibleTo).toEqual([{ tier: 'pro' }, { role: 'admin' }]);
+      expect(described.proNote!.editRule.edit).toEqual({ audience: [{ role: 'user', tier: 'ai' }, { role: 'admin' }] });
+      expect(described.ownNote!.editRule.create).toEqual({ audience: [{ owner: true }, { role: 'admin' }] });
     });
 
-    it('leaves rowAuth out when not given', () => {
-      expect(defineEntity(minimalEntity()).access).not.toHaveProperty('rowAuth');
+    it('throws on a malformed rule: unknown key, empty rule, empty list, bad values', () => {
+      expect(() => defineEntity(minimalEntity({ access: { read: { plan: 'pro' } } }))).toThrow('access.read has unknown keys: plan');
+      expect(() => defineEntity(minimalEntity({ access: { read: {} } }))).toThrow("access.read is empty: it would admit anyone; write 'guest'");
+      expect(() => defineEntity(minimalEntity({ access: { read: [] } }))).toThrow("access.read is an empty list: it admits no caller; write 'server'");
+      expect(() => defineEntity(minimalEntity({ access: { read: [{ owner: 'yes' }] }, ...owned }))).toThrow('access.read[0].owner must be true');
+      expect(() => defineEntity(minimalEntity({ access: { read: { tenantRole: '' } } }))).toThrow('tenantRole must be true (any role) or a role name');
+      expect(() => defineEntity(minimalEntity({ access: { read: { role: 7 } } }))).toThrow('access.read.role must be a role name');
     });
 
-    it('throws without required', () => {
-      expect(() => defineEntity(withRule({ role: 'ruleRole' }))).toThrow('needs required');
+    it('throws on a tier without a level (it would admit no caller)', () => {
+      expect(() => defineEntity(minimalEntity({ access: { read: { tier: 'gold' } } }))).toThrow('access.read.tier is "gold": use a tier with a level');
+      expect(() =>
+        defineEntity(minimalEntity({ fields: { note: { type: 'text', visibility: { tier: 'gold' } } } }))
+      ).toThrow("field 'note' visibility.tier is \"gold\"");
     });
 
-    it('throws on a field that does not exist', () => {
-      expect(() => defineEntity(withRule({ required: 'ghost' }))).toThrow("names 'ghost', which is not a field");
-      expect(() => defineEntity(withRule({ required: 'ruleRequired', tier: 'ghost' }))).toThrow("rowAuth.tier names 'ghost'");
+    it('an owner rule needs owner fields; a tenant rule needs a scope', () => {
+      expect(() => defineEntity(minimalEntity({ access: { read: { owner: true } } }))).toThrow(
+        'access.read has an owner rule but the entity declares no ownership.ownerFields'
+      );
+      expect(() => defineEntity(minimalEntity({ fields: { note: { type: 'text', visibility: 'owner' } } }))).toThrow(
+        "field 'note' visibility has an owner rule"
+      );
+      expect(() => defineEntity(minimalEntity({ access: { update: { tenantRole: 'editor' } } }))).toThrow(
+        'access.update has a tenantRole rule but the entity declares no scope'
+      );
+      const scoped = defineEntity(
+        minimalEntity({ access: { update: { tenantRole: 'editor' } }, scope: { field: 'siteId', provider: 'site' } })
+      );
+      expect(describeEntity(scoped).access.scope).toBe('siteId');
+      expect(describeEntity(scoped).access.audience.update).toEqual([{ tenantRole: 'editor' }, { role: 'admin' }]);
     });
 
-    it('throws on a field of another kind', () => {
-      expect(() => defineEntity(withRule({ required: 'ruleRequired', tier: 'rank' }))).toThrow('must hold text');
-      expect(() => defineEntity(withRule({ required: 'ruleRole' }))).toThrow('must hold boolean');
+    it("'server' admits no caller: an empty audience", () => {
+      const entity = defineEntity(minimalEntity({ access: { create: 'server', read: 'server', update: 'server', delete: 'server' } }));
+      expect(describeEntity(entity).access.audience).toEqual({ create: [], read: [], update: [], delete: [] });
+    });
+  });
+
+  describe('validation — vector fields', () => {
+    it('needs options.fieldSpecific.dimensions, a positive integer', () => {
+      const vector = (fieldSpecific: unknown) =>
+        minimalEntity({ fields: { embedding: { type: 'vector', visibility: 'admin', options: { fieldSpecific } } } });
+      expect(describeEntity(defineEntity(vector({ dimensions: 4 }))).fields.embedding!.value.kind).toBe('vector');
+      expect(() => defineEntity(vector(undefined))).toThrow("field 'embedding' (vector) needs options.fieldSpecific.dimensions");
+      expect(() => defineEntity(vector({ dimensions: 0 }))).toThrow('a positive integer');
+      expect(() => defineEntity(vector({ dimensions: 1.5 }))).toThrow('a positive integer');
     });
 
-    it('throws on unknown keys, non-string names and non-objects', () => {
-      expect(() => defineEntity(withRule({ required: 'ruleRequired', plan: 'ruleTier' }))).toThrow('unknown keys: plan');
-      expect(() => defineEntity(withRule({ required: 42 }))).toThrow('must be a field name');
-      expect(() => defineEntity(withRule('ruleRequired'))).toThrow('must be an object');
+    it('is written by app code, never a form input', () => {
+      const entity = defineEntity(
+        minimalEntity({ fields: { embedding: { type: 'vector', visibility: 'admin', options: { fieldSpecific: { dimensions: 2 } } } } })
+      );
+      const field = describeEntity(entity).fields.embedding!;
+      expect(field.write).toBe('program');
+      expect(field.editableFor({ uid: 'a', role: 'super', tier: 'free', memberships: [] }, 'edit')).toBe(false);
     });
   });
 
   describe('validation — access keys', () => {
     it('throws on an unknown access key instead of ignoring it', () => {
       expect(() => defineEntity(minimalEntity({ access: { read: 'guest', reed: 'admin' } }))).toThrow(
-        'access has unknown keys: reed (allowed: create, read, update, delete, rowAuth, readWhen)'
+        'access has unknown keys: reed (allowed: create, read, update, delete, readWhen)'
       );
     });
 
-    it('names rowAudience as renamed to rowAuth (rows would be public otherwise)', () => {
+    it('refuses rowAuth, naming the tier audience that replaces it (rows would be public otherwise)', () => {
       expect(() =>
-        defineEntity(minimalEntity({ access: { read: 'guest', rowAudience: { role: 'audienceRole' } } }))
-      ).toThrow('access has unknown keys: rowAudience (renamed rowAuth in @donotdev/core 0.3.16');
+        defineEntity(minimalEntity({ access: { read: 'guest', rowAuth: { required: 'ruleRequired' } } }))
+      ).toThrow("access has unknown keys: rowAuth (removed in @donotdev/core 0.5: say who reads the rows with the read audience, e.g. access: { read: { tier: 'pro' } }");
     });
 
     it('throws when access is not an object', () => {
@@ -388,7 +421,7 @@ describe('defineEntity', () => {
 
     it('throws on a condition field the readers do not see, and on an admin-only entity', () => {
       expect(() => defineEntity(withConditions([{ field: 'secret', operator: '==', value: 'x' }]))).toThrow(
-        "access.readWhen[0].field 'secret' has visibility 'admin', but every role that reads the entity (access.read 'guest') filters on it"
+        'access.readWhen[0].field \'secret\' has visibility "admin", but every caller that reads the entity (access.read guest) filters on it'
       );
       expect(() => defineEntity(withConditions([{ field: 'label', operator: '==', value: 'x' }], 'admin'))).toThrow(
         'access.readWhen has no effect: only admins read the entity'
@@ -438,13 +471,6 @@ describe('defineEntity', () => {
       expect(() => defineEntity(minimalEntity({ access: { [op]: 'guest' } }))).toThrow(
         "Declare ownership: { ownerFields: ['createdById'] }"
       );
-    });
-
-    it('a row rule does not say who changes a row', () => {
-      const fields = { ruleRequired: { type: 'boolean', visibility: 'admin' } };
-      expect(() =>
-        defineEntity(minimalEntity({ fields, access: { update: 'user', rowAuth: { required: 'ruleRequired' } } }))
-      ).toThrow('nothing says which rows');
     });
 
     it('accepts update / delete below admin with owner fields, and admin thresholds without them', () => {
@@ -771,5 +797,43 @@ describe('defineEntity', () => {
         )
       ).not.toThrow();
     });
+  });
+});
+
+describe('defineEntity: read-only view entities (view)', () => {
+  const select = 'select p.id, p.status, p.title from products p';
+
+  it('keeps the SELECT, resolves create / update / delete to server, describes it as a view', () => {
+    const entity = defineEntity(minimalEntity({ view: select, access: { read: 'guest' } }));
+    expect(entity.view).toBe(select);
+    expect(entity.access).toMatchObject({ read: 'guest', create: 'server', update: 'server', delete: 'server' });
+    expect(describeEntity(entity).view).toBe(select);
+  });
+
+  it('requires access.read and a non-empty SELECT', () => {
+    expect(() => defineEntity(minimalEntity({ view: select }))).toThrow('access.read');
+    expect(() => defineEntity(minimalEntity({ view: ' ', access: { read: 'guest' } }))).toThrow('view must be');
+  });
+
+  it('refuses writes and rules a view cannot hold', () => {
+    for (const extra of [
+      { access: { read: 'guest', create: 'user' } },
+      { access: { read: 'guest', update: 'admin' } },
+      { access: { read: 'guest', delete: 'admin' } },
+      { access: { read: 'guest' }, ownership: { ownerFields: ['createdById'] } },
+      { access: { read: 'guest' }, uniqueKeys: [{ fields: ['title'] }] },
+      { access: { read: 'guest' }, rateLimit: { create: { max: 1, windowSeconds: 60 } } },
+    ]) {
+      expect(() => defineEntity(minimalEntity({ view: select, ...extra }))).toThrow('read-only');
+    }
+  });
+
+  it('every write to it is refused, admins included', () => {
+    const entity = defineEntity(minimalEntity({ view: select, access: { read: 'guest' } }));
+    const admin = { uid: 'a', role: 'admin', tier: 'free', memberships: [] };
+    const refused = expect.objectContaining({ code: 'permission-denied', details: expect.objectContaining({ reason: 'view' }) });
+    expect(() => assertCanWrite(describeEntity(entity), { op: 'update', caller: admin, values: { title: 'x' } })).toThrow(refused);
+    expect(() => assertNotView(entity, 'bulk')).toThrow(refused);
+    expect(() => assertNotView(defineEntity(minimalEntity()), 'create')).not.toThrow();
   });
 });

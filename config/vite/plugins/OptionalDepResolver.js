@@ -14,13 +14,20 @@
  * SSOT: detection runs once in configResolved, isMissingOptionalDep() is the
  * single matcher shared by both resolvers.
  *
- * @version 0.0.2
+ * @version 0.0.3
  * @since 0.0.1
  * @author AMBROISE PARK Consulting
  */
 
 import { PathResolver } from '../../utils/PathResolver.js';
+import {
+  OPTIONAL_STAND_INS,
+  standInSource,
+} from '../../utils/optionalStandIns.js';
 import { detectMissingOptionalDeps } from '../../utils/detectOptionalDeps.js';
+
+/** Prefix of the virtual modules standing in for an uninstalled optional feature (named exports, see optionalStandIns.js). */
+const STAND_IN_PREFIX = '\0dndev-stand-in:';
 
 /**
  * Check if an import ID matches a missing optional dependency.
@@ -106,12 +113,23 @@ export function createOptionalDepResolverPlugin(options = {}) {
     },
 
     resolveId(id) {
+      // Optional features are imported by name: Vite checks ES named imports, so a missing
+      // one gets a module exporting those names (undefined) instead of the default-only empty module.
+      if (Object.hasOwn(OPTIONAL_STAND_INS, id) && isMissingOptionalDep(id, missing)) {
+        return { id: STAND_IN_PREFIX + id, syntheticNamedExports: true };
+      }
       if (isMissingOptionalDep(id, missing)) {
         // syntheticNamedExports: Rollup derives any named import from the default export.
         // empty.js default-exports a Proxy that absorbs any property access → no MISSING_EXPORT warnings.
         return { id: emptyModulePath, syntheticNamedExports: true };
       }
       return null;
+    },
+
+    load(id) {
+      if (!id.startsWith(STAND_IN_PREFIX)) return null;
+      const source = standInSource(id.slice(STAND_IN_PREFIX.length));
+      return `import noop from ${JSON.stringify(emptyModulePath)};\nexport default noop;\n${source}`;
     },
   };
 }

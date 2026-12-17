@@ -12,6 +12,7 @@
 import { readBlogPosts } from './blogFeed.js';
 import { createBuildError, isBuildError } from './buildError.js';
 import { createLogger } from './debugLog.js';
+import { isPublicPage } from './pageAuth.js';
 import { routeParams } from './publicPages.js';
 
 /**
@@ -226,14 +227,15 @@ const ROBOTS_DISALLOWED_PATHS = Object.freeze(['/api']);
 const ERROR_ROUTE_PATHS = new Set(['/404', '/not-found', '/500', '/error']);
 
 /**
- * Whether a route may be indexed: not auth-only, not an error route (404 / not-found /
+ * Whether a route may be indexed: public by its PageMeta `auth` (`isPublicPage`, core
+ * `pageAuth.ts`: the rule of every auth reader), not an error route (404 / not-found /
  * 500 / error) and not marked `seo: { noindex: true }` in its PageMeta. Private pages
  * that gate client-side (`auth: false`) use noindex.
  * @param {Object} route - Route from discovery
  * @returns {boolean}
  */
 export function isIndexableRoute(route) {
-  if (route.auth && route.auth !== false) return false;
+  if (!isPublicPage(route.auth)) return false;
   if (
     ERROR_ROUTE_PATHS.has(route.path) ||
     ERROR_ROUTE_PATHS.has(route.meta?.route)
@@ -288,16 +290,16 @@ export function publicRecordsRoute(route) {
 }
 
 /**
- * Route counts of the SEO manifest (`seo-manifest.json`): all routes, public ones
- * (no `auth`), protected ones (`auth.required`).
+ * Route counts of the SEO manifest (`seo-manifest.json`): all routes, public ones and
+ * guarded ones (`isPublicPage`, core `pageAuth.ts`).
  * @param {Array<Object> | undefined} routes - Routes from discovery
  * @returns {{ totalRoutes: number, publicRoutes: number, protectedRoutes: number }}
  */
 function routeCounts(routes = []) {
   return {
     totalRoutes: routes.length,
-    publicRoutes: routes.filter((r) => !r.auth || r.auth === false).length,
-    protectedRoutes: routes.filter((r) => r.auth && r.auth.required).length,
+    publicRoutes: routes.filter((r) => isPublicPage(r.auth)).length,
+    protectedRoutes: routes.filter((r) => !isPublicPage(r.auth)).length,
   };
 }
 

@@ -96,6 +96,10 @@ export default defineViteConfig({
 
 **Time zone (`i18n.timeZone`, default `'Europe/Paris'`, override per app, Vite and Next alike).** The app's one time zone, an IANA name (`'Europe/Paris'`, `'UTC'`). An app in Paris time sets nothing; another app overrides it in `defineViteConfig` / `defineNextConfig` (`defineNextConfig({ appConfig, i18n: { timeZone: 'Asia/Seoul' } })`). The default is written once, `DEFAULT_APP_TIME_ZONE` (`config/utils/timeZone.js`). Every date and time the framework shows is in this zone, on the server render and in the browser alike (no hydration mismatch, whatever the machine's zone: Vercel servers run in UTC): field values (`formatValue`, `formatFieldText`), `formatDate`, the `DatePicker` / `DateTimePicker` fields and the list date editors, which also store a picked date-time as the UTC instant of that wall time in that zone. A calendar date (`date` field, `YYYY-MM-DD`) reads as written. A value that is not a known IANA zone fails the build and the dev server: `[dndev-i18n] i18n.timeZone ... is not a known IANA time zone`. App code reads it with `getAppTimeZone()` (`@donotdev/core`) instead of a hand-written zone constant.
 
+**Browser support (nothing to set).** Every app supports Chrome and Edge 100, Firefox 78, Opera 86, Safari and iOS 15, on Vite and Next alike. Leave `browserslist` out of the app's `package.json` (and no `.browserslistrc`): an app list replaces the framework's, and an older one makes Next ship much more CSS.
+
+**First-load JS per page (nothing to set).** Every production build, local and on Vercel, ends with a table of each page's first-load JavaScript: raw and gzip size in KB. It only prints numbers (no budget, the build never fails on it). Compare it between builds to see a page grow. The Lighthouse scores of the live site come from `dndev stats`.
+
 ---
 
 ## 3. Optional Vite Options

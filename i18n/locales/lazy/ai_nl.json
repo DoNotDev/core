@@ -7,7 +7,7 @@
     "characterCount": "{{count}}/{{max}}",
     "newMessage": "{{title}} zegt: {{text}}",
     "typePlaceholder": "Typ je bericht",
-    "typeClosed": "Kies hierboven een antwoord",
+    "typeClosed": "Kies een antwoord",
     "send": "Verzenden",
     "dismissTeaser": "Verbergen",
     "transcript": {
@@ -23,6 +23,10 @@
     "unread_one": "{{count}} nieuw bericht",
     "unread_other": "{{count}} nieuwe berichten",
     "typingLimit": "Berichtenlimiet voor dit gesprek bereikt: gebruik de knoppen of begin een nieuw gesprek.",
+    "unavailable": {
+      "text": "De assistent is op dit moment niet beschikbaar.",
+      "retry": "Opnieuw proberen"
+    },
     "handoff": {
       "subject": "Vraag via de assistent",
       "body": "Hallo,\n\n\n\nReferentie van het gesprek: {{ref}}"
@@ -65,6 +69,7 @@
       "no": "Nee",
       "confirm": "Bevestigen",
       "skip": "Overslaan",
+      "optional": "optioneel",
       "cancel": "Annuleren",
       "submit": "Versturen",
       "summary": "Dit zijn je antwoorden. Controleer ze en verstuur ze dan:"
@@ -75,28 +80,28 @@
       "pattern": "Dit antwoord komt niet overeen met wat verwacht wordt.",
       "range": "Dit getal valt buiten het toegestane bereik.",
       "length": "Dit antwoord is te kort of te lang.",
-      "option": "Kies een van de antwoorden hieronder."
+      "option": "Kies een van de antwoorden hieronder.",
+      "file": "Dit bestand kan niet worden gebruikt: controleer het type en de grootte."
     },
     "error": {
       "forbidden": "Hier kan ik niet verder helpen.",
       "in-progress": "Je aanvraag wordt nog verwerkt. Even geduld.",
       "key-reused": "Deze aanvraag is al verstuurd met andere antwoorden. Begin opnieuw.",
       "network": "Even geduld: probeer het over een minuut opnieuw.",
-      "server": "Hier kan ik niet verder helpen.",
+      "server": "Door een technisch probleem kan ik niet antwoorden. Probeer het opnieuw of neem contact met ons op.",
       "invalid-limit": "Ik begrijp het niet goed. Je kunt ook contact met ons opnemen."
+    },
+    "files": {
+      "camera": "Foto maken",
+      "attach": "Bestand toevoegen"
     }
   },
   "chatbotAdmin": {
-    "error": "Dit kon niet worden geladen.",
-    "retry": "Opnieuw proberen",
     "empty": "Niets om te tonen.",
     "more": "Meer laden",
     "show": "Tonen",
     "done": "Klaar.",
     "failed": "Dit is niet gelukt. Probeer het opnieuw.",
-    "pages": {
-      "editor": "Editor van de assistent"
-    },
     "unavailable": {
       "feature": "Assistent",
       "description": "De assistent is niet geïnstalleerd in deze app."
@@ -104,11 +109,360 @@
     "notConfigured": {
       "title": "Geen assistent ingesteld",
       "description": "De ai-functie van de app antwoordt niet: publiceer de functies van de app (dndev deploy) om deze schermen te gebruiken."
-    }
+    },
+    "console": {
+      "nav": "Onderdelen van de assistent",
+      "empty": "Er is geen onderdeel van de assistent voor u beschikbaar.",
+      "sections": {
+        "overview": "Overzicht",
+        "inbox": "Inbox",
+        "script": "Paden",
+        "texts": "Teksten",
+        "capabilities": "Mogelijkheden",
+        "history": "Geschiedenis",
+        "test": "Test"
+      },
+      "descriptions": {
+        "overview": "Hoe de assistent het deed in de periode, en wat hij niet kon beantwoorden.",
+        "inbox": "Gesprekken zoals bezoekers ze zagen, hun meldingen en de verzoeken die op goedkeuring wachten.",
+        "script": "Wat elke bezoeker eerst ziet en waar elke knop naartoe leidt.",
+        "texts": "Elke formulering van de assistent en zijn API: de standaard en uw aanpassing.",
+        "capabilities": "Wat de assistent en de API kunnen, voor wie, aan of uit.",
+        "history": "Elke gepubliceerde versie: wat ze verandert, en ze terugzetten in het concept.",
+        "test": "Probeer de assistent zoals een bezoeker, met het concept of de gepubliceerde instellingen, en zie wat elke beurt deed."
+      },
+      "period": {
+        "label": "Periode",
+        "days": "Laatste {{days}} dagen"
+      },
+      "none": "—",
+      "everyone": "Iedereen",
+      "open": "Openen",
+      "cancel": "Annuleren",
+      "discard": "Verwerpen",
+      "refresh": "Vernieuwen",
+      "saveDraft": "Opslaan in concept",
+      "saved": "Opgeslagen in het concept. Publiceer om het toe te passen.",
+      "saveFailed": "Opslaan is mislukt. Probeer het opnieuw.",
+      "saveRefused": "Opslaan is niet gelukt:",
+      "draft": {
+        "pending": "Concept",
+        "live": "Gepubliceerd",
+        "clean": "Het concept is de gepubliceerde versie.",
+        "parts": {
+          "texts": "Teksten: {{count}}",
+          "capabilities": "Mogelijkheden: {{count}}",
+          "approval": "Goedkeuringen: {{count}}",
+          "welcome": "Welkomstknoppen: {{count}}",
+          "scope": "Knoppen buiten het onderwerp",
+          "retention": "Bewaartermijn"
+        },
+        "publishedAt": "Laatst gepubliceerd op {{date}}",
+        "neverPublished": "Nooit gepubliceerd: bezoekers krijgen de instellingen uit de code.",
+        "publish": "Publiceren",
+        "publishing": "Publiceren…",
+        "published": "Gepubliceerd: bezoekers krijgen vanaf nu deze instellingen.",
+        "refused": "Publiceren geweigerd. Los eerst dit op:",
+        "confirmTitle": "Het concept publiceren?",
+        "confirmText": "Bezoekers en API-clients krijgen meteen de teksten, knoppen, schakelaars en goedkeuringen van het concept.",
+        "note": "Wat is er veranderd?",
+        "notePlaceholder": "bijv. Nieuwe FAQ over retouren, terugbetalingen vragen goedkeuring",
+        "noteHint": "Staat in de geschiedenis. Hoogstens {{max}} tekens.",
+        "noteMissing": "Zeg wat er veranderd is voordat je publiceert.",
+        "publishFailed": "Publiceren mislukt. Het concept blijft bewaard: probeer het opnieuw.",
+        "settings": "de instellingen van de assistent"
+      },
+      "texts": {
+        "search": "Sleutels en teksten zoeken",
+        "language": "Taal",
+        "show": "Tonen",
+        "filters": {
+          "all": "Alle teksten",
+          "overridden": "Aangepast",
+          "missing": "Ontbreekt in {{language}}",
+          "anyCapability": "Alle mogelijkheden"
+        },
+        "columns": {
+          "key": "Sleutel",
+          "usedBy": "Gebruikt door",
+          "reference": "Referentie ({{language}})",
+          "text": "Tekst"
+        },
+        "missing": "Geen in deze taal",
+        "orphan": "Onbekende sleutel",
+        "overridden": "Aangepast",
+        "unpublished": "Niet gepubliceerd",
+        "reset": "Terug naar standaard",
+        "defaultIs": "Standaard: {{text}}",
+        "noDefault": "Geen standaardtekst in deze taal: bezoekers lezen de reservetaal.",
+        "publishedIs": "Gepubliceerd: {{text}}",
+        "unknownKey": "Geen tekst heeft deze sleutel.",
+        "pending": "Niet-opgeslagen wijzigingen: {{count}}",
+        "empty": "Geen tekst past bij deze filters."
+      },
+      "script": {
+        "outline": "Paden",
+        "select": "Kies een stap in de paden om die te bekijken en te wijzigen.",
+        "welcome": "Welkom: {{id}}",
+        "scope": "Knoppen buiten het onderwerp",
+        "scopeHint": "De knoppen die worden aangeboden als de assistent een vraag niet begrijpt of buiten het onderwerp vindt.",
+        "cards": "Kaartknoppen",
+        "cardsHint": "De knoppen op elke kaart van een tabel, met de kaartvelden die ze overnemen. Ze komen uit de code van de app.",
+        "table": "Tabel",
+        "cardField": "{{argument}} ← {{field}}",
+        "cardEdit": "Deze knop komt uit de code van de app: een ontwikkelaar wijzigt hem.",
+        "entries": "Begeleide antwoorden",
+        "entriesHint": "Begeleide antwoorden reageren op een knop of een getypte vraag. Voeg ze hier toe, wijzig of verwijder ze; de knoppen van een antwoord wijzigt u samen met het antwoord.",
+        "repeated": "hierboven getoond",
+        "when": "Getoond als",
+        "audiences": "Voor",
+        "undecided": "Misschien voor",
+        "message": "Bericht",
+        "buttons": "Knoppen",
+        "noButtons": "Geen knoppen.",
+        "layer": {
+          "code": "Uit de code",
+          "draft": "Gewijzigd in het concept"
+        },
+        "add": "Knop toevoegen",
+        "entryTarget": "Begeleid antwoord: {{question}}",
+        "leadsTo": "Leidt naar {{target}}",
+        "up": "{{label}} omhoog",
+        "down": "{{label}} omlaag",
+        "remove": "{{label}} verwijderen",
+        "save": "Knoppen opslaan",
+        "useCode": "Knoppen uit de code gebruiken",
+        "broken": {
+          "capability": "Onbekende mogelijkheid",
+          "api": "Alleen API",
+          "entry": "Ontbrekend antwoord"
+        },
+        "target": "Leidt naar",
+        "problem": "Probleem",
+        "editList": "Lijst wijzigen",
+        "label": "Label",
+        "key": "Sleutel",
+        "source": "Herkomst",
+        "sources": {
+          "app": "De code van de app",
+          "editor": "Hier geschreven",
+          "crawl": "De pagina's van de site"
+        },
+        "languages": "Talen",
+        "openEntry": "Antwoord openen",
+        "entryEdit": {
+          "app": "Dit antwoord komt uit de code van de app: een ontwikkelaar wijzigt het.",
+          "editor": "Wijzig de knoppen hier, vraag en antwoord in de begeleide antwoorden hieronder.",
+          "crawl": "Dit antwoord wordt van de pagina's van de site gelezen: wijzig de pagina en vernieuw daarna de antwoorden."
+        },
+        "checks": {
+          "clean": "Geen probleem gevonden in de paden.",
+          "count_one": "{{count}} punt om te herstellen",
+          "count_other": "{{count}} punten om te herstellen",
+          "broken": {
+            "capability": "Een knop leidt naar {{name}}, dat de app niet heeft.",
+            "api": "Een knop leidt naar {{name}}, dat alleen de API en MCP kunnen aanroepen, nooit de chat.",
+            "entry": "Een knop opent een begeleid antwoord dat niet bestaat ({{entry}})."
+          },
+          "unknownWelcome": {
+            "draft": "Het concept wijzigt het welkom {{id}}, dat de code niet meer heeft.",
+            "published": "De gepubliceerde instellingen wijzigen het welkom {{id}}, dat de code niet meer heeft."
+          },
+          "show": "Tonen",
+          "removeOverride": "Deze wijziging verwijderen"
+        },
+        "entryLive": "Begeleide antwoorden hebben geen concept: opgeslagen knoppen gelden meteen."
+      },
+      "capabilities": {
+        "columns": {
+          "capability": "Mogelijkheid",
+          "audiences": "Voor",
+          "kind": "Soort",
+          "use": "Aanroepen",
+          "where": "Waar",
+          "enabled": "Aan",
+          "approval": "Goedkeuring",
+          "table": "Tabel"
+        },
+        "kind": {
+          "read": "Lezen",
+          "write": "Schrijven",
+          "destructive": "Destructief",
+          "browser": "In de browser",
+          "api": "Alleen API",
+          "openWorld": "Extern"
+        },
+        "errors": "Fouten: {{count}}",
+        "on": "aan",
+        "off": "uit",
+        "publishedIs": "Gepubliceerd: {{state}}",
+        "toggle": "{{title}}: {{state}}",
+        "open": "Details van {{title}} bekijken",
+        "approvalOf": "Goedkeuring van {{title}}",
+        "approval": {
+          "auto": "Automatisch",
+          "manual": "Handmatig",
+          "none": "Geen goedkeuringsstap"
+        },
+        "detail": {
+          "forWhom": "Voor wie",
+          "whereSet": "Waar het is ingesteld",
+          "whereSetText": "Ingesteld in de AI-definitie van de app (mogelijkheid \"{{name}}\"), met de regel:",
+          "whereSetChange": "Het wijzigen is een codewijziging: vraag het de ontwikkelaar en publiceer opnieuw.",
+          "technical": "Technische details (integratoren)",
+          "name": "MCP-tool",
+          "path": "HTTP-API",
+          "dependsOn": "Hangt af van",
+          "editTexts": "Teksten wijzigen",
+          "input": "Invoer",
+          "output": "Uitvoer"
+        },
+        "approvalSource": {
+          "code": "Uit de code",
+          "editor": "Hier ingesteld"
+        },
+        "useCode": "Modus van de code gebruiken ({{mode}})",
+        "approvalPublished": {
+          "code": "{{mode}}, uit de code",
+          "editor": "{{mode}}, hier ingesteld"
+        },
+        "groups": {
+          "tables": "Tabellen",
+          "actions": "Acties",
+          "conversation": "Gesprek"
+        },
+        "channel": {
+          "button": "Knop",
+          "chat": "Chat",
+          "api": "API"
+        },
+        "verbs": {
+          "browse": "Bladeren",
+          "search": "Zoeken",
+          "get": "Lezen",
+          "update": "Wijzigen"
+        }
+      },
+      "overview": {
+        "kpis": {
+          "conversations": "Gesprekken",
+          "calls": "Uitgevoerde acties",
+          "errors": "Fouten",
+          "downRate": "👎-percentage",
+          "openReports": "Open meldingen"
+        },
+        "percent": "{{value}}%",
+        "trend": {
+          "percent": "{{value}}%",
+          "points": "{{value}} ptn",
+          "count": "{{value}}",
+          "flat": "Stabiel",
+          "tooltip": "Vergeleken met de vorige periode van dezelfde lengte"
+        },
+        "unansweredHelp": "Wat bezoekers typten en de assistent niet begreep of buiten het onderwerp vond, vaakste eerst.",
+        "allAnswered": "Elke vraag kreeg in de periode een antwoord.",
+        "fix": "Oplossen",
+        "editReplies": "Antwoorden bewerken",
+        "editScope": "Knoppen bewerken",
+        "repliesShort": "Antwoorden",
+        "buttonsShort": "Knoppen",
+        "openConversation": "Gesprek openen",
+        "topCapabilities": "Meest gebruikte acties",
+        "allCapabilities": "Alle mogelijkheden",
+        "noCalls": "Geen actie uitgevoerd in de periode.",
+        "hide": "Verbergen",
+        "addLesson": "Les toevoegen",
+        "lessonShort": "Les"
+      },
+      "inbox": {
+        "any": "Alle",
+        "reported": {
+          "yes": "Met melding",
+          "no": "Zonder melding"
+        },
+        "clear": "Filters wissen",
+        "empty": "Geen gesprek komt overeen.",
+        "signedIn": "Ingelogd",
+        "ratings": "👍 {{up}} · 👎 {{down}}",
+        "startedAt": "Begonnen op {{date}}",
+        "improve": "Dit antwoord verbeteren",
+        "repliedAt": "Beantwoord op {{date}}",
+        "send": "Antwoord versturen",
+        "requested": "Gevraagd op {{date}} · verloopt op {{expires}}",
+        "approveConfirm": "‘{{action}}’ uitvoeren zoals gevraagd?",
+        "refuseConfirm": "‘{{action}}’ weigeren? Het wordt niet uitgevoerd.",
+        "waiting": "Wacht op goedkeuring: {{count}}"
+      },
+      "history": {
+        "empty": "Nog niets gepubliceerd.",
+        "pick": "Kies een versie om te zien wat ze verandert.",
+        "comparedWith": "Vergeleken met de instellingen gepubliceerd op {{date}}.",
+        "comparedWithCode": "Er is nu niets gepubliceerd: vergeleken met de instellingen van de code.",
+        "same": "Dezelfde instellingen als de nu gepubliceerde.",
+        "parts": {
+          "texts": "Aangepaste teksten",
+          "welcome": "Welkomstknoppen",
+          "scope": "Knoppen als hij het niet begrijpt",
+          "capabilities": "Acties aan of uit",
+          "approval": "Goedkeuring",
+          "retention": "Bewaren van gesprekken"
+        },
+        "item": "Wat",
+        "now": "Nu",
+        "version": "Deze versie",
+        "noOverride": "Geen aanpassing (standaardtekst)",
+        "codeButtons": "De knoppen van de code",
+        "on": "Aan",
+        "off": "Uit",
+        "keptForever": "Bewaard tot verwijdering",
+        "days": "{{days}} dagen",
+        "restoreHelp": "Kopieert deze versie naar het concept: voor bezoekers verandert niets tot je publiceert. De goedkeuringsmodi van het concept blijven, tenzij je het vakje aanvinkt: terugzetten zet een handmatige goedkeuring nooit vanzelf terug op automatisch.",
+        "restore": "Terugzetten in het concept",
+        "confirm": "Het concept vervangen door deze versie en de goedkeuringsmodi behouden?",
+        "confirmWithApproval": "Het concept vervangen door deze versie, goedkeuringsmodi inbegrepen?",
+        "restored": "Teruggezet in het concept. Publiceer het om het toe te passen.",
+        "approvalDiffers": "Het concept hield goedkeuringsmodi die afwijken van die van deze versie. Vink ‘Ook de goedkeuringsmodi terugzetten’ aan en zet opnieuw terug om ze terug te krijgen.",
+        "codeApproval": "De modus van de code"
+      },
+      "test": {
+        "persona": "Bekijken als",
+        "self": "Mezelf",
+        "settings": "Geteste instellingen",
+        "restart": "Nieuw gesprek",
+        "hint": "Een testgesprek: schrijfacties en e-mails worden nooit uitgevoerd, het blijft buiten de statistieken en de inbox, en je eigen chat blijft onaangeroerd.",
+        "debug": "Wat elke beurt deed",
+        "empty": "Elke beurt verschijnt hier, de nieuwste eerst.",
+        "kind": {
+          "open": "Opening",
+          "route": "Getypte tekst",
+          "call": "Actie",
+          "browser": "Browserknop"
+        },
+        "welcome": "Getoonde welkomst",
+        "pick": "Keuze van de router",
+        "pickNone": "Geen keuze",
+        "confidence": "{{target}} ({{percent}}%)",
+        "candidates": "Kandidaten",
+        "texts": "Gebruikte teksten",
+        "textsShow": "Alles tonen ({{count}})",
+        "gates": "Regels: {{count}} van {{total}} toegestaan",
+        "gate": {
+          "allowed": "Toegestaan",
+          "off": "Uit",
+          "denied": "Geweigerd"
+        },
+        "blocked": "Geblokkeerd: een schrijfactie wordt in een test nooit uitgevoerd. Dit is de aanroep die ze had gedaan.",
+        "browser": "Niet uitgevoerd: in een test verschijnt een browserknop alleen hier.",
+        "denied": "Alleen de testers van de app kunnen de testmodus gebruiken.",
+        "noAnswer": "Geen server heeft geantwoord.",
+        "failed": "Het verzoek is mislukt ({{code}})."
+      }
+    },
+    "capabilityList": "de mogelijkheden van de assistent"
   },
   "capability": {
     "router": {
-      "clarify": "Sorry, dat heb ik niet begrepen. Kunt u het anders formuleren?",
+      "gibberish": "Ik denk dat er iets misging in de communicatie: ik kan dit niet begrijpen.",
       "offtopic": "Ik kan u alleen helpen met deze site en de bijbehorende diensten.",
       "abuse": "Laten we beleefd blijven, alstublieft.",
       "blocked": "Dit gesprek is voorlopig gesloten.",
@@ -155,15 +509,82 @@
       "title": "Vinden wat bij u past",
       "description": "Beschrijven wat men zoekt om suggesties te krijgen (“iets voor de droge huid”, “een cadeau voor mijn moeder”)",
       "input": {
+        "table": {
+          "title": "Tabel"
+        },
         "text": {
           "title": "Wat zoekt u?"
         }
       },
-      "empty": "Ik heb niets gevonden dat past bij uw omschrijving."
+      "empty": "Ik heb niets gevonden dat past bij uw omschrijving.",
+      "found": "Dit zijn de beste resultaten, gesorteerd op relevantie."
     },
-    "orders": {
-      "title": "Mijn bestellingen",
-      "description": "Een vraag over de eigen bestellingen of de status van een bestelling (“waar is mijn bestelling?”, “is die al verzonden?”)"
+    "browse": {
+      "title": "Rijen weergeven",
+      "description": "Geeft de rijen van een tabel weer, gefilterd op de velden en gesorteerd, pagina per pagina.",
+      "input": {
+        "table": {
+          "title": "Tabel"
+        },
+        "where": {
+          "title": "Filters",
+          "description": "Voorwaarden waaraan elke rij moet voldoen",
+          "fields": {
+            "field": {
+              "title": "Veld"
+            },
+            "op": {
+              "title": "Vergelijking"
+            },
+            "value": {
+              "title": "Waarde",
+              "description": "Een lijst met waarden voor „in”"
+            }
+          }
+        },
+        "orderBy": {
+          "title": "Sorteren op"
+        },
+        "direction": {
+          "title": "Volgorde",
+          "options": {
+            "asc": "Oplopend",
+            "desc": "Aflopend"
+          }
+        }
+      },
+      "found": "Dit heb ik gevonden.",
+      "empty": "Er is niets om te tonen."
+    },
+    "get": {
+      "title": "Een rij lezen",
+      "description": "Leest één rij van een tabel via de id, met alle velden die u mag zien.",
+      "input": {
+        "table": {
+          "title": "Tabel"
+        },
+        "id": {
+          "title": "Id",
+          "description": "De id van de rij"
+        }
+      }
+    },
+    "update": {
+      "title": "Een rij bewerken",
+      "description": "Wijzigt velden van één rij van een tabel, via de id.",
+      "input": {
+        "table": {
+          "title": "Tabel"
+        },
+        "id": {
+          "title": "Id",
+          "description": "De id van de rij"
+        },
+        "fields": {
+          "title": "Wijzigingen",
+          "description": "De te wijzigen velden en hun nieuwe waarden"
+        }
+      }
     },
     "contact": {
       "title": "Contact opnemen",
@@ -180,20 +601,39 @@
     },
     "problem": {
       "title": "Een probleem melden",
-      "description": "Een probleem melden met een bij ons gedane aankoop, een product of een dienst (“mijn pakket is beschadigd aangekomen”, “er ontbreekt een artikel”)",
+      "description": "Een probleem melden met een bij ons gedane aankoop, een product of een dienst (“ik heb een probleem”, “ik heb mijn pakket niet ontvangen”, “mijn pakket is beschadigd aangekomen”, “er ontbreekt een artikel”, “ik heb het verkeerde artikel gekregen”)",
       "done": "Bedankt, uw melding is verzonden. Wij nemen contact met u op.",
       "none": "Ik vind geen aankoop om te melden. U kunt contact met ons opnemen.",
       "unknown": "Deze aankoop kan niet worden gekozen.",
+      "unknownItem": "Dit artikel kan niet worden gekozen.",
+      "textRequired": "Beschrijf het probleem in een paar woorden.",
       "ask": {
         "purchase": "Over welke aankoop gaat het?",
         "guest": "Geef uw bestelnummer en het e-mailadres op dat bij de aankoop is gebruikt."
       },
       "input": {
+        "purchase": {
+          "title": "Aankoop"
+        },
+        "reason": {
+          "title": "Wat is het probleem?",
+          "options": {
+            "delivery": "Niet geleverd of te laat",
+            "missing": "Artikel ontbreekt",
+            "damaged": "Artikel beschadigd",
+            "wrongItem": "Verkeerd artikel",
+            "return": "Artikel retourneren",
+            "other": "Anders"
+          }
+        },
+        "items": {
+          "title": "Om welke artikelen gaat het?"
+        },
         "text": {
           "title": "Wat is er gebeurd?"
         },
-        "purchase": {
-          "title": "Aankoop"
+        "photos": {
+          "title": "Voeg foto's toe"
         },
         "orderNumber": {
           "title": "Bestelnummer"
@@ -202,6 +642,9 @@
           "title": "E-mailadres van de aankoop"
         }
       }
+    },
+    "files": {
+      "failed": "Het bestand kon niet worden verzonden. Probeer het opnieuw."
     },
     "bug": {
       "title": "Een fout melden",
@@ -218,10 +661,6 @@
           "title": "Appversie"
         }
       }
-    },
-    "taskStatus": {
-      "title": "Status van het verzoek",
-      "unknown": "Dit verzoek is niet gevonden."
     },
     "approve": {
       "title": "Goedkeuren",
@@ -273,8 +712,11 @@
         "text": "Bericht",
         "email": "E-mail",
         "purchase": "Aankoop",
+        "items": "Artikelen",
         "page": "Pagina",
-        "appVersion": "Appversie"
+        "appVersion": "Appversie",
+        "reason": "Reden",
+        "photos": "Foto's"
       }
     },
     "reports": {
@@ -349,6 +791,11 @@
     },
     "approvals": {
       "title": "Goed te keuren verzoeken",
+      "input": {
+        "contextId": {
+          "title": "Gesprek"
+        }
+      },
       "output": {
         "tasks": {
           "title": "Verzoeken",
@@ -387,11 +834,37 @@
     "conversations": {
       "title": "Gesprekken",
       "input": {
+        "from": {
+          "title": "Van"
+        },
+        "to": {
+          "title": "Tot"
+        },
         "rating": {
           "title": "Beoordeling",
           "options": {
+            "up": "Goed beoordeeld",
             "down": "Slecht beoordeeld"
           }
+        },
+        "capability": {
+          "title": "Actie"
+        },
+        "outcome": {
+          "title": "Uitkomst",
+          "options": {
+            "gibberish": "Onbegrijpelijk",
+            "offtopic": "Off-topic",
+            "abuse": "Misbruik",
+            "blocked": "Geblokkeerd",
+            "unavailable": "Niet beschikbaar"
+          }
+        },
+        "reported": {
+          "title": "Met een melding"
+        },
+        "search": {
+          "title": "Zoeken"
         }
       },
       "output": {
@@ -421,10 +894,14 @@
             },
             "ratingsDown": {
               "title": "Duim omlaag"
+            },
+            "reports": {
+              "title": "Meldingen"
             }
           }
         }
-      }
+      },
+      "range": "De begindatum ligt na de einddatum."
     },
     "conversation": {
       "title": "Gesprek",
@@ -462,7 +939,7 @@
             "outcome": {
               "title": "Uitkomst",
               "options": {
-                "clarify": "Onduidelijk",
+                "gibberish": "Onbegrijpelijk",
                 "offtopic": "Off-topic",
                 "abuse": "Misbruik",
                 "blocked": "Geblokkeerd",
@@ -498,6 +975,85 @@
             },
             "language": {
               "title": "Taal"
+            },
+            "message": {
+              "title": "Antwoord zoals verzonden"
+            }
+          }
+        },
+        "reports": {
+          "title": "Meldingen",
+          "fields": {
+            "reportId": {
+              "title": "Melding"
+            },
+            "kind": {
+              "title": "Soort",
+              "options": {
+                "contact": "Contactformulier",
+                "problem": "Probleem",
+                "bug": "Bug"
+              }
+            },
+            "status": {
+              "title": "Status",
+              "options": {
+                "open": "Open",
+                "replied": "Beantwoord"
+              }
+            },
+            "createdAt": {
+              "title": "Ontvangen"
+            },
+            "contextId": {
+              "title": "Gesprek"
+            },
+            "sub": {
+              "title": "Account"
+            },
+            "language": {
+              "title": "Taal"
+            },
+            "email": {
+              "title": "E-mail"
+            },
+            "text": {
+              "title": "Bericht"
+            },
+            "purchase": {
+              "title": "Aankoop"
+            },
+            "page": {
+              "title": "Pagina"
+            },
+            "appVersion": {
+              "title": "App-versie"
+            },
+            "reply": {
+              "title": "Antwoord"
+            },
+            "repliedAt": {
+              "title": "Beantwoord"
+            }
+          }
+        },
+        "capabilities": {
+          "title": "Acties",
+          "fields": {
+            "name": {
+              "title": "Naam"
+            },
+            "title": {
+              "title": "Titel"
+            },
+            "done": {
+              "title": "Bericht na afronding"
+            },
+            "browser": {
+              "title": "Draait in de pagina"
+            },
+            "readOnly": {
+              "title": "Alleen lezen"
             }
           }
         }
@@ -549,7 +1105,7 @@
             "outcome": {
               "title": "Uitkomst",
               "options": {
-                "clarify": "Onduidelijk",
+                "gibberish": "Onbegrijpelijk",
                 "offtopic": "Off-topic",
                 "abuse": "Misbruik",
                 "blocked": "Geblokkeerd",
@@ -560,6 +1116,64 @@
               "title": "Aantal"
             }
           }
+        },
+        "until": {
+          "title": "Tot"
+        },
+        "errors": {
+          "title": "Fouten"
+        },
+        "openReports": {
+          "title": "Open meldingen"
+        },
+        "previous": {
+          "title": "Vorige periode",
+          "fields": {
+            "since": {
+              "title": "Sinds"
+            },
+            "until": {
+              "title": "Tot"
+            },
+            "conversations": {
+              "title": "Gesprekken"
+            },
+            "calls": {
+              "title": "Uitgevoerde acties"
+            },
+            "routes": {
+              "title": "Getypte berichten"
+            },
+            "errors": {
+              "title": "Fouten"
+            },
+            "ratingsUp": {
+              "title": "Duim omhoog"
+            },
+            "ratingsDown": {
+              "title": "Duim omlaag"
+            }
+          }
+        },
+        "unanswered": {
+          "title": "Onbeantwoorde vragen",
+          "fields": {
+            "text": {
+              "title": "Vraag"
+            },
+            "count": {
+              "title": "Aantal"
+            },
+            "lastAt": {
+              "title": "Laatst gevraagd"
+            },
+            "contextId": {
+              "title": "Gesprek"
+            },
+            "language": {
+              "title": "Taal"
+            }
+          }
         }
       }
     },
@@ -568,6 +1182,9 @@
       "input": {
         "language": {
           "title": "Taal"
+        },
+        "key": {
+          "title": "Sleutel"
         }
       },
       "output": {
@@ -618,46 +1235,6 @@
         }
       }
     },
-    "faqEntrySave": {
-      "title": "Een FAQ-item opslaan",
-      "fed": "Dit item komt uit de app of de site: wijzig het daar.",
-      "input": {
-        "language": {
-          "title": "Taal"
-        },
-        "key": {
-          "title": "Sleutel"
-        },
-        "question": {
-          "title": "Vraag"
-        },
-        "answer": {
-          "title": "Antwoord"
-        },
-        "permission": {
-          "title": "Machtiging"
-        },
-        "actions": {
-          "title": "Vervolgknoppen",
-          "fields": {
-            "name": {
-              "title": "Actie"
-            },
-            "arguments": {
-              "title": "Argumenten"
-            },
-            "title": {
-              "title": "Label"
-            }
-          }
-        }
-      },
-      "output": {
-        "saved": {
-          "title": "Opgeslagen"
-        }
-      }
-    },
     "faqEntryDelete": {
       "title": "Een FAQ-item verwijderen",
       "unknown": "Er is geen editor-item met deze sleutel.",
@@ -672,6 +1249,22 @@
       "output": {
         "deleted": {
           "title": "Verwijderd"
+        }
+      }
+    },
+    "unansweredHandled": {
+      "title": "Onbeantwoorde vraag als afgehandeld markeren",
+      "input": {
+        "text": {
+          "title": "Vraag"
+        },
+        "language": {
+          "title": "Taal"
+        }
+      },
+      "output": {
+        "handled": {
+          "title": "Als afgehandeld gemarkeerde berichten"
         }
       }
     },
@@ -696,6 +1289,34 @@
             },
             "retentionDays": {
               "title": "Gesprekken bewaren (dagen)"
+            },
+            "welcome": {
+              "title": "Welkomstknoppen",
+              "fields": {
+                "name": {
+                  "title": "Actie"
+                },
+                "arguments": {
+                  "title": "Argumenten"
+                },
+                "title": {
+                  "title": "Label"
+                }
+              }
+            },
+            "scope": {
+              "title": "Knoppen als de bot het niet begrijpt",
+              "fields": {
+                "name": {
+                  "title": "Actie"
+                },
+                "arguments": {
+                  "title": "Argumenten"
+                },
+                "title": {
+                  "title": "Label"
+                }
+              }
             }
           }
         },
@@ -717,6 +1338,34 @@
             },
             "retentionDays": {
               "title": "Gesprekken bewaren (dagen)"
+            },
+            "welcome": {
+              "title": "Welkomstknoppen",
+              "fields": {
+                "name": {
+                  "title": "Actie"
+                },
+                "arguments": {
+                  "title": "Argumenten"
+                },
+                "title": {
+                  "title": "Label"
+                }
+              }
+            },
+            "scope": {
+              "title": "Knoppen als de bot het niet begrijpt",
+              "fields": {
+                "name": {
+                  "title": "Actie"
+                },
+                "arguments": {
+                  "title": "Argumenten"
+                },
+                "title": {
+                  "title": "Label"
+                }
+              }
             }
           }
         },
@@ -728,18 +1377,73 @@
     "botSettingsSave": {
       "title": "Concept van de botinstellingen opslaan",
       "input": {
-        "disabled": {
-          "title": "Uitgeschakelde acties"
-        },
-        "approval": {
-          "title": "Goedkeuring per actie",
-          "options": {
-            "auto": "Automatisch",
-            "manual": "Handmatig"
+        "textEdits": {
+          "title": "Tekstwijzigingen",
+          "fields": {
+            "language": {
+              "title": "Taal"
+            },
+            "key": {
+              "title": "Sleutel"
+            },
+            "text": {
+              "title": "Tekst"
+            }
           }
         },
-        "texts": {
-          "title": "Vervangen teksten"
+        "welcomeEdit": {
+          "title": "Wijziging van de welkomstknoppen",
+          "fields": {
+            "id": {
+              "title": "Welkomstbericht"
+            },
+            "actions": {
+              "title": "Knoppen",
+              "fields": {
+                "name": {
+                  "title": "Actie"
+                },
+                "arguments": {
+                  "title": "Argumenten"
+                },
+                "title": {
+                  "title": "Label"
+                }
+              }
+            }
+          }
+        },
+        "capabilityEdits": {
+          "title": "Actiewijzigingen",
+          "fields": {
+            "name": {
+              "title": "Actie"
+            },
+            "enabled": {
+              "title": "Aan"
+            },
+            "approval": {
+              "title": "Goedkeuring",
+              "options": {
+                "auto": "Automatisch",
+                "manual": "Handmatig"
+              }
+            }
+          }
+        },
+        "scope": {
+          "title": "Knoppen als de bot het niet begrijpt",
+          "fields": {
+            "name": {
+              "title": "Actie"
+            },
+            "arguments": {
+              "title": "Argumenten"
+            },
+            "title": {
+              "title": "Label"
+            }
+          }
         },
         "retentionDays": {
           "title": "Gesprekken bewaren (dagen)"
@@ -749,13 +1453,701 @@
         "saved": {
           "title": "Opgeslagen"
         }
-      }
+      },
+      "agentApproval": "„{{name}}” staat op handmatige goedkeuring: alleen een persoon kan dit op automatisch zetten."
     },
     "botSettingsPublish": {
       "title": "De botinstellingen publiceren",
       "output": {
         "publishedAt": {
           "title": "Gepubliceerd op"
+        },
+        "versionId": {
+          "title": "Versie"
+        }
+      },
+      "unknownText": "Geen tekst heeft de sleutel \"{{key}}\" ({{language}}): hij zou nooit getoond worden.",
+      "unknownWelcome": "Geen welkomstbericht heeft de id \"{{id}}\".",
+      "unknownCapability": "Een knop leidt naar \"{{name}}\", dat geen actie van de bot is.",
+      "apiCapability": "Een knop leidt naar \"{{name}}\", dat alleen de API en MCP kunnen aanroepen, nooit de chat.",
+      "unknownEntry": "Een knop leidt naar het FAQ-item \"{{entry}}\", dat niet bestaat.",
+      "noEntry": "Een FAQ-knop noemt geen item.",
+      "noApproval": "\"{{name}}\" kan niet met de hand worden goedgekeurd: deze actie heeft geen goedkeuringsstap.",
+      "input": {
+        "note": {
+          "title": "Wat is er veranderd?"
+        }
+      }
+    },
+    "botVersions": {
+      "title": "Gepubliceerde versies",
+      "output": {
+        "versions": {
+          "title": "Versies",
+          "fields": {
+            "versionId": {
+              "title": "Versie"
+            },
+            "note": {
+              "title": "Notitie"
+            },
+            "author": {
+              "title": "Gepubliceerd door"
+            },
+            "publishedAt": {
+              "title": "Gepubliceerd op"
+            }
+          }
+        }
+      }
+    },
+    "botVersion": {
+      "title": "Gepubliceerde versie",
+      "unknown": "Geen gepubliceerde versie heeft deze id.",
+      "input": {
+        "versionId": {
+          "title": "Versie"
+        }
+      },
+      "output": {
+        "versionId": {
+          "title": "Versie"
+        },
+        "note": {
+          "title": "Notitie"
+        },
+        "author": {
+          "title": "Gepubliceerd door"
+        },
+        "publishedAt": {
+          "title": "Gepubliceerd op"
+        },
+        "settings": {
+          "title": "Instellingen van deze versie",
+          "fields": {
+            "disabled": {
+              "title": "Uitgeschakelde acties"
+            },
+            "approval": {
+              "title": "Goedkeuring per actie",
+              "options": {
+                "auto": "Automatisch",
+                "manual": "Handmatig"
+              }
+            },
+            "texts": {
+              "title": "Vervangen teksten"
+            },
+            "retentionDays": {
+              "title": "Gesprekken bewaren (dagen)"
+            },
+            "welcome": {
+              "title": "Welkomstknoppen",
+              "fields": {
+                "name": {
+                  "title": "Actie"
+                },
+                "arguments": {
+                  "title": "Argumenten"
+                },
+                "title": {
+                  "title": "Label"
+                }
+              }
+            },
+            "scope": {
+              "title": "Knoppen als de bot het niet begrijpt",
+              "fields": {
+                "name": {
+                  "title": "Actie"
+                },
+                "arguments": {
+                  "title": "Argumenten"
+                },
+                "title": {
+                  "title": "Label"
+                }
+              }
+            }
+          }
+        },
+        "current": {
+          "title": "Nu gepubliceerd",
+          "fields": {
+            "disabled": {
+              "title": "Uitgeschakelde acties"
+            },
+            "approval": {
+              "title": "Goedkeuring per actie",
+              "options": {
+                "auto": "Automatisch",
+                "manual": "Handmatig"
+              }
+            },
+            "texts": {
+              "title": "Vervangen teksten"
+            },
+            "retentionDays": {
+              "title": "Gesprekken bewaren (dagen)"
+            },
+            "welcome": {
+              "title": "Welkomstknoppen",
+              "fields": {
+                "name": {
+                  "title": "Actie"
+                },
+                "arguments": {
+                  "title": "Argumenten"
+                },
+                "title": {
+                  "title": "Label"
+                }
+              }
+            },
+            "scope": {
+              "title": "Knoppen als de bot het niet begrijpt",
+              "fields": {
+                "name": {
+                  "title": "Actie"
+                },
+                "arguments": {
+                  "title": "Argumenten"
+                },
+                "title": {
+                  "title": "Label"
+                }
+              }
+            }
+          }
+        },
+        "currentPublishedAt": {
+          "title": "Huidige instellingen gepubliceerd op"
+        }
+      }
+    },
+    "botSettingsRestore": {
+      "title": "Een versie in het concept terugzetten",
+      "unknown": "Geen gepubliceerde versie heeft deze id.",
+      "input": {
+        "versionId": {
+          "title": "Versie"
+        },
+        "approval": {
+          "title": "Ook de goedkeuringsmodi terugzetten"
+        }
+      },
+      "output": {
+        "restored": {
+          "title": "Teruggezet"
+        },
+        "approvalDiffers": {
+          "title": "Goedkeuringsmodi verschillen van die van de versie"
+        }
+      }
+    },
+    "botTexts": {
+      "title": "Botteksten",
+      "input": {
+        "key": {
+          "title": "Sleutel"
+        },
+        "search": {
+          "title": "Zoeken"
+        },
+        "language": {
+          "title": "Taal"
+        },
+        "capability": {
+          "title": "Actie"
+        },
+        "overridden": {
+          "title": "Vervangen"
+        },
+        "missing": {
+          "title": "Ontbreekt in"
+        }
+      },
+      "output": {
+        "texts": {
+          "title": "Teksten",
+          "fields": {
+            "key": {
+              "title": "Sleutel"
+            },
+            "capability": {
+              "title": "Actie"
+            },
+            "code": {
+              "title": "Tekst in de code"
+            },
+            "orphan": {
+              "title": "Onbekende sleutel"
+            },
+            "overridden": {
+              "title": "Vervangen"
+            },
+            "values": {
+              "title": "Per taal",
+              "fields": {
+                "language": {
+                  "title": "Taal"
+                },
+                "default": {
+                  "title": "Standaard"
+                },
+                "draft": {
+                  "title": "Concept"
+                },
+                "published": {
+                  "title": "Gepubliceerd"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "botScript": {
+      "title": "Botscript",
+      "output": {
+        "personas": {
+          "title": "Persona's",
+          "fields": {
+            "id": {
+              "title": "Id"
+            },
+            "label": {
+              "title": "Naam"
+            },
+            "facts": {
+              "title": "Feiten"
+            }
+          }
+        },
+        "welcome": {
+          "title": "Welkomstberichten",
+          "fields": {
+            "id": {
+              "title": "Id"
+            },
+            "when": {
+              "title": "Voorwaarde"
+            },
+            "text": {
+              "title": "Tekstsleutel"
+            },
+            "audiences": {
+              "title": "Getoond aan"
+            },
+            "undecided": {
+              "title": "Mogelijk getoond aan"
+            },
+            "code": {
+              "title": "Knoppen in de code",
+              "fields": {
+                "name": {
+                  "title": "Actie"
+                },
+                "arguments": {
+                  "title": "Argumenten"
+                },
+                "title": {
+                  "title": "Labelsleutel"
+                },
+                "label": {
+                  "title": "Label"
+                },
+                "entry": {
+                  "title": "FAQ-item"
+                },
+                "broken": {
+                  "title": "Leidt nergens heen",
+                  "options": {
+                    "capability": "Onbekende actie",
+                    "api": "Actie alleen voor de API",
+                    "entry": "Onbekend item"
+                  }
+                }
+              }
+            },
+            "draft": {
+              "title": "Knoppen in het concept",
+              "fields": {
+                "name": {
+                  "title": "Actie"
+                },
+                "arguments": {
+                  "title": "Argumenten"
+                },
+                "title": {
+                  "title": "Labelsleutel"
+                },
+                "label": {
+                  "title": "Label"
+                },
+                "entry": {
+                  "title": "FAQ-item"
+                },
+                "broken": {
+                  "title": "Leidt nergens heen",
+                  "options": {
+                    "capability": "Onbekende actie",
+                    "api": "Actie alleen voor de API",
+                    "entry": "Onbekend item"
+                  }
+                }
+              }
+            },
+            "published": {
+              "title": "Gepubliceerde knoppen",
+              "fields": {
+                "name": {
+                  "title": "Actie"
+                },
+                "arguments": {
+                  "title": "Argumenten"
+                },
+                "title": {
+                  "title": "Labelsleutel"
+                },
+                "label": {
+                  "title": "Label"
+                },
+                "entry": {
+                  "title": "FAQ-item"
+                },
+                "broken": {
+                  "title": "Leidt nergens heen",
+                  "options": {
+                    "capability": "Onbekende actie",
+                    "api": "Actie alleen voor de API",
+                    "entry": "Onbekend item"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "scope": {
+          "title": "Knoppen als de bot het niet begrijpt",
+          "fields": {
+            "code": {
+              "title": "Knoppen in de code",
+              "fields": {
+                "name": {
+                  "title": "Actie"
+                },
+                "arguments": {
+                  "title": "Argumenten"
+                },
+                "title": {
+                  "title": "Labelsleutel"
+                },
+                "label": {
+                  "title": "Label"
+                },
+                "entry": {
+                  "title": "FAQ-item"
+                },
+                "broken": {
+                  "title": "Leidt nergens heen",
+                  "options": {
+                    "capability": "Onbekende actie",
+                    "api": "Actie alleen voor de API",
+                    "entry": "Onbekend item"
+                  }
+                }
+              }
+            },
+            "draft": {
+              "title": "Knoppen in het concept",
+              "fields": {
+                "name": {
+                  "title": "Actie"
+                },
+                "arguments": {
+                  "title": "Argumenten"
+                },
+                "title": {
+                  "title": "Labelsleutel"
+                },
+                "label": {
+                  "title": "Label"
+                },
+                "entry": {
+                  "title": "FAQ-item"
+                },
+                "broken": {
+                  "title": "Leidt nergens heen",
+                  "options": {
+                    "capability": "Onbekende actie",
+                    "api": "Actie alleen voor de API",
+                    "entry": "Onbekend item"
+                  }
+                }
+              }
+            },
+            "published": {
+              "title": "Gepubliceerde knoppen",
+              "fields": {
+                "name": {
+                  "title": "Actie"
+                },
+                "arguments": {
+                  "title": "Argumenten"
+                },
+                "title": {
+                  "title": "Labelsleutel"
+                },
+                "label": {
+                  "title": "Label"
+                },
+                "entry": {
+                  "title": "FAQ-item"
+                },
+                "broken": {
+                  "title": "Leidt nergens heen",
+                  "options": {
+                    "capability": "Onbekende actie",
+                    "api": "Actie alleen voor de API",
+                    "entry": "Onbekend item"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "entries": {
+          "title": "FAQ-items",
+          "fields": {
+            "language": {
+              "title": "Taal"
+            },
+            "key": {
+              "title": "Sleutel"
+            },
+            "question": {
+              "title": "Vraag"
+            },
+            "answer": {
+              "title": "Antwoord"
+            },
+            "permission": {
+              "title": "Machtiging"
+            },
+            "feeder": {
+              "title": "Bron",
+              "options": {
+                "app": "App",
+                "editor": "Editor",
+                "crawl": "Site"
+              }
+            },
+            "editable": {
+              "title": "Bewerkbaar"
+            },
+            "buttons": {
+              "title": "Knoppen",
+              "fields": {
+                "name": {
+                  "title": "Actie"
+                },
+                "arguments": {
+                  "title": "Argumenten"
+                },
+                "title": {
+                  "title": "Labelsleutel"
+                },
+                "label": {
+                  "title": "Label"
+                },
+                "entry": {
+                  "title": "FAQ-item"
+                },
+                "broken": {
+                  "title": "Leidt nergens heen",
+                  "options": {
+                    "capability": "Onbekende actie",
+                    "api": "Actie alleen voor de API",
+                    "entry": "Onbekend item"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "checks": {
+          "title": "Controles",
+          "fields": {
+            "brokenButtons": {
+              "title": "Knoppen die nergens heen leiden",
+              "fields": {
+                "at": {
+                  "title": "Plaats"
+                },
+                "name": {
+                  "title": "Actie"
+                },
+                "entry": {
+                  "title": "FAQ-item"
+                },
+                "broken": {
+                  "title": "Leidt nergens heen",
+                  "options": {
+                    "capability": "Onbekende actie",
+                    "api": "Actie alleen voor de API",
+                    "entry": "Onbekend item"
+                  }
+                }
+              }
+            },
+            "unknownWelcome": {
+              "title": "Knoppen van een verwijderd welkomstbericht",
+              "fields": {
+                "id": {
+                  "title": "Id"
+                },
+                "layer": {
+                  "title": "Versie",
+                  "options": {
+                    "draft": "Concept",
+                    "published": "Gepubliceerd"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "botCapabilities": {
+      "title": "Acties van de bot",
+      "input": {
+        "days": {
+          "title": "Periode (dagen)"
+        }
+      },
+      "output": {
+        "personas": {
+          "title": "Persona's",
+          "fields": {
+            "id": {
+              "title": "Id"
+            },
+            "label": {
+              "title": "Naam"
+            }
+          }
+        },
+        "canTest": {
+          "title": "Mag de bot testen"
+        },
+        "capabilities": {
+          "title": "Acties",
+          "fields": {
+            "name": {
+              "title": "Naam"
+            },
+            "title": {
+              "title": "Titel"
+            },
+            "description": {
+              "title": "Beschrijving"
+            },
+            "browser": {
+              "title": "Draait in de pagina"
+            },
+            "api": {
+              "title": "Alleen API en MCP"
+            },
+            "readOnly": {
+              "title": "Alleen lezen"
+            },
+            "destructive": {
+              "title": "Destructief"
+            },
+            "openWorld": {
+              "title": "Gebruikt externe diensten"
+            },
+            "when": {
+              "title": "Voorwaarde"
+            },
+            "audiences": {
+              "title": "Voor"
+            },
+            "undecided": {
+              "title": "Mogelijk voor"
+            },
+            "dependsOn": {
+              "title": "Hangt af van"
+            },
+            "enabled": {
+              "title": "Aan",
+              "fields": {
+                "draft": {
+                  "title": "Concept"
+                },
+                "published": {
+                  "title": "Gepubliceerd"
+                }
+              }
+            },
+            "approval": {
+              "title": "Goedkeuring",
+              "fields": {
+                "draft": {
+                  "title": "Concept",
+                  "options": {
+                    "auto": "Automatisch",
+                    "manual": "Handmatig"
+                  }
+                },
+                "published": {
+                  "title": "Gepubliceerd",
+                  "options": {
+                    "auto": "Automatisch",
+                    "manual": "Handmatig"
+                  }
+                },
+                "draftSource": {
+                  "title": "Concept ingesteld door",
+                  "options": {
+                    "code": "Code",
+                    "editor": "Editor"
+                  }
+                },
+                "publishedSource": {
+                  "title": "Gepubliceerd ingesteld door",
+                  "options": {
+                    "code": "Code",
+                    "editor": "Editor"
+                  }
+                },
+                "code": {
+                  "title": "Standaard in de code",
+                  "options": {
+                    "auto": "Automatisch",
+                    "manual": "Handmatig"
+                  }
+                },
+                "manual": {
+                  "title": "Handmatige goedkeuring mogelijk"
+                }
+              }
+            },
+            "calls": {
+              "title": "Uitvoeringen"
+            },
+            "errors": {
+              "title": "Fouten"
+            },
+            "inputSchema": {
+              "title": "Invoerschema"
+            },
+            "outputSchema": {
+              "title": "Uitvoerschema"
+            }
+          }
         }
       }
     },
@@ -776,6 +2168,34 @@
         "title": "Laatste item",
         "description": "Het laatste item van deze pagina: geef het door als „Beginnen na” om de volgende pagina te lezen"
       }
+    },
+    "testMode": {
+      "blocked": "Test: „{{name}}” is niet uitgevoerd (acties die schrijven staan uit in testmodus)."
+    },
+    "personOnly": {
+      "refused": "Alleen een persoon kan dit doen, geen agent."
+    },
+    "entity": {
+      "browse": {
+        "title": "{{entities}}: lijst",
+        "description": "{{entities}} weergeven, gefilterd op hun velden en gesorteerd, pagina per pagina (geen beschrijving om te vergelijken)"
+      },
+      "search": {
+        "title": "{{entities}}: vinden wat past",
+        "description": "Beschrijven wat men zoekt onder de {{entities}}, om te krijgen wat het best past"
+      },
+      "get": {
+        "title": "{{entity}}: details",
+        "description": "{{entity}}: er één lezen via de id, met alle velden die u mag zien."
+      },
+      "update": {
+        "title": "{{entity}}: bewerken",
+        "description": "{{entity}}: velden van één wijzigen, via de id."
+      },
+      "notFound": "Niets gevonden met deze id.",
+      "invalid": "Deze waarde past niet bij het veld.",
+      "duplicate": "Een andere rij heeft deze waarde al.",
+      "nothingToUpdate": "Niets te wijzigen: stuur minstens één veld."
     }
   }
 }

@@ -84,7 +84,7 @@
 .my-theme { --floating-background: var(--popover); }
 ```
 
-**Sidebar inset (optional):** `--sidebar-edge-padding` insets the expanded sidebar's zones (default `--gap-sm`). Row height and icon size follow the density (`--touch-target`, `--icon-md`): compact is dense on a mouse screen.
+**Sidebar rows:** square and edge to edge, the whole sidebar is clickable: a row's hover fills its width, from the window edge to the resize handle (no zone inset, no token); the phone menu sheet's rows too. Their focus ring is drawn inside the control. Row height and icon size follow the density (`--touch-target`, `--icon-md`): compact is dense on a mouse screen.
 
 **Footer surface (optional):** `--footer-background` paints the layout footer (slotted and custom). Unset = `--background` (slotted) / transparent (custom). With a bottom Floating control (chat launcher), a footer inside `main` takes its reserve as block-end padding, so the surface reaches the screen's bottom edge.
 

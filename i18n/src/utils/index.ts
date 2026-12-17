@@ -15,4 +15,5 @@ export * from './constants';
 export * from './languages';
 export * from './languageSelector';
 export * from './loadNamespace';
+export * from './namespaceLoading';
 export * from './storage';

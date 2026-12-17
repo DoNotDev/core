@@ -14,6 +14,7 @@
  * @author AMBROISE PARK Consulting
  */
 
+import { isPublicPage } from './pageAuth.js';
 import { PathResolver } from './PathResolver.js';
 
 /** Escape HTML content (tag body) */
@@ -221,13 +222,13 @@ export class PrerenderEngine {
   }
 
   /**
-   * Check if a route requires authentication
+   * Check if a route is guarded (`isPublicPage`, core `pageAuth.ts`)
    * @param {Object|string} route - Route object or path string
    * @returns {boolean}
    */
   isAuthProtected(route) {
     if (typeof route === 'string') return false;
-    return route.auth?.required === true;
+    return !isPublicPage(route.auth);
   }
 
   /**

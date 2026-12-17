@@ -1,0 +1,4 @@
+{
+  "name": "ガイド付き回答",
+  "namePlural": "$t(ai:chatbotAdmin.console.script.entries)"
+}

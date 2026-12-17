@@ -7,7 +7,7 @@
     "characterCount": "{{count}}/{{max}}",
     "newMessage": "{{title}} diz: {{text}}",
     "typePlaceholder": "Escreva a sua mensagem",
-    "typeClosed": "Escolha uma resposta acima",
+    "typeClosed": "Escolha uma resposta",
     "send": "Enviar",
     "dismissTeaser": "Ocultar",
     "transcript": {
@@ -23,6 +23,10 @@
     "unread_one": "{{count}} mensagem nova",
     "unread_other": "{{count}} mensagens novas",
     "typingLimit": "Limite de mensagens atingido nesta conversa: use os botões ou comece uma nova conversa.",
+    "unavailable": {
+      "text": "A assistente não está disponível neste momento.",
+      "retry": "Tentar novamente"
+    },
     "handoff": {
       "subject": "Pergunta através da assistente",
       "body": "Olá,\n\n\n\nReferência da conversa: {{ref}}"
@@ -65,6 +69,7 @@
       "no": "Não",
       "confirm": "Confirmar",
       "skip": "Saltar",
+      "optional": "opcional",
       "cancel": "Cancelar",
       "submit": "Enviar",
       "summary": "Estas são as suas respostas. Verifique-as e depois envie:"
@@ -75,28 +80,28 @@
       "pattern": "Esta resposta não corresponde ao esperado.",
       "range": "Este número está fora do intervalo permitido.",
       "length": "Esta resposta é demasiado curta ou demasiado longa.",
-      "option": "Escolha uma das respostas abaixo."
+      "option": "Escolha uma das respostas abaixo.",
+      "file": "Este arquivo não pode ser usado: verifique o tipo e o tamanho."
     },
     "error": {
       "forbidden": "Aqui não consigo ir mais longe.",
       "in-progress": "O seu pedido ainda está a ser processado. Aguarde um momento.",
       "key-reused": "Este pedido já foi enviado com outras respostas. Recomece, por favor.",
       "network": "Preciso de um momento: tente de novo dentro de um minuto.",
-      "server": "Aqui não consigo ir mais longe.",
+      "server": "Um problema técnico impede-me de responder. Tente novamente ou contacte-nos.",
       "invalid-limit": "Estou com dificuldade em perceber. Pode contactar-nos, se preferir."
+    },
+    "files": {
+      "camera": "Tirar uma foto",
+      "attach": "Anexar um arquivo"
     }
   },
   "chatbotAdmin": {
-    "error": "Não foi possível carregar.",
-    "retry": "Tentar novamente",
     "empty": "Nada para mostrar.",
     "more": "Carregar mais",
     "show": "Mostrar",
     "done": "Feito.",
     "failed": "Não foi possível concluir. Tente novamente.",
-    "pages": {
-      "editor": "Editor do assistente"
-    },
     "unavailable": {
       "feature": "Assistente",
       "description": "O assistente não está instalado nesta aplicação."
@@ -104,11 +109,360 @@
     "notConfigured": {
       "title": "Nenhum assistente configurado",
       "description": "A função ai da aplicação não responde: implante as funções da aplicação (dndev deploy) para usar estes ecrãs."
-    }
+    },
+    "console": {
+      "nav": "Secções do assistente",
+      "empty": "Nenhuma secção do assistente está disponível para si.",
+      "sections": {
+        "overview": "Visão geral",
+        "inbox": "Caixa de entrada",
+        "script": "Percursos",
+        "texts": "Textos",
+        "capabilities": "Capacidades",
+        "history": "Histórico",
+        "test": "Teste"
+      },
+      "descriptions": {
+        "overview": "Como o assistente se saiu no período e o que não conseguiu responder.",
+        "inbox": "As conversas tal como os visitantes as viram, os seus relatórios e os pedidos por aprovar.",
+        "script": "O que cada visitante vê primeiro e para onde leva cada botão.",
+        "texts": "Cada texto do assistente e da sua API: o predefinido e o seu.",
+        "capabilities": "O que o assistente e a API podem fazer, para quem, ativo ou não.",
+        "history": "Cada versão publicada: o que altera e a sua restauração no rascunho.",
+        "test": "Experimente o assistente como um visitante, no rascunho ou nas definições publicadas, e veja o que cada turno fez."
+      },
+      "period": {
+        "label": "Período",
+        "days": "Últimos {{days}} dias"
+      },
+      "none": "—",
+      "everyone": "Todos",
+      "open": "Abrir",
+      "cancel": "Cancelar",
+      "discard": "Descartar",
+      "refresh": "Atualizar",
+      "saveDraft": "Guardar no rascunho",
+      "saved": "Guardado no rascunho. Publique para o aplicar.",
+      "saveFailed": "Não foi possível guardar. Tente novamente.",
+      "saveRefused": "Não foi possível guardar:",
+      "draft": {
+        "pending": "Rascunho",
+        "live": "Publicado",
+        "clean": "O rascunho é a versão publicada.",
+        "parts": {
+          "texts": "Textos: {{count}}",
+          "capabilities": "Capacidades: {{count}}",
+          "approval": "Aprovações: {{count}}",
+          "welcome": "Botões de boas-vindas: {{count}}",
+          "scope": "Botões fora do tema",
+          "retention": "Conservação"
+        },
+        "publishedAt": "Última publicação: {{date}}",
+        "neverPublished": "Nunca publicado: os visitantes recebem as definições do código.",
+        "publish": "Publicar",
+        "publishing": "A publicar…",
+        "published": "Publicado: os visitantes recebem estas definições a partir de agora.",
+        "refused": "Publicação recusada. Corrija primeiro:",
+        "confirmTitle": "Publicar o rascunho?",
+        "confirmText": "Os visitantes e os clientes da API recebem de imediato os textos, botões, interruptores e aprovações do rascunho.",
+        "note": "O que mudou?",
+        "notePlaceholder": "ex. Nova FAQ de devoluções, reembolsos exigem aprovação",
+        "noteHint": "Mostrado no histórico. No máximo {{max}} caracteres.",
+        "noteMissing": "Indique o que mudou antes de publicar.",
+        "publishFailed": "A publicação falhou. O rascunho foi mantido: tente de novo.",
+        "settings": "as configurações do assistente"
+      },
+      "texts": {
+        "search": "Pesquisar chaves e textos",
+        "language": "Idioma",
+        "show": "Mostrar",
+        "filters": {
+          "all": "Todos os textos",
+          "overridden": "Alterados",
+          "missing": "Em falta em {{language}}",
+          "anyCapability": "Todas as capacidades"
+        },
+        "columns": {
+          "key": "Chave",
+          "usedBy": "Usado por",
+          "reference": "Referência ({{language}})",
+          "text": "Texto"
+        },
+        "missing": "Nenhum neste idioma",
+        "orphan": "Chave desconhecida",
+        "overridden": "Alterado",
+        "unpublished": "Não publicado",
+        "reset": "Repor o predefinido",
+        "defaultIs": "Predefinido: {{text}}",
+        "noDefault": "Sem texto predefinido neste idioma: os visitantes leem o idioma de recurso.",
+        "publishedIs": "Publicado: {{text}}",
+        "unknownKey": "Nenhum texto tem esta chave.",
+        "pending": "Alterações por guardar: {{count}}",
+        "empty": "Nenhum texto corresponde a estes filtros."
+      },
+      "script": {
+        "outline": "Percursos",
+        "select": "Selecione um passo do percurso para o ver e alterar.",
+        "welcome": "Boas-vindas: {{id}}",
+        "scope": "Botões fora do tema",
+        "scopeHint": "Os botões propostos quando o assistente não entende uma pergunta ou a considera fora do tema.",
+        "cards": "Botões dos cartões",
+        "cardsHint": "Os botões de cada cartão de uma tabela, com os campos do cartão que usam. Vêm do código da app.",
+        "table": "Tabela",
+        "cardField": "{{argument}} ← {{field}}",
+        "cardEdit": "Este botão vem do código da app: um programador altera-o.",
+        "entries": "Respostas guiadas",
+        "entriesHint": "As respostas guiadas respondem a um botão ou a uma pergunta escrita. Adicione, edite ou elimine-as aqui; os botões de uma resposta editam-se com ela.",
+        "repeated": "mostrada acima",
+        "when": "Mostrado se",
+        "audiences": "Para",
+        "undecided": "Talvez para",
+        "message": "Mensagem",
+        "buttons": "Botões",
+        "noButtons": "Sem botões.",
+        "layer": {
+          "code": "Do código",
+          "draft": "Alterados no rascunho"
+        },
+        "add": "Adicionar um botão",
+        "entryTarget": "Resposta guiada: {{question}}",
+        "leadsTo": "Leva a {{target}}",
+        "up": "Subir {{label}}",
+        "down": "Descer {{label}}",
+        "remove": "Remover {{label}}",
+        "save": "Guardar os botões",
+        "useCode": "Usar os botões do código",
+        "broken": {
+          "capability": "Capacidade desconhecida",
+          "api": "Apenas API",
+          "entry": "Resposta inexistente"
+        },
+        "target": "Leva a",
+        "problem": "Problema",
+        "editList": "Editar a sua lista",
+        "label": "Etiqueta",
+        "key": "Chave",
+        "source": "Origem",
+        "sources": {
+          "app": "O código da aplicação",
+          "editor": "Escrita aqui",
+          "crawl": "As páginas do site"
+        },
+        "languages": "Idiomas",
+        "openEntry": "Abrir a resposta",
+        "entryEdit": {
+          "app": "Esta resposta vem do código da aplicação: um programador altera-a.",
+          "editor": "Edite aqui os seus botões, e a pergunta e a resposta nas respostas guiadas, mais abaixo.",
+          "crawl": "Esta resposta é lida das páginas do site: altere a página e depois atualize as respostas."
+        },
+        "checks": {
+          "clean": "Nenhum problema nos percursos.",
+          "count_one": "{{count}} ponto a corrigir",
+          "count_other": "{{count}} pontos a corrigir",
+          "broken": {
+            "capability": "Um botão leva a {{name}}, que a aplicação não tem.",
+            "api": "Um botão leva a {{name}}, que só a API e o MCP podem chamar, nunca o chat.",
+            "entry": "Um botão abre uma resposta guiada que não existe ({{entry}})."
+          },
+          "unknownWelcome": {
+            "draft": "O rascunho altera as boas-vindas {{id}}, que o código já não tem.",
+            "published": "As definições publicadas alteram as boas-vindas {{id}}, que o código já não tem."
+          },
+          "show": "Ver",
+          "removeOverride": "Remover esta alteração"
+        },
+        "entryLive": "As respostas guiadas não têm rascunho: os botões guardados aplicam-se de imediato."
+      },
+      "capabilities": {
+        "columns": {
+          "capability": "Capacidade",
+          "audiences": "Para",
+          "kind": "Tipo",
+          "use": "Chamadas",
+          "where": "Onde",
+          "enabled": "Ativa",
+          "approval": "Aprovação",
+          "table": "Tabela"
+        },
+        "kind": {
+          "read": "Leitura",
+          "write": "Escrita",
+          "destructive": "Destrutiva",
+          "browser": "No navegador",
+          "api": "Apenas API",
+          "openWorld": "Externa"
+        },
+        "errors": "Erros: {{count}}",
+        "on": "ativa",
+        "off": "desativada",
+        "publishedIs": "Publicado: {{state}}",
+        "toggle": "{{title}}: {{state}}",
+        "open": "Ver o detalhe de {{title}}",
+        "approvalOf": "Aprovação de {{title}}",
+        "approval": {
+          "auto": "Automática",
+          "manual": "Manual",
+          "none": "Sem passo de aprovação"
+        },
+        "detail": {
+          "forWhom": "Para quem",
+          "whereSet": "Onde está definido",
+          "whereSetText": "Definido na definição de IA da aplicação (capacidade «{{name}}»), pela regra:",
+          "whereSetChange": "Alterá-lo é uma alteração de código: pedir ao programador e voltar a publicar.",
+          "technical": "Detalhes técnicos (integradores)",
+          "name": "Ferramenta MCP",
+          "path": "API HTTP",
+          "dependsOn": "Depende de",
+          "editTexts": "Editar os seus textos",
+          "input": "Entrada",
+          "output": "Saída"
+        },
+        "approvalSource": {
+          "code": "Do código",
+          "editor": "Definida aqui"
+        },
+        "useCode": "Usar o modo do código ({{mode}})",
+        "approvalPublished": {
+          "code": "{{mode}}, do código",
+          "editor": "{{mode}}, definida aqui"
+        },
+        "groups": {
+          "tables": "Tabelas",
+          "actions": "Ações",
+          "conversation": "Conversa"
+        },
+        "channel": {
+          "button": "Botão",
+          "chat": "Chat",
+          "api": "API"
+        },
+        "verbs": {
+          "browse": "Explorar",
+          "search": "Pesquisar",
+          "get": "Ler",
+          "update": "Alterar"
+        }
+      },
+      "overview": {
+        "kpis": {
+          "conversations": "Conversas",
+          "calls": "Ações executadas",
+          "errors": "Erros",
+          "downRate": "Taxa de 👎",
+          "openReports": "Relatórios em aberto"
+        },
+        "percent": "{{value}}%",
+        "trend": {
+          "percent": "{{value}}%",
+          "points": "{{value}} p.p.",
+          "count": "{{value}}",
+          "flat": "Estável",
+          "tooltip": "Em comparação com o período anterior da mesma duração"
+        },
+        "unansweredHelp": "O que os visitantes escreveram e o assistente não percebeu ou considerou fora do tema, do mais frequente para o menos.",
+        "allAnswered": "Todas as perguntas tiveram resposta no período.",
+        "fix": "Corrigir",
+        "editReplies": "Editar as respostas",
+        "editScope": "Editar os botões",
+        "repliesShort": "Respostas",
+        "buttonsShort": "Botões",
+        "openConversation": "Abrir a conversa",
+        "topCapabilities": "Ações mais usadas",
+        "allCapabilities": "Todas as capacidades",
+        "noCalls": "Nenhuma ação executada no período.",
+        "hide": "Ocultar",
+        "addLesson": "Adicionar uma lição",
+        "lessonShort": "Lição"
+      },
+      "inbox": {
+        "any": "Qualquer",
+        "reported": {
+          "yes": "Com relatório",
+          "no": "Sem relatório"
+        },
+        "clear": "Limpar filtros",
+        "empty": "Nenhuma conversa corresponde.",
+        "signedIn": "Com sessão iniciada",
+        "ratings": "👍 {{up}} · 👎 {{down}}",
+        "startedAt": "Iniciada a {{date}}",
+        "improve": "Melhorar esta resposta",
+        "repliedAt": "Respondido a {{date}}",
+        "send": "Enviar a resposta",
+        "requested": "Pedido a {{date}} · expira a {{expires}}",
+        "approveConfirm": "Executar «{{action}}» como pedido?",
+        "refuseConfirm": "Recusar «{{action}}»? Não será executada.",
+        "waiting": "Por aprovar: {{count}}"
+      },
+      "history": {
+        "empty": "Ainda nada publicado.",
+        "pick": "Escolha uma versão para ver o que altera.",
+        "comparedWith": "Comparada com as definições publicadas a {{date}}.",
+        "comparedWithCode": "Nada está publicado: comparada com as definições do código.",
+        "same": "As mesmas definições que as publicadas agora.",
+        "parts": {
+          "texts": "Textos alterados",
+          "welcome": "Botões de boas-vindas",
+          "scope": "Botões quando não percebe",
+          "capabilities": "Ações ativadas ou não",
+          "approval": "Aprovação",
+          "retention": "Conservação das conversas"
+        },
+        "item": "Elemento",
+        "now": "Agora",
+        "version": "Esta versão",
+        "noOverride": "Sem alteração (texto predefinido)",
+        "codeButtons": "Os botões do código",
+        "on": "Ativada",
+        "off": "Desativada",
+        "keptForever": "Guardadas até serem apagadas",
+        "days": "{{days}} dias",
+        "restoreHelp": "Copia esta versão para o rascunho: nada muda para os visitantes até publicar. Os modos de aprovação do rascunho mantêm-se, a menos que marque a caixa: uma restauração nunca volta a pôr sozinha uma aprovação manual em automática.",
+        "restore": "Restaurar no rascunho",
+        "confirm": "Substituir o rascunho por esta versão, mantendo os seus modos de aprovação?",
+        "confirmWithApproval": "Substituir o rascunho por esta versão, modos de aprovação incluídos?",
+        "restored": "Restaurada no rascunho. Publique-a para a aplicar.",
+        "approvalDiffers": "O rascunho manteve modos de aprovação diferentes dos desta versão. Marque «Restaurar também os seus modos de aprovação» e restaure de novo para os recuperar.",
+        "codeApproval": "O modo do código"
+      },
+      "test": {
+        "persona": "Ver como",
+        "self": "Eu",
+        "settings": "Definições testadas",
+        "restart": "Nova conversa",
+        "hint": "Uma conversa de teste: escritas e e-mails nunca são executados, fica fora das estatísticas e da caixa de entrada, e o seu próprio chat não é afetado.",
+        "debug": "O que cada turno fez",
+        "empty": "Cada turno aparece aqui, o mais recente primeiro.",
+        "kind": {
+          "open": "Abertura",
+          "route": "Texto escrito",
+          "call": "Ação",
+          "browser": "Botão do navegador"
+        },
+        "welcome": "Boas-vindas servidas",
+        "pick": "Escolha do encaminhador",
+        "pickNone": "Nenhuma escolha",
+        "confidence": "{{target}} ({{percent}}%)",
+        "candidates": "Candidatos",
+        "texts": "Textos usados",
+        "textsShow": "Mostrar todos ({{count}})",
+        "gates": "Regras: {{count}} de {{total}} permitidas",
+        "gate": {
+          "allowed": "Permitida",
+          "off": "Desligada",
+          "denied": "Recusada"
+        },
+        "blocked": "Bloqueada: uma escrita nunca é executada num teste. Esta é a chamada que teria feito.",
+        "browser": "Não executado: num teste, um botão do navegador só aparece aqui.",
+        "denied": "Só os testadores da aplicação podem usar o modo de teste.",
+        "noAnswer": "Nenhum servidor respondeu.",
+        "failed": "O pedido falhou ({{code}})."
+      }
+    },
+    "capabilityList": "as capacidades do assistente"
   },
   "capability": {
     "router": {
-      "clarify": "Desculpe, não entendi. Poderia reformular?",
+      "gibberish": "Acho que houve um problema na comunicação: não consigo entender isto.",
       "offtopic": "Só posso ajudá-lo(a) com este site e os seus serviços.",
       "abuse": "Mantenhamos uma conversa respeitosa, por favor.",
       "blocked": "Esta conversa está encerrada por agora.",
@@ -155,15 +509,82 @@
       "title": "Encontrar o que lhe convém",
       "description": "Descrever o que se procura para receber sugestões («algo para pele seca», «uma prenda para a minha mãe»)",
       "input": {
+        "table": {
+          "title": "Tabela"
+        },
         "text": {
           "title": "O que procura?"
         }
       },
-      "empty": "Não encontrei nada que corresponda à sua descrição."
+      "empty": "Não encontrei nada que corresponda à sua descrição.",
+      "found": "Eis os melhores resultados, por ordem de relevância."
     },
-    "orders": {
-      "title": "As minhas encomendas",
-      "description": "Uma pergunta sobre as suas encomendas ou o estado de uma encomenda («onde está a minha encomenda?», «já foi enviada?»)"
+    "browse": {
+      "title": "Listar linhas",
+      "description": "Lista as linhas de uma tabela, filtradas pelos seus campos e ordenadas, página a página.",
+      "input": {
+        "table": {
+          "title": "Tabela"
+        },
+        "where": {
+          "title": "Filtros",
+          "description": "Condições que cada linha tem de cumprir",
+          "fields": {
+            "field": {
+              "title": "Campo"
+            },
+            "op": {
+              "title": "Comparação"
+            },
+            "value": {
+              "title": "Valor",
+              "description": "Uma lista de valores para «in»"
+            }
+          }
+        },
+        "orderBy": {
+          "title": "Ordenar por"
+        },
+        "direction": {
+          "title": "Ordem",
+          "options": {
+            "asc": "Crescente",
+            "desc": "Decrescente"
+          }
+        }
+      },
+      "found": "Eis o que encontrei.",
+      "empty": "Não há nada para mostrar."
+    },
+    "get": {
+      "title": "Ler uma linha",
+      "description": "Lê uma linha de uma tabela pelo seu id, com todos os campos que pode ver.",
+      "input": {
+        "table": {
+          "title": "Tabela"
+        },
+        "id": {
+          "title": "Id",
+          "description": "O id da linha"
+        }
+      }
+    },
+    "update": {
+      "title": "Editar uma linha",
+      "description": "Altera campos de uma linha de uma tabela, pelo seu id.",
+      "input": {
+        "table": {
+          "title": "Tabela"
+        },
+        "id": {
+          "title": "Id",
+          "description": "O id da linha"
+        },
+        "fields": {
+          "title": "Alterações",
+          "description": "Os campos a alterar e os seus novos valores"
+        }
+      }
     },
     "contact": {
       "title": "Contactar-nos",
@@ -180,20 +601,39 @@
     },
     "problem": {
       "title": "Comunicar um problema",
-      "description": "Comunicar um problema com uma compra feita connosco, um produto ou um serviço («a minha encomenda chegou danificada», «falta um artigo»)",
+      "description": "Comunicar um problema com uma compra feita connosco, um produto ou um serviço («tenho um problema», «não recebi a minha encomenda», «a minha encomenda chegou danificada», «falta um artigo», «recebi o artigo errado»)",
       "done": "Obrigado, a sua comunicação foi enviada. Entraremos em contacto.",
       "none": "Não encontro nenhuma compra para comunicar. Pode entrar em contacto connosco.",
       "unknown": "Esta compra não pode ser selecionada.",
+      "unknownItem": "Este artigo não pode ser selecionado.",
+      "textRequired": "Descreva o problema em poucas palavras.",
       "ask": {
         "purchase": "De que compra se trata?",
         "guest": "Indique o número da encomenda e o e-mail utilizado na compra."
       },
       "input": {
+        "purchase": {
+          "title": "Compra"
+        },
+        "reason": {
+          "title": "Qual é o problema?",
+          "options": {
+            "delivery": "Não entregue ou atrasado",
+            "missing": "Artigo em falta",
+            "damaged": "Artigo danificado",
+            "wrongItem": "Artigo errado",
+            "return": "Devolver um artigo",
+            "other": "Outro"
+          }
+        },
+        "items": {
+          "title": "Que artigos estão em causa?"
+        },
         "text": {
           "title": "O que aconteceu?"
         },
-        "purchase": {
-          "title": "Compra"
+        "photos": {
+          "title": "Adicione fotos"
         },
         "orderNumber": {
           "title": "Número da encomenda"
@@ -202,6 +642,9 @@
           "title": "E-mail da compra"
         }
       }
+    },
+    "files": {
+      "failed": "Não foi possível enviar o arquivo. Tente novamente."
     },
     "bug": {
       "title": "Comunicar um erro",
@@ -218,10 +661,6 @@
           "title": "Versão da aplicação"
         }
       }
-    },
-    "taskStatus": {
-      "title": "Estado do pedido",
-      "unknown": "Este pedido não foi encontrado."
     },
     "approve": {
       "title": "Aprovar",
@@ -273,8 +712,11 @@
         "text": "Mensagem",
         "email": "E-mail",
         "purchase": "Compra",
+        "items": "Artigos",
         "page": "Página",
-        "appVersion": "Versão da aplicação"
+        "appVersion": "Versão da aplicação",
+        "reason": "Motivo",
+        "photos": "Fotos"
       }
     },
     "reports": {
@@ -349,6 +791,11 @@
     },
     "approvals": {
       "title": "Pedidos por aprovar",
+      "input": {
+        "contextId": {
+          "title": "Conversa"
+        }
+      },
       "output": {
         "tasks": {
           "title": "Pedidos",
@@ -387,11 +834,37 @@
     "conversations": {
       "title": "Conversas",
       "input": {
+        "from": {
+          "title": "De"
+        },
+        "to": {
+          "title": "Até"
+        },
         "rating": {
           "title": "Avaliação",
           "options": {
+            "up": "Bem avaliadas",
             "down": "Mal avaliadas"
           }
+        },
+        "capability": {
+          "title": "Ação"
+        },
+        "outcome": {
+          "title": "Desfecho",
+          "options": {
+            "gibberish": "Incompreensível",
+            "offtopic": "Fora do tema",
+            "abuse": "Abuso",
+            "blocked": "Bloqueado",
+            "unavailable": "Indisponível"
+          }
+        },
+        "reported": {
+          "title": "Com um relatório"
+        },
+        "search": {
+          "title": "Pesquisa"
         }
       },
       "output": {
@@ -421,10 +894,14 @@
             },
             "ratingsDown": {
               "title": "Não gosto"
+            },
+            "reports": {
+              "title": "Relatórios"
             }
           }
         }
-      }
+      },
+      "range": "A data de início é posterior à data de fim."
     },
     "conversation": {
       "title": "Conversa",
@@ -462,7 +939,7 @@
             "outcome": {
               "title": "Desfecho",
               "options": {
-                "clarify": "Pouco claro",
+                "gibberish": "Incompreensível",
                 "offtopic": "Fora do tema",
                 "abuse": "Abuso",
                 "blocked": "Bloqueado",
@@ -498,6 +975,85 @@
             },
             "language": {
               "title": "Idioma"
+            },
+            "message": {
+              "title": "Resposta tal como enviada"
+            }
+          }
+        },
+        "reports": {
+          "title": "Relatórios",
+          "fields": {
+            "reportId": {
+              "title": "Relatório"
+            },
+            "kind": {
+              "title": "Tipo",
+              "options": {
+                "contact": "Formulário de contacto",
+                "problem": "Problema",
+                "bug": "Erro"
+              }
+            },
+            "status": {
+              "title": "Estado",
+              "options": {
+                "open": "Aberto",
+                "replied": "Respondido"
+              }
+            },
+            "createdAt": {
+              "title": "Recebido"
+            },
+            "contextId": {
+              "title": "Conversa"
+            },
+            "sub": {
+              "title": "Conta"
+            },
+            "language": {
+              "title": "Idioma"
+            },
+            "email": {
+              "title": "E-mail"
+            },
+            "text": {
+              "title": "Mensagem"
+            },
+            "purchase": {
+              "title": "Compra"
+            },
+            "page": {
+              "title": "Página"
+            },
+            "appVersion": {
+              "title": "Versão da app"
+            },
+            "reply": {
+              "title": "Resposta"
+            },
+            "repliedAt": {
+              "title": "Respondido"
+            }
+          }
+        },
+        "capabilities": {
+          "title": "Ações",
+          "fields": {
+            "name": {
+              "title": "Nome"
+            },
+            "title": {
+              "title": "Título"
+            },
+            "done": {
+              "title": "Mensagem ao concluir"
+            },
+            "browser": {
+              "title": "Executa-se na página"
+            },
+            "readOnly": {
+              "title": "Só de leitura"
             }
           }
         }
@@ -549,7 +1105,7 @@
             "outcome": {
               "title": "Desfecho",
               "options": {
-                "clarify": "Pouco claro",
+                "gibberish": "Incompreensível",
                 "offtopic": "Fora do tema",
                 "abuse": "Abuso",
                 "blocked": "Bloqueado",
@@ -560,6 +1116,64 @@
               "title": "Contagem"
             }
           }
+        },
+        "until": {
+          "title": "Até"
+        },
+        "errors": {
+          "title": "Erros"
+        },
+        "openReports": {
+          "title": "Relatórios abertos"
+        },
+        "previous": {
+          "title": "Período anterior",
+          "fields": {
+            "since": {
+              "title": "Desde"
+            },
+            "until": {
+              "title": "Até"
+            },
+            "conversations": {
+              "title": "Conversas"
+            },
+            "calls": {
+              "title": "Ações executadas"
+            },
+            "routes": {
+              "title": "Mensagens escritas"
+            },
+            "errors": {
+              "title": "Erros"
+            },
+            "ratingsUp": {
+              "title": "Gosto"
+            },
+            "ratingsDown": {
+              "title": "Não gosto"
+            }
+          }
+        },
+        "unanswered": {
+          "title": "Perguntas sem resposta",
+          "fields": {
+            "text": {
+              "title": "Pergunta"
+            },
+            "count": {
+              "title": "Contagem"
+            },
+            "lastAt": {
+              "title": "Última vez"
+            },
+            "contextId": {
+              "title": "Conversa"
+            },
+            "language": {
+              "title": "Idioma"
+            }
+          }
         }
       }
     },
@@ -568,6 +1182,9 @@
       "input": {
         "language": {
           "title": "Idioma"
+        },
+        "key": {
+          "title": "Chave"
         }
       },
       "output": {
@@ -618,46 +1235,6 @@
         }
       }
     },
-    "faqEntrySave": {
-      "title": "Guardar uma entrada da FAQ",
-      "fed": "Esta entrada vem da app ou do site: altere-a lá.",
-      "input": {
-        "language": {
-          "title": "Idioma"
-        },
-        "key": {
-          "title": "Chave"
-        },
-        "question": {
-          "title": "Pergunta"
-        },
-        "answer": {
-          "title": "Resposta"
-        },
-        "permission": {
-          "title": "Permissão"
-        },
-        "actions": {
-          "title": "Botões de seguimento",
-          "fields": {
-            "name": {
-              "title": "Ação"
-            },
-            "arguments": {
-              "title": "Argumentos"
-            },
-            "title": {
-              "title": "Etiqueta"
-            }
-          }
-        }
-      },
-      "output": {
-        "saved": {
-          "title": "Guardado"
-        }
-      }
-    },
     "faqEntryDelete": {
       "title": "Eliminar uma entrada da FAQ",
       "unknown": "Não existe nenhuma entrada do editor com esta chave.",
@@ -672,6 +1249,22 @@
       "output": {
         "deleted": {
           "title": "Eliminado"
+        }
+      }
+    },
+    "unansweredHandled": {
+      "title": "Marcar uma pergunta sem resposta como tratada",
+      "input": {
+        "text": {
+          "title": "Pergunta"
+        },
+        "language": {
+          "title": "Idioma"
+        }
+      },
+      "output": {
+        "handled": {
+          "title": "Mensagens marcadas como tratadas"
         }
       }
     },
@@ -696,6 +1289,34 @@
             },
             "retentionDays": {
               "title": "Manter conversas (dias)"
+            },
+            "welcome": {
+              "title": "Botões de boas-vindas",
+              "fields": {
+                "name": {
+                  "title": "Ação"
+                },
+                "arguments": {
+                  "title": "Argumentos"
+                },
+                "title": {
+                  "title": "Etiqueta"
+                }
+              }
+            },
+            "scope": {
+              "title": "Botões quando não entende",
+              "fields": {
+                "name": {
+                  "title": "Ação"
+                },
+                "arguments": {
+                  "title": "Argumentos"
+                },
+                "title": {
+                  "title": "Etiqueta"
+                }
+              }
             }
           }
         },
@@ -717,6 +1338,34 @@
             },
             "retentionDays": {
               "title": "Manter conversas (dias)"
+            },
+            "welcome": {
+              "title": "Botões de boas-vindas",
+              "fields": {
+                "name": {
+                  "title": "Ação"
+                },
+                "arguments": {
+                  "title": "Argumentos"
+                },
+                "title": {
+                  "title": "Etiqueta"
+                }
+              }
+            },
+            "scope": {
+              "title": "Botões quando não entende",
+              "fields": {
+                "name": {
+                  "title": "Ação"
+                },
+                "arguments": {
+                  "title": "Argumentos"
+                },
+                "title": {
+                  "title": "Etiqueta"
+                }
+              }
             }
           }
         },
@@ -728,18 +1377,73 @@
     "botSettingsSave": {
       "title": "Guardar o rascunho das definições do bot",
       "input": {
-        "disabled": {
-          "title": "Ações desativadas"
-        },
-        "approval": {
-          "title": "Aprovação por ação",
-          "options": {
-            "auto": "Automática",
-            "manual": "Manual"
+        "textEdits": {
+          "title": "Alterações de textos",
+          "fields": {
+            "language": {
+              "title": "Idioma"
+            },
+            "key": {
+              "title": "Chave"
+            },
+            "text": {
+              "title": "Texto"
+            }
           }
         },
-        "texts": {
-          "title": "Textos substituídos"
+        "welcomeEdit": {
+          "title": "Alteração dos botões de boas-vindas",
+          "fields": {
+            "id": {
+              "title": "Mensagem de boas-vindas"
+            },
+            "actions": {
+              "title": "Botões",
+              "fields": {
+                "name": {
+                  "title": "Ação"
+                },
+                "arguments": {
+                  "title": "Argumentos"
+                },
+                "title": {
+                  "title": "Etiqueta"
+                }
+              }
+            }
+          }
+        },
+        "capabilityEdits": {
+          "title": "Alterações de ações",
+          "fields": {
+            "name": {
+              "title": "Ação"
+            },
+            "enabled": {
+              "title": "Ativada"
+            },
+            "approval": {
+              "title": "Aprovação",
+              "options": {
+                "auto": "Automática",
+                "manual": "Manual"
+              }
+            }
+          }
+        },
+        "scope": {
+          "title": "Botões quando não entende",
+          "fields": {
+            "name": {
+              "title": "Ação"
+            },
+            "arguments": {
+              "title": "Argumentos"
+            },
+            "title": {
+              "title": "Etiqueta"
+            }
+          }
         },
         "retentionDays": {
           "title": "Manter conversas (dias)"
@@ -749,13 +1453,701 @@
         "saved": {
           "title": "Guardado"
         }
-      }
+      },
+      "agentApproval": "«{{name}}» está em aprovação manual: só uma pessoa a pode passar para automática."
     },
     "botSettingsPublish": {
       "title": "Publicar as definições do bot",
       "output": {
         "publishedAt": {
           "title": "Publicado em"
+        },
+        "versionId": {
+          "title": "Versão"
+        }
+      },
+      "unknownText": "Nenhum texto tem a chave «{{key}}» ({{language}}): nunca seria mostrado.",
+      "unknownWelcome": "Nenhuma mensagem de boas-vindas tem o id «{{id}}».",
+      "unknownCapability": "Um botão leva a «{{name}}», que não é uma ação do bot.",
+      "apiCapability": "Um botão leva a «{{name}}», que só a API e o MCP podem chamar, nunca o chat.",
+      "unknownEntry": "Um botão leva à entrada da FAQ «{{entry}}», que não existe.",
+      "noEntry": "Um botão da FAQ não indica nenhuma entrada.",
+      "noApproval": "«{{name}}» não pode ser aprovada manualmente: esta ação não tem etapa de aprovação.",
+      "input": {
+        "note": {
+          "title": "O que mudou?"
+        }
+      }
+    },
+    "botVersions": {
+      "title": "Versões publicadas",
+      "output": {
+        "versions": {
+          "title": "Versões",
+          "fields": {
+            "versionId": {
+              "title": "Versão"
+            },
+            "note": {
+              "title": "Nota"
+            },
+            "author": {
+              "title": "Publicado por"
+            },
+            "publishedAt": {
+              "title": "Publicado em"
+            }
+          }
+        }
+      }
+    },
+    "botVersion": {
+      "title": "Versão publicada",
+      "unknown": "Nenhuma versão publicada tem este identificador.",
+      "input": {
+        "versionId": {
+          "title": "Versão"
+        }
+      },
+      "output": {
+        "versionId": {
+          "title": "Versão"
+        },
+        "note": {
+          "title": "Nota"
+        },
+        "author": {
+          "title": "Publicado por"
+        },
+        "publishedAt": {
+          "title": "Publicado em"
+        },
+        "settings": {
+          "title": "Definições desta versão",
+          "fields": {
+            "disabled": {
+              "title": "Ações desativadas"
+            },
+            "approval": {
+              "title": "Aprovação por ação",
+              "options": {
+                "auto": "Automática",
+                "manual": "Manual"
+              }
+            },
+            "texts": {
+              "title": "Textos substituídos"
+            },
+            "retentionDays": {
+              "title": "Manter conversas (dias)"
+            },
+            "welcome": {
+              "title": "Botões de boas-vindas",
+              "fields": {
+                "name": {
+                  "title": "Ação"
+                },
+                "arguments": {
+                  "title": "Argumentos"
+                },
+                "title": {
+                  "title": "Etiqueta"
+                }
+              }
+            },
+            "scope": {
+              "title": "Botões quando não entende",
+              "fields": {
+                "name": {
+                  "title": "Ação"
+                },
+                "arguments": {
+                  "title": "Argumentos"
+                },
+                "title": {
+                  "title": "Etiqueta"
+                }
+              }
+            }
+          }
+        },
+        "current": {
+          "title": "Publicadas agora",
+          "fields": {
+            "disabled": {
+              "title": "Ações desativadas"
+            },
+            "approval": {
+              "title": "Aprovação por ação",
+              "options": {
+                "auto": "Automática",
+                "manual": "Manual"
+              }
+            },
+            "texts": {
+              "title": "Textos substituídos"
+            },
+            "retentionDays": {
+              "title": "Manter conversas (dias)"
+            },
+            "welcome": {
+              "title": "Botões de boas-vindas",
+              "fields": {
+                "name": {
+                  "title": "Ação"
+                },
+                "arguments": {
+                  "title": "Argumentos"
+                },
+                "title": {
+                  "title": "Etiqueta"
+                }
+              }
+            },
+            "scope": {
+              "title": "Botões quando não entende",
+              "fields": {
+                "name": {
+                  "title": "Ação"
+                },
+                "arguments": {
+                  "title": "Argumentos"
+                },
+                "title": {
+                  "title": "Etiqueta"
+                }
+              }
+            }
+          }
+        },
+        "currentPublishedAt": {
+          "title": "Definições atuais publicadas em"
+        }
+      }
+    },
+    "botSettingsRestore": {
+      "title": "Restaurar uma versão no rascunho",
+      "unknown": "Nenhuma versão publicada tem este identificador.",
+      "input": {
+        "versionId": {
+          "title": "Versão"
+        },
+        "approval": {
+          "title": "Restaurar também os seus modos de aprovação"
+        }
+      },
+      "output": {
+        "restored": {
+          "title": "Restaurado"
+        },
+        "approvalDiffers": {
+          "title": "Os modos de aprovação diferem dos da versão"
+        }
+      }
+    },
+    "botTexts": {
+      "title": "Textos do bot",
+      "input": {
+        "key": {
+          "title": "Chave"
+        },
+        "search": {
+          "title": "Pesquisa"
+        },
+        "language": {
+          "title": "Idioma"
+        },
+        "capability": {
+          "title": "Ação"
+        },
+        "overridden": {
+          "title": "Substituído"
+        },
+        "missing": {
+          "title": "Em falta em"
+        }
+      },
+      "output": {
+        "texts": {
+          "title": "Textos",
+          "fields": {
+            "key": {
+              "title": "Chave"
+            },
+            "capability": {
+              "title": "Ação"
+            },
+            "code": {
+              "title": "Texto no código"
+            },
+            "orphan": {
+              "title": "Chave desconhecida"
+            },
+            "overridden": {
+              "title": "Substituído"
+            },
+            "values": {
+              "title": "Por idioma",
+              "fields": {
+                "language": {
+                  "title": "Idioma"
+                },
+                "default": {
+                  "title": "Predefinido"
+                },
+                "draft": {
+                  "title": "Rascunho"
+                },
+                "published": {
+                  "title": "Publicado"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "botScript": {
+      "title": "Guião do bot",
+      "output": {
+        "personas": {
+          "title": "Perfis",
+          "fields": {
+            "id": {
+              "title": "Id"
+            },
+            "label": {
+              "title": "Nome"
+            },
+            "facts": {
+              "title": "Factos"
+            }
+          }
+        },
+        "welcome": {
+          "title": "Mensagens de boas-vindas",
+          "fields": {
+            "id": {
+              "title": "Id"
+            },
+            "when": {
+              "title": "Condição"
+            },
+            "text": {
+              "title": "Chave do texto"
+            },
+            "audiences": {
+              "title": "Mostrado a"
+            },
+            "undecided": {
+              "title": "Talvez mostrado a"
+            },
+            "code": {
+              "title": "Botões no código",
+              "fields": {
+                "name": {
+                  "title": "Ação"
+                },
+                "arguments": {
+                  "title": "Argumentos"
+                },
+                "title": {
+                  "title": "Chave da etiqueta"
+                },
+                "label": {
+                  "title": "Etiqueta"
+                },
+                "entry": {
+                  "title": "Entrada da FAQ"
+                },
+                "broken": {
+                  "title": "Não leva a lado nenhum",
+                  "options": {
+                    "capability": "Ação desconhecida",
+                    "api": "Ação apenas da API",
+                    "entry": "Entrada desconhecida"
+                  }
+                }
+              }
+            },
+            "draft": {
+              "title": "Botões no rascunho",
+              "fields": {
+                "name": {
+                  "title": "Ação"
+                },
+                "arguments": {
+                  "title": "Argumentos"
+                },
+                "title": {
+                  "title": "Chave da etiqueta"
+                },
+                "label": {
+                  "title": "Etiqueta"
+                },
+                "entry": {
+                  "title": "Entrada da FAQ"
+                },
+                "broken": {
+                  "title": "Não leva a lado nenhum",
+                  "options": {
+                    "capability": "Ação desconhecida",
+                    "api": "Ação apenas da API",
+                    "entry": "Entrada desconhecida"
+                  }
+                }
+              }
+            },
+            "published": {
+              "title": "Botões publicados",
+              "fields": {
+                "name": {
+                  "title": "Ação"
+                },
+                "arguments": {
+                  "title": "Argumentos"
+                },
+                "title": {
+                  "title": "Chave da etiqueta"
+                },
+                "label": {
+                  "title": "Etiqueta"
+                },
+                "entry": {
+                  "title": "Entrada da FAQ"
+                },
+                "broken": {
+                  "title": "Não leva a lado nenhum",
+                  "options": {
+                    "capability": "Ação desconhecida",
+                    "api": "Ação apenas da API",
+                    "entry": "Entrada desconhecida"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "scope": {
+          "title": "Botões quando não entende",
+          "fields": {
+            "code": {
+              "title": "Botões no código",
+              "fields": {
+                "name": {
+                  "title": "Ação"
+                },
+                "arguments": {
+                  "title": "Argumentos"
+                },
+                "title": {
+                  "title": "Chave da etiqueta"
+                },
+                "label": {
+                  "title": "Etiqueta"
+                },
+                "entry": {
+                  "title": "Entrada da FAQ"
+                },
+                "broken": {
+                  "title": "Não leva a lado nenhum",
+                  "options": {
+                    "capability": "Ação desconhecida",
+                    "api": "Ação apenas da API",
+                    "entry": "Entrada desconhecida"
+                  }
+                }
+              }
+            },
+            "draft": {
+              "title": "Botões no rascunho",
+              "fields": {
+                "name": {
+                  "title": "Ação"
+                },
+                "arguments": {
+                  "title": "Argumentos"
+                },
+                "title": {
+                  "title": "Chave da etiqueta"
+                },
+                "label": {
+                  "title": "Etiqueta"
+                },
+                "entry": {
+                  "title": "Entrada da FAQ"
+                },
+                "broken": {
+                  "title": "Não leva a lado nenhum",
+                  "options": {
+                    "capability": "Ação desconhecida",
+                    "api": "Ação apenas da API",
+                    "entry": "Entrada desconhecida"
+                  }
+                }
+              }
+            },
+            "published": {
+              "title": "Botões publicados",
+              "fields": {
+                "name": {
+                  "title": "Ação"
+                },
+                "arguments": {
+                  "title": "Argumentos"
+                },
+                "title": {
+                  "title": "Chave da etiqueta"
+                },
+                "label": {
+                  "title": "Etiqueta"
+                },
+                "entry": {
+                  "title": "Entrada da FAQ"
+                },
+                "broken": {
+                  "title": "Não leva a lado nenhum",
+                  "options": {
+                    "capability": "Ação desconhecida",
+                    "api": "Ação apenas da API",
+                    "entry": "Entrada desconhecida"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "entries": {
+          "title": "Entradas da FAQ",
+          "fields": {
+            "language": {
+              "title": "Idioma"
+            },
+            "key": {
+              "title": "Chave"
+            },
+            "question": {
+              "title": "Pergunta"
+            },
+            "answer": {
+              "title": "Resposta"
+            },
+            "permission": {
+              "title": "Permissão"
+            },
+            "feeder": {
+              "title": "Origem",
+              "options": {
+                "app": "App",
+                "editor": "Editor",
+                "crawl": "Site"
+              }
+            },
+            "editable": {
+              "title": "Editável"
+            },
+            "buttons": {
+              "title": "Botões",
+              "fields": {
+                "name": {
+                  "title": "Ação"
+                },
+                "arguments": {
+                  "title": "Argumentos"
+                },
+                "title": {
+                  "title": "Chave da etiqueta"
+                },
+                "label": {
+                  "title": "Etiqueta"
+                },
+                "entry": {
+                  "title": "Entrada da FAQ"
+                },
+                "broken": {
+                  "title": "Não leva a lado nenhum",
+                  "options": {
+                    "capability": "Ação desconhecida",
+                    "api": "Ação apenas da API",
+                    "entry": "Entrada desconhecida"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "checks": {
+          "title": "Verificações",
+          "fields": {
+            "brokenButtons": {
+              "title": "Botões que não levam a lado nenhum",
+              "fields": {
+                "at": {
+                  "title": "Localização"
+                },
+                "name": {
+                  "title": "Ação"
+                },
+                "entry": {
+                  "title": "Entrada da FAQ"
+                },
+                "broken": {
+                  "title": "Não leva a lado nenhum",
+                  "options": {
+                    "capability": "Ação desconhecida",
+                    "api": "Ação apenas da API",
+                    "entry": "Entrada desconhecida"
+                  }
+                }
+              }
+            },
+            "unknownWelcome": {
+              "title": "Botões de uma mensagem de boas-vindas removida",
+              "fields": {
+                "id": {
+                  "title": "Id"
+                },
+                "layer": {
+                  "title": "Versão",
+                  "options": {
+                    "draft": "Rascunho",
+                    "published": "Publicado"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "botCapabilities": {
+      "title": "Ações do bot",
+      "input": {
+        "days": {
+          "title": "Período (dias)"
+        }
+      },
+      "output": {
+        "personas": {
+          "title": "Perfis",
+          "fields": {
+            "id": {
+              "title": "Id"
+            },
+            "label": {
+              "title": "Nome"
+            }
+          }
+        },
+        "canTest": {
+          "title": "Pode testar o bot"
+        },
+        "capabilities": {
+          "title": "Ações",
+          "fields": {
+            "name": {
+              "title": "Nome"
+            },
+            "title": {
+              "title": "Título"
+            },
+            "description": {
+              "title": "Descrição"
+            },
+            "browser": {
+              "title": "Executa-se na página"
+            },
+            "api": {
+              "title": "Apenas API e MCP"
+            },
+            "readOnly": {
+              "title": "Só de leitura"
+            },
+            "destructive": {
+              "title": "Destrutiva"
+            },
+            "openWorld": {
+              "title": "Usa serviços externos"
+            },
+            "when": {
+              "title": "Condição"
+            },
+            "audiences": {
+              "title": "Para"
+            },
+            "undecided": {
+              "title": "Talvez para"
+            },
+            "dependsOn": {
+              "title": "Depende de"
+            },
+            "enabled": {
+              "title": "Ativada",
+              "fields": {
+                "draft": {
+                  "title": "Rascunho"
+                },
+                "published": {
+                  "title": "Publicado"
+                }
+              }
+            },
+            "approval": {
+              "title": "Aprovação",
+              "fields": {
+                "draft": {
+                  "title": "Rascunho",
+                  "options": {
+                    "auto": "Automática",
+                    "manual": "Manual"
+                  }
+                },
+                "published": {
+                  "title": "Publicado",
+                  "options": {
+                    "auto": "Automática",
+                    "manual": "Manual"
+                  }
+                },
+                "draftSource": {
+                  "title": "Rascunho definido por",
+                  "options": {
+                    "code": "Código",
+                    "editor": "Editor"
+                  }
+                },
+                "publishedSource": {
+                  "title": "Publicado definido por",
+                  "options": {
+                    "code": "Código",
+                    "editor": "Editor"
+                  }
+                },
+                "code": {
+                  "title": "Predefinição no código",
+                  "options": {
+                    "auto": "Automática",
+                    "manual": "Manual"
+                  }
+                },
+                "manual": {
+                  "title": "Aprovação manual possível"
+                }
+              }
+            },
+            "calls": {
+              "title": "Execuções"
+            },
+            "errors": {
+              "title": "Erros"
+            },
+            "inputSchema": {
+              "title": "Esquema de entrada"
+            },
+            "outputSchema": {
+              "title": "Esquema de saída"
+            }
+          }
         }
       }
     },
@@ -776,6 +2168,34 @@
         "title": "Último item",
         "description": "O último item desta página: passe-o como «Começar depois de» para ler a página seguinte"
       }
+    },
+    "testMode": {
+      "blocked": "Teste: «{{name}}» não foi executada (as ações que escrevem estão desligadas no modo de teste)."
+    },
+    "personOnly": {
+      "refused": "Só uma pessoa pode fazer isto, não um agente."
+    },
+    "entity": {
+      "browse": {
+        "title": "{{entities}}: lista",
+        "description": "Listar {{entities}}, filtrados pelos seus campos e ordenados, página a página (sem descrição a corresponder)"
+      },
+      "search": {
+        "title": "{{entities}}: encontrar o que convém",
+        "description": "Descrever o que procura entre {{entities}}, para obter o que melhor lhe convém"
+      },
+      "get": {
+        "title": "{{entity}}: detalhes",
+        "description": "{{entity}}: ler um pelo seu id, com todos os campos que pode ver."
+      },
+      "update": {
+        "title": "{{entity}}: editar",
+        "description": "{{entity}}: alterar campos de um, pelo seu id."
+      },
+      "notFound": "Nada encontrado com este id.",
+      "invalid": "Este valor não serve para o campo.",
+      "duplicate": "Outra linha já tem este valor.",
+      "nothingToUpdate": "Nada a alterar: envie pelo menos um campo."
     }
   }
 }

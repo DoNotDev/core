@@ -236,11 +236,11 @@ const READ_RULES = entityReadRules(
   /**
    * Override in subclass to log discovery results (TIER 2 - VERBOSE)
    * Show WHAT was found (business metrics), not timing or process details
-   * Only called when options.verbose is true
+   * Always called (a handler may check its result here): log with `this.logger.verbose`
    */
   logDiscoveryResults(data) {
     // Subclasses implement this to show business metrics
-    // This is TIER 2 logging - only shown when verbose=true
+    // This is TIER 2 logging - logger.verbose shows it only when verbose=true
   }
 
   /**
@@ -281,9 +281,7 @@ const READ_RULES = entityReadRules(
       // ===================================================================
       // TIER 2 LOGGING - VERBOSE (Handler-level discovery summaries)
       // ===================================================================
-      if (this.options.verbose) {
-        this.logDiscoveryResults(discoveryData);
-      }
+      this.logDiscoveryResults(discoveryData);
 
       // Generate direct config file instead of API routes
       await this.generateConfigFile(discoveryData);

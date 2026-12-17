@@ -10,6 +10,7 @@
 
 import { NEXT_FILE_MARKER } from '../../nextFiles.js';
 import { GENERATED_PATHS, NEXT_RENDER } from '../../../constants.js';
+import { pageAuthGuard } from '../../../utils/pageAuth.js';
 
 export const proxyMethods = {
   /**
@@ -28,7 +29,9 @@ export const proxyMethods = {
    *   languages; 404 on a direct hit). The redirects below use a verified session only.
    * - 2+ languages, a request that is not a page: sets NEXT_RENDER.languageHeader to
    *   the URL's language (an unknown URL's 404 renders in it).
-   * - Auth redirects for pages whose PageMeta sets `auth`, cookie session only: a
+   * - Auth redirects for guarded pages (`pageAuthGuard`, core `pageAuth.ts`: `auth: true`,
+   *   `required: true`, a `role` or `tier`; signed-out visitors go to sign-in,
+   *   a `role` is checked here), cookie session only: a
    *   session the server cannot read (Firebase, localStorage) would redirect signed-in
    *   users, so those apps rely on the page's AuthGuard alone. Redirect gate only: data
    *   access stays enforced by RLS. Not redirected, those pages render per request for
@@ -45,7 +48,7 @@ export const proxyMethods = {
     this.rendersSessionTree = false;
 
     const authRoutes = routeData.routes.filter((route) =>
-      Boolean(this.normalizeAuth(route.auth))
+      Boolean(pageAuthGuard(route.auth))
     );
     const signedInPages = routeData.routes.filter(
       (route) => route.meta?.signedInRedirect
@@ -181,7 +184,7 @@ export const proxyMethods = {
 
     const authEntries = protectedRoutes
       .map((route) => {
-        const { role } = this.normalizeAuth(route.auth);
+        const { role } = pageAuthGuard(route.auth);
         return `  { pattern: new RegExp(${JSON.stringify(this.routePattern(route.path))})${
           role ? `, role: ${JSON.stringify(role)}` : ''
         } },`;

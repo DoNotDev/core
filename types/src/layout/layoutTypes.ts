@@ -12,6 +12,7 @@
 import type { ComponentType, ReactNode } from 'react';
 
 import type { AIAppConfig } from '../ai/types';
+import type { Density } from '../ui/uiTypes';
 
 import type { PresetConfig } from './presetConfig';
 
@@ -773,6 +774,14 @@ export interface AppConfig {
   favicon?: FaviconConfig | false;
   /** Layout preset for store initialization (defaults to 'landing' if invalid/empty) */
   preset?: string;
+  /**
+   * App density (text sizes and spacing): replaces the preset's default density
+   * (landing → expressive, plain / docs / blog → standard, admin / moolti → compact), so an
+   * app keeps its preset's header and footer with another density (a shop on `landing`
+   * with `'standard'`). A page whose route sets its own preset keeps that preset's
+   * density; `PageContainer density` still wins on its page.
+   */
+  density?: Density;
   /** Custom presets — same shape as built-in presets, keyed by name */
   customPresets?: Record<string, PresetConfig>;
   /** Feature flags */

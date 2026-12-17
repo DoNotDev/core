@@ -2,150 +2,96 @@
 
 /**
  * @fileoverview Field visibility utility
- * @description Extracts visible field names from a Valibot schema based on user role.
+ * @description Who sees a field: its `visibility` (a shorthand or audience rules,
+ * `FieldVisibility`) evaluated for a caller, on a row when the rule needs one
+ * (`normalizeVisibility` + `audienceVerdict`, `../audience.ts`).
  *
- * Uses 6-level hierarchical visibility system (leverages hasRoleAccess):
+ * Shorthands: `guest` < `user` < `admin` < `super` (that role and above); `technical`:
+ * admins and above; `hidden`: nobody; `owner`: the row's owners (and admins). Rules: role,
+ * tier, owner, tenant role (`AudienceRule`).
  *
- * Hierarchy: guest < user < admin < super
- *
- * - `guest`: Everyone (including unauthenticated)
- * - `user`: Authenticated users (see guest + user)
- * - `admin`: Admins (see guest + user + admin)
- * - `super`: Super admins (see guest + user + admin + super)
- * - `technical`: System fields (admins+ only, read-only in forms)
- * - `hidden`: Never exposed to client
- * - `owner`: Visible only when request.auth.uid matches one of entity.ownership.ownerFields on the document (requires options)
- *
- * @version 0.1.0
+ * @version 0.2.0
  * @since 0.0.1
  * @author AMBROISE PARK Consulting
  */
 
 import type * as v from 'valibot';
 
-import type {
-  dndevSchema,
-  EntityOwnershipConfig,
-  Visibility,
-  UserRole,
-} from '@donotdev/types';
+import type { Caller, dndevSchema, FieldVisibility } from '@donotdev/types';
 
-import { hasRoleAccess } from '../roleHierarchy';
-
-/**
- * Type for Valibot schema with custom visibility property
- */
-interface ValibotSchemaWithVisibility extends v.BaseSchema<
-  unknown,
-  unknown,
-  v.BaseIssue<unknown>
-> {
-  visibility?: Visibility;
-}
+import {
+  admitsAudience,
+  normalizeVisibility,
+  type AudienceContext,
+  type AudienceRow,
+} from '../audience';
 
 /**
- * Type guard to check if a schema has visibility property
- */
-function hasVisibility(schema: unknown): schema is ValibotSchemaWithVisibility {
-  return (
-    typeof schema === 'object' &&
-    schema !== null &&
-    'visibility' in schema &&
-    typeof schema.visibility === 'string'
-  );
-}
-
-/**
- * Safely extracts the visibility setting from a Valibot field schema.
+ * Whether a caller sees a field: its visibility admits them, on `row` when given. Without
+ * the row (or without `context`), an owner or tenant rule does not admit them (fail closed).
  *
- * @param field - A Valibot schema field
- * @returns The visibility setting if found, otherwise undefined
- */
-function getFieldVisibility(
-  field: v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>
-): Visibility | undefined {
-  if (hasVisibility(field)) {
-    return field.visibility;
-  }
-  return undefined;
-}
-
-/**
- * Determines if a field should be visible based on its visibility setting
- * and the user's role.
+ * @param visibility - The field's visibility (undefined: anyone)
+ * @param caller - The caller
+ * @param row - The row the field belongs to
+ * @param context - Owner fields and tenant field of the entity
+ * @returns True if the field is visible
  *
- * Uses hasRoleAccess for hierarchical check:
- * - guest < user < admin < super
- *
- * Special cases:
- * - `technical`: Visible to admin and super only (read-only in forms)
- * - `hidden`: Never visible
- * - undefined: Treated as `guest` (visible to all)
- *
- * @param visibility - The field's visibility setting
- * @param userRole - The current user's role
- * @returns True if the field should be visible
+ * @version 0.2.0
+ * @since 0.0.1
  */
 export function isFieldVisible(
-  visibility: Visibility | undefined,
-  userRole: UserRole
+  visibility: FieldVisibility | undefined,
+  caller: Caller,
+  row?: AudienceRow,
+  context?: AudienceContext
 ): boolean {
-  const level = visibility ?? 'guest';
+  return admitsAudience(normalizeVisibility(visibility), caller, context, row);
+}
 
-  // Hidden fields never visible
-  if (level === 'hidden') {
-    return false;
-  }
-
-  // Technical fields visible to admin and super only
-  if (level === 'technical') {
-    return hasRoleAccess(userRole, 'admin');
-  }
-
-  // Owner: requires options (documentData, uid, ownership) - handled in getVisibleFields
-  if (level === 'owner') {
-    return false; // Without options, owner fields are not visible
-  }
-
-  // Use hierarchical role access for standard visibility levels
-  return hasRoleAccess(userRole, level);
+/** Visibility a schema field carries (`createSchema` attaches the field's `visibility`). */
+function visibilityOf(field: unknown): FieldVisibility | undefined {
+  if (typeof field !== 'object' || field === null || !('visibility' in field)) return undefined;
+  // why: `createSchema` attaches the entity field's `visibility` (`FieldVisibility`) as is
+  return field.visibility as FieldVisibility | undefined;
 }
 
 /**
- * Options for owner-level visibility (per-document check).
+ * Owner fields and tenant field a schema carries (`createSchema` copies them into its
+ * metadata), or none.
+ *
+ * @param schema - A Valibot schema or dndevSchema
+ * @returns The context of owner and tenant rules
+ *
+ * @version 0.1.0
+ * @since 0.5.0
  */
-export interface GetVisibleFieldsOptions {
-  documentData?: Record<string, unknown>;
-  uid?: string;
-  ownership?: EntityOwnershipConfig;
-}
-
-function isOwnerVisible(
-  documentData: Record<string, unknown>,
-  uid: string,
-  ownership: EntityOwnershipConfig
-): boolean {
-  for (const field of ownership.ownerFields) {
-    const value = documentData[field];
-    if (value === uid) return true;
-  }
-  return false;
+export function audienceContextOf(schema: unknown): AudienceContext {
+  const metadata =
+    typeof schema === 'object' && schema !== null && 'metadata' in schema && typeof schema.metadata === 'object'
+      ? // why: a dndevSchema's metadata (`SchemaMetadata`); only `owners` and `scope` are read
+        (schema.metadata as { owners?: readonly string[]; scope?: string } | null)
+      : null;
+  return { owners: metadata?.owners ?? [], scope: metadata?.scope ?? null };
 }
 
 /**
- * Extracts the names of all fields from a Valibot object schema that should be visible
- * based on the user's role and optional ownership context (for visibility: 'owner').
+ * Names of the fields of a Valibot object schema the caller sees, on `row` when given (an
+ * owner / tenant visibility needs it; the schema's metadata names the owner and tenant
+ * fields).
  *
  * @param schema - The Valibot schema, expected to be an object schema (v.object)
- * @param userRole - The current user's role (guest, user, admin, super)
- * @param options - Optional: documentData, uid, ownership for owner-level visibility
+ * @param caller - The caller
+ * @param row - The row the fields belong to
  * @returns An array of visible field names
+ *
+ * @version 0.2.0
+ * @since 0.0.1
  */
 export function getVisibleFields(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- why: accepts schemas of any output type; v.GenericSchema would make InferOutput unknown for callers (breaking)
   schema: v.BaseSchema<unknown, any, v.BaseIssue<unknown>> | dndevSchema<any>,
-  userRole: UserRole,
-  options?: GetVisibleFieldsOptions
+  caller: Caller,
+  row?: AudienceRow
 ): string[] {
   if (
     !schema ||
@@ -160,28 +106,9 @@ export function getVisibleFields(
   }
 
   // why: BaseSchema does not type object-schema `entries`; presence checked above
-  const entries = schema.entries as Record<
-    string,
-    v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>
-  >;
-  const visibleFieldNames: string[] = [];
-  const { documentData, uid, ownership } = options ?? {};
-  const showOwnerFields =
-    ownership &&
-    uid != null &&
-    documentData &&
-    isOwnerVisible(documentData, uid, ownership);
-
-  for (const [key, field] of Object.entries(entries)) {
-    const visibility = getFieldVisibility(field);
-    if (visibility === 'owner') {
-      if (showOwnerFields) visibleFieldNames.push(key);
-      continue;
-    }
-    if (isFieldVisible(visibility, userRole)) {
-      visibleFieldNames.push(key);
-    }
-  }
-
-  return visibleFieldNames;
+  const entries = schema.entries as Record<string, unknown>;
+  const context = audienceContextOf(schema);
+  return Object.entries(entries)
+    .filter(([, field]) => isFieldVisible(visibilityOf(field), caller, row, context))
+    .map(([key]) => key);
 }

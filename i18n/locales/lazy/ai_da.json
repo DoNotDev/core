@@ -7,7 +7,7 @@
     "characterCount": "{{count}}/{{max}}",
     "newMessage": "{{title}} siger: {{text}}",
     "typePlaceholder": "Skriv din besked",
-    "typeClosed": "Vælg et svar ovenfor",
+    "typeClosed": "Vælg et svar",
     "send": "Send",
     "dismissTeaser": "Skjul",
     "transcript": {
@@ -23,6 +23,10 @@
     "unread_one": "{{count}} ny besked",
     "unread_other": "{{count}} nye beskeder",
     "typingLimit": "Beskedgrænsen for denne samtale er nået: brug knapperne, eller start en ny samtale.",
+    "unavailable": {
+      "text": "Assistenten er ikke tilgængelig lige nu.",
+      "retry": "Prøv igen"
+    },
     "handoff": {
       "subject": "Spørgsmål fra assistenten",
       "body": "Hej,\n\n\n\nSamtalens reference: {{ref}}"
@@ -65,6 +69,7 @@
       "no": "Nej",
       "confirm": "Bekræft",
       "skip": "Spring over",
+      "optional": "valgfrit",
       "cancel": "Annuller",
       "submit": "Send",
       "summary": "Her er dine svar. Tjek dem, og send dem så:"
@@ -75,28 +80,28 @@
       "pattern": "Dette svar stemmer ikke med det forventede.",
       "range": "Dette tal ligger uden for det tilladte interval.",
       "length": "Dette svar er for kort eller for langt.",
-      "option": "Vælg et af svarene nedenfor."
+      "option": "Vælg et af svarene nedenfor.",
+      "file": "Denne fil kan ikke bruges: tjek dens type og størrelse."
     },
     "error": {
       "forbidden": "Her kan jeg ikke hjælpe videre.",
       "in-progress": "Din anmodning behandles stadig. Vent et øjeblik.",
       "key-reused": "Denne anmodning er allerede sendt med andre svar. Start forfra.",
       "network": "Et øjeblik: prøv igen om et minut.",
-      "server": "Her kan jeg ikke hjælpe videre.",
+      "server": "Et teknisk problem forhindrer mig i at svare. Prøv igen, eller kontakt os.",
       "invalid-limit": "Jeg har svært ved at forstå. Du kan kontakte os i stedet."
+    },
+    "files": {
+      "camera": "Tag et foto",
+      "attach": "Vedhæft en fil"
     }
   },
   "chatbotAdmin": {
-    "error": "Det kunne ikke indlæses.",
-    "retry": "Prøv igen",
     "empty": "Intet at vise.",
     "more": "Indlæs flere",
     "show": "Vis",
     "done": "Udført.",
     "failed": "Det lykkedes ikke. Prøv igen.",
-    "pages": {
-      "editor": "Assistentens editor"
-    },
     "unavailable": {
       "feature": "Assistent",
       "description": "Assistenten er ikke installeret i denne app."
@@ -104,11 +109,360 @@
     "notConfigured": {
       "title": "Ingen assistent konfigureret",
       "description": "Appens ai-funktion svarer ikke: udrul appens funktioner (dndev deploy) for at bruge disse skærme."
-    }
+    },
+    "console": {
+      "nav": "Assistentens sektioner",
+      "empty": "Ingen sektion af assistenten er tilgængelig for dig.",
+      "sections": {
+        "overview": "Overblik",
+        "inbox": "Indbakke",
+        "script": "Forløb",
+        "texts": "Tekster",
+        "capabilities": "Funktioner",
+        "history": "Historik",
+        "test": "Test"
+      },
+      "descriptions": {
+        "overview": "Hvordan assistenten klarede sig i perioden, og hvad den ikke kunne svare på.",
+        "inbox": "Samtaler, som besøgende så dem, deres rapporter og anmodninger, der venter på godkendelse.",
+        "script": "Hvad hver besøgende ser først, og hvor hver knap fører hen.",
+        "texts": "Hver formulering i assistenten og dens API: standarden og din tilpasning.",
+        "capabilities": "Hvad assistenten og API'et kan, for hvem, til eller fra.",
+        "history": "Hver udgivet version: hvad den ændrer, og gendannelse i kladden.",
+        "test": "Prøv assistenten som en besøgende, på kladden eller de publicerede indstillinger, og se, hvad hver tur gjorde."
+      },
+      "period": {
+        "label": "Periode",
+        "days": "Seneste {{days}} dage"
+      },
+      "none": "—",
+      "everyone": "Alle",
+      "open": "Åbn",
+      "cancel": "Annuller",
+      "discard": "Kassér",
+      "refresh": "Opdater",
+      "saveDraft": "Gem i kladden",
+      "saved": "Gemt i kladden. Udgiv for at anvende det.",
+      "saveFailed": "Det kunne ikke gemmes. Prøv igen.",
+      "saveRefused": "Det kunne ikke gemmes:",
+      "draft": {
+        "pending": "Kladde",
+        "live": "Udgivet",
+        "clean": "Kladden er den udgivne version.",
+        "parts": {
+          "texts": "Tekster: {{count}}",
+          "capabilities": "Funktioner: {{count}}",
+          "approval": "Godkendelser: {{count}}",
+          "welcome": "Velkomstknapper: {{count}}",
+          "scope": "Knapper uden for emnet",
+          "retention": "Opbevaring"
+        },
+        "publishedAt": "Senest udgivet {{date}}",
+        "neverPublished": "Aldrig udgivet: besøgende får kodens indstillinger.",
+        "publish": "Udgiv",
+        "publishing": "Udgiver…",
+        "published": "Udgivet: besøgende får disse indstillinger fra nu af.",
+        "refused": "Udgivelsen blev afvist. Ret først:",
+        "confirmTitle": "Udgiv kladden?",
+        "confirmText": "Besøgende og API-klienter får straks kladdens tekster, knapper, kontakter og godkendelser.",
+        "note": "Hvad er ændret?",
+        "notePlaceholder": "fx Ny FAQ om returnering, refusioner kræver godkendelse",
+        "noteHint": "Vises i historikken. Højst {{max}} tegn.",
+        "noteMissing": "Skriv, hvad der er ændret, før du udgiver.",
+        "publishFailed": "Udgivelsen mislykkedes. Kladden er bevaret: prøv igen.",
+        "settings": "assistentens indstillinger"
+      },
+      "texts": {
+        "search": "Søg i nøgler og tekster",
+        "language": "Sprog",
+        "show": "Vis",
+        "filters": {
+          "all": "Alle tekster",
+          "overridden": "Tilpasset",
+          "missing": "Mangler på {{language}}",
+          "anyCapability": "Alle funktioner"
+        },
+        "columns": {
+          "key": "Nøgle",
+          "usedBy": "Bruges af",
+          "reference": "Reference ({{language}})",
+          "text": "Tekst"
+        },
+        "missing": "Ingen på dette sprog",
+        "orphan": "Ukendt nøgle",
+        "overridden": "Tilpasset",
+        "unpublished": "Ikke udgivet",
+        "reset": "Nulstil til standard",
+        "defaultIs": "Standard: {{text}}",
+        "noDefault": "Ingen standardtekst på dette sprog: besøgende læser reservesproget.",
+        "publishedIs": "Udgivet: {{text}}",
+        "unknownKey": "Ingen tekst har denne nøgle.",
+        "pending": "Ikke-gemte ændringer: {{count}}",
+        "empty": "Ingen tekst passer til disse filtre."
+      },
+      "script": {
+        "outline": "Forløb",
+        "select": "Vælg et trin i forløbet for at se og ændre det.",
+        "welcome": "Velkomst: {{id}}",
+        "scope": "Knapper uden for emnet",
+        "scopeHint": "De knapper, der tilbydes, når assistenten ikke forstår et spørgsmål eller finder det uden for emnet.",
+        "cards": "Kortknapper",
+        "cardsHint": "Knapperne på hvert kort i en tabel, med de kortfelter, de bruger. De kommer fra appens kode.",
+        "table": "Tabel",
+        "cardField": "{{argument}} ← {{field}}",
+        "cardEdit": "Denne knap kommer fra appens kode: en udvikler ændrer den.",
+        "entries": "Guidede svar",
+        "entriesHint": "Guidede svar besvarer en knap eller et skrevet spørgsmål. Tilføj, rediger eller slet dem her; et svars knapper redigeres sammen med det.",
+        "repeated": "vist ovenfor",
+        "when": "Vises når",
+        "audiences": "For",
+        "undecided": "Måske for",
+        "message": "Besked",
+        "buttons": "Knapper",
+        "noButtons": "Ingen knapper.",
+        "layer": {
+          "code": "Fra koden",
+          "draft": "Ændret i kladden"
+        },
+        "add": "Tilføj en knap",
+        "entryTarget": "Guidet svar: {{question}}",
+        "leadsTo": "Fører til {{target}}",
+        "up": "Flyt {{label}} op",
+        "down": "Flyt {{label}} ned",
+        "remove": "Fjern {{label}}",
+        "save": "Gem knapperne",
+        "useCode": "Brug kodens knapper",
+        "broken": {
+          "capability": "Ukendt funktion",
+          "api": "Kun API",
+          "entry": "Manglende svar"
+        },
+        "target": "Fører til",
+        "problem": "Problem",
+        "editList": "Rediger dens liste",
+        "label": "Etiket",
+        "key": "Nøgle",
+        "source": "Kilde",
+        "sources": {
+          "app": "Appens kode",
+          "editor": "Skrevet her",
+          "crawl": "Sidens sider"
+        },
+        "languages": "Sprog",
+        "openEntry": "Åbn svaret",
+        "entryEdit": {
+          "app": "Dette svar kommer fra appens kode: en udvikler ændrer det.",
+          "editor": "Rediger knapperne her, spørgsmål og svar i de guidede svar nedenfor.",
+          "crawl": "Dette svar læses fra sidens sider: ændr siden, og opdater derefter svarene."
+        },
+        "checks": {
+          "clean": "Ingen problemer fundet i forløbene.",
+          "count_one": "{{count}} punkt at rette",
+          "count_other": "{{count}} punkter at rette",
+          "broken": {
+            "capability": "En knap fører til {{name}}, som appen ikke har.",
+            "api": "En knap fører til {{name}}, som kun API’et og MCP kan kalde, aldrig chatten.",
+            "entry": "En knap åbner et guidet svar, der ikke findes ({{entry}})."
+          },
+          "unknownWelcome": {
+            "draft": "Kladden ændrer velkomsten {{id}}, som koden ikke længere har.",
+            "published": "De udgivne indstillinger ændrer velkomsten {{id}}, som koden ikke længere har."
+          },
+          "show": "Vis",
+          "removeOverride": "Fjern denne ændring"
+        },
+        "entryLive": "Guidede svar har ingen kladde: gemte knapper gælder med det samme."
+      },
+      "capabilities": {
+        "columns": {
+          "capability": "Funktion",
+          "audiences": "For",
+          "kind": "Type",
+          "use": "Kald",
+          "where": "Hvor",
+          "enabled": "Til",
+          "approval": "Godkendelse",
+          "table": "Tabel"
+        },
+        "kind": {
+          "read": "Læsning",
+          "write": "Skrivning",
+          "destructive": "Destruktiv",
+          "browser": "I browseren",
+          "api": "Kun API",
+          "openWorld": "Ekstern"
+        },
+        "errors": "Fejl: {{count}}",
+        "on": "til",
+        "off": "fra",
+        "publishedIs": "Udgivet: {{state}}",
+        "toggle": "{{title}}: {{state}}",
+        "open": "Se detaljer for {{title}}",
+        "approvalOf": "Godkendelse af {{title}}",
+        "approval": {
+          "auto": "Automatisk",
+          "manual": "Manuel",
+          "none": "Intet godkendelsestrin"
+        },
+        "detail": {
+          "forWhom": "Til hvem",
+          "whereSet": "Hvor det er indstillet",
+          "whereSetText": "Indstillet i appens AI-definition (funktion \"{{name}}\") med reglen:",
+          "whereSetChange": "At ændre det er en kodeændring: bed udvikleren om det og udgiv igen.",
+          "technical": "Tekniske detaljer (integratorer)",
+          "name": "MCP-værktøj",
+          "path": "HTTP-API",
+          "dependsOn": "Afhænger af",
+          "editTexts": "Rediger dens tekster",
+          "input": "Input",
+          "output": "Output"
+        },
+        "approvalSource": {
+          "code": "Fra koden",
+          "editor": "Sat her"
+        },
+        "useCode": "Brug kodens tilstand ({{mode}})",
+        "approvalPublished": {
+          "code": "{{mode}}, fra koden",
+          "editor": "{{mode}}, sat her"
+        },
+        "groups": {
+          "tables": "Tabeller",
+          "actions": "Handlinger",
+          "conversation": "Samtale"
+        },
+        "channel": {
+          "button": "Knap",
+          "chat": "Chat",
+          "api": "API"
+        },
+        "verbs": {
+          "browse": "Gennemse",
+          "search": "Søg",
+          "get": "Læs",
+          "update": "Opdater"
+        }
+      },
+      "overview": {
+        "kpis": {
+          "conversations": "Samtaler",
+          "calls": "Udførte handlinger",
+          "errors": "Fejl",
+          "downRate": "👎-andel",
+          "openReports": "Åbne rapporter"
+        },
+        "percent": "{{value}} %",
+        "trend": {
+          "percent": "{{value}} %",
+          "points": "{{value}} pt.",
+          "count": "{{value}}",
+          "flat": "Uændret",
+          "tooltip": "Sammenlignet med den foregående periode af samme længde"
+        },
+        "unansweredHelp": "Hvad besøgende skrev, som assistenten ikke forstod eller fandt uden for emnet, hyppigste først.",
+        "allAnswered": "Alle spørgsmål fik svar i perioden.",
+        "fix": "Ret",
+        "editReplies": "Rediger svarene",
+        "editScope": "Rediger knapperne",
+        "repliesShort": "Svar",
+        "buttonsShort": "Knapper",
+        "openConversation": "Åbn samtalen",
+        "topCapabilities": "Mest brugte handlinger",
+        "allCapabilities": "Alle funktioner",
+        "noCalls": "Ingen handling udført i perioden.",
+        "hide": "Skjul",
+        "addLesson": "Tilføj en lektion",
+        "lessonShort": "Lektion"
+      },
+      "inbox": {
+        "any": "Alle",
+        "reported": {
+          "yes": "Med rapport",
+          "no": "Uden rapport"
+        },
+        "clear": "Ryd filtre",
+        "empty": "Ingen samtale passer.",
+        "signedIn": "Logget ind",
+        "ratings": "👍 {{up}} · 👎 {{down}}",
+        "startedAt": "Startet {{date}}",
+        "improve": "Forbedr dette svar",
+        "repliedAt": "Besvaret {{date}}",
+        "send": "Send svaret",
+        "requested": "Anmodet {{date}} · udløber {{expires}}",
+        "approveConfirm": "Udfør »{{action}}« som anmodet?",
+        "refuseConfirm": "Afvis »{{action}}«? Den bliver ikke udført.",
+        "waiting": "Venter på godkendelse: {{count}}"
+      },
+      "history": {
+        "empty": "Intet udgivet endnu.",
+        "pick": "Vælg en version for at se, hvad den ændrer.",
+        "comparedWith": "Sammenlignet med indstillingerne udgivet {{date}}.",
+        "comparedWithCode": "Intet er udgivet nu: sammenlignet med kodens indstillinger.",
+        "same": "Samme indstillinger som de udgivne nu.",
+        "parts": {
+          "texts": "Ændrede tekster",
+          "welcome": "Velkomstknapper",
+          "scope": "Knapper, når den ikke forstår",
+          "capabilities": "Handlinger til eller fra",
+          "approval": "Godkendelse",
+          "retention": "Opbevaring af samtaler"
+        },
+        "item": "Hvad",
+        "now": "Nu",
+        "version": "Denne version",
+        "noOverride": "Ingen ændring (standardtekst)",
+        "codeButtons": "Kodens knapper",
+        "on": "Til",
+        "off": "Fra",
+        "keptForever": "Opbevares til sletning",
+        "days": "{{days}} dage",
+        "restoreHelp": "Kopierer denne version til kladden: intet ændres for besøgende, før du udgiver. Kladdens godkendelsestilstande bevares, medmindre du markerer feltet: en gendannelse sætter aldrig selv en manuel godkendelse tilbage til automatisk.",
+        "restore": "Gendan i kladden",
+        "confirm": "Erstat kladden med denne version og bevar dens godkendelsestilstande?",
+        "confirmWithApproval": "Erstat kladden med denne version, godkendelsestilstande inklusive?",
+        "restored": "Gendannet i kladden. Udgiv den for at anvende den.",
+        "approvalDiffers": "Kladden beholdt godkendelsestilstande, der afviger fra denne versions. Markér »Gendan også dens godkendelsestilstande«, og gendan igen for at få dem tilbage.",
+        "codeApproval": "Kodens tilstand"
+      },
+      "test": {
+        "persona": "Se som",
+        "self": "Mig selv",
+        "settings": "Testede indstillinger",
+        "restart": "Ny samtale",
+        "hint": "En testsamtale: skrivninger og e-mails kører aldrig, den holdes uden for statistikken og indbakken, og din egen chat røres ikke.",
+        "debug": "Hvad hver tur gjorde",
+        "empty": "Hver tur vises her, den nyeste først.",
+        "kind": {
+          "open": "Åbning",
+          "route": "Skrevet tekst",
+          "call": "Handling",
+          "browser": "Browserknap"
+        },
+        "welcome": "Vist velkomst",
+        "pick": "Routerens valg",
+        "pickNone": "Intet valg",
+        "confidence": "{{target}} ({{percent}} %)",
+        "candidates": "Kandidater",
+        "texts": "Brugte tekster",
+        "textsShow": "Vis alle ({{count}})",
+        "gates": "Regler: {{count}} af {{total}} tilladt",
+        "gate": {
+          "allowed": "Tilladt",
+          "off": "Slået fra",
+          "denied": "Afvist"
+        },
+        "blocked": "Blokeret: en skrivning kører aldrig i en test. Dette er kaldet, den ville have foretaget.",
+        "browser": "Ikke kørt: i en test vises en browserknap kun her.",
+        "denied": "Kun appens testere kan bruge testtilstanden.",
+        "noAnswer": "Ingen server svarede.",
+        "failed": "Anmodningen mislykkedes ({{code}})."
+      }
+    },
+    "capabilityList": "assistentens funktioner"
   },
   "capability": {
     "router": {
-      "clarify": "Undskyld, det forstod jeg ikke. Kan du formulere det anderledes?",
+      "gibberish": "Jeg tror, der opstod et problem i kommunikationen: Jeg kan ikke forstå dette.",
       "offtopic": "Jeg kan kun hjælpe med dette websted og dets tjenester.",
       "abuse": "Lad os holde en respektfuld tone.",
       "blocked": "Denne samtale er lukket for øjeblikket.",
@@ -155,15 +509,82 @@
       "title": "Find det, der passer",
       "description": "Beskrive, hvad man leder efter, for at få forslag (“noget til tør hud”, “en gave til min mor”)",
       "input": {
+        "table": {
+          "title": "Tabel"
+        },
         "text": {
           "title": "Hvad leder du efter?"
         }
       },
-      "empty": "Jeg fandt intet, der passer til din beskrivelse."
+      "empty": "Jeg fandt intet, der passer til din beskrivelse.",
+      "found": "Her er de bedste resultater, sorteret efter relevans."
     },
-    "orders": {
-      "title": "Mine ordrer",
-      "description": "Et spørgsmål om sine ordrer eller en ordres status (“hvor er min ordre?”, “er den sendt?”)"
+    "browse": {
+      "title": "Vis rækker",
+      "description": "Viser rækkerne i en tabel, filtreret på dens felter og sorteret, side for side.",
+      "input": {
+        "table": {
+          "title": "Tabel"
+        },
+        "where": {
+          "title": "Filtre",
+          "description": "Betingelser, som hver række skal opfylde",
+          "fields": {
+            "field": {
+              "title": "Felt"
+            },
+            "op": {
+              "title": "Sammenligning"
+            },
+            "value": {
+              "title": "Værdi",
+              "description": "En liste af værdier for „in”"
+            }
+          }
+        },
+        "orderBy": {
+          "title": "Sortér efter"
+        },
+        "direction": {
+          "title": "Rækkefølge",
+          "options": {
+            "asc": "Stigende",
+            "desc": "Faldende"
+          }
+        }
+      },
+      "found": "Her er, hvad jeg fandt.",
+      "empty": "Der er intet at vise."
+    },
+    "get": {
+      "title": "Læs en række",
+      "description": "Læser én række i en tabel ud fra dens id, med alle de felter, du må se.",
+      "input": {
+        "table": {
+          "title": "Tabel"
+        },
+        "id": {
+          "title": "Id",
+          "description": "Rækkens id"
+        }
+      }
+    },
+    "update": {
+      "title": "Rediger en række",
+      "description": "Ændrer felter i én række i en tabel, ud fra dens id.",
+      "input": {
+        "table": {
+          "title": "Tabel"
+        },
+        "id": {
+          "title": "Id",
+          "description": "Rækkens id"
+        },
+        "fields": {
+          "title": "Ændringer",
+          "description": "Felterne, der skal ændres, og deres nye værdier"
+        }
+      }
     },
     "contact": {
       "title": "Kontakt os",
@@ -180,20 +601,39 @@
     },
     "problem": {
       "title": "Meld et problem",
-      "description": "Melde et problem med et køb hos os, et produkt eller en tjeneste (“min pakke ankom beskadiget”, “en vare mangler”)",
+      "description": "Melde et problem med et køb hos os, et produkt eller en tjeneste (“jeg har et problem”, “jeg har ikke modtaget min pakke”, “min pakke ankom beskadiget”, “en vare mangler”, “jeg har fået den forkerte vare”)",
       "done": "Tak, din henvendelse er sendt. Vi vender tilbage til dig.",
       "none": "Jeg kan ikke finde noget køb at melde om. Du kan kontakte os.",
       "unknown": "Dette køb kan ikke vælges.",
+      "unknownItem": "Denne vare kan ikke vælges.",
+      "textRequired": "Beskriv problemet med et par ord.",
       "ask": {
         "purchase": "Hvilket køb drejer det sig om?",
         "guest": "Oplys dit ordrenummer og den e-mail, der blev brugt ved købet."
       },
       "input": {
+        "purchase": {
+          "title": "Køb"
+        },
+        "reason": {
+          "title": "Hvad er problemet?",
+          "options": {
+            "delivery": "Ikke leveret eller forsinket",
+            "missing": "Vare mangler",
+            "damaged": "Beskadiget vare",
+            "wrongItem": "Forkert vare",
+            "return": "Returnér en vare",
+            "other": "Andet"
+          }
+        },
+        "items": {
+          "title": "Hvilke varer drejer det sig om?"
+        },
         "text": {
           "title": "Hvad skete der?"
         },
-        "purchase": {
-          "title": "Køb"
+        "photos": {
+          "title": "Tilføj fotos"
         },
         "orderNumber": {
           "title": "Ordrenummer"
@@ -202,6 +642,9 @@
           "title": "E-mail brugt ved købet"
         }
       }
+    },
+    "files": {
+      "failed": "Filen kunne ikke sendes. Prøv igen."
     },
     "bug": {
       "title": "Meld en fejl",
@@ -218,10 +661,6 @@
           "title": "Appversion"
         }
       }
-    },
-    "taskStatus": {
-      "title": "Status på anmodningen",
-      "unknown": "Denne anmodning kan ikke findes."
     },
     "approve": {
       "title": "Godkend",
@@ -273,8 +712,11 @@
         "text": "Besked",
         "email": "E-mail",
         "purchase": "Køb",
+        "items": "Varer",
         "page": "Side",
-        "appVersion": "Appversion"
+        "appVersion": "Appversion",
+        "reason": "Årsag",
+        "photos": "Fotos"
       }
     },
     "reports": {
@@ -349,6 +791,11 @@
     },
     "approvals": {
       "title": "Anmodninger til godkendelse",
+      "input": {
+        "contextId": {
+          "title": "Samtale"
+        }
+      },
       "output": {
         "tasks": {
           "title": "Anmodninger",
@@ -387,11 +834,37 @@
     "conversations": {
       "title": "Samtaler",
       "input": {
+        "from": {
+          "title": "Fra"
+        },
+        "to": {
+          "title": "Til"
+        },
         "rating": {
           "title": "Vurdering",
           "options": {
+            "up": "Godt bedømt",
             "down": "Dårligt bedømt"
           }
+        },
+        "capability": {
+          "title": "Handling"
+        },
+        "outcome": {
+          "title": "Udfald",
+          "options": {
+            "gibberish": "Uforståeligt",
+            "offtopic": "Uden for emnet",
+            "abuse": "Misbrug",
+            "blocked": "Blokeret",
+            "unavailable": "Ikke tilgængelig"
+          }
+        },
+        "reported": {
+          "title": "Med en rapport"
+        },
+        "search": {
+          "title": "Søg"
         }
       },
       "output": {
@@ -421,10 +894,14 @@
             },
             "ratingsDown": {
               "title": "Tommel ned"
+            },
+            "reports": {
+              "title": "Rapporter"
             }
           }
         }
-      }
+      },
+      "range": "Startdatoen ligger efter slutdatoen."
     },
     "conversation": {
       "title": "Samtale",
@@ -462,7 +939,7 @@
             "outcome": {
               "title": "Udfald",
               "options": {
-                "clarify": "Uklart",
+                "gibberish": "Uforståeligt",
                 "offtopic": "Uden for emnet",
                 "abuse": "Misbrug",
                 "blocked": "Blokeret",
@@ -498,6 +975,85 @@
             },
             "language": {
               "title": "Sprog"
+            },
+            "message": {
+              "title": "Svar som sendt"
+            }
+          }
+        },
+        "reports": {
+          "title": "Rapporter",
+          "fields": {
+            "reportId": {
+              "title": "Rapport"
+            },
+            "kind": {
+              "title": "Type",
+              "options": {
+                "contact": "Kontaktformular",
+                "problem": "Problem",
+                "bug": "Fejl"
+              }
+            },
+            "status": {
+              "title": "Status",
+              "options": {
+                "open": "Åben",
+                "replied": "Besvaret"
+              }
+            },
+            "createdAt": {
+              "title": "Modtaget"
+            },
+            "contextId": {
+              "title": "Samtale"
+            },
+            "sub": {
+              "title": "Konto"
+            },
+            "language": {
+              "title": "Sprog"
+            },
+            "email": {
+              "title": "E-mail"
+            },
+            "text": {
+              "title": "Besked"
+            },
+            "purchase": {
+              "title": "Køb"
+            },
+            "page": {
+              "title": "Side"
+            },
+            "appVersion": {
+              "title": "App-version"
+            },
+            "reply": {
+              "title": "Svar"
+            },
+            "repliedAt": {
+              "title": "Besvaret"
+            }
+          }
+        },
+        "capabilities": {
+          "title": "Handlinger",
+          "fields": {
+            "name": {
+              "title": "Navn"
+            },
+            "title": {
+              "title": "Titel"
+            },
+            "done": {
+              "title": "Besked når det er gjort"
+            },
+            "browser": {
+              "title": "Kører på siden"
+            },
+            "readOnly": {
+              "title": "Kun læsning"
             }
           }
         }
@@ -549,7 +1105,7 @@
             "outcome": {
               "title": "Udfald",
               "options": {
-                "clarify": "Uklart",
+                "gibberish": "Uforståeligt",
                 "offtopic": "Uden for emnet",
                 "abuse": "Misbrug",
                 "blocked": "Blokeret",
@@ -560,6 +1116,64 @@
               "title": "Antal"
             }
           }
+        },
+        "until": {
+          "title": "Til"
+        },
+        "errors": {
+          "title": "Fejl"
+        },
+        "openReports": {
+          "title": "Åbne rapporter"
+        },
+        "previous": {
+          "title": "Forrige periode",
+          "fields": {
+            "since": {
+              "title": "Siden"
+            },
+            "until": {
+              "title": "Til"
+            },
+            "conversations": {
+              "title": "Samtaler"
+            },
+            "calls": {
+              "title": "Udførte handlinger"
+            },
+            "routes": {
+              "title": "Indtastede beskeder"
+            },
+            "errors": {
+              "title": "Fejl"
+            },
+            "ratingsUp": {
+              "title": "Tommel op"
+            },
+            "ratingsDown": {
+              "title": "Tommel ned"
+            }
+          }
+        },
+        "unanswered": {
+          "title": "Ubesvarede spørgsmål",
+          "fields": {
+            "text": {
+              "title": "Spørgsmål"
+            },
+            "count": {
+              "title": "Antal"
+            },
+            "lastAt": {
+              "title": "Sidst stillet"
+            },
+            "contextId": {
+              "title": "Samtale"
+            },
+            "language": {
+              "title": "Sprog"
+            }
+          }
         }
       }
     },
@@ -568,6 +1182,9 @@
       "input": {
         "language": {
           "title": "Sprog"
+        },
+        "key": {
+          "title": "Nøgle"
         }
       },
       "output": {
@@ -618,46 +1235,6 @@
         }
       }
     },
-    "faqEntrySave": {
-      "title": "Gem en FAQ-post",
-      "fed": "Denne post kommer fra appen eller webstedet: ret den dér.",
-      "input": {
-        "language": {
-          "title": "Sprog"
-        },
-        "key": {
-          "title": "Nøgle"
-        },
-        "question": {
-          "title": "Spørgsmål"
-        },
-        "answer": {
-          "title": "Svar"
-        },
-        "permission": {
-          "title": "Tilladelse"
-        },
-        "actions": {
-          "title": "Opfølgningsknapper",
-          "fields": {
-            "name": {
-              "title": "Handling"
-            },
-            "arguments": {
-              "title": "Argumenter"
-            },
-            "title": {
-              "title": "Etiket"
-            }
-          }
-        }
-      },
-      "output": {
-        "saved": {
-          "title": "Gemt"
-        }
-      }
-    },
     "faqEntryDelete": {
       "title": "Slet en FAQ-post",
       "unknown": "Der er ingen editor-post med denne nøgle.",
@@ -672,6 +1249,22 @@
       "output": {
         "deleted": {
           "title": "Slettet"
+        }
+      }
+    },
+    "unansweredHandled": {
+      "title": "Markér et ubesvaret spørgsmål som håndteret",
+      "input": {
+        "text": {
+          "title": "Spørgsmål"
+        },
+        "language": {
+          "title": "Sprog"
+        }
+      },
+      "output": {
+        "handled": {
+          "title": "Beskeder markeret som håndteret"
         }
       }
     },
@@ -696,6 +1289,34 @@
             },
             "retentionDays": {
               "title": "Gem samtaler (dage)"
+            },
+            "welcome": {
+              "title": "Velkomstknapper",
+              "fields": {
+                "name": {
+                  "title": "Handling"
+                },
+                "arguments": {
+                  "title": "Argumenter"
+                },
+                "title": {
+                  "title": "Etiket"
+                }
+              }
+            },
+            "scope": {
+              "title": "Knapper når botten ikke forstår",
+              "fields": {
+                "name": {
+                  "title": "Handling"
+                },
+                "arguments": {
+                  "title": "Argumenter"
+                },
+                "title": {
+                  "title": "Etiket"
+                }
+              }
             }
           }
         },
@@ -717,6 +1338,34 @@
             },
             "retentionDays": {
               "title": "Gem samtaler (dage)"
+            },
+            "welcome": {
+              "title": "Velkomstknapper",
+              "fields": {
+                "name": {
+                  "title": "Handling"
+                },
+                "arguments": {
+                  "title": "Argumenter"
+                },
+                "title": {
+                  "title": "Etiket"
+                }
+              }
+            },
+            "scope": {
+              "title": "Knapper når botten ikke forstår",
+              "fields": {
+                "name": {
+                  "title": "Handling"
+                },
+                "arguments": {
+                  "title": "Argumenter"
+                },
+                "title": {
+                  "title": "Etiket"
+                }
+              }
             }
           }
         },
@@ -728,18 +1377,73 @@
     "botSettingsSave": {
       "title": "Gem kladden til botindstillingerne",
       "input": {
-        "disabled": {
-          "title": "Deaktiverede handlinger"
-        },
-        "approval": {
-          "title": "Godkendelse pr. handling",
-          "options": {
-            "auto": "Automatisk",
-            "manual": "Manuel"
+        "textEdits": {
+          "title": "Tekstændringer",
+          "fields": {
+            "language": {
+              "title": "Sprog"
+            },
+            "key": {
+              "title": "Nøgle"
+            },
+            "text": {
+              "title": "Tekst"
+            }
           }
         },
-        "texts": {
-          "title": "Overskrevne tekster"
+        "welcomeEdit": {
+          "title": "Ændring af velkomstknapperne",
+          "fields": {
+            "id": {
+              "title": "Velkomstbesked"
+            },
+            "actions": {
+              "title": "Knapper",
+              "fields": {
+                "name": {
+                  "title": "Handling"
+                },
+                "arguments": {
+                  "title": "Argumenter"
+                },
+                "title": {
+                  "title": "Etiket"
+                }
+              }
+            }
+          }
+        },
+        "capabilityEdits": {
+          "title": "Handlingsændringer",
+          "fields": {
+            "name": {
+              "title": "Handling"
+            },
+            "enabled": {
+              "title": "Slået til"
+            },
+            "approval": {
+              "title": "Godkendelse",
+              "options": {
+                "auto": "Automatisk",
+                "manual": "Manuel"
+              }
+            }
+          }
+        },
+        "scope": {
+          "title": "Knapper når botten ikke forstår",
+          "fields": {
+            "name": {
+              "title": "Handling"
+            },
+            "arguments": {
+              "title": "Argumenter"
+            },
+            "title": {
+              "title": "Etiket"
+            }
+          }
         },
         "retentionDays": {
           "title": "Gem samtaler (dage)"
@@ -749,13 +1453,701 @@
         "saved": {
           "title": "Gemt"
         }
-      }
+      },
+      "agentApproval": "\"{{name}}\" er sat til manuel godkendelse: kun en person kan skifte til automatisk."
     },
     "botSettingsPublish": {
       "title": "Udgiv botindstillingerne",
       "output": {
         "publishedAt": {
           "title": "Udgivet den"
+        },
+        "versionId": {
+          "title": "Version"
+        }
+      },
+      "unknownText": "Ingen tekst har nøglen \"{{key}}\" ({{language}}): den ville aldrig blive vist.",
+      "unknownWelcome": "Ingen velkomstbesked har id \"{{id}}\".",
+      "unknownCapability": "En knap fører til \"{{name}}\", som ikke er en af bottens handlinger.",
+      "apiCapability": "En knap fører til \"{{name}}\", som kun API’et og MCP kan kalde, aldrig chatten.",
+      "unknownEntry": "En knap fører til FAQ-posten \"{{entry}}\", som ikke findes.",
+      "noEntry": "En FAQ-knap angiver ingen post.",
+      "noApproval": "\"{{name}}\" kan ikke godkendes manuelt: handlingen har intet godkendelsestrin.",
+      "input": {
+        "note": {
+          "title": "Hvad er ændret?"
+        }
+      }
+    },
+    "botVersions": {
+      "title": "Udgivne versioner",
+      "output": {
+        "versions": {
+          "title": "Versioner",
+          "fields": {
+            "versionId": {
+              "title": "Version"
+            },
+            "note": {
+              "title": "Note"
+            },
+            "author": {
+              "title": "Udgivet af"
+            },
+            "publishedAt": {
+              "title": "Udgivet den"
+            }
+          }
+        }
+      }
+    },
+    "botVersion": {
+      "title": "Udgivet version",
+      "unknown": "Ingen udgivet version har dette id.",
+      "input": {
+        "versionId": {
+          "title": "Version"
+        }
+      },
+      "output": {
+        "versionId": {
+          "title": "Version"
+        },
+        "note": {
+          "title": "Note"
+        },
+        "author": {
+          "title": "Udgivet af"
+        },
+        "publishedAt": {
+          "title": "Udgivet den"
+        },
+        "settings": {
+          "title": "Indstillinger for denne version",
+          "fields": {
+            "disabled": {
+              "title": "Deaktiverede handlinger"
+            },
+            "approval": {
+              "title": "Godkendelse pr. handling",
+              "options": {
+                "auto": "Automatisk",
+                "manual": "Manuel"
+              }
+            },
+            "texts": {
+              "title": "Overskrevne tekster"
+            },
+            "retentionDays": {
+              "title": "Gem samtaler (dage)"
+            },
+            "welcome": {
+              "title": "Velkomstknapper",
+              "fields": {
+                "name": {
+                  "title": "Handling"
+                },
+                "arguments": {
+                  "title": "Argumenter"
+                },
+                "title": {
+                  "title": "Etiket"
+                }
+              }
+            },
+            "scope": {
+              "title": "Knapper når botten ikke forstår",
+              "fields": {
+                "name": {
+                  "title": "Handling"
+                },
+                "arguments": {
+                  "title": "Argumenter"
+                },
+                "title": {
+                  "title": "Etiket"
+                }
+              }
+            }
+          }
+        },
+        "current": {
+          "title": "Udgivet nu",
+          "fields": {
+            "disabled": {
+              "title": "Deaktiverede handlinger"
+            },
+            "approval": {
+              "title": "Godkendelse pr. handling",
+              "options": {
+                "auto": "Automatisk",
+                "manual": "Manuel"
+              }
+            },
+            "texts": {
+              "title": "Overskrevne tekster"
+            },
+            "retentionDays": {
+              "title": "Gem samtaler (dage)"
+            },
+            "welcome": {
+              "title": "Velkomstknapper",
+              "fields": {
+                "name": {
+                  "title": "Handling"
+                },
+                "arguments": {
+                  "title": "Argumenter"
+                },
+                "title": {
+                  "title": "Etiket"
+                }
+              }
+            },
+            "scope": {
+              "title": "Knapper når botten ikke forstår",
+              "fields": {
+                "name": {
+                  "title": "Handling"
+                },
+                "arguments": {
+                  "title": "Argumenter"
+                },
+                "title": {
+                  "title": "Etiket"
+                }
+              }
+            }
+          }
+        },
+        "currentPublishedAt": {
+          "title": "Nuværende indstillinger udgivet"
+        }
+      }
+    },
+    "botSettingsRestore": {
+      "title": "Gendan en version i kladden",
+      "unknown": "Ingen udgivet version har dette id.",
+      "input": {
+        "versionId": {
+          "title": "Version"
+        },
+        "approval": {
+          "title": "Gendan også dens godkendelsestilstande"
+        }
+      },
+      "output": {
+        "restored": {
+          "title": "Gendannet"
+        },
+        "approvalDiffers": {
+          "title": "Godkendelsestilstande afviger fra versionens"
+        }
+      }
+    },
+    "botTexts": {
+      "title": "Bottekster",
+      "input": {
+        "key": {
+          "title": "Nøgle"
+        },
+        "search": {
+          "title": "Søg"
+        },
+        "language": {
+          "title": "Sprog"
+        },
+        "capability": {
+          "title": "Handling"
+        },
+        "overridden": {
+          "title": "Overskrevet"
+        },
+        "missing": {
+          "title": "Mangler på"
+        }
+      },
+      "output": {
+        "texts": {
+          "title": "Tekster",
+          "fields": {
+            "key": {
+              "title": "Nøgle"
+            },
+            "capability": {
+              "title": "Handling"
+            },
+            "code": {
+              "title": "Tekst i koden"
+            },
+            "orphan": {
+              "title": "Ukendt nøgle"
+            },
+            "overridden": {
+              "title": "Overskrevet"
+            },
+            "values": {
+              "title": "Pr. sprog",
+              "fields": {
+                "language": {
+                  "title": "Sprog"
+                },
+                "default": {
+                  "title": "Standard"
+                },
+                "draft": {
+                  "title": "Kladde"
+                },
+                "published": {
+                  "title": "Udgivet"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "botScript": {
+      "title": "Botforløb",
+      "output": {
+        "personas": {
+          "title": "Personaer",
+          "fields": {
+            "id": {
+              "title": "Id"
+            },
+            "label": {
+              "title": "Navn"
+            },
+            "facts": {
+              "title": "Fakta"
+            }
+          }
+        },
+        "welcome": {
+          "title": "Velkomstbeskeder",
+          "fields": {
+            "id": {
+              "title": "Id"
+            },
+            "when": {
+              "title": "Betingelse"
+            },
+            "text": {
+              "title": "Tekstnøgle"
+            },
+            "audiences": {
+              "title": "Vises for"
+            },
+            "undecided": {
+              "title": "Vises måske for"
+            },
+            "code": {
+              "title": "Knapper i koden",
+              "fields": {
+                "name": {
+                  "title": "Handling"
+                },
+                "arguments": {
+                  "title": "Argumenter"
+                },
+                "title": {
+                  "title": "Etiketnøgle"
+                },
+                "label": {
+                  "title": "Etiket"
+                },
+                "entry": {
+                  "title": "FAQ-post"
+                },
+                "broken": {
+                  "title": "Fører ingen steder hen",
+                  "options": {
+                    "capability": "Ukendt handling",
+                    "api": "Handling kun for API",
+                    "entry": "Ukendt post"
+                  }
+                }
+              }
+            },
+            "draft": {
+              "title": "Knapper i kladden",
+              "fields": {
+                "name": {
+                  "title": "Handling"
+                },
+                "arguments": {
+                  "title": "Argumenter"
+                },
+                "title": {
+                  "title": "Etiketnøgle"
+                },
+                "label": {
+                  "title": "Etiket"
+                },
+                "entry": {
+                  "title": "FAQ-post"
+                },
+                "broken": {
+                  "title": "Fører ingen steder hen",
+                  "options": {
+                    "capability": "Ukendt handling",
+                    "api": "Handling kun for API",
+                    "entry": "Ukendt post"
+                  }
+                }
+              }
+            },
+            "published": {
+              "title": "Udgivne knapper",
+              "fields": {
+                "name": {
+                  "title": "Handling"
+                },
+                "arguments": {
+                  "title": "Argumenter"
+                },
+                "title": {
+                  "title": "Etiketnøgle"
+                },
+                "label": {
+                  "title": "Etiket"
+                },
+                "entry": {
+                  "title": "FAQ-post"
+                },
+                "broken": {
+                  "title": "Fører ingen steder hen",
+                  "options": {
+                    "capability": "Ukendt handling",
+                    "api": "Handling kun for API",
+                    "entry": "Ukendt post"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "scope": {
+          "title": "Knapper når botten ikke forstår",
+          "fields": {
+            "code": {
+              "title": "Knapper i koden",
+              "fields": {
+                "name": {
+                  "title": "Handling"
+                },
+                "arguments": {
+                  "title": "Argumenter"
+                },
+                "title": {
+                  "title": "Etiketnøgle"
+                },
+                "label": {
+                  "title": "Etiket"
+                },
+                "entry": {
+                  "title": "FAQ-post"
+                },
+                "broken": {
+                  "title": "Fører ingen steder hen",
+                  "options": {
+                    "capability": "Ukendt handling",
+                    "api": "Handling kun for API",
+                    "entry": "Ukendt post"
+                  }
+                }
+              }
+            },
+            "draft": {
+              "title": "Knapper i kladden",
+              "fields": {
+                "name": {
+                  "title": "Handling"
+                },
+                "arguments": {
+                  "title": "Argumenter"
+                },
+                "title": {
+                  "title": "Etiketnøgle"
+                },
+                "label": {
+                  "title": "Etiket"
+                },
+                "entry": {
+                  "title": "FAQ-post"
+                },
+                "broken": {
+                  "title": "Fører ingen steder hen",
+                  "options": {
+                    "capability": "Ukendt handling",
+                    "api": "Handling kun for API",
+                    "entry": "Ukendt post"
+                  }
+                }
+              }
+            },
+            "published": {
+              "title": "Udgivne knapper",
+              "fields": {
+                "name": {
+                  "title": "Handling"
+                },
+                "arguments": {
+                  "title": "Argumenter"
+                },
+                "title": {
+                  "title": "Etiketnøgle"
+                },
+                "label": {
+                  "title": "Etiket"
+                },
+                "entry": {
+                  "title": "FAQ-post"
+                },
+                "broken": {
+                  "title": "Fører ingen steder hen",
+                  "options": {
+                    "capability": "Ukendt handling",
+                    "api": "Handling kun for API",
+                    "entry": "Ukendt post"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "entries": {
+          "title": "FAQ-poster",
+          "fields": {
+            "language": {
+              "title": "Sprog"
+            },
+            "key": {
+              "title": "Nøgle"
+            },
+            "question": {
+              "title": "Spørgsmål"
+            },
+            "answer": {
+              "title": "Svar"
+            },
+            "permission": {
+              "title": "Tilladelse"
+            },
+            "feeder": {
+              "title": "Kilde",
+              "options": {
+                "app": "App",
+                "editor": "Editor",
+                "crawl": "Websted"
+              }
+            },
+            "editable": {
+              "title": "Redigerbar"
+            },
+            "buttons": {
+              "title": "Knapper",
+              "fields": {
+                "name": {
+                  "title": "Handling"
+                },
+                "arguments": {
+                  "title": "Argumenter"
+                },
+                "title": {
+                  "title": "Etiketnøgle"
+                },
+                "label": {
+                  "title": "Etiket"
+                },
+                "entry": {
+                  "title": "FAQ-post"
+                },
+                "broken": {
+                  "title": "Fører ingen steder hen",
+                  "options": {
+                    "capability": "Ukendt handling",
+                    "api": "Handling kun for API",
+                    "entry": "Ukendt post"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "checks": {
+          "title": "Kontroller",
+          "fields": {
+            "brokenButtons": {
+              "title": "Knapper, der ikke fører nogen steder hen",
+              "fields": {
+                "at": {
+                  "title": "Placering"
+                },
+                "name": {
+                  "title": "Handling"
+                },
+                "entry": {
+                  "title": "FAQ-post"
+                },
+                "broken": {
+                  "title": "Fører ingen steder hen",
+                  "options": {
+                    "capability": "Ukendt handling",
+                    "api": "Handling kun for API",
+                    "entry": "Ukendt post"
+                  }
+                }
+              }
+            },
+            "unknownWelcome": {
+              "title": "Knapper fra en fjernet velkomstbesked",
+              "fields": {
+                "id": {
+                  "title": "Id"
+                },
+                "layer": {
+                  "title": "Version",
+                  "options": {
+                    "draft": "Kladde",
+                    "published": "Udgivet"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "botCapabilities": {
+      "title": "Bottens handlinger",
+      "input": {
+        "days": {
+          "title": "Periode (dage)"
+        }
+      },
+      "output": {
+        "personas": {
+          "title": "Personaer",
+          "fields": {
+            "id": {
+              "title": "Id"
+            },
+            "label": {
+              "title": "Navn"
+            }
+          }
+        },
+        "canTest": {
+          "title": "Må teste botten"
+        },
+        "capabilities": {
+          "title": "Handlinger",
+          "fields": {
+            "name": {
+              "title": "Navn"
+            },
+            "title": {
+              "title": "Titel"
+            },
+            "description": {
+              "title": "Beskrivelse"
+            },
+            "browser": {
+              "title": "Kører på siden"
+            },
+            "api": {
+              "title": "Kun API og MCP"
+            },
+            "readOnly": {
+              "title": "Kun læsning"
+            },
+            "destructive": {
+              "title": "Destruktiv"
+            },
+            "openWorld": {
+              "title": "Bruger eksterne tjenester"
+            },
+            "when": {
+              "title": "Betingelse"
+            },
+            "audiences": {
+              "title": "For"
+            },
+            "undecided": {
+              "title": "Måske for"
+            },
+            "dependsOn": {
+              "title": "Afhænger af"
+            },
+            "enabled": {
+              "title": "Slået til",
+              "fields": {
+                "draft": {
+                  "title": "Kladde"
+                },
+                "published": {
+                  "title": "Udgivet"
+                }
+              }
+            },
+            "approval": {
+              "title": "Godkendelse",
+              "fields": {
+                "draft": {
+                  "title": "Kladde",
+                  "options": {
+                    "auto": "Automatisk",
+                    "manual": "Manuel"
+                  }
+                },
+                "published": {
+                  "title": "Udgivet",
+                  "options": {
+                    "auto": "Automatisk",
+                    "manual": "Manuel"
+                  }
+                },
+                "draftSource": {
+                  "title": "Kladde sat af",
+                  "options": {
+                    "code": "Kode",
+                    "editor": "Editor"
+                  }
+                },
+                "publishedSource": {
+                  "title": "Udgivet sat af",
+                  "options": {
+                    "code": "Kode",
+                    "editor": "Editor"
+                  }
+                },
+                "code": {
+                  "title": "Standard i koden",
+                  "options": {
+                    "auto": "Automatisk",
+                    "manual": "Manuel"
+                  }
+                },
+                "manual": {
+                  "title": "Manuel godkendelse mulig"
+                }
+              }
+            },
+            "calls": {
+              "title": "Kørsler"
+            },
+            "errors": {
+              "title": "Fejl"
+            },
+            "inputSchema": {
+              "title": "Inputskema"
+            },
+            "outputSchema": {
+              "title": "Outputskema"
+            }
+          }
         }
       }
     },
@@ -776,6 +2168,34 @@
         "title": "Sidste element",
         "description": "Det sidste element på denne side: giv det som „Start efter“ for at læse næste side"
       }
+    },
+    "testMode": {
+      "blocked": "Test: \"{{name}}\" blev ikke kørt (handlinger, der skriver, er slået fra i testtilstand)."
+    },
+    "personOnly": {
+      "refused": "Kun en person kan gøre dette, ikke en agent."
+    },
+    "entity": {
+      "browse": {
+        "title": "{{entities}}: liste",
+        "description": "Vise {{entities}}, filtreret på deres felter og sorteret, side for side (ingen beskrivelse at matche)"
+      },
+      "search": {
+        "title": "{{entities}}: find det, der passer",
+        "description": "Beskrive, hvad man leder efter blandt {{entities}}, for at få det, der passer bedst"
+      },
+      "get": {
+        "title": "{{entity}}: detaljer",
+        "description": "{{entity}}: læs én ud fra dens id, med alle de felter, du må se."
+      },
+      "update": {
+        "title": "{{entity}}: rediger",
+        "description": "{{entity}}: ændr felter på én, ud fra dens id."
+      },
+      "notFound": "Intet fundet med dette id.",
+      "invalid": "Denne værdi passer ikke til feltet.",
+      "duplicate": "En anden række har allerede denne værdi.",
+      "nothingToUpdate": "Intet at ændre: send mindst ét felt."
     }
   }
 }

@@ -59,6 +59,15 @@ describe('useOverlayStore', () => {
       expect(useOverlayStore.getState().isChatOpen).toBe(false);
     });
 
+    it('opens the chat on an action, kept until the chat takes it', () => {
+      const action = { name: 'problem', arguments: { purchase: 'o1' } };
+      useOverlayStore.getState().startChat(action);
+      expect(useOverlayStore.getState()).toMatchObject({ isChatOpen: true, chatStart: action });
+      useOverlayStore.getState().clearChatStart();
+      expect(useOverlayStore.getState()).toMatchObject({ isChatOpen: true, chatStart: null });
+      useOverlayStore.getState().closeChat();
+    });
+
     it('gives way to every other overlay and to navigation', () => {
       const store = useOverlayStore.getState();
       const openers = [

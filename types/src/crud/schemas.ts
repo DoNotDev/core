@@ -18,7 +18,7 @@ import {
   FIELD_TYPES,
   DEFAULT_ENTITY_ACCESS,
 } from './constants';
-import type { UserRole } from '../auth/constants';
+import type { SubscriptionTier, UserRole } from '../auth/constants';
 import type { ConditionalBehavior } from './conditions';
 import type { EntityRowFromFields, RowCondition } from './fieldSemantics';
 
@@ -29,8 +29,9 @@ export { DEFAULT_ENTITY_ACCESS };
 export type { UserRole };
 
 /**
- * Visibility level for entity fields
- * Controls who can SEE a field - hierarchical (each level sees levels below)
+ * Visibility level for entity fields, the string shorthands of a field's `visibility`
+ * ({@link FieldVisibility}). Controls who can SEE a field - hierarchical (each level sees
+ * levels below)
  *
  * Hierarchy: guest < user < admin < super
  *
@@ -40,6 +41,7 @@ export type { UserRole };
  * - 'super': Super admins (see guest + user + admin + super fields)
  * - 'technical': System fields (admins+ only, shown as read-only in forms)
  * - 'hidden': Never exposed to client (passwords, tokens, API keys)
+ * - 'owner': the audience `{ owner: true }` (the row's owners, and admins)
  *
  * Override with `editable` for write permissions.
  *
@@ -50,15 +52,149 @@ export type { UserRole };
 export type Visibility = (typeof VISIBILITY)[keyof typeof VISIBILITY];
 
 /**
+ * One audience rule: who it admits, every key holding (AND). An entity says who in one
+ * shape wherever it says who ({@link Audience}): `access.create / read / update / delete`,
+ * a field's `visibility` and its `editable`.
+ * - `role`: the caller's role is that role or above (`hasRoleAccess` levels)
+ * - `tier`: the caller's effective subscription tier is that tier or above (`hasTierAccess`
+ *   levels, `COMMON_TIER_CONFIGS`)
+ * - `owner`: the caller's id is in one of the row's owner fields (`ownership.ownerFields`)
+ * - `tenantRole`: the caller is a member of the row's tenant (the `scope` field's value in
+ *   the caller's memberships, the framework membership entity): `true` any role, a string
+ *   that role in the tenant
+ *
+ * Admins and above pass every key but `role` (they manage every row): an audience with a
+ * rule they would pass that way admits them (the descriptor spells the `{ role: 'admin' }`
+ * branch out, `normalizeAudience`).
+ *
+ * @example
+ * ```typescript
+ * { tier: 'pro' }                  // signed-in callers on the pro tier or above
+ * { role: 'user', owner: true }    // a signed-in owner of the row
+ * { tenantRole: 'editor' }         // an editor of the row's tenant
+ * ```
+ *
+ * @version 0.1.0
+ * @since 0.5.0
+ * @author AMBROISE PARK Consulting
+ */
+export interface AudienceRule {
+  /** Lowest role admitted */
+  readonly role?: UserRole;
+  /** Lowest effective subscription tier admitted */
+  readonly tier?: SubscriptionTier;
+  /** The caller owns the row (`ownership.ownerFields`) */
+  readonly owner?: true;
+  /** The caller is a member of the row's tenant (`scope`): any role (`true`), or that role */
+  readonly tenantRole?: string | true;
+}
+
+/**
+ * Who: a role (string shorthand, today's meaning: that role and above; `'owner'` =
+ * `{ owner: true }`; on `access`, `'server'` = no caller, only the server), one
+ * {@link AudienceRule}, or a list of rules (OR: a caller passing any rule is admitted).
+ *
+ * @example
+ * ```typescript
+ * access: { read: [{ tier: 'pro' }, { owner: true }], update: { tenantRole: 'editor' } }
+ * ```
+ *
+ * @version 0.1.0
+ * @since 0.5.0
+ * @author AMBROISE PARK Consulting
+ */
+export type Audience = UserRole | AudienceRule | readonly AudienceRule[];
+
+/**
+ * An audience in its one data form (`normalizeAudience`): a list of rules, OR between
+ * rules, AND inside one. `[]` admits no caller (server only); `[{ role: 'guest' }]` admits
+ * every caller. What every enforcement point (generated SQL, the CRUD service, the client
+ * adapter) translates.
+ *
+ * @version 0.1.0
+ * @since 0.5.0
+ * @author AMBROISE PARK Consulting
+ */
+export type AudienceRules = readonly AudienceRule[];
+
+/**
+ * Who sees a field: a {@link Visibility} shorthand (role levels, `'owner'`, `'technical'`,
+ * `'hidden'`) or an audience rule / list of rules ({@link AudienceRule}).
+ *
+ * @version 0.1.0
+ * @since 0.5.0
+ * @author AMBROISE PARK Consulting
+ */
+export type FieldVisibility = Visibility | AudienceRule | readonly AudienceRule[];
+
+/**
+ * A caller's membership of one tenant (a row of the framework membership entity,
+ * `dndev_memberships`).
+ *
+ * @version 0.1.0
+ * @since 0.5.0
+ * @author AMBROISE PARK Consulting
+ */
+export interface CallerMembership {
+  /** Tenant id (the value of a scoped entity's `scope` field) */
+  readonly tenantId: string;
+  /** Role in that tenant (`AudienceRule.tenantRole`) */
+  readonly role: string;
+}
+
+/**
+ * A site visitor acting through the CRUD service (widget, AI agent): bound to one tenant by
+ * the site key, never a signed-in user.
+ *
+ * @version 0.1.0
+ * @since 0.5.0
+ * @author AMBROISE PARK Consulting
+ */
+export interface CallerVisitor {
+  /** Tenant the site key belongs to */
+  readonly tenantId: string;
+  /** Visitor id (the token's subject) */
+  readonly visitorId: string;
+}
+
+/**
+ * Who makes a request, as every adapter receives it: what audiences and scopes are checked
+ * against. Built by the server from a verified session or a site key, never from client
+ * input.
+ *
+ * @version 0.1.0
+ * @since 0.5.0
+ * @author AMBROISE PARK Consulting
+ */
+export interface Caller {
+  /** Account id, `null` without a session (guests, visitors) */
+  readonly uid: string | null;
+  /** Role (`'guest'` without a session; anonymous sessions too) */
+  readonly role: UserRole;
+  /** Effective subscription tier (active and not expired; the lowest tier otherwise) */
+  readonly tier: SubscriptionTier;
+  /** Tenants the caller belongs to, read live from the membership entity */
+  readonly memberships: readonly CallerMembership[];
+  /** Site visitor bound to one tenant (no session) */
+  readonly visitor?: CallerVisitor;
+  /** Authenticator assurance level of the session (MFA: `aal2`) */
+  readonly aal?: 'aal1' | 'aal2';
+  /** Role the database gave the account (Supabase: `auth.users.role`, the verified token's `role`) */
+  readonly databaseRole?: string;
+}
+
+/**
  * Editable level for entity fields
  * Controls who can MODIFY a field
  * - true: Anyone who can see the field
  * - false: Nobody in forms (read-only, shown from the stored record); written by app code (write class `program`)
  * - 'admin': Admin+ can edit (role hierarchy)
  * - 'super': Super only
+ * - 'owner': the row's owners (and admins), `{ owner: true }`
  * - 'create-only': Editable on create, read-only after
  * - 'generated': DB-generated — hidden from forms, stripped from writes (write class `never`)
  * - 'computed': UI-computed (derived from other fields) — shown read-only in forms, written by the form (write class `derived`)
+ * - an audience rule or list of rules ({@link AudienceRule}): who writes it, e.g. `{ tier: 'pro' }`
  *
  * Write classes: `describeEntity` (core/schemas/src/common/fieldSemantics.ts).
  *
@@ -66,43 +202,43 @@ export type Visibility = (typeof VISIBILITY)[keyof typeof VISIBILITY];
  * `(string & {})` keeps known literals distinguishable for narrowing; plain `| string` would collapse to `boolean | string` and break
  * comparisons to `EDITABLE.GENERATED` / `EDITABLE.COMPUTED`.
  *
- * @version 0.1.0
+ * @version 0.2.0
  * @since 0.0.1
  * @author AMBROISE PARK Consulting
  */
-export type Editable = (typeof EDITABLE)[keyof typeof EDITABLE] | (string & {});
+export type Editable =
+  | (typeof EDITABLE)[keyof typeof EDITABLE]
+  | (string & {})
+  | AudienceRule
+  | readonly AudienceRule[];
 
 /**
- * Entity-level access configuration
- * Controls who can perform CRUD operations on the entity
+ * Entity-level access configuration: who does each operation ({@link Audience}).
  *
- * Uses role hierarchy: guest (0) < user (1) < admin (2) < super (3)
- * Higher roles inherit access to lower-level operations.
+ * String shorthands keep their meaning: a role and above (`'guest'`: anyone; `'server'`: no
+ * caller). On `update` / `delete` a role below admin is the row's owners of that role
+ * (`{ role, owner: true }`, admins too); on `read` the row's owners always read their own
+ * rows. A rule or list of rules means exactly what it says (admins added where they pass
+ * all but the role).
  *
  * @default DEFAULT_ENTITY_ACCESS (read: 'guest', create/update/delete: 'admin')
  *
- * @version 0.1.0
+ * @version 0.2.0
  * @since 0.0.1
  * @author AMBROISE PARK Consulting
  */
 export interface EntityAccessConfig {
-  /** Minimum role required to create entities */
-  create?: UserRole;
-  /** Minimum role required to read entities (field visibility still applies) */
-  read?: UserRole;
-  /** Minimum role required to update entities */
-  update?: UserRole;
-  /** Minimum role required to delete entities */
-  delete?: UserRole;
-  /**
-   * Rows each carrying their own page-access rule ({@link EntityRowAuth}): a visitor below
-   * admin reads a row only when they pass its rule, on top of `read` and the draft / deleted
-   * hiding. Validated by `defineEntity`.
-   */
-  rowAuth?: EntityRowAuth;
+  /** Who creates rows (the row to be is the row an owner / tenant rule reads) */
+  create?: Audience;
+  /** Who reads rows (field visibility still applies) */
+  read?: Audience;
+  /** Who updates rows */
+  update?: Audience;
+  /** Who deletes rows */
+  delete?: Audience;
   /**
    * Conditions a visitor below admin must pass to read a row, all of them (AND), on top of
-   * `read`, the draft / deleted hiding and `rowAuth`. Each names a field of the entity, one
+   * `read` and the draft / deleted hiding. Each names a field of the entity, one
    * of `==`, `<`, `<=`, `>`, `>=`, and a literal of the field's kind or the time of the read
    * (`{ now: 'instant' }` on a timestamp field, `{ now: 'date', timeZone }` on a date field).
    * A condition on another entity goes through a mirror field ({@link EntityField.mirror}).
@@ -125,52 +261,15 @@ export interface EntityAccessConfig {
 }
 
 /**
- * Row access rule of an entity: names of the entity's own fields holding, per row, the
- * object form of a page-access rule (`PageAuth` without `validate`): `required` (a boolean
- * field, mandatory), `role` and `tier` (text fields, optional).
- *
- * Read rule, the one `can.navigate(PageAuth)` applies to pages: a visitor reads a row when
- * `row[required]` is false or they are signed in, `row[role]` is empty or their role is that
- * role or above (`hasRoleAccess`; a visitor without a session passes no role), and `row[tier]`
- * is empty or their tier is that tier or above (`hasTierAccess`, levels of
- * `COMMON_TIER_CONFIGS`). Visitor role: the session's `app_metadata.role` (default
- * `USER_ROLES.USER`). Visitor tier: the declared tier of the session's subscription claims
- * (`app_metadata.subscription`, `SubscriptionClaimsSchema`): no session or no claims →
- * `SUBSCRIPTION_TIERS.FREE`; malformed claims → no tier rule passes. A row whose `required` is
- * empty (no rule written) is read by nobody below admin (fail closed). Admins and above read
- * every row (like draft / deleted rows), so they can manage them.
- *
- * Enforced by the database on Supabase (generated row-level security). Firestore: not
- * enforced (rules are hand-written; see CRUD_AND_ENTITIES.md, "Row access rule").
- *
- * @example
- * ```typescript
- * access: { read: 'guest', rowAuth: { required: 'ruleRequired', role: 'ruleRole', tier: 'ruleTier' } }
- * ```
+ * Access of a defined entity: every operation's audience set (defaults applied by
+ * `defineEntity`), the read conditions kept when given.
  *
  * @version 0.2.0
  * @since 0.3.11
  * @author AMBROISE PARK Consulting
  */
-export interface EntityRowAuth {
-  /** Boolean field: the row is read only by signed-in visitors when true */
-  required: string;
-  /** Text field: the lowest role that reads the row; empty = any role */
-  role?: string;
-  /** Text field: the lowest subscription tier that reads the row; empty = any tier */
-  tier?: string;
-}
-
-/**
- * Access of a defined entity: every role threshold set (defaults applied by
- * `defineEntity`), the row access rule kept when given.
- *
- * @version 0.1.0
- * @since 0.3.11
- * @author AMBROISE PARK Consulting
- */
-export type ResolvedEntityAccess = Required<Omit<EntityAccessConfig, 'rowAuth' | 'readWhen'>> &
-  Pick<EntityAccessConfig, 'rowAuth' | 'readWhen'>;
+export type ResolvedEntityAccess = Required<Omit<EntityAccessConfig, 'readWhen'>> &
+  Pick<EntityAccessConfig, 'readWhen'>;
 
 /**
  * Create rate limit of an entity: at most `max` rows created per caller per
@@ -458,7 +557,15 @@ export interface UIFieldOptions<T extends string = FieldType> {
                           /** Path to terms of use page (default: '/legal/terms') */
                           termsPath?: string;
                         }
-                      : Record<string, unknown>;
+                      : T extends 'vector'
+                        ? {
+                            /**
+                             * Length of the stored vector (required, positive integer): the
+                             * embedding model's output size. Changing it means a reindex.
+                             */
+                            dimensions: number;
+                          }
+                        : Record<string, unknown>;
 }
 
 /**
@@ -536,7 +643,15 @@ export interface UploadFieldSpecific {
   maxSize?: number;
   /** Whether to allow multiple files */
   multiple?: boolean;
-  /** Storage path prefix for uploads (e.g., 'apartments') */
+  /**
+   * Sub-folder of the field's files under their entity's folder (e.g. 'proofs'): an entity
+   * file is stored at `<collection>/[<tenant>/][<owner>/][<storagePath>/]<file>`, every
+   * segment known before the row is inserted: `<tenant>` for a tenant-scoped entity (the
+   * current tenant), `<owner>` the row owner's id (its first owner field) when owners write the entity
+   * (`describeEntity(entity).access.files`). The path `upload_<bucket>` and the bucket
+   * policies check. The upload fields of an entity form (`useEntityForm` `formId` +
+   * `UploadProvider formId`) build it; segments are letters, digits, `.`, `_`, `-`.
+   */
   storagePath?: string;
   /**
    * Bucket of the field's files (Supabase). Default: `DEFAULT_UPLOAD_BUCKET` ('uploads'),
@@ -587,7 +702,10 @@ export interface PublicFileAsset extends FileAssetMeta {
 export interface PrivateFileAsset extends FileAssetMeta {
   /** Marks the file as private (stored in a private bucket) */
   private: true;
-  /** Storage path within the field's private bucket (`storagePath/name`, no bucket prefix) */
+  /**
+   * Storage path within the field's private bucket, no bucket prefix:
+   * `<collection>/[<tenant>/][<owner>/][<storagePath>/]<name>`
+   */
   path: string;
   /** Discriminant: a private file has no permanent URL */
   url?: never;
@@ -699,6 +817,7 @@ export type FieldTypeToValue = {
   timestamp: string;
   switch: boolean;
   url: string;
+  vector: number[];
   week: string;
   year: number;
 };
@@ -1058,14 +1177,16 @@ export interface EntityField<T extends string = FieldType> {
   type: T;
 
   /**
-   * Who can SEE this field
+   * Who can SEE this field ({@link FieldVisibility})
    * - 'guest': Everyone (even unauthenticated)
    * - 'user': Authenticated users only (users see both guest and user fields)
    * - 'admin': Admins only
+   * - 'owner': The row's owners (and admins)
    * - 'technical': Internal/system fields (shown as read-only in edit forms)
    * - 'hidden': Never shown in UI, only exists in DB (passwords, tokens, API keys)
+   * - an audience rule or list of rules: e.g. `{ tier: 'pro' }`, `{ tenantRole: true }`
    */
-  visibility: Visibility;
+  visibility: FieldVisibility;
 
   /**
    * Who can MODIFY this field
@@ -1074,6 +1195,7 @@ export interface EntityField<T extends string = FieldType> {
    * - 'admin': Only admins can edit
    * - 'create-only': Editable on create, read-only after
    * - 'generated' / 'computed': see {@link Editable}
+   * - an audience rule or list of rules ({@link AudienceRule})
    */
   editable?: Editable;
 
@@ -1230,8 +1352,8 @@ export interface FieldFilterConfig {
   /**
    * Stored value meaning "matches every option" (e.g. `'all'` in a `skinTypes` array).
    * `EntityFilters` does not offer it as a choice; a row holding it (as its value, or
-   * in its array) matches any selected option of a select, multiselect or reference
-   * filter and counts as available for every option.
+   * in its array), or with no value, matches any selected option of a select, multiselect
+   * or reference filter and counts as available for every option.
    */
   wildcard?: string;
 }
@@ -1419,14 +1541,19 @@ export interface SecurityEntityConfig {
  */
 export interface ScopeConfig {
   /**
-   * Field name that stores the scope ID (e.g., 'companyId', 'tenantId', 'workspaceId')
-   * This field will be auto-added to the entity with type 'reference'
+   * Field name that stores the tenant id (e.g., 'companyId', 'tenantId', 'workspaceId')
+   * This field will be auto-added to the entity with type 'reference'. Below admin, a caller
+   * reads and writes only rows whose tenant is one of their memberships (the framework
+   * membership entity) or, for a site visitor, the site key's tenant; enforced by the
+   * adapter, server side.
    */
   field: string;
 
   /**
    * Name of the scope provider registered with registerScopeProvider()
-   * The provider function returns the current scope ID from app state
+   * The provider function returns the current scope ID from app state: the client's choice
+   * of the tenant it works in (filled in on create, filtered on lists). The server never
+   * trusts it: the memberships decide.
    * @example 'company', 'tenant', 'workspace'
    */
   provider: string;
@@ -1614,9 +1741,9 @@ export interface BusinessEntity<
   listCardFields?: string[] | ListCardLayout;
 
   /**
-   * Entity-level access control configuration.
-   * Defines minimum role required for each CRUD operation.
-   * Uses role hierarchy: guest (0) < user (1) < admin (2) < super (3)
+   * Entity-level access control configuration: the audience of each CRUD operation
+   * ({@link Audience}: a role shorthand, a rule, or a list of rules).
+   * Role hierarchy: guest (0) < user (1) < admin (2) < super (3)
    *
    * Defaults (via defineEntity):
    * - read: 'guest' (public read, field visibility handles sensitive data)
@@ -1630,8 +1757,8 @@ export interface BusinessEntity<
    * // Members-only content
    * access: { read: 'user' }
    *
-   * // Rows each carrying their own page-access rule
-   * access: { read: 'guest', rowAuth: { required: 'ruleRequired', role: 'ruleRole', tier: 'ruleTier' } }
+   * // Pro-tier content
+   * access: { read: { tier: 'pro' } }
    * ```
    */
   access?: EntityAccessConfig;
@@ -1704,6 +1831,36 @@ export interface BusinessEntity<
    * ```
    */
   sql?: string;
+
+  /**
+   * Read-only view entity: the SELECT its rows come from (`select … from …`, Postgres SQL like
+   * {@link sql}). CRUD reads it like any entity (lists, records, hooks, filters, sort); every
+   * write is refused (the client adapters, the CRUD service, the database). The view holds no
+   * rules of its own: the rules of the tables it selects from apply to each caller (Supabase:
+   * `WITH (security_invoker = true)`, one plain `GRANT SELECT`). The SELECT returns `id` and
+   * `status` and one column per field (snake_case).
+   *
+   * `defineEntity` requires `access.read` (the strictest read audience of what it selects:
+   * the generator checks it against the base tables) and refuses `access.create` / `update` /
+   * `delete` (set to `'server'`: no caller writes), `ownership`, `scope`, `uniqueKeys`,
+   * `rateLimit` and `access.readWhen` (rules a view cannot hold). Backends that cannot serve a
+   * declared query (Firebase) refuse the entity at deploy (`unenforceable`, rule `view`).
+   *
+   * @example
+   * ```typescript
+   * defineEntity({
+   *   name: 'ProductPriceNow',
+   *   collection: 'product_price_now',
+   *   view: `select p.id, p.status, p.price * (1 - coalesce(d.rate, 0)) as price_now
+   *          from products p left join discounts d on d.product_id = p.id and d.ends_at > now()`,
+   *   access: { read: 'guest' },
+   *   fields: { priceNow: { type: 'number', visibility: 'guest' } },
+   * });
+   * ```
+   *
+   * @since 0.5.0
+   */
+  view?: string;
 
   /**
    * SOC2 security configuration for this entity (optional — zero-config MVP path).
@@ -1830,7 +1987,7 @@ export type AnyEntity = Entity<Record<string, EntityField>>;
 /**
  * Stored row of an entity (`InferEntityData` in `@donotdev/crud`), from its descriptor
  * (`DescribeEntity`, see {@link EntityRowFromFields}): discriminated union on
- * `status`. Drafts and deleted rows (`HIDDEN_STATUSES`) have every field `V | null`;
+ * `status`. Rows in a status that may hold an incomplete row (`INCOMPLETE_STATUSES`, `holdIncomplete`: draft, deleted) have every field `V | null`;
  * other statuses have required fields `V`, optional / conditional ones `V | null`.
  * Hidden fields are left out; keys above `access.read` are optional. Always includes
  * `id` so rows are valid for lists, keys, and `Record<string, any>`-shaped component
@@ -1873,6 +2030,12 @@ export interface SchemaMetadata {
 
   /** Entity name (for CRUD schemas) */
   entity?: string;
+
+  /** Owner fields of the entity (`ownership.ownerFields`): owner audiences read them */
+  owners?: readonly string[];
+
+  /** Tenant field of the entity (`scope.field`): tenant audiences read it */
+  scope?: string;
 
   /** Form configuration (for CRUD schemas) */
   form?: FormConfig;
@@ -2036,6 +2199,7 @@ export const listEntitiesSchema = v.object({
           'array-contains',
           'in',
           'not-in',
+          'contains',
         ]),
         value: v.unknown(),
       })

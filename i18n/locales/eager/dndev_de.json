@@ -658,14 +658,27 @@
       "loading": "Authentifizierung wird geladen..."
     },
     "oauthConsent": {
-      "title": "{{client}} erlauben?",
-      "description": "{{client}} möchte in diesem Konto für Sie handeln.",
-      "rights": "Diese Anwendung kann hier alles tun, was Sie tun können, in Ihrem Namen.",
-      "redirect": "Ihre Antwort wird gesendet an: {{host}}",
-      "approve": "Erlauben",
-      "deny": "Ablehnen",
+      "heading": "Eine App autorisieren",
+      "title": "{{client}} möchte sich mit {{app}} verbinden",
+      "rights": "Er kann alles tun, was Sie in {{app}} tun können.",
+      "signedInAs": "Angemeldet als",
+      "approve": "Verbinden",
+      "deny": "Abbrechen",
+      "disconnectNote": "Sie können die Verbindung jederzeit unter „Mein Konto“ trennen.",
+      "redirect": "Sie werden zu {{host}} zurückgeleitet",
       "loading": "Anfrage wird geladen...",
       "invalid": "Diese Autorisierungsanfrage fehlt, ist unbekannt oder abgelaufen. Beginnen Sie erneut in der App, die Sie hierher geschickt hat."
+    },
+    "connectedAgents": {
+      "title": "Verbundene Agenten",
+      "description": "KI-Apps, denen Sie erlaubt haben, in diesem Konto mit Ihren Rechten für Sie zu handeln.",
+      "empty": "Mit Ihrem Konto ist kein Agent verbunden.",
+      "grantedAt": "Verbunden am {{date}}",
+      "disconnect": "Trennen",
+      "disconnected": "{{client}} ist getrennt: Er kann nicht mehr für Sie handeln.",
+      "loadFailed": "Die verbundenen Agenten konnten nicht geladen werden.",
+      "disconnectFailed": "{{client}} konnte nicht getrennt werden. Versuchen Sie es erneut.",
+      "loading": "Verbundene Agenten werden geladen..."
     }
   },
   "canvas": {
@@ -705,7 +718,13 @@
   },
   "seo": {
     "llmsPages": "Seiten",
-    "llmsBlog": "Blog"
+    "llmsBlog": "Blog",
+    "llmsAgents": "Für KI-Agenten",
+    "llmsAgentsIntro": "Diese Website hat einen MCP-Server: {{url}}. Ein verbundener KI-Agent handelt für ein Konto der Website, mit genau den Rechten dieses Kontos.",
+    "llmsAgentsConnect": "Zum Verbinden fügen Sie diese URL Ihrem MCP-Client hinzu (Claude Code: `claude mcp add --transport http {{name}} {{url}}`). Der Client öffnet dann die Anmeldeseite der Website (OAuth): Der Kontoinhaber meldet sich an und erlaubt den Agenten.",
+    "llmsAgentsAccounts": "Konten: {{audiences}}. Anmelden oder ein Konto erstellen: {{url}}.",
+    "llmsAgentsSignIn": "Anmelden oder ein Konto erstellen: {{url}}.",
+    "llmsAgentsCapabilities": "Was ein verbundener Agent tun kann:"
   },
   "adminLanding": {
     "contactSupport": "Support kontaktieren",

@@ -28,7 +28,10 @@ import {
   FIELD_TYPES,
   WRITE_CHECK_EXEMPT_FIELDS,
   type AnyEntity,
+  type AudienceRules,
   type BuiltInFieldType,
+  type Caller,
+  type ConditionalBehavior,
   type EditableForCheck,
   type EntityAccessDescriptor,
   type EntityField,
@@ -39,11 +42,21 @@ import {
   type FieldOperation,
   type FieldRequirement,
   type FieldType,
+  type FieldVisibility,
   type FieldWriteClass,
+  type UploadFolderScope,
   type ValueKind,
-  type Visibility,
 } from '@donotdev/types';
-import { hasRoleAccess, i18nFieldName } from '@donotdev/utils/server';
+import {
+  audienceVerdict,
+  i18nFieldName,
+  isAdminCaller,
+  normalizeAudience,
+  normalizeVisibility,
+  type AudienceContext,
+  type AudienceRow,
+  type AudienceVerdict,
+} from '@donotdev/utils/server';
 
 import { isBackendGeneratedField } from './visibility';
 
@@ -85,25 +98,29 @@ export interface FieldDescriptor {
   value: FieldValue;
   /** Presence rule */
   required: FieldRequirement;
+  /** `required: 'conditional'` only: the conditions that decide it on a row (`requiredByConditions`) */
+  conditions?: ConditionalBehavior;
   /** Write class */
   write: FieldWriteClass;
   /**
-   * Who writes the field, per operation, as data ({@link FieldEditRule}): the lowest role
-   * (`{ role }`, `'guest'`: anyone; a derived field, `editable: 'computed'`: `{ role, derived:
-   * true }` with the entity's create / update role, the row's owner rule applying) or the
-   * lock that keeps every role below admin out (`{ locked }`). The source of `editableFor`
-   * and of every write check (generated editable guard, `assertCanWrite`).
+   * Who writes the field, per operation, as data ({@link FieldEditRule}): the normalized
+   * audience (`{ audience }`, `[{ role: 'guest' }]`: anyone; a derived field, `editable:
+   * 'computed'`: `{ audience, derived: true }` with the entity's create / update audience)
+   * or the lock that keeps every caller below admin out (`{ locked }`). The source of
+   * `editableFor` and of every write check (generated editable guard, `assertCanWrite`).
    */
   editRule: FieldEditRules;
   /**
-   * Whether `role` edits the field as an input for `op`, derived from `editRule`
-   * ({@link reachesEditRule}): true only for a `{ role }` rule the role reaches, never for
-   * a derived field (written, not an input). Only the `user` write class can be edited;
+   * Whether a caller edits the field as an input for `op` (on `row` when given), derived
+   * from `editRule`: true only for an `{ audience }` rule admitting the caller, never for a
+   * derived field (written, not an input). Only the `user` write class can be edited;
    * technical fields are read-only unless `editable` says otherwise.
    */
   editableFor: EditableForCheck;
-  /** Lowest visibility level that sees the field (`field.visibility`) */
-  visibleAt: Visibility;
+  /** The field's declared visibility (`field.visibility`: shorthand or audience rules) */
+  visibleAt: FieldVisibility;
+  /** Who sees the field, normalized (`normalizeVisibility`): what readers evaluate */
+  visibleTo: AudienceRules;
   /** Companion field holding the other languages (`<name>I18n`) when `i18n: true` */
   companion?: string;
   /**
@@ -124,6 +141,8 @@ export interface EntityDescriptor {
   fields: Readonly<Record<string, FieldDescriptor>>;
   /** Who does each operation and on which rows ({@link EntityAccessDescriptor}) */
   access: EntityAccessDescriptor;
+  /** The SELECT of a read-only view entity (`view`): no write passes */
+  view?: string;
 }
 
 /** Built-in value: presence-free schema generator and storage kind. */
@@ -233,6 +252,18 @@ const fileAssetMetaEntries = {
 };
 
 /**
+ * A private file as stored (`PrivateFileAsset`): its path within the private bucket, no URL.
+ *
+ * @version 0.1.0
+ * @since 0.6.0
+ */
+export const PrivateFileAssetSchema = v.object({
+  private: v.literal(true),
+  path: v.pipe(v.string(), v.minLength(1)),
+  ...fileAssetMetaEntries,
+});
+
+/**
  * FileAsset object (single and array file/document values): public (`url`) or private
  * (`private: true` + `path` within the field's private bucket, field option
  * `fieldSpecific.private`). Both shapes are accepted for every file field, so rows
@@ -240,11 +271,7 @@ const fileAssetMetaEntries = {
  */
 const fileAssetObjectSchema = v.union([
   v.object({ url: v.string(), ...fileAssetMetaEntries }),
-  v.object({
-    private: v.literal(true),
-    path: v.pipe(v.string(), v.minLength(1)),
-    ...fileAssetMetaEntries,
-  }),
+  PrivateFileAssetSchema,
 ]);
 
 const fileValue = (): AnyValueSchema => fileAssetObjectSchema;
@@ -343,6 +370,25 @@ const ibanValue = (field: EntityField<FieldType>): AnyValueSchema => {
 };
 
 const neverValue = (): AnyValueSchema => v.never();
+
+/** `options.fieldSpecific.dimensions` of a vector field, when a positive integer. */
+function vectorDimensions(field: EntityField<FieldType>): number | undefined {
+  const fieldSpecific = field.options?.fieldSpecific as { dimensions?: unknown } | undefined;
+  const dimensions = fieldSpecific?.dimensions;
+  return typeof dimensions === 'number' && Number.isSafeInteger(dimensions) && dimensions > 0 ? dimensions : undefined;
+}
+
+/**
+ * Vector: finite numbers, exactly `options.fieldSpecific.dimensions` of them (`defineEntity`
+ * refuses a vector field without them).
+ */
+const vectorValue = (field: EntityField<FieldType>): AnyValueSchema => {
+  const dimensions = vectorDimensions(field);
+  const items = v.array(v.pipe(v.number(), v.finite()));
+  return dimensions === undefined
+    ? items
+    : v.pipe(items, v.length(dimensions, `Must hold ${dimensions} numbers`));
+};
 
 /** `options.fieldSpecific` of a string switch (e.g. 'Automatic' / 'Manual'). */
 function stringSwitchValues(
@@ -469,6 +515,9 @@ export const BUILTIN_VALUES: Readonly<Record<BuiltInFieldType, BuiltinValue>> = 
 
   // Reference
   reference: { schema: referenceValue, kind: 'ref' },
+
+  // Embedding (search)
+  vector: { schema: vectorValue, kind: 'vector' },
 
   // Special
   hidden: { schema: stringValue, kind: 'text' },
@@ -715,26 +764,46 @@ function writeClassOf(
   ) {
     return 'never';
   }
-  if (field.editable === EDITABLE.FALSE) return 'program';
+  // A vector (embedding) is computed by app code, never typed in a form
+  if (field.editable === EDITABLE.FALSE || field.type === 'vector') return 'program';
   if (field.editable === EDITABLE.COMPUTED) return 'derived';
   return 'user';
 }
 
-/** Role of an edit rule anyone passes (`editable` omitted / `true`, `'create-only'` on create). */
-const OPEN_EDIT_ROLE = 'guest';
+/** Audience of an edit rule anyone passes (`editable` omitted / `true`, `'create-only'` on create). */
+const OPEN_EDIT_AUDIENCE: AudienceRules = [{ role: 'guest' }];
 
-/** Roles of the entity's create and update (`access`, defaults merged): who writes a derived field. */
-type RowWriteRoles = Readonly<Pick<EntityAccessDescriptor['roles'], 'create' | 'update'>>;
+/**
+ * What a field's rules read from its entity: the row's create and update audiences (who
+ * writes a derived field), the owner fields and the tenant field (owner / tenant rules).
+ *
+ * @version 0.1.0
+ * @since 0.5.0
+ */
+export interface FieldRowRules extends AudienceContext {
+  /** Create audience of the entity (normalized) */
+  readonly create: AudienceRules;
+  /** Update audience of the entity (normalized) */
+  readonly update: AudienceRules;
+}
+
+/** The rules of a field outside an entity: `DEFAULT_ENTITY_ACCESS`, no owner, no tenant. */
+const DEFAULT_ROW_RULES: FieldRowRules = {
+  create: normalizeAudience(DEFAULT_ENTITY_ACCESS.create, { op: 'create' }),
+  update: normalizeAudience(DEFAULT_ENTITY_ACCESS.update, { op: 'update' }),
+  owners: [],
+  scope: null,
+};
 
 function editRuleOf(
   field: EntityField<FieldType>,
   write: FieldWriteClass,
   op: FieldOperation,
-  rowRoles: RowWriteRoles
+  row: FieldRowRules
 ): FieldEditRule {
   // The app computes a derived value and writes it with the row: whoever writes the row
   if (write === 'derived') {
-    return { role: op === 'create' ? rowRoles.create : rowRoles.update, derived: true };
+    return { audience: op === 'create' ? row.create : row.update, derived: true };
   }
   if (write !== 'user') return { locked: write };
   const editable = field.editable;
@@ -742,38 +811,81 @@ function editRuleOf(
     // Technical fields are read-only unless `editable` says otherwise
     return field.visibility === 'technical'
       ? { locked: 'technical' }
-      : { role: OPEN_EDIT_ROLE };
+      : { audience: OPEN_EDIT_AUDIENCE };
   }
   if (editable === EDITABLE.CREATE_ONLY) {
-    return op === 'create' ? { role: OPEN_EDIT_ROLE } : { locked: 'create-only' };
+    return op === 'create' ? { audience: OPEN_EDIT_AUDIENCE } : { locked: 'create-only' };
   }
-  if (typeof editable === 'string') return { role: editable };
-  return { locked: 'program' };
+  if (editable === EDITABLE.FALSE) return { locked: 'program' };
+  return { audience: normalizeAudience(editable, { owners: row.owners }) };
 }
 
 /**
- * Whether `role` reaches an edit rule's role: `'guest'` admits any role (none included),
- * another role `hasRoleAccess`. A locked rule admits no role here (the write check,
- * `assertCanWrite`, lets admin and above through a lock).
- *
- * @param rule - Edit rule of one operation (`descriptor.fields[f].editRule.create | edit`)
- * @param role - Caller role (`undefined`: unknown)
- * @returns True when the rule names a role the caller reaches
+ * A caller's write of one field in one operation, from the field's edit rule
+ * ({@link fieldWriteOf}).
  *
  * @version 0.1.0
- * @since 0.3.16
- * @author AMBROISE PARK Consulting
+ * @since 0.6.0
  */
-export function reachesEditRule(rule: FieldEditRule, role: string | undefined): boolean {
-  if (!('role' in rule)) return false;
-  return rule.role === OPEN_EDIT_ROLE || hasRoleAccess(role, rule.role);
+export interface FieldWrite {
+  /**
+   * Who fills the value: `input` the caller (an `{ audience }` rule: it types it), `derived`
+   * the app with the row (a derived field's rule: computed from the row and written with it),
+   * `locked` program, database or server code (a `{ locked }` rule: no caller supplies it)
+   */
+  readonly by: 'input' | 'derived' | 'locked';
+  /**
+   * Whether the caller may send it: the rule's audience answer for the caller on the row
+   * (`row`: it needs row values not given); a lock admits admin and above (`yes`), no one
+   * else (`no`)
+   */
+  readonly verdict: AudienceVerdict;
 }
 
-function editableForOf(rules: FieldEditRules): FieldDescriptor['editableFor'] {
-  return (role, op) => {
-    const rule = op === 'create' ? rules.create : rules.edit;
-    // A derived field is written, never an input (shown read-only, from form state)
-    return !('derived' in rule) && reachesEditRule(rule, role);
+/**
+ * The caller's write of a field in one operation: who fills the value and whether the
+ * caller may send it. The one derivation of every per-field write answer, so none can drift:
+ * - form input (`editableFor`): `by: 'input'` and `verdict: 'yes'`;
+ * - may send (write access rule 5, `fieldWritable`): `verdict` not `no`;
+ * - must send when required (CRUD rule 9, `fieldSupplied`): `by` not `locked` and `verdict`
+ *   not `no`. A locked required field is filled by program, database or server code, so it is
+ *   demanded from nobody, admins included (their forms never show it); they may still send it.
+ *
+ * @param rule - The field's edit rule for the operation (`editRule.create` / `editRule.edit`)
+ * @param caller - Who writes
+ * @param context - Owner and tenant fields the audience reads (`descriptor.access`)
+ * @param row - The row the audience reads (created row, stored row, form values), if any
+ * @returns Who fills the value, and the caller's verdict
+ *
+ * @example
+ * ```typescript
+ * const field = describeEntity(ticket).fields.reference; // editable: false
+ * fieldWriteOf(field.editRule.create, adminCaller, descriptor.access); // { by: 'locked', verdict: 'yes' }
+ * ```
+ *
+ * @version 0.1.0
+ * @since 0.6.0
+ * @author AMBROISE PARK Consulting
+ */
+export function fieldWriteOf(
+  rule: FieldEditRule,
+  caller: Caller,
+  context: AudienceContext,
+  row?: AudienceRow
+): FieldWrite {
+  if (!('audience' in rule)) return { by: 'locked', verdict: isAdminCaller(caller) ? 'yes' : 'no' };
+  return {
+    by: rule.derived === true ? 'derived' : 'input',
+    verdict: audienceVerdict(rule.audience, caller, context, row),
+  };
+}
+
+function editableForOf(rules: FieldEditRules, context: AudienceContext): FieldDescriptor['editableFor'] {
+  return (caller, op, row) => {
+    // An input admitting the caller; a derived field is written, never an input (shown
+    // read-only, from form state); a locked one is no caller's input
+    const write = fieldWriteOf(op === 'create' ? rules.create : rules.edit, caller, context, row);
+    return write.by === 'input' && write.verdict === 'yes';
   };
 }
 
@@ -783,12 +895,13 @@ function editableForOf(rules: FieldEditRules): FieldDescriptor['editableFor'] {
  * @param name - Field name (key in `entity.fields`)
  * @param field - Field definition
  * @param entityName - Entity name, named in errors
- * @param rowRoles - The entity's create and update roles (a derived field's `editRule`);
- *   default: `DEFAULT_ENTITY_ACCESS` (admin), as `defineEntity` merges it
+ * @param row - What the field's rules read from its entity ({@link FieldRowRules}: create
+ *   and update audiences, owner and tenant fields); default: `DEFAULT_ENTITY_ACCESS`
+ *   (admin), no owner, no tenant
  * @returns Field descriptor
  * @throws When the field has no value shape (see {@link resolveFieldValue})
  *
- * @version 0.1.0
+ * @version 0.2.0
  * @since 0.2.5
  * @author AMBROISE PARK Consulting
  */
@@ -796,20 +909,22 @@ export function describeField(
   name: string,
   field: EntityField<FieldType>,
   entityName: string,
-  rowRoles: RowWriteRoles = DEFAULT_ENTITY_ACCESS
+  row: FieldRowRules = DEFAULT_ROW_RULES
 ): FieldDescriptor {
   const write = writeClassOf(name, field);
   const editRule: FieldEditRules = {
-    create: editRuleOf(field, write, 'create', rowRoles),
-    edit: editRuleOf(field, write, 'edit', rowRoles),
+    create: editRuleOf(field, write, 'create', row),
+    edit: editRuleOf(field, write, 'edit', row),
   };
   return {
     value: resolveFieldValue(field, `${entityName}.${name}`),
     required: requirementOf(field),
+    ...(requirementOf(field) === 'conditional' && { conditions: field.conditions }),
     write,
     editRule,
-    editableFor: editableForOf(editRule),
+    editableFor: editableForOf(editRule, row),
     visibleAt: field.visibility,
+    visibleTo: normalizeVisibility(field.visibility),
     ...(field.i18n === true && { companion: i18nFieldName(name) }),
   };
 }
@@ -830,28 +945,47 @@ function declaresStatusRule(entity: AnyEntity): boolean {
 
 /**
  * Access of an entity: `access` over `DEFAULT_ENTITY_ACCESS` (the merge `defineEntity`
- * makes), `ownership.ownerFields`, `access.rowAuth`, the fields the write check covers
- * (`status` too when the entity declares its rule).
+ * makes) as normalized audiences, `ownership.ownerFields`, the tenant field (`scope.field`),
+ * the fields the write check covers (`status` too when the entity declares its rule).
  */
 function describeAccess(
   entity: AnyEntity,
   fieldNames: readonly string[]
 ): EntityAccessDescriptor {
   const access = { ...DEFAULT_ENTITY_ACCESS, ...entity.access };
+  const owners = [...(entity.ownership?.ownerFields ?? [])];
+  const audience = {
+    create: normalizeAudience(access.create, { op: 'create', owners }),
+    read: normalizeAudience(access.read, { op: 'read', owners }),
+    update: normalizeAudience(access.update, { op: 'update', owners }),
+    delete: normalizeAudience(access.delete, { op: 'delete', owners }),
+  };
+  const scope = entity.scope?.field ?? null;
   return {
-    roles: {
-      create: access.create,
-      read: access.read,
-      update: access.update,
-      delete: access.delete,
-    },
-    owners: [...(entity.ownership?.ownerFields ?? [])],
-    rowAuth: access.rowAuth ? { ...access.rowAuth } : null,
+    audience,
+    owners,
+    scope,
     checked: fieldNames.filter(
       (name) => !WRITE_CHECK_EXEMPT.has(name) || (name === 'status' && declaresStatusRule(entity))
     ),
     readWhen: (access.readWhen ?? []).map((condition) => ({ ...condition })),
+    files: fileFolders(audience, owners, scope),
   };
+}
+
+/**
+ * Scope folders of an entity's files (`EntityAccessDescriptor.files`), known before the
+ * row exists: `tenant` for a scoped entity, `owner` when it has owner fields and its create
+ * or update audience has an `owner` rule (the row owner's id, its first owner field).
+ */
+function fileFolders(
+  audience: { readonly create: AudienceRules; readonly update: AudienceRules },
+  owners: readonly string[],
+  scope: string | null
+): UploadFolderScope[] {
+  const ownerWrites =
+    owners.length > 0 && [...audience.create, ...audience.update].some((rule) => rule.owner === true);
+  return [...(scope !== null ? (['tenant'] as const) : []), ...(ownerWrites ? (['owner'] as const) : [])];
 }
 
 /**
@@ -876,8 +1010,8 @@ function mirrorOf(
 
 /**
  * Describes an entity: every field (value, presence, write class, edit rule,
- * editability, visibility, i18n companion, mirror) and its access (roles per operation, owner
- * fields, row rule, fields the write check covers, read conditions). Memoized per entity object (WeakMap): describe the
+ * editability, visibility, i18n companion, mirror) and its access (audience per operation,
+ * owner fields, tenant field, fields the write check covers, read conditions). Memoized per entity object (WeakMap): describe the
  * entity returned by `defineEntity`, never mutate it afterwards.
  *
  * @param entity - Entity definition (merged fields of `defineEntity`)
@@ -890,9 +1024,9 @@ function mirrorOf(
  * const { fields, access } = describeEntity(productEntity);
  * fields.price.value.kind;                 // 'number'
  * fields.createdAt.write;                  // 'never'
- * fields.name.editableFor('user', 'edit'); // true
- * fields.name.editRule.edit;               // { role: 'guest' }
- * access.roles.update;                     // 'admin'
+ * fields.name.editableFor(caller, 'edit'); // true
+ * fields.name.editRule.edit;               // { audience: [{ role: 'guest' }] }
+ * access.audience.update;                  // [{ role: 'admin' }]
  * ```
  *
  * @version 0.1.0
@@ -906,7 +1040,12 @@ export function describeEntity(entity: AnyEntity): EntityDescriptor {
   const access = describeAccess(entity, Object.keys(entity.fields));
   const fields: Record<string, FieldDescriptor> = {};
   for (const [name, field] of Object.entries(entity.fields)) {
-    fields[name] = describeField(name, field, entity.name, access.roles);
+    fields[name] = describeField(name, field, entity.name, {
+      create: access.audience.create,
+      update: access.audience.update,
+      owners: access.owners,
+      scope: access.scope,
+    });
   }
   for (const [name, field] of Object.entries(entity.fields)) {
     if (field.mirror === undefined) continue;
@@ -917,6 +1056,7 @@ export function describeEntity(entity: AnyEntity): EntityDescriptor {
     collection: entity.collection,
     fields,
     access,
+    ...(entity.view !== undefined && { view: entity.view }),
   };
   descriptorCache.set(entity, descriptor);
   return descriptor;

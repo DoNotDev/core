@@ -86,6 +86,7 @@ const LanguageFAB = ({
     languages,
     currentLanguage,
     changeLanguage,
+    preloadIntent,
     isLoading,
     mode,
     otherLanguage,
@@ -122,10 +123,14 @@ const LanguageFAB = ({
 
   const label = ariaLabel || t('common.languageSelector.changeLanguage');
 
+  // 2 languages: pointing at the pill loads the other one ahead (3+: the menu's items do)
   const trigger = (
     <Tag
       interactive
       variant="default"
+      {...(mode === 'toggle' && otherLanguage
+        ? preloadIntent(otherLanguage.id)
+        : undefined)}
       onClick={mode === 'toggle' ? handleToggle : undefined}
       disabled={isLoading}
       className={className}

@@ -14,6 +14,7 @@
 
 import i18next from 'i18next';
 
+import { buildAgentsSection } from './agentAccess.js';
 import { isEntityDefinition } from './entityRecordSeo.js';
 import { formatLlmsTxt } from './llmsTxtFormat.js';
 import { listPublicPages } from './publicPages.js';
@@ -58,12 +59,17 @@ function entityTranslators(language, translations) {
  *   like the CRUD card, in `language`), under the route's `section` or the entity's plural
  *   name; a record without a title gets the site name (`source.name`), the title its page
  *   carries then (`entityRecordSeo`)
+ * - with `agents` (the app's `ai` function has an MCP server, Next + Supabase): a first
+ *   « For AI agents » section, where the MCP server is, how to connect and what a connected
+ *   agent can do, from the function's public summary read at `agentsUrl`
+ *   (`buildAgentsSection`, utils/agentAccess.js)
  *
  * @param {import('../next/index.js').LlmsTxtSource & import('../next/index.js').LlmsTxtContext} source - Build-written source plus the shared helpers
  * @returns {Promise<string>} llms.txt text
  * @throws {Error} When a dynamic route's collection has no entity definition or heading,
  *   a static route of the source has no title (a source not from `getLlmsTxtSource`), no
- *   reader or read schema is given, or the read fails
+ *   reader or read schema is given, or the read fails; with `agents`, when `agentsUrl` is
+ *   missing, the summary cannot be read, or its MCP server is not this site's `/mcp`
  *
  * @example
  * await buildLlmsTxt({ ...SOURCE, trailingSlash, formatTrailingSlash, entities, crud, readSchemas, readRules, deriveEntitySeo });
@@ -80,6 +86,21 @@ export async function buildLlmsTxt(source) {
   const entities = entityByCollection(source.entities);
   let translatorFor;
   const sections = new Map();
+  // For AI agents first: what an agent reading the file looks for
+  let agentsSection = null;
+  if (source.agents) {
+    if (!source.agentsUrl) {
+      throw new Error(
+        '[dndev] llms.txt: source has agents texts but no agentsUrl (the generated route passes agentsSummaryUrl).'
+      );
+    }
+    agentsSection = await buildAgentsSection({
+      texts: source.agents,
+      baseUrl: source.baseUrl,
+      language: source.language,
+      summaryUrl: source.agentsUrl,
+    });
+  }
   const sectionFor = (heading) => {
     let section = sections.get(heading);
     if (!section) {
@@ -152,6 +173,6 @@ export async function buildLlmsTxt(source) {
   return formatLlmsTxt({
     name: source.name,
     ...(source.summary && { summary: source.summary }),
-    sections: [...sections.values()],
+    sections: [...(agentsSection ? [agentsSection] : []), ...sections.values()],
   });
 }

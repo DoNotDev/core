@@ -7,7 +7,7 @@
     "characterCount": "{{count}}/{{max}}",
     "newMessage": "{{title}}: {{text}}",
     "typePlaceholder": "메시지를 입력하세요",
-    "typeClosed": "위에서 답변을 선택하세요",
+    "typeClosed": "답변을 선택하세요",
     "send": "보내기",
     "dismissTeaser": "닫기",
     "transcript": {
@@ -21,6 +21,10 @@
     },
     "unread_other": "새 메시지 {{count}}개",
     "typingLimit": "이 대화의 메시지 한도에 도달했습니다. 버튼을 사용하거나 새 대화를 시작하세요.",
+    "unavailable": {
+      "text": "지금은 어시스턴트를 사용할 수 없습니다.",
+      "retry": "다시 시도"
+    },
     "handoff": {
       "subject": "어시스턴트를 통한 문의",
       "body": "안녕하세요.\n\n\n\n대화 참조 번호: {{ref}}"
@@ -63,6 +67,7 @@
       "no": "아니요",
       "confirm": "확인",
       "skip": "건너뛰기",
+      "optional": "선택 사항",
       "cancel": "취소",
       "submit": "보내기",
       "summary": "입력하신 답변이에요. 확인한 후 보내 주세요:"
@@ -73,28 +78,28 @@
       "pattern": "예상한 답변과 일치하지 않아요.",
       "range": "허용된 범위를 벗어난 숫자예요.",
       "length": "답변이 너무 짧거나 너무 길어요.",
-      "option": "아래 답변 중 하나를 골라 주세요."
+      "option": "아래 답변 중 하나를 골라 주세요.",
+      "file": "이 파일은 사용할 수 없습니다. 형식과 크기를 확인해 주세요."
     },
     "error": {
       "forbidden": "여기서는 더 이상 도와드릴 수 없습니다.",
       "in-progress": "요청을 아직 처리하고 있어요. 잠시만 기다려 주세요.",
       "key-reused": "이 요청은 이미 다른 답변으로 보내졌어요. 처음부터 다시 시작해 주세요.",
       "network": "잠시만요: 1분 후에 다시 시도해 주세요.",
-      "server": "여기서는 더 이상 도와드릴 수 없습니다.",
+      "server": "기술적인 문제로 답변을 드릴 수 없습니다. 다시 시도하시거나 문의해 주세요.",
       "invalid-limit": "이해하기 어려워요. 대신 저희에게 문의하실 수 있어요."
+    },
+    "files": {
+      "camera": "사진 찍기",
+      "attach": "파일 첨부"
     }
   },
   "chatbotAdmin": {
-    "error": "불러올 수 없습니다.",
-    "retry": "다시 시도",
     "empty": "표시할 내용이 없습니다.",
     "more": "더 불러오기",
     "show": "표시",
     "done": "완료되었습니다.",
     "failed": "처리하지 못했습니다. 다시 시도하세요.",
-    "pages": {
-      "editor": "어시스턴트 편집기"
-    },
     "unavailable": {
       "feature": "어시스턴트",
       "description": "이 앱에는 어시스턴트가 설치되어 있지 않습니다."
@@ -102,11 +107,359 @@
     "notConfigured": {
       "title": "구성된 어시스턴트가 없습니다",
       "description": "앱의 ai 함수가 응답하지 않습니다. 이 화면을 사용하려면 앱의 함수를 배포하세요(dndev deploy)."
-    }
+    },
+    "console": {
+      "nav": "어시스턴트 섹션",
+      "empty": "사용할 수 있는 어시스턴트 섹션이 없습니다.",
+      "sections": {
+        "overview": "개요",
+        "inbox": "받은편지함",
+        "script": "흐름",
+        "texts": "텍스트",
+        "capabilities": "기능",
+        "history": "기록",
+        "test": "테스트"
+      },
+      "descriptions": {
+        "overview": "기간 동안 어시스턴트의 성과와 답하지 못한 질문.",
+        "inbox": "방문자가 본 그대로의 대화, 그 신고, 승인 대기 중인 요청.",
+        "script": "방문자가 처음 보는 것과 각 버튼이 이어지는 곳.",
+        "texts": "어시스턴트와 API의 모든 문구: 기본값과 직접 바꾼 값.",
+        "capabilities": "어시스턴트와 API가 할 수 있는 일, 대상, 켜짐 여부.",
+        "history": "게시된 각 버전: 무엇을 바꾸는지, 그리고 초안으로 복원.",
+        "test": "초안 또는 게시된 설정으로 방문자처럼 어시스턴트를 사용해 보고, 각 턴이 무엇을 했는지 확인하세요."
+      },
+      "period": {
+        "label": "기간",
+        "days": "최근 {{days}}일"
+      },
+      "none": "—",
+      "everyone": "모두",
+      "open": "열기",
+      "cancel": "취소",
+      "discard": "버리기",
+      "refresh": "새로고침",
+      "saveDraft": "초안에 저장",
+      "saved": "초안에 저장했습니다. 적용하려면 게시하세요.",
+      "saveFailed": "저장하지 못했습니다. 다시 시도하세요.",
+      "saveRefused": "저장하지 못했습니다:",
+      "draft": {
+        "pending": "초안",
+        "live": "게시됨",
+        "clean": "초안이 게시된 버전과 같습니다.",
+        "parts": {
+          "texts": "텍스트: {{count}}",
+          "capabilities": "기능: {{count}}",
+          "approval": "승인: {{count}}",
+          "welcome": "환영 버튼: {{count}}",
+          "scope": "범위 밖 버튼",
+          "retention": "보관 기간"
+        },
+        "publishedAt": "마지막 게시: {{date}}",
+        "neverPublished": "게시한 적 없음: 방문자에게는 코드의 설정이 적용됩니다.",
+        "publish": "게시",
+        "publishing": "게시 중…",
+        "published": "게시했습니다: 이제 방문자에게 이 설정이 적용됩니다.",
+        "refused": "게시가 거부되었습니다. 먼저 다음을 고치세요:",
+        "confirmTitle": "초안을 게시할까요?",
+        "confirmText": "방문자와 API 클라이언트가 초안의 텍스트, 버튼, 스위치, 승인을 바로 받습니다.",
+        "note": "무엇이 바뀌었나요?",
+        "notePlaceholder": "예: 반품 FAQ 추가, 환불은 승인 필요",
+        "noteHint": "기록에 표시됩니다. 최대 {{max}}자.",
+        "noteMissing": "게시하기 전에 무엇이 바뀌었는지 적어 주세요.",
+        "publishFailed": "게시하지 못했습니다. 초안은 그대로 있습니다. 다시 시도하세요.",
+        "settings": "어시스턴트 설정"
+      },
+      "texts": {
+        "search": "키와 텍스트 검색",
+        "language": "언어",
+        "show": "표시",
+        "filters": {
+          "all": "모든 텍스트",
+          "overridden": "변경됨",
+          "missing": "{{language}}에 없음",
+          "anyCapability": "모든 기능"
+        },
+        "columns": {
+          "key": "키",
+          "usedBy": "사용 기능",
+          "reference": "참조 ({{language}})",
+          "text": "텍스트"
+        },
+        "missing": "이 언어에는 없음",
+        "orphan": "알 수 없는 키",
+        "overridden": "변경됨",
+        "unpublished": "게시 안 됨",
+        "reset": "기본값으로 되돌리기",
+        "defaultIs": "기본값: {{text}}",
+        "noDefault": "이 언어에는 기본값이 없습니다: 방문자는 대체 언어를 봅니다.",
+        "publishedIs": "게시됨: {{text}}",
+        "unknownKey": "이 키를 가진 텍스트가 없습니다.",
+        "pending": "저장하지 않은 변경: {{count}}",
+        "empty": "조건에 맞는 텍스트가 없습니다."
+      },
+      "script": {
+        "outline": "흐름",
+        "select": "흐름에서 단계를 선택하면 보고 바꿀 수 있습니다.",
+        "welcome": "환영: {{id}}",
+        "scope": "범위 밖 버튼",
+        "scopeHint": "어시스턴트가 질문을 이해하지 못하거나 범위 밖이라고 판단할 때 보여주는 버튼.",
+        "cards": "카드 버튼",
+        "cardsHint": "표의 각 카드에 있는 버튼과 버튼이 가져오는 카드 필드입니다. 앱 코드에서 정의됩니다.",
+        "table": "표",
+        "cardField": "{{argument}} ← {{field}}",
+        "cardEdit": "이 버튼은 앱 코드에서 정의됩니다. 개발자가 변경합니다.",
+        "entries": "안내 답변",
+        "entriesHint": "안내 답변은 버튼이나 입력한 질문에 답합니다. 여기서 추가, 수정, 삭제하세요. 답변의 버튼은 답변과 함께 수정합니다.",
+        "repeated": "위에 표시됨",
+        "when": "표시 조건",
+        "audiences": "대상",
+        "undecided": "대상일 수 있음",
+        "message": "메시지",
+        "buttons": "버튼",
+        "noButtons": "버튼이 없습니다.",
+        "layer": {
+          "code": "코드의 버튼",
+          "draft": "초안에서 변경됨"
+        },
+        "add": "버튼 추가",
+        "entryTarget": "안내 답변: {{question}}",
+        "leadsTo": "이동: {{target}}",
+        "up": "{{label}} 위로",
+        "down": "{{label}} 아래로",
+        "remove": "{{label}} 삭제",
+        "save": "버튼 저장",
+        "useCode": "코드의 버튼 사용",
+        "broken": {
+          "capability": "알 수 없는 기능",
+          "api": "API 전용",
+          "entry": "없는 답변"
+        },
+        "target": "이동",
+        "problem": "문제",
+        "editList": "목록 수정",
+        "label": "레이블",
+        "key": "키",
+        "source": "출처",
+        "sources": {
+          "app": "앱 코드",
+          "editor": "여기서 작성",
+          "crawl": "사이트 페이지"
+        },
+        "languages": "언어",
+        "openEntry": "답변 열기",
+        "entryEdit": {
+          "app": "이 답변은 앱 코드에서 옵니다. 개발자가 바꿉니다.",
+          "editor": "버튼은 여기서, 질문과 답변은 아래 안내 답변에서 수정하세요.",
+          "crawl": "이 답변은 사이트 페이지에서 읽어 옵니다. 페이지를 바꾼 뒤 답변을 새로고침하세요."
+        },
+        "checks": {
+          "clean": "흐름에 문제가 없습니다.",
+          "count_other": "수정할 항목 {{count}}개",
+          "broken": {
+            "capability": "버튼이 앱에 없는 {{name}}(으)로 이어집니다.",
+            "api": "버튼이 {{name}}(으)로 이어지지만, 이는 API와 MCP만 호출할 수 있으며 채팅에서는 사용할 수 없습니다.",
+            "entry": "버튼이 존재하지 않는 안내 답변을 엽니다 ({{entry}})."
+          },
+          "unknownWelcome": {
+            "draft": "초안이 코드에 더 이상 없는 환영 {{id}}을(를) 바꿉니다.",
+            "published": "게시된 설정이 코드에 더 이상 없는 환영 {{id}}을(를) 바꿉니다."
+          },
+          "show": "보기",
+          "removeOverride": "이 변경 삭제"
+        },
+        "entryLive": "안내 답변에는 초안이 없습니다. 저장한 버튼은 바로 적용됩니다."
+      },
+      "capabilities": {
+        "columns": {
+          "capability": "기능",
+          "audiences": "대상",
+          "kind": "종류",
+          "use": "호출",
+          "where": "위치",
+          "enabled": "켜짐",
+          "approval": "승인",
+          "table": "테이블"
+        },
+        "kind": {
+          "read": "읽기",
+          "write": "쓰기",
+          "destructive": "파괴적",
+          "browser": "브라우저에서",
+          "api": "API 전용",
+          "openWorld": "외부"
+        },
+        "errors": "오류: {{count}}",
+        "on": "켜짐",
+        "off": "꺼짐",
+        "publishedIs": "게시됨: {{state}}",
+        "toggle": "{{title}}: {{state}}",
+        "open": "{{title}} 상세 보기",
+        "approvalOf": "{{title}} 승인",
+        "approval": {
+          "auto": "자동",
+          "manual": "수동",
+          "none": "승인 단계 없음"
+        },
+        "detail": {
+          "forWhom": "대상",
+          "whereSet": "설정된 위치",
+          "whereSetText": "앱의 AI 정의(기능 \"{{name}}\")에서 다음 규칙으로 설정됩니다:",
+          "whereSetChange": "변경하려면 코드를 수정해야 합니다. 개발자에게 요청한 뒤 다시 배포하세요.",
+          "technical": "기술 세부 정보(통합 담당자용)",
+          "name": "MCP 도구",
+          "path": "HTTP API",
+          "dependsOn": "조건",
+          "editTexts": "텍스트 수정",
+          "input": "입력",
+          "output": "출력"
+        },
+        "approvalSource": {
+          "code": "코드 설정",
+          "editor": "여기서 설정"
+        },
+        "useCode": "코드의 모드 사용 ({{mode}})",
+        "approvalPublished": {
+          "code": "{{mode}}, 코드 설정",
+          "editor": "{{mode}}, 여기서 설정"
+        },
+        "groups": {
+          "tables": "테이블",
+          "actions": "작업",
+          "conversation": "대화"
+        },
+        "channel": {
+          "button": "버튼",
+          "chat": "채팅",
+          "api": "API"
+        },
+        "verbs": {
+          "browse": "둘러보기",
+          "search": "검색",
+          "get": "조회",
+          "update": "수정"
+        }
+      },
+      "overview": {
+        "kpis": {
+          "conversations": "대화",
+          "calls": "실행된 작업",
+          "errors": "오류",
+          "downRate": "👎 비율",
+          "openReports": "열린 신고"
+        },
+        "percent": "{{value}}%",
+        "trend": {
+          "percent": "{{value}}%",
+          "points": "{{value}}%p",
+          "count": "{{value}}",
+          "flat": "변동 없음",
+          "tooltip": "같은 길이의 이전 기간과 비교"
+        },
+        "unansweredHelp": "방문자가 입력했지만 어시스턴트가 이해하지 못했거나 주제를 벗어났다고 본 내용, 많은 순.",
+        "allAnswered": "기간 동안 모든 질문에 답했습니다.",
+        "fix": "해결",
+        "editReplies": "응답 편집",
+        "editScope": "버튼 편집",
+        "repliesShort": "응답",
+        "buttonsShort": "버튼",
+        "openConversation": "대화 열기",
+        "topCapabilities": "가장 많이 쓰인 작업",
+        "allCapabilities": "모든 기능",
+        "noCalls": "기간 동안 실행된 작업이 없습니다.",
+        "hide": "숨기기",
+        "addLesson": "레슨 추가",
+        "lessonShort": "레슨"
+      },
+      "inbox": {
+        "any": "전체",
+        "reported": {
+          "yes": "신고 있음",
+          "no": "신고 없음"
+        },
+        "clear": "필터 지우기",
+        "empty": "일치하는 대화가 없습니다.",
+        "signedIn": "로그인함",
+        "ratings": "👍 {{up}} · 👎 {{down}}",
+        "startedAt": "시작: {{date}}",
+        "improve": "이 답변 개선",
+        "repliedAt": "답변: {{date}}",
+        "send": "답장 보내기",
+        "requested": "요청: {{date}} · 만료: {{expires}}",
+        "approveConfirm": "요청대로 '{{action}}'을(를) 실행할까요?",
+        "refuseConfirm": "'{{action}}'을(를) 거부할까요? 실행되지 않습니다.",
+        "waiting": "승인 대기: {{count}}"
+      },
+      "history": {
+        "empty": "아직 게시된 것이 없습니다.",
+        "pick": "버전을 선택하면 바뀌는 내용을 볼 수 있습니다.",
+        "comparedWith": "{{date}}에 게시된 설정과 비교.",
+        "comparedWithCode": "현재 게시된 설정이 없어 코드의 설정과 비교합니다.",
+        "same": "현재 게시된 설정과 같습니다.",
+        "parts": {
+          "texts": "변경된 텍스트",
+          "welcome": "환영 버튼",
+          "scope": "이해하지 못할 때의 버튼",
+          "capabilities": "작업 켜기/끄기",
+          "approval": "승인",
+          "retention": "대화 보관"
+        },
+        "item": "항목",
+        "now": "현재",
+        "version": "이 버전",
+        "noOverride": "변경 없음(기본 텍스트)",
+        "codeButtons": "코드의 버튼",
+        "on": "켜짐",
+        "off": "꺼짐",
+        "keptForever": "삭제할 때까지 보관",
+        "days": "{{days}}일",
+        "restoreHelp": "이 버전을 초안에 복사합니다. 게시하기 전까지 방문자에게는 아무것도 바뀌지 않습니다. 확인란을 선택하지 않으면 초안의 승인 방식은 그대로 유지되므로, 복원이 수동 승인을 저절로 자동으로 되돌리지 않습니다.",
+        "restore": "초안으로 복원",
+        "confirm": "초안의 승인 방식은 유지하고 이 버전으로 초안을 바꿀까요?",
+        "confirmWithApproval": "승인 방식까지 포함해 이 버전으로 초안을 바꿀까요?",
+        "restored": "초안으로 복원했습니다. 적용하려면 게시하세요.",
+        "approvalDiffers": "초안에 이 버전과 다른 승인 방식이 남아 있습니다. '승인 방식도 복원'을 선택하고 다시 복원하면 되돌릴 수 있습니다.",
+        "codeApproval": "코드의 모드"
+      },
+      "test": {
+        "persona": "다음으로 보기",
+        "self": "나",
+        "settings": "테스트할 설정",
+        "restart": "새 대화",
+        "hint": "테스트 대화: 쓰기와 이메일은 실행되지 않으며, 통계와 받은편지함에 포함되지 않고, 내 채팅에도 영향을 주지 않습니다.",
+        "debug": "각 턴이 한 일",
+        "empty": "각 턴이 최신순으로 여기에 표시됩니다.",
+        "kind": {
+          "open": "시작",
+          "route": "입력한 텍스트",
+          "call": "작업",
+          "browser": "브라우저 버튼"
+        },
+        "welcome": "표시된 환영 메시지",
+        "pick": "라우터의 선택",
+        "pickNone": "선택 없음",
+        "confidence": "{{target}} ({{percent}}%)",
+        "candidates": "후보",
+        "texts": "사용된 텍스트",
+        "textsShow": "모두 보기 ({{count}})",
+        "gates": "규칙: {{total}}개 중 {{count}}개 허용",
+        "gate": {
+          "allowed": "허용",
+          "off": "꺼짐",
+          "denied": "거부"
+        },
+        "blocked": "차단됨: 테스트에서는 쓰기가 실행되지 않습니다. 실행되었을 호출입니다.",
+        "browser": "실행 안 됨: 테스트에서는 브라우저 버튼이 여기에만 표시됩니다.",
+        "denied": "앱의 테스터만 테스트 모드를 사용할 수 있습니다.",
+        "noAnswer": "응답한 서버가 없습니다.",
+        "failed": "요청이 실패했습니다({{code}})."
+      }
+    },
+    "capabilityList": "어시스턴트 기능"
   },
   "capability": {
     "router": {
-      "clarify": "죄송합니다. 이해하지 못했습니다. 다시 말씀해 주시겠습니까?",
+      "gibberish": "소통 중에 문제가 있었던 것 같습니다. 이 내용을 이해할 수 없습니다.",
       "offtopic": "이 사이트와 서비스에 관해서만 도와드릴 수 있습니다.",
       "abuse": "정중한 대화를 부탁드립니다.",
       "blocked": "이 대화는 현재 종료되었습니다.",
@@ -153,15 +506,82 @@
       "title": "알맞은 것 찾기",
       "description": "찾는 것을 설명하고 추천을 받음 (“건성 피부용 제품”, “어머니께 드릴 선물”)",
       "input": {
+        "table": {
+          "title": "테이블"
+        },
         "text": {
           "title": "무엇을 찾으십니까?"
         }
       },
-      "empty": "설명하신 내용에 맞는 항목을 찾지 못했습니다."
+      "empty": "설명하신 내용에 맞는 항목을 찾지 못했습니다.",
+      "found": "가장 잘 맞는 항목을 관련도순으로 보여 드립니다."
     },
-    "orders": {
-      "title": "내 주문",
-      "description": "본인의 주문 또는 주문 상태에 관한 질문 (“제 주문은 어디에 있습니까?”, “발송되었습니까?”)"
+    "browse": {
+      "title": "행 목록",
+      "description": "테이블의 행을 필드로 필터링하고 정렬하여 페이지별로 보여줍니다.",
+      "input": {
+        "table": {
+          "title": "테이블"
+        },
+        "where": {
+          "title": "필터",
+          "description": "모든 행이 충족해야 하는 조건",
+          "fields": {
+            "field": {
+              "title": "필드"
+            },
+            "op": {
+              "title": "비교"
+            },
+            "value": {
+              "title": "값",
+              "description": "“in”에는 값 목록"
+            }
+          }
+        },
+        "orderBy": {
+          "title": "정렬 기준"
+        },
+        "direction": {
+          "title": "순서",
+          "options": {
+            "asc": "오름차순",
+            "desc": "내림차순"
+          }
+        }
+      },
+      "found": "찾은 결과입니다.",
+      "empty": "표시할 항목이 없습니다."
+    },
+    "get": {
+      "title": "행 읽기",
+      "description": "테이블의 행 하나를 ID로 읽습니다. 볼 수 있는 모든 필드를 포함합니다.",
+      "input": {
+        "table": {
+          "title": "테이블"
+        },
+        "id": {
+          "title": "ID",
+          "description": "행의 ID"
+        }
+      }
+    },
+    "update": {
+      "title": "행 편집",
+      "description": "테이블의 행 하나의 필드를 ID로 변경합니다.",
+      "input": {
+        "table": {
+          "title": "테이블"
+        },
+        "id": {
+          "title": "ID",
+          "description": "행의 ID"
+        },
+        "fields": {
+          "title": "변경 사항",
+          "description": "변경할 필드와 새 값"
+        }
+      }
     },
     "contact": {
       "title": "문의하기",
@@ -178,20 +598,39 @@
     },
     "problem": {
       "title": "문제 신고",
-      "description": "저희에게서 구매한 상품, 제품 또는 서비스의 문제 신고 (“택배가 파손된 채 도착했습니다”, “상품이 하나 빠졌습니다”)",
+      "description": "저희에게서 구매한 상품, 제품 또는 서비스의 문제 신고 (“문제가 있습니다”, “택배를 받지 못했습니다”, “택배가 파손된 채 도착했습니다”, “상품이 하나 빠졌습니다”, “다른 상품이 왔습니다”)",
       "done": "감사합니다. 신고가 전송되었습니다. 곧 연락드리겠습니다.",
       "none": "신고할 구매 내역을 찾을 수 없습니다. 문의해 주십시오.",
       "unknown": "이 구매 내역은 선택할 수 없습니다.",
+      "unknownItem": "이 상품은 선택할 수 없습니다.",
+      "textRequired": "문제를 간단히 설명해 주세요.",
       "ask": {
         "purchase": "어떤 구매에 관한 것입니까?",
         "guest": "주문 번호와 구매 시 사용한 이메일을 알려 주십시오."
       },
       "input": {
+        "purchase": {
+          "title": "구매"
+        },
+        "reason": {
+          "title": "어떤 문제인가요?",
+          "options": {
+            "delivery": "미배송 또는 배송 지연",
+            "missing": "상품 누락",
+            "damaged": "상품 파손",
+            "wrongItem": "잘못된 상품",
+            "return": "상품 반품",
+            "other": "기타"
+          }
+        },
+        "items": {
+          "title": "어떤 상품에 문제가 있나요?"
+        },
         "text": {
           "title": "무슨 일이 있었습니까?"
         },
-        "purchase": {
-          "title": "구매"
+        "photos": {
+          "title": "사진 추가"
         },
         "orderNumber": {
           "title": "주문 번호"
@@ -200,6 +639,9 @@
           "title": "구매 시 사용한 이메일"
         }
       }
+    },
+    "files": {
+      "failed": "파일을 보내지 못했습니다. 다시 시도해 주세요."
     },
     "bug": {
       "title": "버그 신고",
@@ -216,10 +658,6 @@
           "title": "앱 버전"
         }
       }
-    },
-    "taskStatus": {
-      "title": "요청 상태",
-      "unknown": "이 요청을 찾을 수 없습니다."
     },
     "approve": {
       "title": "승인",
@@ -271,8 +709,11 @@
         "text": "메시지",
         "email": "이메일",
         "purchase": "구매",
+        "items": "상품",
         "page": "페이지",
-        "appVersion": "앱 버전"
+        "appVersion": "앱 버전",
+        "reason": "사유",
+        "photos": "사진"
       }
     },
     "reports": {
@@ -347,6 +788,11 @@
     },
     "approvals": {
       "title": "승인 대기 요청",
+      "input": {
+        "contextId": {
+          "title": "대화"
+        }
+      },
       "output": {
         "tasks": {
           "title": "요청",
@@ -385,11 +831,37 @@
     "conversations": {
       "title": "대화 목록",
       "input": {
+        "from": {
+          "title": "시작"
+        },
+        "to": {
+          "title": "종료"
+        },
         "rating": {
           "title": "평가",
           "options": {
+            "up": "높은 평가",
             "down": "낮은 평가"
           }
+        },
+        "capability": {
+          "title": "작업"
+        },
+        "outcome": {
+          "title": "처리 결과",
+          "options": {
+            "gibberish": "이해 불가",
+            "offtopic": "주제 이탈",
+            "abuse": "악용",
+            "blocked": "차단됨",
+            "unavailable": "사용 불가"
+          }
+        },
+        "reported": {
+          "title": "신고 있음"
+        },
+        "search": {
+          "title": "검색"
         }
       },
       "output": {
@@ -419,10 +891,14 @@
             },
             "ratingsDown": {
               "title": "싫어요"
+            },
+            "reports": {
+              "title": "신고"
             }
           }
         }
-      }
+      },
+      "range": "시작일이 종료일보다 늦습니다."
     },
     "conversation": {
       "title": "대화",
@@ -460,7 +936,7 @@
             "outcome": {
               "title": "처리 결과",
               "options": {
-                "clarify": "불분명",
+                "gibberish": "이해 불가",
                 "offtopic": "주제 이탈",
                 "abuse": "악용",
                 "blocked": "차단됨",
@@ -496,6 +972,85 @@
             },
             "language": {
               "title": "언어"
+            },
+            "message": {
+              "title": "보낸 그대로의 답변"
+            }
+          }
+        },
+        "reports": {
+          "title": "신고",
+          "fields": {
+            "reportId": {
+              "title": "신고"
+            },
+            "kind": {
+              "title": "유형",
+              "options": {
+                "contact": "문의 양식",
+                "problem": "문제",
+                "bug": "버그"
+              }
+            },
+            "status": {
+              "title": "상태",
+              "options": {
+                "open": "열림",
+                "replied": "답변 완료"
+              }
+            },
+            "createdAt": {
+              "title": "접수 일시"
+            },
+            "contextId": {
+              "title": "대화"
+            },
+            "sub": {
+              "title": "계정"
+            },
+            "language": {
+              "title": "언어"
+            },
+            "email": {
+              "title": "이메일"
+            },
+            "text": {
+              "title": "메시지"
+            },
+            "purchase": {
+              "title": "구매"
+            },
+            "page": {
+              "title": "페이지"
+            },
+            "appVersion": {
+              "title": "앱 버전"
+            },
+            "reply": {
+              "title": "답변"
+            },
+            "repliedAt": {
+              "title": "답변 완료"
+            }
+          }
+        },
+        "capabilities": {
+          "title": "작업",
+          "fields": {
+            "name": {
+              "title": "이름"
+            },
+            "title": {
+              "title": "제목"
+            },
+            "done": {
+              "title": "완료 시 메시지"
+            },
+            "browser": {
+              "title": "페이지에서 실행"
+            },
+            "readOnly": {
+              "title": "읽기 전용"
             }
           }
         }
@@ -547,7 +1102,7 @@
             "outcome": {
               "title": "처리 결과",
               "options": {
-                "clarify": "불분명",
+                "gibberish": "이해 불가",
                 "offtopic": "주제 이탈",
                 "abuse": "악용",
                 "blocked": "차단됨",
@@ -558,6 +1113,64 @@
               "title": "건수"
             }
           }
+        },
+        "until": {
+          "title": "종료일"
+        },
+        "errors": {
+          "title": "오류"
+        },
+        "openReports": {
+          "title": "미처리 신고"
+        },
+        "previous": {
+          "title": "이전 기간",
+          "fields": {
+            "since": {
+              "title": "시작일"
+            },
+            "until": {
+              "title": "종료일"
+            },
+            "conversations": {
+              "title": "대화 목록"
+            },
+            "calls": {
+              "title": "실행된 작업"
+            },
+            "routes": {
+              "title": "직접 입력한 메시지"
+            },
+            "errors": {
+              "title": "오류"
+            },
+            "ratingsUp": {
+              "title": "좋아요"
+            },
+            "ratingsDown": {
+              "title": "싫어요"
+            }
+          }
+        },
+        "unanswered": {
+          "title": "답변하지 못한 질문",
+          "fields": {
+            "text": {
+              "title": "질문"
+            },
+            "count": {
+              "title": "건수"
+            },
+            "lastAt": {
+              "title": "마지막 질문 시각"
+            },
+            "contextId": {
+              "title": "대화"
+            },
+            "language": {
+              "title": "언어"
+            }
+          }
         }
       }
     },
@@ -566,6 +1179,9 @@
       "input": {
         "language": {
           "title": "언어"
+        },
+        "key": {
+          "title": "키"
         }
       },
       "output": {
@@ -616,46 +1232,6 @@
         }
       }
     },
-    "faqEntrySave": {
-      "title": "FAQ 항목 저장",
-      "fed": "이 항목은 앱 또는 사이트에서 가져온 것입니다. 해당 위치에서 수정하세요.",
-      "input": {
-        "language": {
-          "title": "언어"
-        },
-        "key": {
-          "title": "키"
-        },
-        "question": {
-          "title": "질문"
-        },
-        "answer": {
-          "title": "답변"
-        },
-        "permission": {
-          "title": "권한"
-        },
-        "actions": {
-          "title": "후속 버튼",
-          "fields": {
-            "name": {
-              "title": "작업"
-            },
-            "arguments": {
-              "title": "인수"
-            },
-            "title": {
-              "title": "라벨"
-            }
-          }
-        }
-      },
-      "output": {
-        "saved": {
-          "title": "저장됨"
-        }
-      }
-    },
     "faqEntryDelete": {
       "title": "FAQ 항목 삭제",
       "unknown": "이 키를 가진 편집기 항목이 없습니다.",
@@ -670,6 +1246,22 @@
       "output": {
         "deleted": {
           "title": "삭제됨"
+        }
+      }
+    },
+    "unansweredHandled": {
+      "title": "답변하지 못한 질문을 처리됨으로 표시",
+      "input": {
+        "text": {
+          "title": "질문"
+        },
+        "language": {
+          "title": "언어"
+        }
+      },
+      "output": {
+        "handled": {
+          "title": "처리됨으로 표시한 메시지"
         }
       }
     },
@@ -694,6 +1286,34 @@
             },
             "retentionDays": {
               "title": "대화 보관 기간(일)"
+            },
+            "welcome": {
+              "title": "환영 버튼",
+              "fields": {
+                "name": {
+                  "title": "작업"
+                },
+                "arguments": {
+                  "title": "인수"
+                },
+                "title": {
+                  "title": "라벨"
+                }
+              }
+            },
+            "scope": {
+              "title": "이해하지 못했을 때의 버튼",
+              "fields": {
+                "name": {
+                  "title": "작업"
+                },
+                "arguments": {
+                  "title": "인수"
+                },
+                "title": {
+                  "title": "라벨"
+                }
+              }
             }
           }
         },
@@ -715,6 +1335,34 @@
             },
             "retentionDays": {
               "title": "대화 보관 기간(일)"
+            },
+            "welcome": {
+              "title": "환영 버튼",
+              "fields": {
+                "name": {
+                  "title": "작업"
+                },
+                "arguments": {
+                  "title": "인수"
+                },
+                "title": {
+                  "title": "라벨"
+                }
+              }
+            },
+            "scope": {
+              "title": "이해하지 못했을 때의 버튼",
+              "fields": {
+                "name": {
+                  "title": "작업"
+                },
+                "arguments": {
+                  "title": "인수"
+                },
+                "title": {
+                  "title": "라벨"
+                }
+              }
             }
           }
         },
@@ -726,18 +1374,73 @@
     "botSettingsSave": {
       "title": "봇 설정 초안 저장",
       "input": {
-        "disabled": {
-          "title": "꺼진 작업"
-        },
-        "approval": {
-          "title": "작업별 승인",
-          "options": {
-            "auto": "자동",
-            "manual": "수동"
+        "textEdits": {
+          "title": "텍스트 변경",
+          "fields": {
+            "language": {
+              "title": "언어"
+            },
+            "key": {
+              "title": "키"
+            },
+            "text": {
+              "title": "텍스트"
+            }
           }
         },
-        "texts": {
-          "title": "재정의한 텍스트"
+        "welcomeEdit": {
+          "title": "환영 버튼 변경",
+          "fields": {
+            "id": {
+              "title": "환영 메시지"
+            },
+            "actions": {
+              "title": "버튼",
+              "fields": {
+                "name": {
+                  "title": "작업"
+                },
+                "arguments": {
+                  "title": "인수"
+                },
+                "title": {
+                  "title": "라벨"
+                }
+              }
+            }
+          }
+        },
+        "capabilityEdits": {
+          "title": "작업 변경",
+          "fields": {
+            "name": {
+              "title": "작업"
+            },
+            "enabled": {
+              "title": "켜짐"
+            },
+            "approval": {
+              "title": "승인",
+              "options": {
+                "auto": "자동",
+                "manual": "수동"
+              }
+            }
+          }
+        },
+        "scope": {
+          "title": "이해하지 못했을 때의 버튼",
+          "fields": {
+            "name": {
+              "title": "작업"
+            },
+            "arguments": {
+              "title": "인수"
+            },
+            "title": {
+              "title": "라벨"
+            }
+          }
         },
         "retentionDays": {
           "title": "대화 보관 기간(일)"
@@ -747,13 +1450,701 @@
         "saved": {
           "title": "저장됨"
         }
-      }
+      },
+      "agentApproval": "「{{name}}」은(는) 수동 승인입니다. 자동으로 바꿀 수 있는 것은 사람뿐입니다."
     },
     "botSettingsPublish": {
       "title": "봇 설정 게시",
       "output": {
         "publishedAt": {
           "title": "게시일"
+        },
+        "versionId": {
+          "title": "버전"
+        }
+      },
+      "unknownText": "「{{key}}」 키를 가진 텍스트가 없습니다({{language}}). 표시될 일이 없습니다.",
+      "unknownWelcome": "ID가 「{{id}}」인 환영 메시지가 없습니다.",
+      "unknownCapability": "버튼이 「{{name}}」(으)로 연결되지만, 이는 봇의 작업이 아닙니다.",
+      "apiCapability": "버튼이 「{{name}}」(으)로 연결되지만, 이는 API와 MCP만 호출할 수 있으며 채팅에서는 사용할 수 없습니다.",
+      "unknownEntry": "버튼이 FAQ 항목 「{{entry}}」(으)로 연결되지만, 이 항목은 없습니다.",
+      "noEntry": "FAQ 버튼에 항목이 지정되어 있지 않습니다.",
+      "noApproval": "\"{{name}}\"은(는) 수동으로 승인할 수 없습니다. 이 작업에는 승인 단계가 없습니다.",
+      "input": {
+        "note": {
+          "title": "무엇이 바뀌었나요?"
+        }
+      }
+    },
+    "botVersions": {
+      "title": "게시된 버전",
+      "output": {
+        "versions": {
+          "title": "버전",
+          "fields": {
+            "versionId": {
+              "title": "버전"
+            },
+            "note": {
+              "title": "메모"
+            },
+            "author": {
+              "title": "게시자"
+            },
+            "publishedAt": {
+              "title": "게시일"
+            }
+          }
+        }
+      }
+    },
+    "botVersion": {
+      "title": "게시된 버전",
+      "unknown": "이 ID의 게시된 버전이 없습니다.",
+      "input": {
+        "versionId": {
+          "title": "버전"
+        }
+      },
+      "output": {
+        "versionId": {
+          "title": "버전"
+        },
+        "note": {
+          "title": "메모"
+        },
+        "author": {
+          "title": "게시자"
+        },
+        "publishedAt": {
+          "title": "게시일"
+        },
+        "settings": {
+          "title": "이 버전의 설정",
+          "fields": {
+            "disabled": {
+              "title": "꺼진 작업"
+            },
+            "approval": {
+              "title": "작업별 승인",
+              "options": {
+                "auto": "자동",
+                "manual": "수동"
+              }
+            },
+            "texts": {
+              "title": "재정의한 텍스트"
+            },
+            "retentionDays": {
+              "title": "대화 보관 기간(일)"
+            },
+            "welcome": {
+              "title": "환영 버튼",
+              "fields": {
+                "name": {
+                  "title": "작업"
+                },
+                "arguments": {
+                  "title": "인수"
+                },
+                "title": {
+                  "title": "라벨"
+                }
+              }
+            },
+            "scope": {
+              "title": "이해하지 못했을 때의 버튼",
+              "fields": {
+                "name": {
+                  "title": "작업"
+                },
+                "arguments": {
+                  "title": "인수"
+                },
+                "title": {
+                  "title": "라벨"
+                }
+              }
+            }
+          }
+        },
+        "current": {
+          "title": "현재 게시됨",
+          "fields": {
+            "disabled": {
+              "title": "꺼진 작업"
+            },
+            "approval": {
+              "title": "작업별 승인",
+              "options": {
+                "auto": "자동",
+                "manual": "수동"
+              }
+            },
+            "texts": {
+              "title": "재정의한 텍스트"
+            },
+            "retentionDays": {
+              "title": "대화 보관 기간(일)"
+            },
+            "welcome": {
+              "title": "환영 버튼",
+              "fields": {
+                "name": {
+                  "title": "작업"
+                },
+                "arguments": {
+                  "title": "인수"
+                },
+                "title": {
+                  "title": "라벨"
+                }
+              }
+            },
+            "scope": {
+              "title": "이해하지 못했을 때의 버튼",
+              "fields": {
+                "name": {
+                  "title": "작업"
+                },
+                "arguments": {
+                  "title": "인수"
+                },
+                "title": {
+                  "title": "라벨"
+                }
+              }
+            }
+          }
+        },
+        "currentPublishedAt": {
+          "title": "현재 설정 게시 시각"
+        }
+      }
+    },
+    "botSettingsRestore": {
+      "title": "버전을 초안으로 복원",
+      "unknown": "이 ID의 게시된 버전이 없습니다.",
+      "input": {
+        "versionId": {
+          "title": "버전"
+        },
+        "approval": {
+          "title": "승인 방식도 복원"
+        }
+      },
+      "output": {
+        "restored": {
+          "title": "복원됨"
+        },
+        "approvalDiffers": {
+          "title": "승인 방식이 버전과 다릅니다"
+        }
+      }
+    },
+    "botTexts": {
+      "title": "봇 텍스트",
+      "input": {
+        "key": {
+          "title": "키"
+        },
+        "search": {
+          "title": "검색"
+        },
+        "language": {
+          "title": "언어"
+        },
+        "capability": {
+          "title": "작업"
+        },
+        "overridden": {
+          "title": "재정의됨"
+        },
+        "missing": {
+          "title": "누락된 언어"
+        }
+      },
+      "output": {
+        "texts": {
+          "title": "텍스트",
+          "fields": {
+            "key": {
+              "title": "키"
+            },
+            "capability": {
+              "title": "작업"
+            },
+            "code": {
+              "title": "코드의 텍스트"
+            },
+            "orphan": {
+              "title": "알 수 없는 키"
+            },
+            "overridden": {
+              "title": "재정의됨"
+            },
+            "values": {
+              "title": "언어별",
+              "fields": {
+                "language": {
+                  "title": "언어"
+                },
+                "default": {
+                  "title": "기본값"
+                },
+                "draft": {
+                  "title": "초안"
+                },
+                "published": {
+                  "title": "게시됨"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "botScript": {
+      "title": "봇 시나리오",
+      "output": {
+        "personas": {
+          "title": "페르소나",
+          "fields": {
+            "id": {
+              "title": "ID"
+            },
+            "label": {
+              "title": "이름"
+            },
+            "facts": {
+              "title": "팩트"
+            }
+          }
+        },
+        "welcome": {
+          "title": "환영 메시지",
+          "fields": {
+            "id": {
+              "title": "ID"
+            },
+            "when": {
+              "title": "조건"
+            },
+            "text": {
+              "title": "텍스트 키"
+            },
+            "audiences": {
+              "title": "표시 대상"
+            },
+            "undecided": {
+              "title": "표시될 수 있는 대상"
+            },
+            "code": {
+              "title": "코드의 버튼",
+              "fields": {
+                "name": {
+                  "title": "작업"
+                },
+                "arguments": {
+                  "title": "인수"
+                },
+                "title": {
+                  "title": "라벨 키"
+                },
+                "label": {
+                  "title": "라벨"
+                },
+                "entry": {
+                  "title": "FAQ 항목"
+                },
+                "broken": {
+                  "title": "연결 대상 없음",
+                  "options": {
+                    "capability": "알 수 없는 작업",
+                    "api": "API 전용 작업",
+                    "entry": "알 수 없는 항목"
+                  }
+                }
+              }
+            },
+            "draft": {
+              "title": "초안의 버튼",
+              "fields": {
+                "name": {
+                  "title": "작업"
+                },
+                "arguments": {
+                  "title": "인수"
+                },
+                "title": {
+                  "title": "라벨 키"
+                },
+                "label": {
+                  "title": "라벨"
+                },
+                "entry": {
+                  "title": "FAQ 항목"
+                },
+                "broken": {
+                  "title": "연결 대상 없음",
+                  "options": {
+                    "capability": "알 수 없는 작업",
+                    "api": "API 전용 작업",
+                    "entry": "알 수 없는 항목"
+                  }
+                }
+              }
+            },
+            "published": {
+              "title": "게시된 버튼",
+              "fields": {
+                "name": {
+                  "title": "작업"
+                },
+                "arguments": {
+                  "title": "인수"
+                },
+                "title": {
+                  "title": "라벨 키"
+                },
+                "label": {
+                  "title": "라벨"
+                },
+                "entry": {
+                  "title": "FAQ 항목"
+                },
+                "broken": {
+                  "title": "연결 대상 없음",
+                  "options": {
+                    "capability": "알 수 없는 작업",
+                    "api": "API 전용 작업",
+                    "entry": "알 수 없는 항목"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "scope": {
+          "title": "이해하지 못했을 때의 버튼",
+          "fields": {
+            "code": {
+              "title": "코드의 버튼",
+              "fields": {
+                "name": {
+                  "title": "작업"
+                },
+                "arguments": {
+                  "title": "인수"
+                },
+                "title": {
+                  "title": "라벨 키"
+                },
+                "label": {
+                  "title": "라벨"
+                },
+                "entry": {
+                  "title": "FAQ 항목"
+                },
+                "broken": {
+                  "title": "연결 대상 없음",
+                  "options": {
+                    "capability": "알 수 없는 작업",
+                    "api": "API 전용 작업",
+                    "entry": "알 수 없는 항목"
+                  }
+                }
+              }
+            },
+            "draft": {
+              "title": "초안의 버튼",
+              "fields": {
+                "name": {
+                  "title": "작업"
+                },
+                "arguments": {
+                  "title": "인수"
+                },
+                "title": {
+                  "title": "라벨 키"
+                },
+                "label": {
+                  "title": "라벨"
+                },
+                "entry": {
+                  "title": "FAQ 항목"
+                },
+                "broken": {
+                  "title": "연결 대상 없음",
+                  "options": {
+                    "capability": "알 수 없는 작업",
+                    "api": "API 전용 작업",
+                    "entry": "알 수 없는 항목"
+                  }
+                }
+              }
+            },
+            "published": {
+              "title": "게시된 버튼",
+              "fields": {
+                "name": {
+                  "title": "작업"
+                },
+                "arguments": {
+                  "title": "인수"
+                },
+                "title": {
+                  "title": "라벨 키"
+                },
+                "label": {
+                  "title": "라벨"
+                },
+                "entry": {
+                  "title": "FAQ 항목"
+                },
+                "broken": {
+                  "title": "연결 대상 없음",
+                  "options": {
+                    "capability": "알 수 없는 작업",
+                    "api": "API 전용 작업",
+                    "entry": "알 수 없는 항목"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "entries": {
+          "title": "FAQ 항목",
+          "fields": {
+            "language": {
+              "title": "언어"
+            },
+            "key": {
+              "title": "키"
+            },
+            "question": {
+              "title": "질문"
+            },
+            "answer": {
+              "title": "답변"
+            },
+            "permission": {
+              "title": "권한"
+            },
+            "feeder": {
+              "title": "출처",
+              "options": {
+                "app": "앱",
+                "editor": "편집기",
+                "crawl": "사이트"
+              }
+            },
+            "editable": {
+              "title": "편집 가능"
+            },
+            "buttons": {
+              "title": "버튼",
+              "fields": {
+                "name": {
+                  "title": "작업"
+                },
+                "arguments": {
+                  "title": "인수"
+                },
+                "title": {
+                  "title": "라벨 키"
+                },
+                "label": {
+                  "title": "라벨"
+                },
+                "entry": {
+                  "title": "FAQ 항목"
+                },
+                "broken": {
+                  "title": "연결 대상 없음",
+                  "options": {
+                    "capability": "알 수 없는 작업",
+                    "api": "API 전용 작업",
+                    "entry": "알 수 없는 항목"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "checks": {
+          "title": "점검",
+          "fields": {
+            "brokenButtons": {
+              "title": "연결 대상이 없는 버튼",
+              "fields": {
+                "at": {
+                  "title": "위치"
+                },
+                "name": {
+                  "title": "작업"
+                },
+                "entry": {
+                  "title": "FAQ 항목"
+                },
+                "broken": {
+                  "title": "연결 대상 없음",
+                  "options": {
+                    "capability": "알 수 없는 작업",
+                    "api": "API 전용 작업",
+                    "entry": "알 수 없는 항목"
+                  }
+                }
+              }
+            },
+            "unknownWelcome": {
+              "title": "삭제된 환영 메시지의 버튼",
+              "fields": {
+                "id": {
+                  "title": "ID"
+                },
+                "layer": {
+                  "title": "버전",
+                  "options": {
+                    "draft": "초안",
+                    "published": "게시됨"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "botCapabilities": {
+      "title": "봇 작업",
+      "input": {
+        "days": {
+          "title": "기간(일)"
+        }
+      },
+      "output": {
+        "personas": {
+          "title": "페르소나",
+          "fields": {
+            "id": {
+              "title": "ID"
+            },
+            "label": {
+              "title": "이름"
+            }
+          }
+        },
+        "canTest": {
+          "title": "봇을 테스트할 수 있음"
+        },
+        "capabilities": {
+          "title": "작업",
+          "fields": {
+            "name": {
+              "title": "이름"
+            },
+            "title": {
+              "title": "제목"
+            },
+            "description": {
+              "title": "설명"
+            },
+            "browser": {
+              "title": "페이지에서 실행"
+            },
+            "api": {
+              "title": "API 및 MCP 전용"
+            },
+            "readOnly": {
+              "title": "읽기 전용"
+            },
+            "destructive": {
+              "title": "파괴적"
+            },
+            "openWorld": {
+              "title": "외부 서비스 사용"
+            },
+            "when": {
+              "title": "조건"
+            },
+            "audiences": {
+              "title": "대상"
+            },
+            "undecided": {
+              "title": "대상일 수 있음"
+            },
+            "dependsOn": {
+              "title": "의존 대상"
+            },
+            "enabled": {
+              "title": "켜짐",
+              "fields": {
+                "draft": {
+                  "title": "초안"
+                },
+                "published": {
+                  "title": "게시됨"
+                }
+              }
+            },
+            "approval": {
+              "title": "승인",
+              "fields": {
+                "draft": {
+                  "title": "초안",
+                  "options": {
+                    "auto": "자동",
+                    "manual": "수동"
+                  }
+                },
+                "published": {
+                  "title": "게시됨",
+                  "options": {
+                    "auto": "자동",
+                    "manual": "수동"
+                  }
+                },
+                "draftSource": {
+                  "title": "초안 설정 주체",
+                  "options": {
+                    "code": "코드",
+                    "editor": "편집기"
+                  }
+                },
+                "publishedSource": {
+                  "title": "게시본 설정 주체",
+                  "options": {
+                    "code": "코드",
+                    "editor": "편집기"
+                  }
+                },
+                "code": {
+                  "title": "코드 기본값",
+                  "options": {
+                    "auto": "자동",
+                    "manual": "수동"
+                  }
+                },
+                "manual": {
+                  "title": "수동 승인 가능"
+                }
+              }
+            },
+            "calls": {
+              "title": "실행 횟수"
+            },
+            "errors": {
+              "title": "오류"
+            },
+            "inputSchema": {
+              "title": "입력 스키마"
+            },
+            "outputSchema": {
+              "title": "출력 스키마"
+            }
+          }
         }
       }
     },
@@ -774,6 +2165,34 @@
         "title": "마지막 항목",
         "description": "이 페이지의 마지막 항목: 다음 페이지를 읽으려면 「다음 이후부터」로 전달하세요"
       }
+    },
+    "testMode": {
+      "blocked": "테스트: 「{{name}}」은(는) 실행되지 않았습니다(쓰기 작업은 테스트 모드에서 꺼져 있습니다)."
+    },
+    "personOnly": {
+      "refused": "이 작업은 사람만 할 수 있으며 에이전트는 할 수 없습니다."
+    },
+    "entity": {
+      "browse": {
+        "title": "{{entities}}: 목록",
+        "description": "{{entities}}을(를) 필드로 필터링하고 정렬하여 페이지별로 보기(일치시킬 설명 없음)"
+      },
+      "search": {
+        "title": "{{entities}}: 알맞은 것 찾기",
+        "description": "찾고 있는 {{entities}}을(를) 설명하여 가장 알맞은 것을 받기"
+      },
+      "get": {
+        "title": "{{entity}}: 상세",
+        "description": "{{entity}}: ID로 하나를 읽습니다. 볼 수 있는 모든 필드를 포함합니다."
+      },
+      "update": {
+        "title": "{{entity}}: 편집",
+        "description": "{{entity}}: ID로 지정한 하나의 필드를 변경합니다."
+      },
+      "notFound": "이 ID로 찾은 항목이 없습니다.",
+      "invalid": "이 값은 필드에 맞지 않습니다.",
+      "duplicate": "다른 행에 이미 이 값이 있습니다.",
+      "nothingToUpdate": "변경할 내용이 없습니다. 필드를 하나 이상 보내세요."
     }
   }
 }

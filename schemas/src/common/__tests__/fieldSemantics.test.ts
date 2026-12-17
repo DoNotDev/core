@@ -1,7 +1,7 @@
 import * as v from 'valibot';
 import { describe, it, expect } from 'vitest';
 
-import { FIELD_TYPES, type FieldType } from '@donotdev/types';
+import { FIELD_TYPES, type Caller, type FieldType } from '@donotdev/types';
 
 import { createSchemas } from '../createSchema';
 import { defineEntity } from '../defineEntity';
@@ -12,6 +12,9 @@ import {
 } from '../fieldSemantics';
 import { fieldClassesEntity as listing } from '@dndev/test-entities';
 
+
+/** A caller of a role (no session for guests, lowest tier, no tenant) */
+const as = (role: string): Caller => ({ uid: role === 'guest' ? null : 'u1', role, tier: 'free', memberships: [] });
 
 describe('describeEntity', () => {
   const { fields } = describeEntity(listing);
@@ -61,26 +64,30 @@ describe('describeEntity', () => {
   });
 
   it('editableFor: user class only, create-only, role hierarchy, technical read-only', () => {
-    expect(fields.title?.editableFor('guest', 'edit')).toBe(true);
-    expect(fields.sku?.editableFor('admin', 'create')).toBe(true);
-    expect(fields.sku?.editableFor('admin', 'edit')).toBe(false);
-    expect(fields.margin?.editableFor('admin', 'edit')).toBe(false);
-    expect(fields.margin?.editableFor('super', 'edit')).toBe(true);
-    expect(fields.status?.editableFor('user', 'create')).toBe(false);
-    expect(fields.status?.editableFor('admin', 'create')).toBe(true);
-    expect(fields.companyId?.editableFor('admin', 'create')).toBe(true);
-    expect(fields.companyId?.editableFor('admin', 'edit')).toBe(false);
-    expect(fields.createdAt?.editableFor('super', 'edit')).toBe(false);
-    expect(fields.paidAt?.editableFor('super', 'edit')).toBe(false);
-    expect(fields.total?.editableFor('super', 'create')).toBe(false);
-    expect(fields.margin?.editableFor(undefined, 'edit')).toBe(false);
+    expect(fields.title?.editableFor(as('guest'), 'edit')).toBe(true);
+    expect(fields.sku?.editableFor(as('admin'), 'create')).toBe(true);
+    expect(fields.sku?.editableFor(as('admin'), 'edit')).toBe(false);
+    expect(fields.margin?.editableFor(as('admin'), 'edit')).toBe(false);
+    expect(fields.margin?.editableFor(as('super'), 'edit')).toBe(true);
+    expect(fields.status?.editableFor(as('user'), 'create')).toBe(false);
+    expect(fields.status?.editableFor(as('admin'), 'create')).toBe(true);
+    expect(fields.companyId?.editableFor(as('admin'), 'create')).toBe(true);
+    expect(fields.companyId?.editableFor(as('admin'), 'edit')).toBe(false);
+    expect(fields.createdAt?.editableFor(as('super'), 'edit')).toBe(false);
+    expect(fields.paidAt?.editableFor(as('super'), 'edit')).toBe(false);
+    expect(fields.total?.editableFor(as('super'), 'create')).toBe(false);
+    expect(fields.margin?.editableFor(as('ghost'), 'edit')).toBe(false);
   });
 
-  it('visibleAt and companion', () => {
+  it('visibleAt (as declared), visibleTo (normalized) and companion', () => {
     expect(fields.title?.visibleAt).toBe('guest');
     expect(fields.secret?.visibleAt).toBe('hidden');
     expect(fields.notes?.visibleAt).toBe('owner');
     expect(fields.createdAt?.visibleAt).toBe('technical');
+    expect(fields.title?.visibleTo).toEqual([{ role: 'guest' }]);
+    expect(fields.secret?.visibleTo).toEqual([]);
+    expect(fields.notes?.visibleTo).toEqual([{ owner: true }, { role: 'admin' }]);
+    expect(fields.createdAt?.visibleTo).toEqual([{ role: 'admin' }]);
     expect(fields.title?.companion).toBe('titleI18n');
     expect(fields.price).not.toHaveProperty('companion');
   });

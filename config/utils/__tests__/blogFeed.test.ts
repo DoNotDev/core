@@ -68,7 +68,7 @@ describe('blog posts: one reading for every output', () => {
 });
 
 describe('readBlogPosts', () => {
-  const logger = { info: () => {}, warn: () => {}, debug: () => {} };
+  const logger = { info: () => {}, verbose: () => {}, warn: () => {}, debug: () => {} };
   const roots: string[] = [];
   const blogApp = (files: Record<string, string>) => {
     const root = mkdtempSync(join(tmpdir(), 'dndev-blog-read-'));

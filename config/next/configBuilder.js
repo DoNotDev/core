@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import { createPostCSSConfig } from './postcss.js';
 import { NEXT_PAGE_EXTENSIONS } from './nextFiles.js';
+import { withFirstLoadReport } from './firstLoadReport.js';
 import { isPlainObject } from './utils.js';
 import { GENERATED_PATHS, VIRTUAL_MODULES } from '../constants.js';
 
@@ -120,8 +121,8 @@ export function createRedirectsConfig({
 
       if (merged.length === 0) return [];
 
-      logger.info(
-        `  📎 ${merged.length} redirect${merged.length > 1 ? 's' : ''} configured`
+      logger.verbose(
+        `  ${merged.length} redirect${merged.length > 1 ? 's' : ''} configured`
       );
       return merged;
     } catch (error) {
@@ -165,8 +166,10 @@ export function createHeadersConfig({ policyRules, originalHeaders }) {
  * Assembles transpilePackages, Turbopack resolveAlias (CSS, blog content, missing optional
  * deps), rewrites/redirects/headers and environment variables. `poweredByHeader` defaults
  * to `false` (no `X-Powered-By: Next.js` header); an app's own value in `restNextConfig`
- * wins. Next 16 builds with Turbopack: the framework sets no webpack or `compiler` config
- * (an app's own `webpack` and `compiler` pass through untouched in `restNextConfig`).
+ * wins. Next 16 builds with Turbopack: the framework sets no webpack config (an app's own
+ * passes through untouched in `restNextConfig`). Its only `compiler` key is
+ * `runAfterProductionCompile` (the first-load JS table of every page, `firstLoadReport.js`: computed with Next's own route-stats function, which Next itself calls only after this hook),
+ * composed with the app's own hook of that name; the app's other `compiler` keys pass through.
  * The discovery handlers contribute no config of their own: they generate their files in
  * `runDiscoveries`, and their rewrites reach `rewritesConfig` (`createRewritesConfig`, every
  * handler's `getAPIRewrites`, none for `output: 'export'`).
@@ -211,9 +214,10 @@ export function buildFinalConfig({
     );
   }
 
-  // Ensure distDir is always set
-  const userDistDir = restNextConfig?.distDir;
-  const distDir = userDistDir || '.next';
+  // DNDEV_NEXT_DIST_DIR: `dn preview` and `dn test --e2e` build and serve from their own folder,
+  // so a build or a deploy meanwhile never replaces the files they serve
+  const distDir =
+    process.env.DNDEV_NEXT_DIST_DIR || restNextConfig?.distDir || '.next';
 
   const mergedConfig = {
     // Transpile all @donotdev/* packages + missing optional deps.
@@ -308,8 +312,15 @@ export function buildFinalConfig({
       },
     },
 
-    // Always set distDir to ensure consistent path resolution
-    // User's distDir takes precedence if set, otherwise default to '.next'
+    // The build prints each page's first-load JS; the app's own hook still runs after it
+    compiler: {
+      ...(restNextConfig?.compiler || {}),
+      runAfterProductionCompile: withFirstLoadReport(
+        restNextConfig?.compiler?.runAfterProductionCompile,
+        logger
+      ),
+    },
+
     distDir,
 
     // Development server configuration

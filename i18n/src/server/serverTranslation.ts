@@ -8,9 +8,10 @@
  * - Own i18next instance, never the shared client instance
  *   (`globalThis.__DNDEV_I18N_INSTANCE__`): it is created here, holds no live
  *   language and is never switched, so concurrent requests cannot affect each other.
- * - Reads the existing translation resources as they are: the inline `content` that
- *   the generated `dndev-config-i18n.js` puts on `globalThis._DNDEV_CONFIG_.i18n`
- *   (the same object the client instance reads).
+ * - Reads every translation from `globalThis._DNDEV_CONFIG_.i18nServerContent`, which
+ *   the generated `dndev-config-i18n-server.js` registers (the generated layouts import
+ *   it), and the languages from `globalThis._DNDEV_CONFIG_.i18n` (`dndev-config-i18n.js`).
+ *   The browser config keeps only the eager namespaces inline.
  * - Language: passed explicitly, or set once per request with
  *   {@link setRequestLanguage} (request-scoped through `React.cache`).
  * - Same `t` semantics as the client hook (3-argument form, missing key →
@@ -20,7 +21,7 @@
  * graph. It reads `globalThis` directly because `getDndevConfig` lives in the client
  * utils barrel, which the RSC graph cannot load.
  *
- * @version 0.1.0
+ * @version 0.2.0
  * @since 0.3.1
  * @author AMBROISE PARK Consulting
  */
@@ -46,13 +47,17 @@ export interface ServerTranslationOptions {
   language?: string;
 }
 
-/** One server instance per i18n config object (the generated config is one object). */
-const instances = new WeakMap<I18nPluginConfig, i18n>();
+/** One server instance per translation set (the generated server config is one object). */
+const instances = new WeakMap<object, i18n>();
 
 /** Request-scoped language holder (one per server request through `React.cache`). */
 const requestLanguage = cache((): { current: string | null } => ({
   current: null,
 }));
+
+/** Message of a server graph without the generated server i18n config. */
+const NO_CONFIG =
+  '[i18n] Server useTranslation: no i18n config is loaded in this server graph. Import the generated src/config/dndev-config-i18n-server.js before rendering server components.';
 
 /**
  * The i18n config the generated `dndev-config-i18n.js` registered.
@@ -61,28 +66,27 @@ const requestLanguage = cache((): { current: string | null } => ({
  */
 function readI18nConfig(): I18nPluginConfig {
   const config = globalThis._DNDEV_CONFIG_?.i18n;
-  if (!config) {
-    throw new Error(
-      '[i18n] Server useTranslation: no i18n config is loaded in this server graph. Import the generated src/config/dndev-config-i18n.js before rendering server components.'
-    );
-  }
+  if (!config) throw new Error(NO_CONFIG);
   return config;
 }
 
 /**
- * Server i18next instance for `config`: created once, initialised synchronously from
- * the inline `content` (same resources and options as the client instance, without
- * the lazy backend and the React binding).
+ * Server i18next instance: created once per translation set, initialised synchronously
+ * from every translation (same options as the client instance, without the lazy
+ * backend and the React binding).
  *
  * @param config - i18n config registered by the generated config module
+ * @throws When the server translations are not registered
  */
 function getServerI18n(config: I18nPluginConfig): i18n {
-  const existing = instances.get(config);
+  const content = globalThis._DNDEV_CONFIG_?.i18nServerContent;
+  if (!content) throw new Error(NO_CONFIG);
+  const existing = instances.get(content);
   if (existing) return existing;
 
   const resources: Resource = {};
   for (const lang of config.languages) resources[lang] = {};
-  for (const [namespace, langs] of Object.entries(config.content ?? {})) {
+  for (const [namespace, langs] of Object.entries(content)) {
     for (const [lang, content] of Object.entries(langs)) {
       if (!resources[lang]) resources[lang] = {};
       resources[lang][namespace] = content;
@@ -94,14 +98,16 @@ function getServerI18n(config: I18nPluginConfig): i18n {
     lng: config.fallback,
     fallbackLng: config.fallback,
     supportedLngs: config.languages,
-    ns: config.eager,
+    // A copy: i18next adds every loaded namespace to `ns` in place, which grew the
+    // config's eager list (a lazy namespace then read as eager)
+    ns: [...config.eager],
     defaultNS: DEFAULT_NAMESPACE,
     resources,
     interpolation: { escapeValue: false },
     initAsync: false,
     debug: false,
   });
-  instances.set(config, instance);
+  instances.set(content, instance);
   return instance;
 }
 
@@ -150,7 +156,7 @@ function assertSupported(config: I18nPluginConfig, language: string): void {
  * `useTranslation` from `@donotdev/core`, rendered once on the server.
  *
  * Not a React hook (no state, no context): callable in any server component, sync
- * or async. `ready` is `true` (resources are inline), `i18n` is `null` (the instance
+ * or async. `ready` is `true` (every translation is loaded), `i18n` is `null` (the instance
  * is internal), `language` is the language translated in.
  *
  * @param namespace - Namespace(s), default `'dndev'`

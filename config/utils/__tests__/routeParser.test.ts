@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 
 import { getPublicStaticRoutes, expandBlogRoutes } from '../routeParser.js';
+import { PAGE_AUTH_SHAPES } from './pageAuthShapes';
 
 describe('getPublicStaticRoutes', () => {
   it('filters out auth-protected routes', () => {
@@ -38,6 +39,10 @@ describe('getPublicStaticRoutes', () => {
 
   it('handles empty input', () => {
     expect(getPublicStaticRoutes([])).toEqual([]);
+  });
+
+  it.each(PAGE_AUTH_SHAPES)('keeps a public page, skips a guarded one: auth %s', (_, auth, guarded) => {
+    expect(getPublicStaticRoutes([{ path: '/compte', auth }])).toEqual(guarded ? [] : ['/compte']);
   });
 
   it('handles string-only routes', () => {

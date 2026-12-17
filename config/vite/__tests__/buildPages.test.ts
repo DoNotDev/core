@@ -8,6 +8,7 @@ import * as languagePath from '../../../utils/src/common/languagePath';
 import { createSchemas } from '../../../schemas/src/common/createSchema';
 import { SPA_SHELL_FILE } from '../../constants.js';
 import { entityReadRules, entityReadSchemas } from '../../utils/entityRecordSeo.js';
+import { PAGE_AUTH_SHAPES } from '../../utils/__tests__/pageAuthShapes';
 import { READ_CORE } from '../../utils/__tests__/readCore';
 import {
   PrerenderEngine,
@@ -276,6 +277,16 @@ describe('buildPrerenderedPages: static pages', () => {
     );
   });
 
+  it.each(PAGE_AUTH_SHAPES)(
+    'noindex exactly the guarded pages (core pageAuth.ts): auth %s',
+    async (_, auth, guarded) => {
+      const { pages } = await buildPrerenderedPages(
+        options({ staticRoutes: [{ path: '/about', meta: { namespace: 'about' }, auth }], records: [] })
+      );
+      expect(head(page(pages, '/about.html')).includes('content="noindex"')).toBe(guarded);
+    }
+  );
+
   it('writes og:locale in the default language, no og:locale:alternate', async () => {
     const { pages } = await buildPrerenderedPages(options({ staticRoutes: statics, records: [] }));
     const fr = head(page(pages, '/about.html'));
@@ -471,6 +482,16 @@ describe('PrerenderEngine.expandRoutes', () => {
       })
     ).toEqual(['/blog', '/blog/intro', '/about']);
   });
+
+  it.each(PAGE_AUTH_SHAPES)(
+    'expands a glob to public pages only (core pageAuth.ts): auth %s',
+    (_, auth, guarded) => {
+      const engine = new PrerenderEngine({ routes: ['/compte/*'], outDir: '/dist', logger: console });
+      expect(engine.expandRoutes({ routes: [{ path: '/compte/profil', auth }], errors: [] })).toEqual(
+        guarded ? [] : ['/compte/profil']
+      );
+    }
+  );
 });
 
 describe('writeBuildPages', () => {

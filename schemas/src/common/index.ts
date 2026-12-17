@@ -16,6 +16,8 @@ export * from './defineEntity';
 export { getEntityByCollection } from './entityRegistry';
 export * from './createSchema';
 export * from './fieldSemantics';
+export * from './membership';
+export * from './entityExtensions';
 export * from './optionHelpers';
 export * from './scopeProvider';
 export * from './crud';

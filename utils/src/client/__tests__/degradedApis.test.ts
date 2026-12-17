@@ -18,6 +18,8 @@ describe('DEGRADED_AUTH_API', () => {
     ['getOAuthConsent', () => DEGRADED_AUTH_API.getOAuthConsent('id')],
     ['approveOAuthConsent', () => DEGRADED_AUTH_API.approveOAuthConsent('id')],
     ['denyOAuthConsent', () => DEGRADED_AUTH_API.denyOAuthConsent('id')],
+    ['listOAuthGrants', () => DEGRADED_AUTH_API.listOAuthGrants()],
+    ['revokeOAuthGrant', () => DEGRADED_AUTH_API.revokeOAuthGrant('c1')],
   ])('%s rejects with an unavailable DoNotDevError', async (_name, call) => {
     const error = await call().catch((e: unknown) => e);
     expect(error).toBeInstanceOf(DoNotDevError);

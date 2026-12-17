@@ -14,6 +14,7 @@ import {
   getFallbackLocale,
 } from '../../utils/TranslationReader.js';
 import { routeSeo } from '../../../utils/headTags.js';
+import { isPublicPage } from '../../../utils/pageAuth.js';
 import { translationT } from '../../../utils/translationT.js';
 
 export const metadataManifestMethods = {
@@ -68,7 +69,7 @@ export const metadataManifestMethods = {
 
         // The page identity AutoMetaTags and the Vite prerender render (routeSeo, core
         // headTags.ts), image kept relative (no base URL: getMetadataForPath sets
-        // metadataBase)
+        // metadataBase); robots noindex on a guarded page (isPublicPage, core pageAuth.ts)
         const identity = routeSeo({
           meta: route.metaExport || {},
           ns: ownNamespace,
@@ -78,7 +79,7 @@ export const metadataManifestMethods = {
           baseUrl: '',
           url: null,
           defaultImage: this.defaultImage(),
-          authOnly: Boolean(route.auth),
+          authOnly: !isPublicPage(route.auth),
         });
 
         localeMetadata[locale] = {

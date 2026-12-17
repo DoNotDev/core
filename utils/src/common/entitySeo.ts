@@ -20,7 +20,7 @@ import type {
   SchemaOrgAvailability,
 } from '@donotdev/types';
 
-import { formatFieldText, stripHtmlTags } from './fieldText';
+import { formatFieldText, PRICE_FIELD_TYPES, stripHtmlTags } from './fieldText';
 import type { FieldTextTranslate } from './fieldText';
 
 /** Max description length: the snippet length search engines display. */
@@ -31,7 +31,6 @@ const DEFAULT_CURRENCY = 'EUR';
 
 const LONG_TEXT_TYPES = new Set(['textarea', 'richtext']);
 const IMAGE_TYPES = new Set(['image', 'images']);
-const PRICE_TYPES = new Set(['price', 'currency']);
 
 /** Separator between the card subtitle and content texts in a derived description. */
 const DESCRIPTION_SEPARATOR = ' · ';
@@ -271,7 +270,7 @@ export function deriveEntitySeo(
   let price: EntitySeo['price'];
   for (const name of names) {
     const field = fieldOf(name);
-    if (!field || !PRICE_TYPES.has(field.type)) continue;
+    if (!field || !PRICE_FIELD_TYPES.has(field.type)) continue;
     price = priceOf(field, data[name]);
     if (price) break;
   }

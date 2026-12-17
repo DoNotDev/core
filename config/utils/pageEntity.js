@@ -285,9 +285,27 @@ export function createEntityResolver(appRoot) {
       for (const file of await packageModules(entryFile(
         "The app's package.json lists `entities` (its entity field types are read)"
       ))) {
-        if (definesFieldType(await programOf(file), type)) return true;
+        if (fieldTypesOf(await programOf(file)).has(type)) return true;
       }
       return false;
+    },
+
+    /**
+     * Every field type the `entities` package's `defineEntity` definitions write
+     * literally, sorted. Empty when the app has no `entities` package.
+     *
+     * @returns {Promise<string[]>}
+     * @throws {Error} Build error when the package is declared but missing, or a file does not parse
+     */
+    async fieldTypes() {
+      if (!declaresEntities()) return [];
+      const types = new Set();
+      for (const file of await packageModules(entryFile(
+        "The app's package.json lists `entities` (its entity field types are read)"
+      ))) {
+        for (const type of fieldTypesOf(await programOf(file))) types.add(type);
+      }
+      return [...types].sort();
     },
 
     async collectionOf(exportName, pageFile) {
@@ -331,40 +349,37 @@ function propertyValue(object, key) {
 }
 
 /**
- * Whether a module calls `defineEntity` with a literal field of this type:
+ * Field types of the `defineEntity` calls in a module, written literally:
  * `defineEntity({ fields: { phone: { type: 'tel' } } })`, anywhere in the module.
  */
-function definesFieldType(program, type) {
+function fieldTypesOf(program) {
+  const types = new Set();
   const defineEntityLocal = defineEntityLocalName(program);
-  if (!defineEntityLocal) return false;
+  if (!defineEntityLocal) return types;
   const visit = (node) => {
-    if (!node || typeof node.type !== 'string') return false;
+    if (!node || typeof node.type !== 'string') return;
     if (
       node.type === 'CallExpression' &&
       node.callee.type === 'Identifier' &&
       node.callee.name === defineEntityLocal
     ) {
       const fields = propertyValue(unwrap(node.arguments[0]), 'fields');
-      if (
-        fields?.type === 'ObjectExpression' &&
-        fields.properties.some((field) => {
+      if (fields?.type === 'ObjectExpression') {
+        for (const field of fields.properties) {
           const fieldType = propertyValue(unwrap(field.value), 'type');
-          return fieldType?.type === 'StringLiteral' && fieldType.value === type;
-        })
-      ) {
-        return true;
+          if (fieldType?.type === 'StringLiteral') types.add(fieldType.value);
+        }
       }
     }
     for (const key of Object.keys(node)) {
       if (key === 'loc' || key === 'leadingComments' || key === 'trailingComments') continue;
       const child = node[key];
-      if (Array.isArray(child) ? child.some(visit) : child && typeof child === 'object' && visit(child)) {
-        return true;
-      }
+      if (Array.isArray(child)) child.forEach(visit);
+      else if (child && typeof child === 'object') visit(child);
     }
-    return false;
   };
-  return visit(program);
+  visit(program);
+  return types;
 }
 
 /** `const name = <init>` in a VariableDeclaration node: the initializer, undefined when absent. */

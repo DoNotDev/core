@@ -15,10 +15,11 @@ function inline(value) {
 }
 
 /**
- * Format an llms.txt document: H1 name, blockquote summary, then H2 sections of
- * `- [title](url): description` links. Empty sections are left out.
+ * Format an llms.txt document: H1 name, blockquote summary, then H2 sections: a section's
+ * `body` (markdown lines as given, e.g. the « For AI agents » text) then its
+ * `- [title](url): description` links. Sections with neither are left out.
  *
- * @param {{ name: string, summary?: string, sections: Array<{ heading: string, links: Array<{ title: string, url: string, description?: string }> }> }} doc
+ * @param {{ name: string, summary?: string, sections: Array<{ heading: string, body?: string[], links: Array<{ title: string, url: string, description?: string }> }> }} doc
  * @returns {string} llms.txt text, ending with a newline
  *
  * @example
@@ -29,15 +30,19 @@ export function formatLlmsTxt(doc) {
   const lines = [`# ${inline(doc.name)}`, ''];
   if (doc.summary) lines.push(`> ${inline(doc.summary)}`, '');
   for (const section of doc.sections) {
-    if (section.links.length === 0) continue;
+    const body = section.body ?? [];
+    if (body.length === 0 && section.links.length === 0) continue;
     lines.push(`## ${inline(section.heading)}`, '');
+    if (body.length > 0) {
+      lines.push(...body, '');
+    }
     for (const link of section.links) {
       const entry = `- [${inline(link.title)}](${link.url})`;
       lines.push(
         link.description ? `${entry}: ${inline(link.description)}` : entry
       );
     }
-    lines.push('');
+    if (section.links.length > 0) lines.push('');
   }
   return lines.join('\n');
 }

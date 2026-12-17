@@ -161,7 +161,7 @@ export function createVitePrerenderPlugin(options = {}) {
         logger,
       });
       if (pages > 0) logger.info(`Prerendered: ${pages} pages`);
-      for (const file of listings) logger.info(`📄 ${file.slice(1)}`);
+      for (const file of listings) logger.verbose(file.slice(1));
     },
   };
 }

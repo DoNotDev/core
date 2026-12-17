@@ -29,6 +29,7 @@ import {
 } from '../../constants.js';
 import { RouteDiscovery } from '../../discovery/RouteDiscovery.js';
 import { hasBlogFeed } from '../../utils/blogFeed.js';
+import { isPublicPage, pageAuthGuard } from '../../utils/pageAuth.js';
 import { getRouteIconNames } from '../../utils/routeIcons.js';
 import { renderThemeIconImports, renderThemeIconMap } from '../../utils/themeIcons.js';
 
@@ -65,6 +66,12 @@ export class NextRouteHandler extends BaseNextHandler {
      * @type {boolean}
      */
     this.appFrame = false;
+    /**
+     * Whether the root layout carries the AI agents' page hint (set by defineNextConfig with
+     * `useAgentHint`: the app's `ai` function has an MCP server and the app serves llms.txt).
+     * @type {boolean}
+     */
+    this.agentHint = false;
   }
 
   // === HANDLER CONFIGURATION ===
@@ -144,6 +151,18 @@ export class NextRouteHandler extends BaseNextHandler {
    */
   useFonts(plan) {
     this.fonts = plan;
+  }
+
+  /**
+   * Whether the generated root layout carries the AI agents' page hint (`<link>` to llms.txt,
+   * `agentHintParts`): the app's `ai` function has an MCP server and the app serves llms.txt
+   * (decision 2026-12-14-agent-access). defineNextConfig calls it once the handlers exist.
+   *
+   * @param {boolean} hint
+   * @since 0.5.0
+   */
+  useAgentHint(hint) {
+    this.agentHint = hint;
   }
 
   /**
@@ -247,13 +266,13 @@ export class NextRouteHandler extends BaseNextHandler {
   // Enterprise-grade: Log discovery results (business metrics, not process)
   logDiscoveryResults(routeData) {
     const routes = routeData.routes || [];
-    const authRequired = routes.filter((r) => r.auth && r.auth.required).length;
+    const authRequired = routes.filter((r) => !isPublicPage(r.auth)).length;
     const totalRoutes = routes.length;
 
     // Root route "/" is automatically assigned to HomePage.tsx by RouteDiscovery convention
     // No validation needed - HomePage.tsx provides the root route
-    this.logger.info(
-      `🛣️ Routes: ${totalRoutes} found${authRequired > 0 ? `, ${authRequired} are authguarded` : ''}`
+    this.logger.verbose(
+      `Routes: ${totalRoutes} found${authRequired > 0 ? `, ${authRequired} are authguarded` : ''}`
     );
   }
 
@@ -320,8 +339,8 @@ export class NextRouteHandler extends BaseNextHandler {
 
     const manifest = {
       totalRoutes: routes.length,
-      authRequired: routes.filter((r) => r.auth && r.auth.required).length,
-      publicRoutes: routes.filter((r) => !r.auth || r.auth === false).length,
+      authRequired: routes.filter((r) => !isPublicPage(r.auth)).length,
+      publicRoutes: routes.filter((r) => isPublicPage(r.auth)).length,
       source: discoveryData.source,
       hasBlogFeed: hasBlogFeed(this.pathResolver.getAppRoot()),
       trailingSlash: this.options.trailingSlash,
@@ -364,6 +383,8 @@ if (typeof globalThis !== 'undefined') {
     manifest: routeManifest,
     // Route icons (PageMeta.icon), imported by name: server-rendered without the lucide namespace
     icons: ${renderThemeIconMap(iconNames)},
+    // Field types of the app's entities (their lazy editors preload when idle)
+    fieldTypes: ${JSON.stringify(discoveryData.fieldTypes)},
   };
 }
 
@@ -460,7 +481,8 @@ export default { routes: routeMapping, manifest: routeManifest };
 
   /**
    * Whether a route is generated only in the per-request tree: the app renders that tree
-   * (cookie session + generated proxy) and the page's PageMeta sets `auth`. The proxy
+   * (cookie session + generated proxy) and the page is guarded (`pageAuthGuard`, core
+   * `pageAuth.ts`). The proxy
    * renders it per request for every visitor (redirect first), so no cached copy is
    * built and the page reads the request on the server.
    *
@@ -469,7 +491,7 @@ export default { routes: routeMapping, manifest: routeManifest };
    * @since 0.2.4
    */
   isSessionOnlyRoute(route) {
-    return this.rendersSessionTree && Boolean(this.normalizeAuth(route.auth));
+    return this.rendersSessionTree && Boolean(pageAuthGuard(route.auth));
   }
 
   /**
@@ -701,10 +723,10 @@ export { ${names.join(', ')} } from '${sitePage}';
 
     // Client components render after hydration through a mounted client wrapper.
     // The generated page stays a server component so Next.js can keep metadata/static export stable.
-    // Pages whose PageMeta sets `auth` render inside AuthGuard, and pages that set
+    // Guarded pages (pageAuthGuard, core pageAuth.ts) render inside AuthGuard, and pages that set
     // `signedInRedirect` inside SignedInRedirect, as on Vite (vite-routing/AppRoutes).
     // The proxy, when generated, redirects before render.
-    const auth = this.normalizeAuth(route.auth) ? route.auth : null;
+    const auth = pageAuthGuard(route.auth) ? route.auth : null;
     const signedInTo = route.meta?.signedInRedirect ?? null;
     const guards = [
       ...(auth ? ['AuthGuard'] : []),
@@ -831,20 +853,6 @@ export default ${componentName};
     } catch (error) {
       return false;
     }
-  }
-
-  /**
-   * Route `auth` (PageMeta) as `{ role?, tier? }` when the page needs a signed-in user,
-   * else null. Same reading as the Vite router's parseAuthConfig.
-   *
-   * @param {boolean|Object|null|undefined} auth
-   * @returns {{ role?: string, tier?: string }|null}
-   */
-  normalizeAuth(auth) {
-    if (auth === true) return {};
-    if (!auth || typeof auth !== 'object') return null;
-    if (!auth.required && !auth.role && !auth.tier) return null;
-    return { role: auth.role, tier: auth.tier };
   }
 
   /**

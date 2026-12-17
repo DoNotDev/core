@@ -235,10 +235,10 @@ export function defineViteConfig(userOptions = {}) {
         actionMessage = `Running ${command} (${mode})`;
       }
 
-      logger.info(
-        `\n🏗️  DnDev Framework - ${actionMessage}${buildId ? ` [build:${buildId}]` : ''}`
+      logger.verbose(
+        `\nDnDev Framework - ${actionMessage}${buildId ? ` [build:${buildId}]` : ''}`
       );
-      logger.info(`   Platform: Vite | Command: ${command} | Mode: ${mode}\n`);
+      logger.verbose(`   Platform: Vite | Command: ${command} | Mode: ${mode}\n`);
 
       // PathResolver values logged in configResolved hook after app root is set
 
@@ -430,7 +430,7 @@ export function defineViteConfig(userOptions = {}) {
       const errorStack = errorObj?.stack || '';
 
       // Log error to console (logger might not be available in catch block)
-      console.error(`\n❌ Vite config error: ${errorMessage}`);
+      console.error(`\nVite config error: ${errorMessage}`);
       if (errorStack) {
         console.error(`Stack trace:\n${errorStack}`);
       }

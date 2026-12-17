@@ -22,11 +22,12 @@ import { describe, expect, expectTypeOf, it } from 'vitest';
 import {
   FIELD_TYPES,
   type BuiltInFieldType,
+  type Caller,
   type CreateInput,
   type DescribeEntity,
   type DraftInput,
-  type EditableForOf,
   type EntityField,
+  type FieldEditRules,
   type FieldInputOf,
   type FieldKindOf,
   type FieldTypeToKind,
@@ -187,6 +188,7 @@ const ALL_TYPES = {
   f_badge: user('text'),
   f_submit: user('text'),
   f_reset: user('text'),
+  f_vector: { kind: 'vector', required: 'never', write: 'program', visibleAt: 'user' },
   status: { kind: 'text', required: 'always', write: 'user', visibleAt: 'admin' },
   id: { kind: 'text', required: 'always', write: 'never', visibleAt: 'hidden' },
   createdAt: { kind: 'timestamp', required: 'never', write: 'never', visibleAt: 'technical' },
@@ -215,13 +217,8 @@ const CLOSED = { total: NONE, revision: NONE, paidAt: NONE, secret: NONE, id: NO
 const EDITABLE_CREATE = { ...OPEN, ...CLOSED, status: ADMIN, sku: ALL, margin: SUPER, companyId: ALL } as const;
 const EDITABLE_EDIT = { ...OPEN, ...CLOSED, status: ADMIN, sku: NONE, margin: SUPER, companyId: NONE } as const;
 
-/** `{ field: roles[] }` → `{ field: role union }` (`never`: no role) */
-type ToRoleUnions<T> = { -readonly [K in keyof T]: T[K] extends readonly (infer R)[] ? R : never };
-
-/** Type twin of the table: per field, the roles `EditableForOf` admits */
-type EditableTable<E extends { fields: object }, Op extends 'create' | 'edit'> = Simplify<{
-  [K in keyof E['fields']]: { [R in Role]: EditableForOf<K, E['fields'][K], R, Op> extends true ? R : never }[Role];
-}>;
+/** A caller of a role (no session for guests, lowest tier, no tenant) */
+const callerOf = (role: Role): Caller => ({ uid: role === 'guest' ? null : 'u1', role, tier: 'free', memberships: [] });
 
 // ============================================================================
 // 1. Descriptor parity
@@ -245,26 +242,25 @@ describe('descriptor parity: describeEntity = DescribeEntity', () => {
     expectTypeOf<DescribeEntity<typeof listing>['collection']>().toEqualTypeOf<(typeof listing)['collection']>();
   });
 
-  it('editableFor: per role and operation', () => {
+  it('editableFor: per caller role and operation', () => {
     const { fields } = describeEntity(listing);
     const table = (op: 'create' | 'edit') =>
       Object.fromEntries(
-        Object.entries(fields).map(([name, field]) => [name, ROLES.filter((role) => field.editableFor(role, op))])
+        Object.entries(fields).map(([name, field]) => [name, ROLES.filter((role) => field.editableFor(callerOf(role), op))])
       );
     expect(table('create')).toEqual(EDITABLE_CREATE);
     expect(table('edit')).toEqual(EDITABLE_EDIT);
-    expectTypeOf<EditableTable<typeof listing, 'create'>>().toEqualTypeOf<Simplify<ToRoleUnions<typeof EDITABLE_CREATE>>>();
-    expectTypeOf<EditableTable<typeof listing, 'edit'>>().toEqualTypeOf<Simplify<ToRoleUnions<typeof EDITABLE_EDIT>>>();
   });
 
   it('editRule: the edit rule as data; editableFor derived from it', () => {
     const { fields } = describeEntity(listing);
-    const open = { create: { role: 'guest' }, edit: { role: 'guest' } };
+    const anyone = [{ role: 'guest' }];
+    const open = { create: { audience: anyone }, edit: { audience: anyone } };
     const locked = (lock: string) => ({ create: { locked: lock }, edit: { locked: lock } });
-    const createOnly = { create: { role: 'guest' }, edit: { locked: 'create-only' } };
+    const createOnly = { create: { audience: anyone }, edit: { locked: 'create-only' } };
     const expected = {
       ...Object.fromEntries(Object.keys(OPEN).map((name) => [name, open])),
-      total: { create: { role: 'admin', derived: true }, edit: { role: 'admin', derived: true } },
+      total: { create: { audience: [{ role: 'admin' }], derived: true }, edit: { audience: [{ role: 'admin' }], derived: true } },
       revision: locked('never'),
       paidAt: locked('program'),
       secret: locked('never'),
@@ -273,33 +269,35 @@ describe('descriptor parity: describeEntity = DescribeEntity', () => {
       updatedAt: locked('never'),
       createdById: locked('never'),
       updatedById: locked('never'),
-      status: { create: { role: 'admin' }, edit: { role: 'admin' } },
+      status: { create: { audience: [{ role: 'admin' }] }, edit: { audience: [{ role: 'admin' }] } },
       sku: createOnly,
-      margin: { create: { role: 'super' }, edit: { role: 'super' } },
+      margin: { create: { audience: [{ role: 'super' }] }, edit: { audience: [{ role: 'super' }] } },
       companyId: createOnly,
     };
     expect(Object.fromEntries(Object.entries(fields).map(([name, field]) => [name, field.editRule]))).toEqual(expected);
     type D = DescribeEntity<typeof listing>['fields'];
-    // Derived: whoever writes the row (listing: create and update admin)
-    expectTypeOf<D['total']['editRule']>().toEqualTypeOf<{ readonly create: { readonly role: 'admin'; readonly derived: true }; readonly edit: { readonly role: 'admin'; readonly derived: true } }>();
-    expectTypeOf<D['sku']['editRule']>().toEqualTypeOf<{ readonly create: { readonly role: 'guest' }; readonly edit: { readonly locked: 'create-only' } }>();
-    expectTypeOf<D['margin']['editRule']['edit']>().toEqualTypeOf<{ readonly role: 'super' }>();
+    expectTypeOf<D['total']['editRule']>().toEqualTypeOf<FieldEditRules>();
   });
 
-  it('access: roles per operation, owner fields, row rule, checked fields, read conditions', () => {
+  it('access: audience per operation, owner fields, tenant field, checked fields, read conditions', () => {
     const { access, fields } = describeEntity(listing);
     expect(access).toEqual({
-      roles: { create: 'admin', read: 'user', update: 'admin', delete: 'admin' },
-      owners: [],
-      rowAuth: null,
+      audience: {
+        create: [{ role: 'admin' }],
+        read: [{ role: 'user' }, { owner: true }],
+        update: [{ role: 'admin' }],
+        delete: [{ role: 'admin' }],
+      },
+      owners: ['createdById'],
+      scope: 'companyId',
       readWhen: [],
+      // scoped: the tenant folder; owners but no owner rule among the writers: no owner folder
+      files: ['tenant'],
       checked: Object.keys(fields).filter(
         (name) => !['id', 'createdAt', 'updatedAt', 'createdById', 'updatedById', 'status'].includes(name)
       ),
     });
     type A = DescribeEntity<typeof listing>['access'];
-    expectTypeOf<A['roles']>().toEqualTypeOf<{ readonly create: 'admin'; readonly read: 'user'; readonly update: 'admin'; readonly delete: 'admin' }>();
-    expectTypeOf<A['rowAuth']>().toEqualTypeOf<null>();
     expectTypeOf<A['readWhen']>().toEqualTypeOf<readonly []>();
   });
 
@@ -627,6 +625,14 @@ describe('value parity per built-in type', () => {
     valueOf<typeof time>(1);
   });
 
+  it('vector: finite numbers, exactly its dimensions', () => {
+    const vector = def({ name: 'f', label: 'L', type: 'vector', visibility: 'user', options: { fieldSpecific: { dimensions: 3 } } });
+    accepts(vector, [0.1, -2, 3]);
+    rejects(vector, [0.1, 0.2], [1, 2, 3, 4], ['a', 'b', 'c'], [1, 2, Infinity], 'x');
+    // @ts-expect-error a vector holds numbers
+    valueOf<typeof vector>(['a']);
+  });
+
   it('files and images', () => {
     for (const type of ['file', 'document'] as const) {
       const field = def({ name: 'f', label: 'L', type, visibility: 'user' });
@@ -747,7 +753,7 @@ const KINDS = {
   images: 'json', map: 'json', month: 'text', multiselect: 'json', number: 'number', password: 'text',
   price: 'json', radio: 'text', range: 'number', rating: 'number', reference: 'ref', reset: 'text',
   richtext: 'text', select: 'text', submit: 'text', switch: 'boolean', tel: 'text', text: 'text',
-  textarea: 'text', time: 'time', timestamp: 'timestamp', url: 'text', week: 'text', year: 'number',
+  textarea: 'text', time: 'time', timestamp: 'timestamp', url: 'text', vector: 'vector', week: 'text', year: 'number',
 } as const satisfies FieldTypeToKind;
 
 describe('key-set parity', () => {

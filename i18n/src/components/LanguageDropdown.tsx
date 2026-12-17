@@ -47,22 +47,24 @@ const LanguageDropdown = ({
   contentAlign,
   contentWidth,
 }: LanguageDropdownProps) => {
-  const { languages, currentLanguage, changeLanguage, isLoading } =
+  const { languages, currentLanguage, changeLanguage, isLoading, preloadIntent } =
     useLanguageSelector();
 
   const items: DropdownMenuItemData[] = languages.map((language) => {
     const isActive = language.id === currentLanguage;
     const label = showNames ? language.nativeName : language.id.toUpperCase();
+    // Pointing at a language loads it ahead (its texts in use, its page on Next)
+    const intent = preloadIntent(language.id);
 
     return {
-      label,
+      label: showFlags ? label : <span {...intent}>{label}</span>,
       onClick: () => changeLanguage(language.id),
       disabled: isLoading,
       checked: isActive,
       iconEnd: isActive && showFlags ? Check : undefined,
       ...(showFlags && {
         children: (
-          <Stack direction="row" align="center" gap="tight">
+          <Stack direction="row" align="center" gap="tight" {...intent}>
             <Flag
               code={language.flagCode || language.id}
               title={language.nativeName}

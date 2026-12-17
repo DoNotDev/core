@@ -102,7 +102,7 @@ describe('F02 query identity boundary', () => {
     expect(client.getQueryData(KEY)).toEqual(B);
   });
 
-  it.fails('OPEN: does not refetch with the old auth state before the caller updates it', () => {
+  it('does not refetch with the old auth state before the caller updates it', async () => {
     // AuthStore calls syncQueryCacheIdentity BEFORE set({ user: ... }).
     let authOwner: string | null = 'synthetic-A';
     const fetchOwners: Array<string | null> = [];
@@ -119,7 +119,7 @@ describe('F02 query identity boundary', () => {
     cleanups.push(observer.subscribe(() => {}));
     identity.syncQueryCacheIdentity(null);
     authOwner = null;
-    expect(fetchOwners).not.toContain('synthetic-A');
+    await vi.waitFor(() => expect(fetchOwners).toEqual([null]));
   });
 
   it.fails('OPEN: rejects a late A hydration entry after logout and B sign-in', () => {

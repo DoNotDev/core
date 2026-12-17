@@ -105,7 +105,7 @@ export function readBlogPosts(appRoot, logger) {
     // Sort by date descending
     posts.sort((a, b) => b.date.localeCompare(a.date));
 
-    logger.info(`📝 Discovered ${posts.length} blog post(s) in src/content/blog/`);
+    logger.verbose(`Discovered ${posts.length} blog post(s) in src/content/blog/`);
 
     return posts;
   } catch (error) {

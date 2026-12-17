@@ -96,6 +96,7 @@ Control framework-wide behavior:
 export const appConfig: AppConfig = {
   app: { name: 'My App' },
   preset: 'landing', // Layout preset for store initialization
+  density: 'standard', // Optional: replaces the preset's default density (text sizes, spacing)
   features: {
     debug: false, // Optional: Enable debug tools in development
   },
@@ -113,7 +114,7 @@ import { appConfig } from './src/config/app';
 export default defineViteConfig({
   appConfig, // Required - framework extracts features and SEO from here
   debug: false, // Opt-in: detailed debug logging (individual files, timing)
-  verbose: true, // Opt-out: config/search paths (auto-disabled in CI)
+  verbose: false, // Opt-in: what each discovery found, config/search paths (or `dndev dev --verbose`)
   server: {
     port: 3002,
   },
@@ -125,15 +126,15 @@ export default defineViteConfig({
 The framework uses a 5-level logging system:
 
 - **debug** (opt-in): Detailed troubleshooting - individual file operations, timing, internal operations
-- **verbose** (opt-out): Configuration/search paths - WHERE we're looking (PathResolver values, resolved paths), NOT individual discovered items
-- **info** (always): High-level operations and discoveries - WHAT was found (counts, summaries)
+- **verbose** (opt-in): What each discovery found, configuration and search paths (PathResolver values, resolved paths), NOT individual discovered items
+- **info** (always): The startup line (`DoNotDev  17 routes (12 protected) · 1 language · 2 themes · 7 assets · 532ms`) and build results
 - **warn** (always): Potential problems
 - **error** (always): Failures
 
 **Default behavior:**
 
 - `debug: false` - Debug logs hidden by default (opt-in)
-- `verbose: true` - Verbose logs shown by default (opt-out), auto-disabled in CI
+- `verbose: false` - Verbose logs hidden by default; `dndev dev --verbose` (or `DNDEV_VERBOSE=true`) shows them
 - `info/warn/error` - Always shown
 
 ### Discovery Plugin Options

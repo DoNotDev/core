@@ -19,6 +19,8 @@ export {
 // Sitemap / llms.txt (generated app/sitemap.xml and app/llms.txt route handlers)
 export { buildSitemap, formatSitemapXml } from '../utils/sitemap.js';
 export { buildLlmsTxt } from '../utils/llmsTxt.js';
+// « For AI agents » of llms.txt: the `ai` function's public summary (decision 2026-12-14-agent-access)
+export { agentsSummaryUrl } from '../utils/agentAccess.js';
 export { appBaseUrl } from './seo/baseUrl.js';
 
 // generateStaticParams of the generated entity pages (same records as the sitemap)

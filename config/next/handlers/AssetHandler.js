@@ -78,11 +78,11 @@ export default assetConfig;
     const generatedAssets = assetData.generatedAssets?.length || 0;
 
     if (generatedAssets > 0) {
-      this.logger.info(
-        `🎯 Assets: ${totalAssets} found, ${generatedAssets} generated`
+      this.logger.verbose(
+        `Assets: ${totalAssets} found, ${generatedAssets} generated`
       );
     } else {
-      this.logger.info(`🎯 Assets: ${totalAssets} found`);
+      this.logger.verbose(`Assets: ${totalAssets} found`);
     }
   }
 
