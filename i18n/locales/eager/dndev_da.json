@@ -770,6 +770,11 @@
     "title": "Dialog",
     "content": "Dialogindhold"
   },
+  "announcement": {
+    "label": "Meddelelser",
+    "dismiss": "Skjul meddelelse",
+    "show": "Vis meddelelse"
+  },
   "toast": {
     "region": "Notifikationer ({hotkey})",
     "label": "Notifikation"

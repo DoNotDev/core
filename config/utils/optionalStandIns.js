@@ -75,13 +75,8 @@ export const OPTIONAL_STAND_INS = {
   '@donotdev/ai/chatbot': ['createCallableTransport', 'createChatbotStore', 'chatbotRuntimeOf'],
   '@donotdev/ai/chatbot/react': ['InlineChatPanel'],
   '@donotdev/ai/entities': [
-    'aiBotEntity',
-    'aiBotVersionEntity',
+    'aiConsoleEntities',
     'aiConversationView',
-    'aiFaqEntryEntity',
-    'aiReportEntity',
-    'aiTaskEntity',
-    'aiTurnEntity',
   ],
 };
 

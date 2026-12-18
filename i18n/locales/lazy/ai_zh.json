@@ -232,7 +232,7 @@
         "useCode": "使用代码中的按钮",
         "broken": {
           "capability": "未知能力",
-          "api": "仅限 API",
+          "button": "不是按钮",
           "entry": "回答不存在"
         },
         "target": "通向",
@@ -258,7 +258,7 @@
           "count_other": "{{count}} 项待修正",
           "broken": {
             "capability": "有按钮通向 {{name}}，但应用中没有此能力。",
-            "api": "有按钮通向 {{name}}，但它只能由 API 和 MCP 调用，不能在聊天中使用。",
+            "button": "有按钮指向 {{name}}，但它不作为按钮提供。",
             "entry": "有按钮打开一个不存在的引导回答（{{entry}}）。"
           },
           "unknownWelcome": {
@@ -286,7 +286,6 @@
           "write": "写入",
           "destructive": "破坏性",
           "browser": "在浏览器中",
-          "api": "仅限 API",
           "openWorld": "外部"
         },
         "errors": "错误：{{count}}",
@@ -328,10 +327,11 @@
           "actions": "操作",
           "conversation": "对话"
         },
-        "channel": {
-          "button": "按钮",
+        "offeredOn": {
           "chat": "聊天",
-          "api": "API"
+          "button": "按钮",
+          "api": "API",
+          "mcp": "MCP"
         },
         "verbs": {
           "browse": "浏览",
@@ -1466,7 +1466,7 @@
       "unknownText": "没有键为“{{key}}”的文本（{{language}}）：它永远不会显示。",
       "unknownWelcome": "没有 ID 为“{{id}}”的欢迎消息。",
       "unknownCapability": "某个按钮指向“{{name}}”，但它不是机器人的操作。",
-      "apiCapability": "某个按钮指向“{{name}}”，但它只能由 API 和 MCP 调用，不能在聊天中使用。",
+      "notButton": "有按钮指向“{{name}}”，但它不作为按钮提供。",
       "unknownEntry": "某个按钮指向常见问题条目“{{entry}}”，但该条目不存在。",
       "noEntry": "某个常见问题按钮未指定条目。",
       "noApproval": "“{{name}}”无法手动审批：此操作没有审批步骤。",
@@ -1761,7 +1761,7 @@
                   "title": "没有目标",
                   "options": {
                     "capability": "未知操作",
-                    "api": "仅限 API 的操作",
+                    "button": "不作为按钮提供",
                     "entry": "未知条目"
                   }
                 }
@@ -1789,7 +1789,7 @@
                   "title": "没有目标",
                   "options": {
                     "capability": "未知操作",
-                    "api": "仅限 API 的操作",
+                    "button": "不作为按钮提供",
                     "entry": "未知条目"
                   }
                 }
@@ -1817,7 +1817,7 @@
                   "title": "没有目标",
                   "options": {
                     "capability": "未知操作",
-                    "api": "仅限 API 的操作",
+                    "button": "不作为按钮提供",
                     "entry": "未知条目"
                   }
                 }
@@ -1850,7 +1850,7 @@
                   "title": "没有目标",
                   "options": {
                     "capability": "未知操作",
-                    "api": "仅限 API 的操作",
+                    "button": "不作为按钮提供",
                     "entry": "未知条目"
                   }
                 }
@@ -1878,7 +1878,7 @@
                   "title": "没有目标",
                   "options": {
                     "capability": "未知操作",
-                    "api": "仅限 API 的操作",
+                    "button": "不作为按钮提供",
                     "entry": "未知条目"
                   }
                 }
@@ -1906,7 +1906,7 @@
                   "title": "没有目标",
                   "options": {
                     "capability": "未知操作",
-                    "api": "仅限 API 的操作",
+                    "button": "不作为按钮提供",
                     "entry": "未知条目"
                   }
                 }
@@ -1965,7 +1965,7 @@
                   "title": "没有目标",
                   "options": {
                     "capability": "未知操作",
-                    "api": "仅限 API 的操作",
+                    "button": "不作为按钮提供",
                     "entry": "未知条目"
                   }
                 }
@@ -1992,7 +1992,7 @@
                   "title": "没有目标",
                   "options": {
                     "capability": "未知操作",
-                    "api": "仅限 API 的操作",
+                    "button": "不作为按钮提供",
                     "entry": "未知条目"
                   }
                 }
@@ -2054,8 +2054,14 @@
             "browser": {
               "title": "在页面中运行"
             },
-            "api": {
-              "title": "仅限 API 和 MCP"
+            "offeredOn": {
+              "title": "提供位置",
+              "options": {
+                "chat": "聊天",
+                "button": "按钮",
+                "api": "API",
+                "mcp": "MCP"
+              }
             },
             "readOnly": {
               "title": "只读"

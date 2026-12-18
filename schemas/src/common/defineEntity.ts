@@ -108,7 +108,7 @@ type ScopeCollection<S> = S extends { collection: infer C extends string }
   : ScopePlural<ScopeBaseName<ScopeFieldName<S>>>;
 
 /** Scope field `createScopeField(scope)` adds */
-type ScopeField<S> = {
+type AddedScopeField<S> = {
   name: ScopeFieldName<S>;
   label: `crud:fields.${ScopeFieldName<S>}`;
   type: 'reference';
@@ -116,6 +116,19 @@ type ScopeField<S> = {
   editable: 'create-only';
   validation: { required: true; reference: ScopeCollection<S> };
 };
+
+/** Scope field the entity declares itself: its own, always required and set once */
+type DeclaredScopeField<C> = Simplify<
+  Omit<C, 'editable' | 'validation'> & {
+    editable: 'create-only';
+    validation: Simplify<Spread<ValidationOf<C>, { required: true }>>;
+  }
+>;
+
+/** Scope field of the defined entity: the declared one, else the added one */
+type ScopeField<F, S> = ScopeFieldName<S> extends keyof F
+  ? DeclaredScopeField<F[ScopeFieldName<S>]>
+  : AddedScopeField<S>;
 
 /**
  * Literal field map `defineEntity` returns: consumer fields, base fields (`baseFields`:
@@ -137,7 +150,7 @@ export type DefinedEntityFields<F, S = undefined> = Extract<
       | keyof F
       | keyof BaseFields
       | ScopeFieldName<S>]: K extends ScopeFieldName<S>
-      ? ScopeField<S>
+      ? ScopeField<F, S>
       : K extends 'id'
         ? BaseFields['id']
         : K extends 'status'
@@ -226,9 +239,19 @@ function validateFieldNames(entity: BusinessEntity): void {
 /**
  * Creates a scope field definition for multi-tenancy
  * @param scope - Scope configuration from entity
+ * @param declared - The field the entity declares under that name, if any: kept as declared (a
+ *   tenant id that is not a reference), always required and never changed after create
  * @returns EntityField definition for the scope field
  */
-function createScopeField(scope: ScopeConfig): EntityField<'reference'> {
+function createScopeField(scope: ScopeConfig, declared?: EntityField): EntityField {
+  if (declared) {
+    return {
+      ...declared,
+      editable: EDITABLE.CREATE_ONLY,
+      validation: { ...declared.validation, required: true },
+    };
+  }
+
   // Derive collection from field name if not provided (e.g., 'companyId' -> 'companies')
   // Strip 'Id' suffix, then apply naive pluralization
   const baseName = scope.field.endsWith('Id')
@@ -1149,9 +1172,9 @@ export function defineEntity<
           // why: spread of the consumer's generic status field; TS cannot prove the merge is a select field
         } as EntityField<'select'>,
       }),
-      // Scope field for multi-tenancy (auto-added if entity.scope is defined)
+      // Scope field for multi-tenancy (entity.scope): the declared one, else added
       ...(entity.scope && {
-        [entity.scope.field]: createScopeField(entity.scope),
+        [entity.scope.field]: createScopeField(entity.scope, entity.fields[entity.scope.field]),
       }),
     };
 

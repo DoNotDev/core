@@ -770,6 +770,11 @@
     "title": "Dialog",
     "content": "Dialog content"
   },
+  "announcement": {
+    "label": "Announcements",
+    "dismiss": "Dismiss announcement",
+    "show": "Show announcement"
+  },
   "toast": {
     "region": "Notifications ({hotkey})",
     "label": "Notification"

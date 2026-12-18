@@ -772,6 +772,11 @@
     "title": "Caixa de diálogo",
     "content": "Conteúdo da caixa de diálogo"
   },
+  "announcement": {
+    "label": "Avisos",
+    "dismiss": "Ocultar aviso",
+    "show": "Mostrar aviso"
+  },
   "toast": {
     "region": "Notificações ({hotkey})",
     "label": "Notificação"

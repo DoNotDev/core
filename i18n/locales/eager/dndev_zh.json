@@ -768,6 +768,11 @@
     "title": "对话框",
     "content": "对话框内容"
   },
+  "announcement": {
+    "label": "公告",
+    "dismiss": "关闭公告",
+    "show": "显示公告"
+  },
   "toast": {
     "region": "通知（{hotkey}）",
     "label": "通知"

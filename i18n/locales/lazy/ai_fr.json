@@ -234,7 +234,7 @@
         "useCode": "Reprendre les boutons du code",
         "broken": {
           "capability": "Capacité inconnue",
-          "api": "API uniquement",
+          "button": "Pas un bouton",
           "entry": "Réponse introuvable"
         },
         "target": "Mène à",
@@ -261,7 +261,7 @@
           "count_other": "{{count}} points à corriger",
           "broken": {
             "capability": "Un bouton mène à {{name}}, que l'application n'a pas.",
-            "api": "Un bouton mène à {{name}}, que seuls l'API et MCP peuvent appeler, jamais le chat.",
+            "button": "Un bouton mène à {{name}}, qui n'est pas proposé comme bouton.",
             "entry": "Un bouton ouvre une réponse guidée qui n'existe pas ({{entry}})."
           },
           "unknownWelcome": {
@@ -289,7 +289,6 @@
           "write": "Écriture",
           "destructive": "Destructive",
           "browser": "Dans le navigateur",
-          "api": "API uniquement",
           "openWorld": "Externe"
         },
         "errors": "Erreurs : {{count}}",
@@ -331,10 +330,11 @@
           "actions": "Actions",
           "conversation": "Conversation"
         },
-        "channel": {
-          "button": "Bouton",
+        "offeredOn": {
           "chat": "Chat",
-          "api": "API"
+          "button": "Bouton",
+          "api": "API",
+          "mcp": "MCP"
         },
         "verbs": {
           "browse": "Parcourir",
@@ -1469,7 +1469,7 @@
       "unknownText": "Aucun texte n’a la clé « {{key}} » ({{language}}) : il ne serait jamais affiché.",
       "unknownWelcome": "Aucun message d’accueil n’a l’identifiant « {{id}} ».",
       "unknownCapability": "Un bouton mène à « {{name}} », qui n’est pas une action du bot.",
-      "apiCapability": "Un bouton mène à « {{name}} », que seuls l’API et MCP peuvent appeler, jamais le chat.",
+      "notButton": "Un bouton mène à « {{name}} », qui n’est pas proposé comme bouton.",
       "unknownEntry": "Un bouton mène à l’entrée de FAQ « {{entry}} », qui n’existe pas.",
       "noEntry": "Un bouton de FAQ ne désigne aucune entrée.",
       "noApproval": "« {{name}} » ne peut pas être approuvé à la main : cette action n’a pas d’étape d’approbation.",
@@ -1764,7 +1764,7 @@
                   "title": "Ne mène nulle part",
                   "options": {
                     "capability": "Action inconnue",
-                    "api": "Action réservée à l’API",
+                    "button": "Non proposée comme bouton",
                     "entry": "Entrée inconnue"
                   }
                 }
@@ -1792,7 +1792,7 @@
                   "title": "Ne mène nulle part",
                   "options": {
                     "capability": "Action inconnue",
-                    "api": "Action réservée à l’API",
+                    "button": "Non proposée comme bouton",
                     "entry": "Entrée inconnue"
                   }
                 }
@@ -1820,7 +1820,7 @@
                   "title": "Ne mène nulle part",
                   "options": {
                     "capability": "Action inconnue",
-                    "api": "Action réservée à l’API",
+                    "button": "Non proposée comme bouton",
                     "entry": "Entrée inconnue"
                   }
                 }
@@ -1853,7 +1853,7 @@
                   "title": "Ne mène nulle part",
                   "options": {
                     "capability": "Action inconnue",
-                    "api": "Action réservée à l’API",
+                    "button": "Non proposée comme bouton",
                     "entry": "Entrée inconnue"
                   }
                 }
@@ -1881,7 +1881,7 @@
                   "title": "Ne mène nulle part",
                   "options": {
                     "capability": "Action inconnue",
-                    "api": "Action réservée à l’API",
+                    "button": "Non proposée comme bouton",
                     "entry": "Entrée inconnue"
                   }
                 }
@@ -1909,7 +1909,7 @@
                   "title": "Ne mène nulle part",
                   "options": {
                     "capability": "Action inconnue",
-                    "api": "Action réservée à l’API",
+                    "button": "Non proposée comme bouton",
                     "entry": "Entrée inconnue"
                   }
                 }
@@ -1968,7 +1968,7 @@
                   "title": "Ne mène nulle part",
                   "options": {
                     "capability": "Action inconnue",
-                    "api": "Action réservée à l’API",
+                    "button": "Non proposée comme bouton",
                     "entry": "Entrée inconnue"
                   }
                 }
@@ -1995,7 +1995,7 @@
                   "title": "Ne mène nulle part",
                   "options": {
                     "capability": "Action inconnue",
-                    "api": "Action réservée à l’API",
+                    "button": "Non proposée comme bouton",
                     "entry": "Entrée inconnue"
                   }
                 }
@@ -2057,8 +2057,14 @@
             "browser": {
               "title": "S’exécute dans la page"
             },
-            "api": {
-              "title": "API et MCP uniquement"
+            "offeredOn": {
+              "title": "Proposée sur",
+              "options": {
+                "chat": "Chat",
+                "button": "Bouton",
+                "api": "API",
+                "mcp": "MCP"
+              }
             },
             "readOnly": {
               "title": "Lecture seule"

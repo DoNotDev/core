@@ -531,6 +531,15 @@ export interface PageMeta {
   hideFromMenu?: boolean;
 
   /**
+   * Position in the navigation menu, lowest first. Pages without one come after, by label.
+   * @example
+   * ```tsx
+   * export const meta: PageMeta = { menuOrder: 1 }; // first in the menu
+   * ```
+   */
+  menuOrder?: number;
+
+  /**
    * Signed-in visitors of this page are sent to this path (e.g. a landing page whose
    * members work from `/catalogue`). A same-site app path (`/x`), never the page itself.
    * @description Next + Supabase cookie session: the generated proxy redirects before

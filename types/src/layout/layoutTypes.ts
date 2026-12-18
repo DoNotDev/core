@@ -183,6 +183,18 @@ export interface LayoutConfig {
       };
   /** Footer override - full component only */
   footer?: DnDevOverride;
+  /**
+   * Announcement slot: rendered first in `<main>`, directly under the header, on every
+   * preset and every page. It takes the room its content takes: none for the framework's
+   * floating `Announcement` (`@donotdev/ui`), its own height for a bar in the page flow.
+   * Unset, or returning null, renders nothing.
+   *
+   * @example
+   * ```tsx
+   * layout={{ announcement: () => <Announcement items={items} /> }}
+   * ```
+   */
+  announcement?: DnDevOverride;
   /** Sidebar override - full component or slot overrides */
   sidebar?:
     | DnDevOverride

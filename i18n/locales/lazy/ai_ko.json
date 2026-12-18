@@ -232,7 +232,7 @@
         "useCode": "코드의 버튼 사용",
         "broken": {
           "capability": "알 수 없는 기능",
-          "api": "API 전용",
+          "button": "버튼이 아님",
           "entry": "없는 답변"
         },
         "target": "이동",
@@ -258,7 +258,7 @@
           "count_other": "수정할 항목 {{count}}개",
           "broken": {
             "capability": "버튼이 앱에 없는 {{name}}(으)로 이어집니다.",
-            "api": "버튼이 {{name}}(으)로 이어지지만, 이는 API와 MCP만 호출할 수 있으며 채팅에서는 사용할 수 없습니다.",
+            "button": "버튼이 {{name}}(으)로 연결되지만, 버튼으로 제공되지 않습니다.",
             "entry": "버튼이 존재하지 않는 안내 답변을 엽니다 ({{entry}})."
           },
           "unknownWelcome": {
@@ -286,7 +286,6 @@
           "write": "쓰기",
           "destructive": "파괴적",
           "browser": "브라우저에서",
-          "api": "API 전용",
           "openWorld": "외부"
         },
         "errors": "오류: {{count}}",
@@ -328,10 +327,11 @@
           "actions": "작업",
           "conversation": "대화"
         },
-        "channel": {
-          "button": "버튼",
+        "offeredOn": {
           "chat": "채팅",
-          "api": "API"
+          "button": "버튼",
+          "api": "API",
+          "mcp": "MCP"
         },
         "verbs": {
           "browse": "둘러보기",
@@ -1466,7 +1466,7 @@
       "unknownText": "「{{key}}」 키를 가진 텍스트가 없습니다({{language}}). 표시될 일이 없습니다.",
       "unknownWelcome": "ID가 「{{id}}」인 환영 메시지가 없습니다.",
       "unknownCapability": "버튼이 「{{name}}」(으)로 연결되지만, 이는 봇의 작업이 아닙니다.",
-      "apiCapability": "버튼이 「{{name}}」(으)로 연결되지만, 이는 API와 MCP만 호출할 수 있으며 채팅에서는 사용할 수 없습니다.",
+      "notButton": "버튼이 \"{{name}}\"(으)로 연결되지만, 버튼으로 제공되지 않습니다.",
       "unknownEntry": "버튼이 FAQ 항목 「{{entry}}」(으)로 연결되지만, 이 항목은 없습니다.",
       "noEntry": "FAQ 버튼에 항목이 지정되어 있지 않습니다.",
       "noApproval": "\"{{name}}\"은(는) 수동으로 승인할 수 없습니다. 이 작업에는 승인 단계가 없습니다.",
@@ -1761,7 +1761,7 @@
                   "title": "연결 대상 없음",
                   "options": {
                     "capability": "알 수 없는 작업",
-                    "api": "API 전용 작업",
+                    "button": "버튼으로 제공되지 않음",
                     "entry": "알 수 없는 항목"
                   }
                 }
@@ -1789,7 +1789,7 @@
                   "title": "연결 대상 없음",
                   "options": {
                     "capability": "알 수 없는 작업",
-                    "api": "API 전용 작업",
+                    "button": "버튼으로 제공되지 않음",
                     "entry": "알 수 없는 항목"
                   }
                 }
@@ -1817,7 +1817,7 @@
                   "title": "연결 대상 없음",
                   "options": {
                     "capability": "알 수 없는 작업",
-                    "api": "API 전용 작업",
+                    "button": "버튼으로 제공되지 않음",
                     "entry": "알 수 없는 항목"
                   }
                 }
@@ -1850,7 +1850,7 @@
                   "title": "연결 대상 없음",
                   "options": {
                     "capability": "알 수 없는 작업",
-                    "api": "API 전용 작업",
+                    "button": "버튼으로 제공되지 않음",
                     "entry": "알 수 없는 항목"
                   }
                 }
@@ -1878,7 +1878,7 @@
                   "title": "연결 대상 없음",
                   "options": {
                     "capability": "알 수 없는 작업",
-                    "api": "API 전용 작업",
+                    "button": "버튼으로 제공되지 않음",
                     "entry": "알 수 없는 항목"
                   }
                 }
@@ -1906,7 +1906,7 @@
                   "title": "연결 대상 없음",
                   "options": {
                     "capability": "알 수 없는 작업",
-                    "api": "API 전용 작업",
+                    "button": "버튼으로 제공되지 않음",
                     "entry": "알 수 없는 항목"
                   }
                 }
@@ -1965,7 +1965,7 @@
                   "title": "연결 대상 없음",
                   "options": {
                     "capability": "알 수 없는 작업",
-                    "api": "API 전용 작업",
+                    "button": "버튼으로 제공되지 않음",
                     "entry": "알 수 없는 항목"
                   }
                 }
@@ -1992,7 +1992,7 @@
                   "title": "연결 대상 없음",
                   "options": {
                     "capability": "알 수 없는 작업",
-                    "api": "API 전용 작업",
+                    "button": "버튼으로 제공되지 않음",
                     "entry": "알 수 없는 항목"
                   }
                 }
@@ -2054,8 +2054,14 @@
             "browser": {
               "title": "페이지에서 실행"
             },
-            "api": {
-              "title": "API 및 MCP 전용"
+            "offeredOn": {
+              "title": "제공 위치",
+              "options": {
+                "chat": "채팅",
+                "button": "버튼",
+                "api": "API",
+                "mcp": "MCP"
+              }
             },
             "readOnly": {
               "title": "읽기 전용"

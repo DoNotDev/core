@@ -1,5 +1,23 @@
 # @donotdev/core
 
+## Unreleased
+
+### Minor Changes
+
+- **`Announcement` and the layout's `announcement` slot** (`@donotdev/ui`, no ui changelog: recorded here). `layout={{ announcement: () => ... }}` renders its content first in `<main>`, directly under the header, on every preset; it takes the room its content takes and nothing when unset. `Announcement` (`items: { id, message, icon?, variant? }[]`) is the framework's content for it: site-wide messages (a shipping pause, a sale, maintenance) as floating cards that take no space (the page lays out the same with or without them, no CLS), rendered only in the browser. Each message is dismissible and shrinks to a round button showing its icon, which opens it again. Dismissals are theme-store state, persisted with the theme preference (`dismissedAnnouncements`, the last 50 ids; `dismissAnnouncement(id)`, `restoreAnnouncement(id)`, all three through `useLayout`), so an app with its own look reuses them. i18n `dndev` keys `announcement.label`, `announcement.dismiss`, `announcement.show` (13 languages).
+
+- **A field the entity declares can be its `scope.field` (`defineEntity`):** its type, length and label are kept; it is required and written at create only. It was replaced by a plain text field.
+
+- **One bot per tenant: `tenantAIEntities({ provider })`, `aiConsoleEntities`, `AIConsoleEntities`** (`@donotdev/ai/entities`, no ai changelog: recorded here): the admin console's entities with each row limited to its tenant and open to the tenant's members. The entities exported until now are unchanged.
+
+## 0.5.1
+
+### Breaking Changes
+
+- **`AI_PLACES`, `AIPlace` (types):** where a capability is offered: `chat`, `button`, `api`, `mcp`. `BotCapabilityRow.offeredOn` replaces `api` and `chatOnly`; `AI_BROKEN_TARGETS` has `button` in place of `api`. Migration: read `row.offeredOn.includes(…)`.
+
+- **`ai` texts (13 languages):** `capability.botSettingsPublish.apiCapability` is `notButton`; `chatbotAdmin.console.script.broken.api` and `script.checks.broken.api` are `button`; `chatbotAdmin.console.capabilities.channel` is `offeredOn`, with `mcp`; `capabilities.kind.api` is removed. Migration: rename an override of these keys.
+
 ## 0.5.0
 
 ### Patch Changes

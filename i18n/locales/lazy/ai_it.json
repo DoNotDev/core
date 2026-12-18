@@ -234,7 +234,7 @@
         "useCode": "Usa i pulsanti del codice",
         "broken": {
           "capability": "Capacità sconosciuta",
-          "api": "Solo API",
+          "button": "Non è un pulsante",
           "entry": "Risposta inesistente"
         },
         "target": "Porta a",
@@ -261,7 +261,7 @@
           "count_other": "{{count}} punti da correggere",
           "broken": {
             "capability": "Un pulsante porta a {{name}}, che l'app non ha.",
-            "api": "Un pulsante porta a {{name}}, che solo l'API e MCP possono chiamare, mai la chat.",
+            "button": "Un pulsante porta a {{name}}, che non è offerto come pulsante.",
             "entry": "Un pulsante apre una risposta guidata che non esiste ({{entry}})."
           },
           "unknownWelcome": {
@@ -289,7 +289,6 @@
           "write": "Scrittura",
           "destructive": "Distruttiva",
           "browser": "Nel browser",
-          "api": "Solo API",
           "openWorld": "Esterna"
         },
         "errors": "Errori: {{count}}",
@@ -331,10 +330,11 @@
           "actions": "Azioni",
           "conversation": "Conversazione"
         },
-        "channel": {
-          "button": "Pulsante",
+        "offeredOn": {
           "chat": "Chat",
-          "api": "API"
+          "button": "Pulsante",
+          "api": "API",
+          "mcp": "MCP"
         },
         "verbs": {
           "browse": "Sfogliare",
@@ -1469,7 +1469,7 @@
       "unknownText": "Nessun testo ha la chiave «{{key}}» ({{language}}): non verrebbe mai mostrato.",
       "unknownWelcome": "Nessun messaggio di benvenuto ha l'id «{{id}}».",
       "unknownCapability": "Un pulsante porta a «{{name}}», che non è un'azione del bot.",
-      "apiCapability": "Un pulsante porta a «{{name}}», che solo l'API e MCP possono chiamare, mai la chat.",
+      "notButton": "Un pulsante porta a \"{{name}}\", che non è offerto come pulsante.",
       "unknownEntry": "Un pulsante porta alla voce delle FAQ «{{entry}}», che non esiste.",
       "noEntry": "Un pulsante delle FAQ non indica alcuna voce.",
       "noApproval": "«{{name}}» non può essere approvata a mano: questa azione non ha una fase di approvazione.",
@@ -1764,7 +1764,7 @@
                   "title": "Non porta da nessuna parte",
                   "options": {
                     "capability": "Azione sconosciuta",
-                    "api": "Azione solo API",
+                    "button": "Non offerta come pulsante",
                     "entry": "Voce sconosciuta"
                   }
                 }
@@ -1792,7 +1792,7 @@
                   "title": "Non porta da nessuna parte",
                   "options": {
                     "capability": "Azione sconosciuta",
-                    "api": "Azione solo API",
+                    "button": "Non offerta come pulsante",
                     "entry": "Voce sconosciuta"
                   }
                 }
@@ -1820,7 +1820,7 @@
                   "title": "Non porta da nessuna parte",
                   "options": {
                     "capability": "Azione sconosciuta",
-                    "api": "Azione solo API",
+                    "button": "Non offerta come pulsante",
                     "entry": "Voce sconosciuta"
                   }
                 }
@@ -1853,7 +1853,7 @@
                   "title": "Non porta da nessuna parte",
                   "options": {
                     "capability": "Azione sconosciuta",
-                    "api": "Azione solo API",
+                    "button": "Non offerta come pulsante",
                     "entry": "Voce sconosciuta"
                   }
                 }
@@ -1881,7 +1881,7 @@
                   "title": "Non porta da nessuna parte",
                   "options": {
                     "capability": "Azione sconosciuta",
-                    "api": "Azione solo API",
+                    "button": "Non offerta come pulsante",
                     "entry": "Voce sconosciuta"
                   }
                 }
@@ -1909,7 +1909,7 @@
                   "title": "Non porta da nessuna parte",
                   "options": {
                     "capability": "Azione sconosciuta",
-                    "api": "Azione solo API",
+                    "button": "Non offerta come pulsante",
                     "entry": "Voce sconosciuta"
                   }
                 }
@@ -1968,7 +1968,7 @@
                   "title": "Non porta da nessuna parte",
                   "options": {
                     "capability": "Azione sconosciuta",
-                    "api": "Azione solo API",
+                    "button": "Non offerta come pulsante",
                     "entry": "Voce sconosciuta"
                   }
                 }
@@ -1995,7 +1995,7 @@
                   "title": "Non porta da nessuna parte",
                   "options": {
                     "capability": "Azione sconosciuta",
-                    "api": "Azione solo API",
+                    "button": "Non offerta come pulsante",
                     "entry": "Voce sconosciuta"
                   }
                 }
@@ -2057,8 +2057,14 @@
             "browser": {
               "title": "Si esegue nella pagina"
             },
-            "api": {
-              "title": "Solo API e MCP"
+            "offeredOn": {
+              "title": "Offerta su",
+              "options": {
+                "chat": "Chat",
+                "button": "Pulsante",
+                "api": "API",
+                "mcp": "MCP"
+              }
             },
             "readOnly": {
               "title": "Sola lettura"

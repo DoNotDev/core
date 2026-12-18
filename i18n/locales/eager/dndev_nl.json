@@ -770,6 +770,11 @@
     "title": "Dialoogvenster",
     "content": "Inhoud van dialoogvenster"
   },
+  "announcement": {
+    "label": "Mededelingen",
+    "dismiss": "Mededeling verbergen",
+    "show": "Mededeling tonen"
+  },
   "toast": {
     "region": "Meldingen ({hotkey})",
     "label": "Melding"

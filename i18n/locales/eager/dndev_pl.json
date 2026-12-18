@@ -774,6 +774,11 @@
     "title": "Okno dialogowe",
     "content": "Zawartość okna dialogowego"
   },
+  "announcement": {
+    "label": "Komunikaty",
+    "dismiss": "Ukryj komunikat",
+    "show": "Pokaż komunikat"
+  },
   "toast": {
     "region": "Powiadomienia ({hotkey})",
     "label": "Powiadomienie"

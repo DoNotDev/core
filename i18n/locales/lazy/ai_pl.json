@@ -238,7 +238,7 @@
         "useCode": "Użyj przycisków z kodu",
         "broken": {
           "capability": "Nieznana funkcja",
-          "api": "Tylko API",
+          "button": "To nie przycisk",
           "entry": "Brakująca odpowiedź"
         },
         "target": "Prowadzi do",
@@ -267,7 +267,7 @@
           "count_other": "{{count}} punktu do poprawienia",
           "broken": {
             "capability": "Przycisk prowadzi do {{name}}, której aplikacja nie ma.",
-            "api": "Przycisk prowadzi do {{name}}, którą może wywołać tylko API i MCP, nigdy czat.",
+            "button": "Przycisk prowadzi do {{name}}, które nie jest oferowane jako przycisk.",
             "entry": "Przycisk otwiera odpowiedź prowadzoną, która nie istnieje ({{entry}})."
           },
           "unknownWelcome": {
@@ -295,7 +295,6 @@
           "write": "Zapis",
           "destructive": "Niszcząca",
           "browser": "W przeglądarce",
-          "api": "Tylko API",
           "openWorld": "Zewnętrzna"
         },
         "errors": "Błędy: {{count}}",
@@ -337,10 +336,11 @@
           "actions": "Akcje",
           "conversation": "Rozmowa"
         },
-        "channel": {
-          "button": "Przycisk",
+        "offeredOn": {
           "chat": "Czat",
-          "api": "API"
+          "button": "Przycisk",
+          "api": "API",
+          "mcp": "MCP"
         },
         "verbs": {
           "browse": "Przeglądaj",
@@ -1475,7 +1475,7 @@
       "unknownText": "Żaden tekst nie ma klucza „{{key}}” ({{language}}): nigdy nie zostałby wyświetlony.",
       "unknownWelcome": "Żadna wiadomość powitalna nie ma identyfikatora „{{id}}”.",
       "unknownCapability": "Przycisk prowadzi do „{{name}}”, która nie jest akcją bota.",
-      "apiCapability": "Przycisk prowadzi do „{{name}}”, którą może wywołać tylko API i MCP, nigdy czat.",
+      "notButton": "Przycisk prowadzi do „{{name}}”, które nie jest oferowane jako przycisk.",
       "unknownEntry": "Przycisk prowadzi do wpisu FAQ „{{entry}}”, który nie istnieje.",
       "noEntry": "Przycisk FAQ nie wskazuje żadnego wpisu.",
       "noApproval": "Akcji „{{name}}” nie można zatwierdzić ręcznie: nie ma ona etapu zatwierdzania.",
@@ -1770,7 +1770,7 @@
                   "title": "Prowadzi donikąd",
                   "options": {
                     "capability": "Nieznana akcja",
-                    "api": "Akcja tylko dla API",
+                    "button": "Nieoferowane jako przycisk",
                     "entry": "Nieznany wpis"
                   }
                 }
@@ -1798,7 +1798,7 @@
                   "title": "Prowadzi donikąd",
                   "options": {
                     "capability": "Nieznana akcja",
-                    "api": "Akcja tylko dla API",
+                    "button": "Nieoferowane jako przycisk",
                     "entry": "Nieznany wpis"
                   }
                 }
@@ -1826,7 +1826,7 @@
                   "title": "Prowadzi donikąd",
                   "options": {
                     "capability": "Nieznana akcja",
-                    "api": "Akcja tylko dla API",
+                    "button": "Nieoferowane jako przycisk",
                     "entry": "Nieznany wpis"
                   }
                 }
@@ -1859,7 +1859,7 @@
                   "title": "Prowadzi donikąd",
                   "options": {
                     "capability": "Nieznana akcja",
-                    "api": "Akcja tylko dla API",
+                    "button": "Nieoferowane jako przycisk",
                     "entry": "Nieznany wpis"
                   }
                 }
@@ -1887,7 +1887,7 @@
                   "title": "Prowadzi donikąd",
                   "options": {
                     "capability": "Nieznana akcja",
-                    "api": "Akcja tylko dla API",
+                    "button": "Nieoferowane jako przycisk",
                     "entry": "Nieznany wpis"
                   }
                 }
@@ -1915,7 +1915,7 @@
                   "title": "Prowadzi donikąd",
                   "options": {
                     "capability": "Nieznana akcja",
-                    "api": "Akcja tylko dla API",
+                    "button": "Nieoferowane jako przycisk",
                     "entry": "Nieznany wpis"
                   }
                 }
@@ -1974,7 +1974,7 @@
                   "title": "Prowadzi donikąd",
                   "options": {
                     "capability": "Nieznana akcja",
-                    "api": "Akcja tylko dla API",
+                    "button": "Nieoferowane jako przycisk",
                     "entry": "Nieznany wpis"
                   }
                 }
@@ -2001,7 +2001,7 @@
                   "title": "Prowadzi donikąd",
                   "options": {
                     "capability": "Nieznana akcja",
-                    "api": "Akcja tylko dla API",
+                    "button": "Nieoferowane jako przycisk",
                     "entry": "Nieznany wpis"
                   }
                 }
@@ -2063,8 +2063,14 @@
             "browser": {
               "title": "Działa na stronie"
             },
-            "api": {
-              "title": "Tylko API i MCP"
+            "offeredOn": {
+              "title": "Oferowane w",
+              "options": {
+                "chat": "Czat",
+                "button": "Przycisk",
+                "api": "API",
+                "mcp": "MCP"
+              }
             },
             "readOnly": {
               "title": "Tylko odczyt"

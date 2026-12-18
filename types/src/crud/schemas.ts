@@ -1542,7 +1542,9 @@ export interface SecurityEntityConfig {
 export interface ScopeConfig {
   /**
    * Field name that stores the tenant id (e.g., 'companyId', 'tenantId', 'workspaceId')
-   * This field will be auto-added to the entity with type 'reference'. Below admin, a caller
+   * Added to the entity with type 'reference', unless the entity declares the field itself (a
+   * tenant id stored as text): then the declared field is kept, required and create-only.
+   * Below admin, a caller
    * reads and writes only rows whose tenant is one of their memberships (the framework
    * membership entity) or, for a site visitor, the site key's tenant; enforced by the
    * adapter, server side.

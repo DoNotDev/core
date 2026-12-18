@@ -241,6 +241,17 @@ describe('defineEntity', () => {
 
       expect(result.fields.orgId!.validation?.reference).toBe('organizations');
     });
+
+    it('keeps a scope field the entity declares, always required and create-only', () => {
+      const bot = { name: 'bot', label: 'bot', type: 'text', visibility: 'user', editable: true, validation: { maxLength: 120 } };
+      const result = defineEntity(minimalEntity({ fields: { bot }, scope: { field: 'bot', provider: 'tenant' } }));
+
+      expect(result.fields.bot).toEqual({
+        ...bot,
+        editable: EDITABLE.CREATE_ONLY,
+        validation: { maxLength: 120, required: true },
+      });
+    });
   });
 
   describe('validation — listFields', () => {

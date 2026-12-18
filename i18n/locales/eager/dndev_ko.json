@@ -768,6 +768,11 @@
     "title": "대화 상자",
     "content": "대화 상자 내용"
   },
+  "announcement": {
+    "label": "공지",
+    "dismiss": "공지 닫기",
+    "show": "공지 보기"
+  },
   "toast": {
     "region": "알림 ({hotkey})",
     "label": "알림"

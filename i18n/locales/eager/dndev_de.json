@@ -770,6 +770,11 @@
     "title": "Dialog",
     "content": "Dialoginhalt"
   },
+  "announcement": {
+    "label": "Hinweise",
+    "dismiss": "Hinweis ausblenden",
+    "show": "Hinweis anzeigen"
+  },
   "toast": {
     "region": "Benachrichtigungen ({hotkey})",
     "label": "Benachrichtigung"

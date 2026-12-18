@@ -539,6 +539,19 @@ export const AI_LIMITS = {
 } as const;
 
 /**
+ * Where a capability is offered (`offeredOn`; who may use it there is its `when`):
+ *   - `chat`: the text a visitor types, through the router;
+ *   - `button`: pressed in the chat window (a welcome, a reply, a card, the window's own controls);
+ *   - `api`: published to HTTP clients (`describe`, OpenAPI);
+ *   - `mcp`: an agent, through MCP or with an `act` token over HTTP, and the public summary of the
+ *     site's llms.txt.
+ */
+export const AI_PLACES = ['chat', 'button', 'api', 'mcp'] as const;
+
+/** A place a capability is offered on ({@link AI_PLACES}). */
+export type AIPlace = (typeof AI_PLACES)[number];
+
+/**
  * The verbs of the entity capabilities (`entityCapabilities`): each one capability taking the
  * table as a parameter. `browse` pages rows, `search` narrows then ranks them against a typed
  * text, `get` reads one row, `update` edits one (API and MCP only, `get` too).

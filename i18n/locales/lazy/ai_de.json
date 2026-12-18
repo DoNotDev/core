@@ -234,7 +234,7 @@
         "useCode": "Schaltflächen des Codes verwenden",
         "broken": {
           "capability": "Unbekannte Fähigkeit",
-          "api": "Nur API",
+          "button": "Kein Button",
           "entry": "Fehlende Antwort"
         },
         "target": "Führt zu",
@@ -261,7 +261,7 @@
           "count_other": "{{count}} Punkte zu korrigieren",
           "broken": {
             "capability": "Eine Schaltfläche führt zu {{name}}, das die App nicht hat.",
-            "api": "Eine Schaltfläche führt zu {{name}}, das nur die API und MCP aufrufen können, nie der Chat.",
+            "button": "Ein Button führt zu {{name}}, das nicht als Button angeboten wird.",
             "entry": "Eine Schaltfläche öffnet eine geführte Antwort, die es nicht gibt ({{entry}})."
           },
           "unknownWelcome": {
@@ -289,7 +289,6 @@
           "write": "Schreiben",
           "destructive": "Destruktiv",
           "browser": "Im Browser",
-          "api": "Nur API",
           "openWorld": "Extern"
         },
         "errors": "Fehler: {{count}}",
@@ -331,10 +330,11 @@
           "actions": "Aktionen",
           "conversation": "Gespräch"
         },
-        "channel": {
-          "button": "Schaltfläche",
+        "offeredOn": {
           "chat": "Chat",
-          "api": "API"
+          "button": "Schaltfläche",
+          "api": "API",
+          "mcp": "MCP"
         },
         "verbs": {
           "browse": "Durchsuchen",
@@ -1469,7 +1469,7 @@
       "unknownText": "Kein Text hat den Schlüssel „{{key}}“ ({{language}}): Er würde nie angezeigt.",
       "unknownWelcome": "Keine Begrüßung hat die ID „{{id}}“.",
       "unknownCapability": "Eine Schaltfläche führt zu „{{name}}“, das keine Aktion des Bots ist.",
-      "apiCapability": "Eine Schaltfläche führt zu „{{name}}“, das nur die API und MCP aufrufen können, nie der Chat.",
+      "notButton": "Ein Button führt zu „{{name}}“, das nicht als Button angeboten wird.",
       "unknownEntry": "Eine Schaltfläche führt zum FAQ-Eintrag „{{entry}}“, den es nicht gibt.",
       "noEntry": "Eine FAQ-Schaltfläche nennt keinen Eintrag.",
       "noApproval": "„{{name}}“ kann nicht von Hand freigegeben werden: Diese Aktion hat keinen Freigabeschritt.",
@@ -1764,7 +1764,7 @@
                   "title": "Führt ins Leere",
                   "options": {
                     "capability": "Unbekannte Aktion",
-                    "api": "Nur-API-Aktion",
+                    "button": "Nicht als Button angeboten",
                     "entry": "Unbekannter Eintrag"
                   }
                 }
@@ -1792,7 +1792,7 @@
                   "title": "Führt ins Leere",
                   "options": {
                     "capability": "Unbekannte Aktion",
-                    "api": "Nur-API-Aktion",
+                    "button": "Nicht als Button angeboten",
                     "entry": "Unbekannter Eintrag"
                   }
                 }
@@ -1820,7 +1820,7 @@
                   "title": "Führt ins Leere",
                   "options": {
                     "capability": "Unbekannte Aktion",
-                    "api": "Nur-API-Aktion",
+                    "button": "Nicht als Button angeboten",
                     "entry": "Unbekannter Eintrag"
                   }
                 }
@@ -1853,7 +1853,7 @@
                   "title": "Führt ins Leere",
                   "options": {
                     "capability": "Unbekannte Aktion",
-                    "api": "Nur-API-Aktion",
+                    "button": "Nicht als Button angeboten",
                     "entry": "Unbekannter Eintrag"
                   }
                 }
@@ -1881,7 +1881,7 @@
                   "title": "Führt ins Leere",
                   "options": {
                     "capability": "Unbekannte Aktion",
-                    "api": "Nur-API-Aktion",
+                    "button": "Nicht als Button angeboten",
                     "entry": "Unbekannter Eintrag"
                   }
                 }
@@ -1909,7 +1909,7 @@
                   "title": "Führt ins Leere",
                   "options": {
                     "capability": "Unbekannte Aktion",
-                    "api": "Nur-API-Aktion",
+                    "button": "Nicht als Button angeboten",
                     "entry": "Unbekannter Eintrag"
                   }
                 }
@@ -1968,7 +1968,7 @@
                   "title": "Führt ins Leere",
                   "options": {
                     "capability": "Unbekannte Aktion",
-                    "api": "Nur-API-Aktion",
+                    "button": "Nicht als Button angeboten",
                     "entry": "Unbekannter Eintrag"
                   }
                 }
@@ -1995,7 +1995,7 @@
                   "title": "Führt ins Leere",
                   "options": {
                     "capability": "Unbekannte Aktion",
-                    "api": "Nur-API-Aktion",
+                    "button": "Nicht als Button angeboten",
                     "entry": "Unbekannter Eintrag"
                   }
                 }
@@ -2057,8 +2057,14 @@
             "browser": {
               "title": "Läuft in der Seite"
             },
-            "api": {
-              "title": "Nur API und MCP"
+            "offeredOn": {
+              "title": "Angeboten über",
+              "options": {
+                "chat": "Chat",
+                "button": "Schaltfläche",
+                "api": "API",
+                "mcp": "MCP"
+              }
             },
             "readOnly": {
               "title": "Nur lesend"

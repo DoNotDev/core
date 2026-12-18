@@ -772,6 +772,11 @@
     "title": "Boîte de dialogue",
     "content": "Contenu de la boîte de dialogue"
   },
+  "announcement": {
+    "label": "Annonces",
+    "dismiss": "Masquer l’annonce",
+    "show": "Afficher l’annonce"
+  },
   "toast": {
     "region": "Notifications ({hotkey})",
     "label": "Notification"

@@ -29,8 +29,17 @@ export interface RouteMatch<R> {
 /** Path segments (`/produits/a/` → `['produits', 'a']`). */
 const segmentsOf = (path: string) => path.split('/').filter(Boolean);
 
-/** Whether a route path is a catch-all (`/docs/*`): its last segment is `*`. */
-function isCatchAllPath(path: string): boolean {
+/**
+ * Whether a route path is a catch-all (`/docs/*`): its last segment is `*`.
+ *
+ * @param path - Route path (`/docs/*`, `/clients/:id`)
+ * @returns True for a catch-all route
+ *
+ * @version 0.1.0
+ * @since 0.5.2
+ * @author AMBROISE PARK Consulting
+ */
+export function isCatchAllPath(path: string): boolean {
   return path === '*' || path.endsWith('/*');
 }
 

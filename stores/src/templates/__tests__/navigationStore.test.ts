@@ -1,7 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // Mock @donotdev/utils before importing the store
-vi.mock('@donotdev/utils', () => ({
+vi.mock('@donotdev/utils', async (importOriginal) => ({
+  ...(({ isCatchAllPath, matchRoute }) => ({ isCatchAllPath, matchRoute }))(
+    await importOriginal<typeof import('@donotdev/utils')>()
+  ),
   getDndevConfig: vi.fn(() => null),
   handleError: vi.fn(),
   isDev: vi.fn(() => false),
@@ -20,7 +23,7 @@ vi.mock('@donotdev/utils', () => ({
   }),
 }));
 
-import { useNavigationStore } from '../navigationStore';
+import { recordNavigationRoutes, useNavigationStore } from '../navigationStore';
 
 /**
  * Helper: create a minimal RouteData object matching RoutesPluginConfig['mapping'][0]
@@ -854,5 +857,41 @@ describe('useNavigationStore in-app history (back navigation)', () => {
     useNavigationStore.getState().recordRoute('fr:/about');
     useNavigationStore.getState().recordRoute('en:/about');
     expect(useNavigationStore.getState().inAppHistory).toBe(true);
+  });
+});
+
+describe('recordNavigationRoutes', () => {
+  const mapping = [
+    '/clients',
+    '/clients/new',
+    '/clients/:id',
+    '/clients/:id/texts',
+    '/clients/:id/inbox',
+    '/clients/:id/files/*',
+    '/orders/:id',
+  ].map((path) => createRouteData({ path })) as never;
+  const paths = (pathname: string) =>
+    recordNavigationRoutes(mapping, pathname).map((route) => route.path);
+
+  it("lists the open record's pages with its values in place of the params", () => {
+    expect(paths('/clients/abc/texts')).toEqual([
+      '/clients/abc',
+      '/clients/abc/texts',
+      '/clients/abc/inbox',
+    ]);
+    expect(paths('/clients/abc')).toEqual(paths('/clients/abc/inbox'));
+  });
+
+  it('lists nothing on a static page, a static page winning over a param', () => {
+    expect(paths('/clients')).toEqual([]);
+    expect(paths('/clients/new')).toEqual([]);
+  });
+
+  it("leaves another record's pages out", () => {
+    expect(paths('/orders/7')).toEqual(['/orders/7']);
+  });
+
+  it('encodes the values into the paths', () => {
+    expect(paths('/clients/a%20b')).toContain('/clients/a%20b/texts');
   });
 });

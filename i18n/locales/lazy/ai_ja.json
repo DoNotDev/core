@@ -232,7 +232,7 @@
         "useCode": "コードのボタンを使う",
         "broken": {
           "capability": "不明な機能",
-          "api": "APIのみ",
+          "button": "ボタンではありません",
           "entry": "存在しない回答"
         },
         "target": "行き先",
@@ -258,7 +258,7 @@
           "count_other": "修正が必要な項目が{{count}}件",
           "broken": {
             "capability": "ボタンの行き先 {{name}} はアプリにありません。",
-            "api": "ボタンの行き先 {{name}} は API と MCP からのみ呼び出せ、チャットでは使えません。",
+            "button": "ボタンの移動先 {{name}} は、ボタンとして提供されていません。",
             "entry": "ボタンが存在しないガイド付き回答を開きます（{{entry}}）。"
           },
           "unknownWelcome": {
@@ -286,7 +286,6 @@
           "write": "書き込み",
           "destructive": "破壊的",
           "browser": "ブラウザ内",
-          "api": "APIのみ",
           "openWorld": "外部"
         },
         "errors": "エラー：{{count}}",
@@ -328,10 +327,11 @@
           "actions": "アクション",
           "conversation": "会話"
         },
-        "channel": {
-          "button": "ボタン",
+        "offeredOn": {
           "chat": "チャット",
-          "api": "API"
+          "button": "ボタン",
+          "api": "API",
+          "mcp": "MCP"
         },
         "verbs": {
           "browse": "一覧",
@@ -1466,7 +1466,7 @@
       "unknownText": "キー「{{key}}」（{{language}}）のテキストはありません。表示されることはありません。",
       "unknownWelcome": "ID「{{id}}」のウェルカムメッセージはありません。",
       "unknownCapability": "ボタンの行き先「{{name}}」はボットのアクションではありません。",
-      "apiCapability": "ボタンの行き先「{{name}}」は API と MCP からのみ呼び出せ、チャットでは使えません。",
+      "notButton": "ボタンの移動先「{{name}}」は、ボタンとして提供されていません。",
       "unknownEntry": "ボタンの行き先のFAQエントリ「{{entry}}」は存在しません。",
       "noEntry": "FAQボタンにエントリが指定されていません。",
       "noApproval": "「{{name}}」は手動で承認できません。このアクションには承認ステップがありません。",
@@ -1761,7 +1761,7 @@
                   "title": "行き先なし",
                   "options": {
                     "capability": "不明なアクション",
-                    "api": "API専用のアクション",
+                    "button": "ボタンとして提供されていません",
                     "entry": "不明なエントリ"
                   }
                 }
@@ -1789,7 +1789,7 @@
                   "title": "行き先なし",
                   "options": {
                     "capability": "不明なアクション",
-                    "api": "API専用のアクション",
+                    "button": "ボタンとして提供されていません",
                     "entry": "不明なエントリ"
                   }
                 }
@@ -1817,7 +1817,7 @@
                   "title": "行き先なし",
                   "options": {
                     "capability": "不明なアクション",
-                    "api": "API専用のアクション",
+                    "button": "ボタンとして提供されていません",
                     "entry": "不明なエントリ"
                   }
                 }
@@ -1850,7 +1850,7 @@
                   "title": "行き先なし",
                   "options": {
                     "capability": "不明なアクション",
-                    "api": "API専用のアクション",
+                    "button": "ボタンとして提供されていません",
                     "entry": "不明なエントリ"
                   }
                 }
@@ -1878,7 +1878,7 @@
                   "title": "行き先なし",
                   "options": {
                     "capability": "不明なアクション",
-                    "api": "API専用のアクション",
+                    "button": "ボタンとして提供されていません",
                     "entry": "不明なエントリ"
                   }
                 }
@@ -1906,7 +1906,7 @@
                   "title": "行き先なし",
                   "options": {
                     "capability": "不明なアクション",
-                    "api": "API専用のアクション",
+                    "button": "ボタンとして提供されていません",
                     "entry": "不明なエントリ"
                   }
                 }
@@ -1965,7 +1965,7 @@
                   "title": "行き先なし",
                   "options": {
                     "capability": "不明なアクション",
-                    "api": "API専用のアクション",
+                    "button": "ボタンとして提供されていません",
                     "entry": "不明なエントリ"
                   }
                 }
@@ -1992,7 +1992,7 @@
                   "title": "行き先なし",
                   "options": {
                     "capability": "不明なアクション",
-                    "api": "API専用のアクション",
+                    "button": "ボタンとして提供されていません",
                     "entry": "不明なエントリ"
                   }
                 }
@@ -2054,8 +2054,14 @@
             "browser": {
               "title": "ページ内で実行"
             },
-            "api": {
-              "title": "API と MCP のみ"
+            "offeredOn": {
+              "title": "提供場所",
+              "options": {
+                "chat": "チャット",
+                "button": "ボタン",
+                "api": "API",
+                "mcp": "MCP"
+              }
             },
             "readOnly": {
               "title": "読み取り専用"

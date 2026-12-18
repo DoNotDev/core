@@ -169,6 +169,12 @@ interface ExtendedThemeState extends ThemeState {
    * Set by the record page (EntityFormRenderer / EntityDisplayRenderer), cleared on unmount.
    */
   routeRecordLabel: { id: string; label: string } | null;
+  /**
+   * Ids of the announcements (`Announcement`, `@donotdev/ui`) this visitor dismissed in this
+   * browser, newest last. Persisted with the theme preference; the oldest are forgotten past
+   * `KEPT_DISMISSED_ANNOUNCEMENTS`.
+   */
+  dismissedAnnouncements: string[];
 }
 
 /**
@@ -225,7 +231,16 @@ interface LayoutActions {
 
   /** Set (or clear with null) the breadcrumb label of the shown record (transient) */
   setRouteRecordLabel: (record: { id: string; label: string } | null) => void;
+
+  /** Dismiss an announcement: its id joins `dismissedAnnouncements` (persisted) */
+  dismissAnnouncement: (id: string) => void;
+
+  /** Show a dismissed announcement again: its id leaves `dismissedAnnouncements` */
+  restoreAnnouncement: (id: string) => void;
 }
+
+/** Dismissed announcement ids kept: the oldest dismissals are forgotten past this. */
+const KEPT_DISMISSED_ANNOUNCEMENTS = 50;
 
 /**
  * Resolve app configuration with smart defaults
@@ -295,6 +310,7 @@ const initialState: ExtendedThemeState = {
   routePresetOverride: null, // No route override initially
   routeHideBreadcrumbs: false, // No breadcrumb override initially
   routeRecordLabel: null, // No record shown initially
+  dismissedAnnouncements: [], // Persisted: read back from storage in the browser
 };
 
 /**
@@ -592,6 +608,19 @@ export const useThemeStore = createDoNotDevStore<
       set({ routeRecordLabel: record });
     },
 
+    dismissAnnouncement: (id: string) => {
+      const others = get().dismissedAnnouncements.filter((known) => known !== id);
+      set({
+        dismissedAnnouncements: [...others, id].slice(-KEPT_DISMISSED_ANNOUNCEMENTS),
+      });
+    },
+
+    restoreAnnouncement: (id: string) => {
+      set({
+        dismissedAnnouncements: get().dismissedAnnouncements.filter((known) => known !== id),
+      });
+    },
+
     /**
      * Set per-route preset override (transient)
      * Validates input. null clears the override.
@@ -770,6 +799,7 @@ export const useThemeStore = createDoNotDevStore<
     partialize: (state) => ({
       currentTheme: state.currentTheme,
       themeMode: state.themeMode,
+      dismissedAnnouncements: state.dismissedAnnouncements,
       // layoutPreset is NOT persisted — it's config (appConfig.preset), not user preference
       // routePresetOverride is NOT persisted — it's transient per-route state
     }),
@@ -808,6 +838,9 @@ export type LayoutAPI = Pick<
   | 'setRouteHideBreadcrumbs'
   | 'routeRecordLabel'
   | 'setRouteRecordLabel'
+  | 'dismissedAnnouncements'
+  | 'dismissAnnouncement'
+  | 'restoreAnnouncement'
 >;
 
 /**

@@ -234,7 +234,7 @@
         "useCode": "Knoppen uit de code gebruiken",
         "broken": {
           "capability": "Onbekende mogelijkheid",
-          "api": "Alleen API",
+          "button": "Geen knop",
           "entry": "Ontbrekend antwoord"
         },
         "target": "Leidt naar",
@@ -261,7 +261,7 @@
           "count_other": "{{count}} punten om te herstellen",
           "broken": {
             "capability": "Een knop leidt naar {{name}}, dat de app niet heeft.",
-            "api": "Een knop leidt naar {{name}}, dat alleen de API en MCP kunnen aanroepen, nooit de chat.",
+            "button": "Een knop leidt naar {{name}}, dat niet als knop wordt aangeboden.",
             "entry": "Een knop opent een begeleid antwoord dat niet bestaat ({{entry}})."
           },
           "unknownWelcome": {
@@ -289,7 +289,6 @@
           "write": "Schrijven",
           "destructive": "Destructief",
           "browser": "In de browser",
-          "api": "Alleen API",
           "openWorld": "Extern"
         },
         "errors": "Fouten: {{count}}",
@@ -331,10 +330,11 @@
           "actions": "Acties",
           "conversation": "Gesprek"
         },
-        "channel": {
-          "button": "Knop",
+        "offeredOn": {
           "chat": "Chat",
-          "api": "API"
+          "button": "Knop",
+          "api": "API",
+          "mcp": "MCP"
         },
         "verbs": {
           "browse": "Bladeren",
@@ -1469,7 +1469,7 @@
       "unknownText": "Geen tekst heeft de sleutel \"{{key}}\" ({{language}}): hij zou nooit getoond worden.",
       "unknownWelcome": "Geen welkomstbericht heeft de id \"{{id}}\".",
       "unknownCapability": "Een knop leidt naar \"{{name}}\", dat geen actie van de bot is.",
-      "apiCapability": "Een knop leidt naar \"{{name}}\", dat alleen de API en MCP kunnen aanroepen, nooit de chat.",
+      "notButton": "Een knop leidt naar \"{{name}}\", dat niet als knop wordt aangeboden.",
       "unknownEntry": "Een knop leidt naar het FAQ-item \"{{entry}}\", dat niet bestaat.",
       "noEntry": "Een FAQ-knop noemt geen item.",
       "noApproval": "\"{{name}}\" kan niet met de hand worden goedgekeurd: deze actie heeft geen goedkeuringsstap.",
@@ -1764,7 +1764,7 @@
                   "title": "Leidt nergens heen",
                   "options": {
                     "capability": "Onbekende actie",
-                    "api": "Actie alleen voor de API",
+                    "button": "Niet als knop aangeboden",
                     "entry": "Onbekend item"
                   }
                 }
@@ -1792,7 +1792,7 @@
                   "title": "Leidt nergens heen",
                   "options": {
                     "capability": "Onbekende actie",
-                    "api": "Actie alleen voor de API",
+                    "button": "Niet als knop aangeboden",
                     "entry": "Onbekend item"
                   }
                 }
@@ -1820,7 +1820,7 @@
                   "title": "Leidt nergens heen",
                   "options": {
                     "capability": "Onbekende actie",
-                    "api": "Actie alleen voor de API",
+                    "button": "Niet als knop aangeboden",
                     "entry": "Onbekend item"
                   }
                 }
@@ -1853,7 +1853,7 @@
                   "title": "Leidt nergens heen",
                   "options": {
                     "capability": "Onbekende actie",
-                    "api": "Actie alleen voor de API",
+                    "button": "Niet als knop aangeboden",
                     "entry": "Onbekend item"
                   }
                 }
@@ -1881,7 +1881,7 @@
                   "title": "Leidt nergens heen",
                   "options": {
                     "capability": "Onbekende actie",
-                    "api": "Actie alleen voor de API",
+                    "button": "Niet als knop aangeboden",
                     "entry": "Onbekend item"
                   }
                 }
@@ -1909,7 +1909,7 @@
                   "title": "Leidt nergens heen",
                   "options": {
                     "capability": "Onbekende actie",
-                    "api": "Actie alleen voor de API",
+                    "button": "Niet als knop aangeboden",
                     "entry": "Onbekend item"
                   }
                 }
@@ -1968,7 +1968,7 @@
                   "title": "Leidt nergens heen",
                   "options": {
                     "capability": "Onbekende actie",
-                    "api": "Actie alleen voor de API",
+                    "button": "Niet als knop aangeboden",
                     "entry": "Onbekend item"
                   }
                 }
@@ -1995,7 +1995,7 @@
                   "title": "Leidt nergens heen",
                   "options": {
                     "capability": "Onbekende actie",
-                    "api": "Actie alleen voor de API",
+                    "button": "Niet als knop aangeboden",
                     "entry": "Onbekend item"
                   }
                 }
@@ -2057,8 +2057,14 @@
             "browser": {
               "title": "Draait in de pagina"
             },
-            "api": {
-              "title": "Alleen API en MCP"
+            "offeredOn": {
+              "title": "Aangeboden via",
+              "options": {
+                "chat": "Chat",
+                "button": "Knop",
+                "api": "API",
+                "mcp": "MCP"
+              }
             },
             "readOnly": {
               "title": "Alleen lezen"

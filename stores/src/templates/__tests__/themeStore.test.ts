@@ -136,6 +136,7 @@ function resetStore() {
     gameSubtitle: null,
     gameNamespace: '',
     sidebarWidth: 240,
+    dismissedAnnouncements: [],
   });
 }
 
@@ -881,6 +882,37 @@ describe('game layout state', () => {
 // ============================================================================
 // SIDEBAR WIDTH
 // ============================================================================
+
+describe('dismissAnnouncement / restoreAnnouncement', () => {
+  it('starts with nothing dismissed', () => {
+    expect(useThemeStore.getState().dismissedAnnouncements).toEqual([]);
+  });
+
+  it('keeps a dismissed id once, newest last, and drops it when restored', () => {
+    const { dismissAnnouncement, restoreAnnouncement } = useThemeStore.getState();
+    dismissAnnouncement('pause');
+    dismissAnnouncement('sale');
+    dismissAnnouncement('pause');
+    expect(useThemeStore.getState().dismissedAnnouncements).toEqual(['sale', 'pause']);
+
+    restoreAnnouncement('sale');
+    expect(useThemeStore.getState().dismissedAnnouncements).toEqual(['pause']);
+  });
+
+  it('forgets the oldest dismissals past 50 ids', () => {
+    for (let n = 0; n < 51; n += 1) useThemeStore.getState().dismissAnnouncement(`id-${n}`);
+    const kept = useThemeStore.getState().dismissedAnnouncements;
+    expect(kept).toHaveLength(50);
+    expect(kept[0]).toBe('id-1');
+    expect(kept[49]).toBe('id-50');
+  });
+
+  it('persists the dismissed ids with the theme preference', () => {
+    const persisted = useThemeStore.persist.getOptions().partialize?.(useThemeStore.getState());
+    expect(persisted).toHaveProperty('dismissedAnnouncements');
+    expect(persisted).toHaveProperty('themeMode');
+  });
+});
 
 describe('setSidebarWidth', () => {
   it('sets width within valid range', () => {

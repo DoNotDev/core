@@ -768,6 +768,11 @@
     "title": "ダイアログ",
     "content": "ダイアログの内容"
   },
+  "announcement": {
+    "label": "お知らせ",
+    "dismiss": "お知らせを閉じる",
+    "show": "お知らせを表示"
+  },
   "toast": {
     "region": "通知（{hotkey}）",
     "label": "通知"

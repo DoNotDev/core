@@ -772,6 +772,11 @@
     "title": "Finestra di dialogo",
     "content": "Contenuto della finestra di dialogo"
   },
+  "announcement": {
+    "label": "Avvisi",
+    "dismiss": "Nascondi avviso",
+    "show": "Mostra avviso"
+  },
   "toast": {
     "region": "Notifiche ({hotkey})",
     "label": "Notifica"

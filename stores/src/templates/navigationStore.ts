@@ -7,7 +7,7 @@
  *
  * Features:
  * - Route discovery integration via globalThis._DNDEV_CONFIG_
- * - Automatic filtering of dynamic routes from navigation menus
+ * - Dynamic routes out of the app's menu; listed as the open record's pages (recordNavigationRoutes)
  * - Auth-based route filtering with intelligent caching
  * - Route grouping by entity/domain for organized navigation
  * - Performance optimization through memoization
@@ -22,7 +22,9 @@ import type { RoutesPluginConfig, NavigationRoute } from '@donotdev/types';
 import {
   handleError,
   hasRoleAccess,
+  isCatchAllPath,
   isDev,
+  matchRoute,
   stripTrailingSlash,
 } from '@donotdev/utils';
 
@@ -147,8 +149,8 @@ const createDefaultCache = (): NavigationCache => ({
 /**
  * Check if a route path contains dynamic parameters
  *
- * Dynamic routes (e.g., /:id, /users/:userId) should not appear in navigation
- * menus as they're accessed programmatically, not through static links.
+ * Dynamic routes (e.g., /:id, /users/:userId) are not in the app's menu: a link needs
+ * their params. They are listed as the open record's pages ({@link recordNavigationRoutes}).
  *
  * @param {string} path - Route path to check
  * @returns {boolean} True if route contains dynamic parameters
@@ -763,11 +765,75 @@ export function navigationRoutesOf(
 ): NavigationRoute[] {
   const cached = routesByMapping.get(mapping);
   if (cached) return cached;
-  const routes = mapping
-    .map(transformRouteData)
-    .filter((route: NavigationRoute) => !isDynamicRoute(route.path));
+  const routes = allRoutesOf(mapping).filter((route) => !isDynamicRoute(route.path));
   routesByMapping.set(mapping, routes);
   return routes;
+}
+
+/** Path segments (`/clients/abc/` → `['clients', 'abc']`). */
+const segmentsOf = (path: string) => path.split('/').filter(Boolean);
+
+/** Every route of a mapping transformed for navigation, per mapping. */
+const allRoutesByMapping = new WeakMap<readonly RouteData[], NavigationRoute[]>();
+
+function allRoutesOf(mapping: readonly RouteData[]): NavigationRoute[] {
+  const cached = allRoutesByMapping.get(mapping);
+  if (cached) return cached;
+  const routes = mapping.map(transformRouteData);
+  allRoutesByMapping.set(mapping, routes);
+  return routes;
+}
+
+/**
+ * The pages of the record the URL opens, for the menus: on a `:param` page, every `:param`
+ * page whose path up to its last param is the open page's (on `/clients/abc/inbox`, the
+ * route `/clients/:id/inbox`: `/clients/:id`, `/clients/:id/texts`...), with the URL's values
+ * in place of the params (`/clients/abc`, `/clients/abc/texts`). Pages of another record
+ * (`/orders/:id`) are not listed; on a static page there is none. Unfiltered: menu
+ * visibility (`hideFromMenu`) and access are the caller's ({@link filterNavigationRoutes}).
+ *
+ * @param mapping - Route mapping (`_DNDEV_CONFIG_.routes.mapping`)
+ * @param pathname - Route path of the URL, without language prefix
+ * @returns The record's pages, in discovery order
+ *
+ * @example
+ * ```typescript
+ * // routes /clients, /clients/new, /clients/:id, /clients/:id/texts, /orders/:id
+ * recordNavigationRoutes(mapping, '/clients/abc/texts'); // /clients/abc, /clients/abc/texts
+ * recordNavigationRoutes(mapping, '/clients/new');       // [] (a static page)
+ * ```
+ *
+ * @version 0.1.0
+ * @since 0.5.2
+ * @author AMBROISE PARK Consulting
+ */
+export function recordNavigationRoutes(
+  mapping: readonly RouteData[],
+  pathname: string
+): NavigationRoute[] {
+  const routes = allRoutesOf(mapping);
+  const open = matchRoute(routes, pathname);
+  if (!open || !isDynamicRoute(open.route.path)) return [];
+  const openPattern = segmentsOf(open.route.path);
+  return routes
+    .filter((route) => {
+      if (!isDynamicRoute(route.path) || isCatchAllPath(route.path)) return false;
+      const pattern = segmentsOf(route.path);
+      // the record's part of the path: up to its last param
+      const record = pattern.reduce((end, part, i) => (part.startsWith(':') ? i + 1 : end), 0);
+      return (
+        record <= openPattern.length &&
+        pattern.slice(0, record).every((part, i) => part === openPattern[i])
+      );
+    })
+    .map((route) => ({
+      ...route,
+      path: `/${segmentsOf(route.path)
+        .map((part) =>
+          part.startsWith(':') ? encodeURIComponent(open.params[part.slice(1)]!) : part
+        )
+        .join('/')}`,
+    }));
 }
 
 /**

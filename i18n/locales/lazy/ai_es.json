@@ -234,7 +234,7 @@
         "useCode": "Usar los botones del código",
         "broken": {
           "capability": "Capacidad desconocida",
-          "api": "Solo API",
+          "button": "No es un botón",
           "entry": "Respuesta inexistente"
         },
         "target": "Lleva a",
@@ -261,7 +261,7 @@
           "count_other": "{{count}} puntos por corregir",
           "broken": {
             "capability": "Un botón lleva a {{name}}, que la aplicación no tiene.",
-            "api": "Un botón lleva a {{name}}, que solo la API y MCP pueden llamar, nunca el chat.",
+            "button": "Un botón lleva a {{name}}, que no se ofrece como botón.",
             "entry": "Un botón abre una respuesta guiada que no existe ({{entry}})."
           },
           "unknownWelcome": {
@@ -289,7 +289,6 @@
           "write": "Escritura",
           "destructive": "Destructiva",
           "browser": "En el navegador",
-          "api": "Solo API",
           "openWorld": "Externa"
         },
         "errors": "Errores: {{count}}",
@@ -331,10 +330,11 @@
           "actions": "Acciones",
           "conversation": "Conversación"
         },
-        "channel": {
-          "button": "Botón",
+        "offeredOn": {
           "chat": "Chat",
-          "api": "API"
+          "button": "Botón",
+          "api": "API",
+          "mcp": "MCP"
         },
         "verbs": {
           "browse": "Explorar",
@@ -1469,7 +1469,7 @@
       "unknownText": "Ningún texto tiene la clave «{{key}}» ({{language}}): nunca se mostraría.",
       "unknownWelcome": "Ningún mensaje de bienvenida tiene el id «{{id}}».",
       "unknownCapability": "Un botón lleva a «{{name}}», que no es una acción del bot.",
-      "apiCapability": "Un botón lleva a «{{name}}», que solo la API y MCP pueden llamar, nunca el chat.",
+      "notButton": "Un botón lleva a «{{name}}», que no se ofrece como botón.",
       "unknownEntry": "Un botón lleva a la entrada de la FAQ «{{entry}}», que no existe.",
       "noEntry": "Un botón de la FAQ no indica ninguna entrada.",
       "noApproval": "«{{name}}» no se puede aprobar a mano: esta acción no tiene paso de aprobación.",
@@ -1764,7 +1764,7 @@
                   "title": "No lleva a ninguna parte",
                   "options": {
                     "capability": "Acción desconocida",
-                    "api": "Acción solo de API",
+                    "button": "No se ofrece como botón",
                     "entry": "Entrada desconocida"
                   }
                 }
@@ -1792,7 +1792,7 @@
                   "title": "No lleva a ninguna parte",
                   "options": {
                     "capability": "Acción desconocida",
-                    "api": "Acción solo de API",
+                    "button": "No se ofrece como botón",
                     "entry": "Entrada desconocida"
                   }
                 }
@@ -1820,7 +1820,7 @@
                   "title": "No lleva a ninguna parte",
                   "options": {
                     "capability": "Acción desconocida",
-                    "api": "Acción solo de API",
+                    "button": "No se ofrece como botón",
                     "entry": "Entrada desconocida"
                   }
                 }
@@ -1853,7 +1853,7 @@
                   "title": "No lleva a ninguna parte",
                   "options": {
                     "capability": "Acción desconocida",
-                    "api": "Acción solo de API",
+                    "button": "No se ofrece como botón",
                     "entry": "Entrada desconocida"
                   }
                 }
@@ -1881,7 +1881,7 @@
                   "title": "No lleva a ninguna parte",
                   "options": {
                     "capability": "Acción desconocida",
-                    "api": "Acción solo de API",
+                    "button": "No se ofrece como botón",
                     "entry": "Entrada desconocida"
                   }
                 }
@@ -1909,7 +1909,7 @@
                   "title": "No lleva a ninguna parte",
                   "options": {
                     "capability": "Acción desconocida",
-                    "api": "Acción solo de API",
+                    "button": "No se ofrece como botón",
                     "entry": "Entrada desconocida"
                   }
                 }
@@ -1968,7 +1968,7 @@
                   "title": "No lleva a ninguna parte",
                   "options": {
                     "capability": "Acción desconocida",
-                    "api": "Acción solo de API",
+                    "button": "No se ofrece como botón",
                     "entry": "Entrada desconocida"
                   }
                 }
@@ -1995,7 +1995,7 @@
                   "title": "No lleva a ninguna parte",
                   "options": {
                     "capability": "Acción desconocida",
-                    "api": "Acción solo de API",
+                    "button": "No se ofrece como botón",
                     "entry": "Entrada desconocida"
                   }
                 }
@@ -2057,8 +2057,14 @@
             "browser": {
               "title": "Se ejecuta en la página"
             },
-            "api": {
-              "title": "Solo API y MCP"
+            "offeredOn": {
+              "title": "Se ofrece en",
+              "options": {
+                "chat": "Chat",
+                "button": "Botón",
+                "api": "API",
+                "mcp": "MCP"
+              }
             },
             "readOnly": {
               "title": "Solo lectura"

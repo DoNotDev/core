@@ -29,6 +29,7 @@ import type {
   Action,
   AIEntityVerb,
   AIFaqFeeder,
+  AIPlace,
   AIReportKind,
   FactValue,
   JsonSchema,
@@ -85,10 +86,10 @@ export const AI_RESULT_TYPES = ['complete', 'input_required', 'task'] as const;
 export type AIResultType = (typeof AI_RESULT_TYPES)[number];
 
 /**
- * Why a script button leads nowhere: its capability is not the app's, or is API and MCP only
- * (`api`: never pressed in the chat), or its faq entry does not exist.
+ * Why a script button leads nowhere: its capability is not the app's, or is not offered as a
+ * button (`button` is not in its `offeredOn`), or its faq entry does not exist.
  */
-export const AI_BROKEN_TARGETS = ['capability', 'api', 'entry'] as const;
+export const AI_BROKEN_TARGETS = ['capability', 'button', 'entry'] as const;
 
 /** Why a button leads nowhere ({@link AI_BROKEN_TARGETS}). */
 export type BrokenTarget = (typeof AI_BROKEN_TARGETS)[number];
@@ -761,9 +762,10 @@ export interface BotCapabilityRow {
   tableTitle: string | null;
   title: string;
   description: string | null;
+  /** Runs in the visitor's browser: a button of the chat, nothing on the server. */
   browser: boolean;
-  /** API and MCP only (`api`): never a chat card, router candidate or button. */
-  api: boolean;
+  /** Where it is offered ({@link AIPlace}). */
+  offeredOn: AIPlace[];
   readOnly: boolean;
   destructive: boolean;
   openWorld: boolean;
@@ -778,8 +780,6 @@ export interface BotCapabilityRow {
    * same texts as `title`), same order: what an undecided persona's access depends on.
    */
   conditions: string[];
-  /** The chat window's own capability: never in MCP or the API (`chatOnly`). */
-  chatOnly: boolean;
   enabled: { draft: boolean; published: boolean };
   /**
    * The effective mode in the draft and the published settings, where each comes from, the
